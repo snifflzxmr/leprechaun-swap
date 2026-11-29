@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next'
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: 'https://leprechaunswap.io',
+      url: 'https://www.leprechaunswap.io',
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 1,
