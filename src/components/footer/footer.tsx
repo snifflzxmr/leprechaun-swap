@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl'
 import { MessageCircle, X } from 'lucide-react'
 import { Icon } from '@/components/icons'
 import { toggleChatwoot, useChatwootOpen } from '@/components/chatwoot-widget'
-import { Tooltip } from '@/components/tooltip'
 import { AppConfig } from '@/config'
 import { Separator } from '../ui/separator'
 
@@ -24,10 +23,6 @@ export function FooterContent({ className }: { className?: string }) {
           <a href={AppConfig.tosLink} rel="noopener noreferrer" target="_blank">
             {t('termsOfUse')}
           </a>
-          <Separator orientation="vertical" className="h-full" />
-          <Tooltip content={t('riskTooltip')}>
-            <span className="cursor-default font-semibold text-red-500">{t('riskPolicy')}</span>
-          </Tooltip>
           <Separator orientation="vertical" className="h-full" />
           <div className="flex items-center gap-1">
             <span>{t('builtBy')}</span>
