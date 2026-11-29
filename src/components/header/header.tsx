@@ -47,10 +47,9 @@ export function Header() {
             rel="noopener noreferrer"
             target={AppConfig.logoLink ? '_blank' : '_self'}
           >
-            <Image src={AppConfig.logo} alt={AppConfig.title} width={36} height={41} priority />
+            <Image src={AppConfig.logo} alt={AppConfig.title} width={140} height={140} priority />
             <span className="hidden sm:block">
-              <HeaderLogoText />
-            </span>
+      </span>
           </a>
 
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:gap-3">

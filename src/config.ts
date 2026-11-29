@@ -1,18 +1,18 @@
 import { ProviderName } from '@tcswap/helpers'
 
 export const AppConfig = {
-  id: 'thorchain',
-  appName: 'THORChain Swap',
-  title: 'THORChain | Decentralized Cross Chain Crypto Exchange',
+  id: 'leprechaun',
+  appName: 'Leprechaun Swap',
+  title: 'Leprechaun Swap – Magical Native Swaps',
   description:
-    'Swap BTC, ETH, XMR, ZEC & other cryptocurrencies without opening an account. Use any self custody wallet. No KYC. No centralized exchanges. No bridges.',
-  baseUrl: 'https://swap.thorchain.org',
+    'The luckiest way to swap native BTC, ETH, SOL & more via THORChain. No bridges, no wrapping, no accounts.',
+  baseUrl: 'http://localhost:3000',
   providers: [ProviderName.THORCHAIN, ProviderName.MAYACHAIN],
   // The PRIVATE tab quotes this provider alone; its assets are listed only there.
   privateProvider: ProviderName.HOUDINI,
-  favicon: '/favicon.ico',
-  logo: '/logo.svg',
-  logoLink: 'https://www.thorchain.org',
+  favicon: '/clover.png',
+  logo: '/logo.png',
+  logoLink: 'http://localhost:3000',
   gtag: 'G-VZ0FQ1WC7G',
   pixelId: 'qki4a',
   pixelEvent: 'tw-qki4a-qop3i',

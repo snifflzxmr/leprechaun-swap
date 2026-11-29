@@ -242,7 +242,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                 rel="noopener noreferrer"
                 target={AppConfig.logoLink ? '_blank' : '_self'}
               >
-                <Image src={AppConfig.logo} alt={AppConfig.title} width={36} height={41} priority className="w-menu-logo" />
+                <Image src={AppConfig.logo} alt={AppConfig.title} width={140} height={140} priority className="w-menu-logo" />
                 <span className="hidden md:inline-flex [&_path]:fill-white">
                   <HeaderLogoText />
                 </span>
