@@ -1,18 +1,23 @@
 import { ProviderName } from '@tcswap/helpers'
 
+// Fixed brand config for the Leprechaun Swap fork of swap.thorchain.
+// The live deploy had baseUrl and logoLink left at http://localhost:3000,
+// which is why canonical/OG/schema links and the logo click target point
+// at localhost. Token/price loading is fixed by the env vars in
+// .env.production.example, not by this file.
+
 export const AppConfig = {
   id: 'leprechaun',
   appName: 'Leprechaun Swap',
   title: 'Leprechaun Swap – Magical Native Swaps',
   description:
     'The luckiest way to swap native BTC, ETH, SOL & more via THORChain. No bridges, no wrapping, no accounts.',
-  baseUrl: 'http://localhost:3000',
+  baseUrl: 'https://www.leprechaunswap.io',
   providers: [ProviderName.THORCHAIN, ProviderName.MAYACHAIN],
-  // The PRIVATE tab quotes this provider alone; its assets are listed only there.
   privateProvider: ProviderName.HOUDINI,
   favicon: '/clover.png',
   logo: '/logo.png',
-  logoLink: 'http://localhost:3000',
+  logoLink: 'https://www.leprechaunswap.io',
   gtag: 'G-VZ0FQ1WC7G',
   pixelId: 'qki4a',
   pixelEvent: 'tw-qki4a-qop3i',
@@ -23,7 +28,7 @@ export const AppConfig = {
   supportEmail: 'support@thorchain.org'
 }
 
-export const PRIMARY_HOST = 'swap.thorchain.org'
+export const PRIMARY_HOST = 'www.leprechaunswap.io'
 
 export const SUBDOMAIN_ROUTES = [
   { path: '/tcy', host: 'tcy.thorchain.org' },

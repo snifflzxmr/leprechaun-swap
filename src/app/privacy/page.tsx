@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <h2>Third parties</h2>
       <p>Swaps are executed by the decentralized THORChain protocol. On-chain data is public by nature of the blockchain.</p>
       <h2>Contact</h2>
-      <p>[your email]</p>
+      <p>[snifflz@leprechaunswap.io]</p>
     </div>
   )
 }
