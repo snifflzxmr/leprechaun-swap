@@ -1,16 +1,12 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { MessageCircle, X } from 'lucide-react'
 import { Icon } from '@/components/icons'
-import { toggleChatwoot, useChatwootOpen } from '@/components/chatwoot-widget'
 import { AppConfig } from '@/config'
 import { Separator } from '../ui/separator'
 
 export function FooterContent({ className }: { className?: string }) {
   const t = useTranslations('footer')
-  const tCommon = useTranslations('common')
-  const chatOpen = useChatwootOpen()
 
   return (
     <div className={className}>
@@ -36,16 +32,6 @@ export function FooterContent({ className }: { className?: string }) {
           <a className="sr-only" href="/developers">
             {t('developers')}
           </a>
-          <button
-            type="button"
-            onClick={toggleChatwoot}
-            aria-expanded={chatOpen}
-            title={chatOpen ? tCommon('close') : t('liveChat')}
-            className="hover:text-txt-high-contrast flex cursor-pointer items-center gap-1 transition-colors"
-          >
-            {chatOpen ? <X className="size-4" /> : <MessageCircle className="size-4" />}
-            {t('support')}
-          </button>
         </div>
       </div>
     </div>
