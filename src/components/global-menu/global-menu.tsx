@@ -48,9 +48,9 @@ function MenuTile({ label, imageSrc, imageWidth, imageHeight, href, onClick }: T
       href={href}
       onClick={onClick}
       className={cn(
-        'flex size-full items-center gap-5 border-b border-[#333333] py-5 text-left transition-colors duration-150',
-        'md:rounded-15 md:flex-col md:items-start md:gap-0 md:border md:border-black md:bg-[#1a1a1a] md:px-5 md:py-6.25',
-        'cursor-pointer md:hover:bg-neutral-700'
+        'flex size-full items-center gap-5 border-b border-menu-tile-border py-5 text-left transition-[background-color,border-color,box-shadow] duration-150',
+        'md:rounded-15 md:flex-col md:items-start md:gap-0 md:border md:border-menu-tile-border md:bg-menu-tile md:px-5 md:py-6.25',
+        'cursor-pointer hover:bg-menu-tile-hover md:hover:border-menu-gold md:hover:shadow-[0_0_32px_-8px_var(--menu-glow)]'
       )}
     >
       <span className="text-fluid-30 font-medium text-white">{label}</span>
@@ -108,7 +108,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
       <DialogPortal>
         <DialogPrimitive.Content
           className={cn(
-            'fixed inset-0 z-50 overflow-y-auto bg-black text-white subpixel-antialiased',
+            'bg-menu-canvas fixed inset-0 z-50 overflow-y-auto text-white subpixel-antialiased',
             'scrollbar-none pr-3.75 [&::-webkit-scrollbar]:hidden',
             'outline-none [&_*]:outline-none',
             'data-[state=open]:animate-in data-[state=closed]:animate-out',
@@ -149,7 +149,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                 <a
                   href={resolveHref('/')}
                   onClick={closeMenu}
-                  className="group bg-green-default h-menu-launch desktop:px-6 desktop:py-5 flex items-center gap-2.5 rounded-full border border-black p-3.75 text-base font-medium text-black transition-colors hover:bg-white"
+                  className="group menu-launch bg-green-default h-menu-launch desktop:px-6 desktop:py-5 flex items-center gap-2.5 rounded-full border border-black p-3.75 text-base font-medium text-black transition-colors hover:bg-white"
                 >
                   <RollingText text={t('launchApp')} />
                   {/* Arrow appears from 992px up */}

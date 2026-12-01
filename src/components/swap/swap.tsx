@@ -138,13 +138,25 @@ export const Swap = () => {
         </p>
         <div className="mb-3 flex items-center justify-between">
           <div className="flex cursor-pointer items-center gap-4 text-2xl font-medium">
-            <span className={cn(mode === 'swap' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')} onClick={() => setMode('swap')}>
+            <span
+              data-active={mode === 'swap'}
+              className={cn('swap-mode-tab', mode === 'swap' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
+              onClick={() => setMode('swap')}
+            >
               {t('tab.swap')}
             </span>
-            <span className={cn(mode === 'limit' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')} onClick={() => setMode('limit')}>
+            <span
+              data-active={mode === 'limit'}
+              className={cn('swap-mode-tab', mode === 'limit' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
+              onClick={() => setMode('limit')}
+            >
               {t('tab.limit')}
             </span>
-            <span className={cn(mode === 'private' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')} onClick={() => setMode('private')}>
+            <span
+              data-active={mode === 'private'}
+              className={cn('swap-mode-tab', mode === 'private' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
+              onClick={() => setMode('private')}
+            >
               {t('tab.private')}
             </span>
           </div>

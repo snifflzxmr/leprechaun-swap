@@ -42,6 +42,11 @@
   --color-brand-second: var(--brand-second);
   --color-brand-third: var(--brand-third);
   --color-thor-gray: var(--thor-gray);
+  --color-menu-canvas: var(--menu-canvas);
+  --color-menu-tile: var(--menu-tile);
+  --color-menu-tile-hover: var(--menu-tile-hover);
+  --color-menu-tile-border: var(--menu-tile-border);
+  --color-menu-gold: var(--menu-gold);
 
   /* Design token semantic colors */
   --color-body: var(--body);
@@ -218,25 +223,52 @@
     --orange-100: #fd8331;
     --orange-200: #fee5d6;
 
+    /* Leprechaun palette. Semantics below point at these so light and dark stay one family. */
+    --lp-paper: #f3faf5;
+    --lp-paper-deep: #e7f6ee;
+    --lp-ink: #10241c;
+    --lp-forest: #3e5c4c;
+    --lp-moss: #4d6758;
+    --lp-emerald: #0b7a45;
+    --lp-emerald-deep: #085c38;
+    --lp-emerald-bright: #3ee6a2;
+    --lp-emerald-sheen: #67f0b8;
+    --lp-night: #071610;
+    --lp-night-card: #102e24;
+    --lp-night-inset: #16382c;
+    --lp-gold: #c9a227;
+    --lp-gold-deep: #8a6a10;
+    --lp-gold-bright: #f0c85a;
+    --lp-on-emerald: #ffffff;
+    --lp-on-bright: #042016;
+
+    /* Menu is a dark emerald overlay in both themes, so these do not flip. */
+    --menu-canvas: #06140f;
+    --menu-tile: #0e2820;
+    --menu-tile-hover: #14382c;
+    --menu-tile-border: #1f4d3b;
+    --menu-gold: #e0b03a;
+    --menu-glow: color-mix(in oklab, #e0b03a 70%, transparent);
+
     /* === Design Token: Light Mode Semantics === */
-    --body: var(--neutral-50);
-    --border-btn-modal-hover: var(--green-50);
-    --border-sub-container-modal: var(--neutral-200);
-    --border-sub-container-modal-hover: var(--neutral-350);
+    --body: var(--lp-paper);
+    --border-btn-modal-hover: var(--lp-emerald);
+    --border-sub-container-modal: #c5ddd0;
+    --border-sub-container-modal-hover: #9fc4b0;
     --border-sub-container-modal-low: var(--neutral-250);
-    --btn-animated-default: var(--neutral-50);
-    --btn-animated-dots: var(--neutral-565);
-    --btn-animated-hover: var(--neutral-950);
-    --btn-animated-inactive: var(--neutral-150);
+    --btn-animated-default: #f7fffb;
+    --btn-animated-dots: var(--lp-moss);
+    --btn-animated-hover: var(--lp-ink);
+    --btn-animated-inactive: #d7f3e4;
     --btn-arrow-default: var(--neutral-00);
     --btn-arrow-hover: var(--neutral-1000);
     --btn-modal-default: var(--neutral-00);
     --btn-modal-hover: var(--neutral-100);
-    --btn-small-darker: var(--neutral-100);
-    --btn-small-default: var(--neutral-00);
-    --btn-small-focus: var(--neutral-560);
-    --btn-small-hover: var(--neutral-950);
-    --btn-small-inactive: var(--neutral-150);
+    --btn-small-darker: var(--lp-paper-deep);
+    --btn-small-default: #ffffff;
+    --btn-small-focus: var(--lp-emerald-deep);
+    --btn-small-hover: var(--lp-emerald);
+    --btn-small-inactive: #e4f5eb;
     --btn-style-1-bg: var(--neutral-00);
     --btn-style-1-bg-hover: var(--neutral-450);
     --btn-style-1-bg-pressed: var(--neutral-850);
@@ -245,13 +277,13 @@
     --btn-style-1-text-pressed: var(--neutral-50);
     --contrast-1-default: var(--neutral-00);
     --contrast-1-hover: var(--neutral-950);
-    --contrast-2: var(--neutral-150);
-    --dropdown-default: var(--neutral-00);
-    --dropdown-hover: var(--neutral-950);
+    --contrast-2: #d7efe2;
+    --dropdown-default: #ffffff;
+    --dropdown-hover: #e5f6ec;
     --error: var(--red-200);
-    --green-contrast: var(--green-50);
-    --green-default: var(--green-100);
-    --green-hover: var(--neutral-1000);
+    --green-contrast: var(--lp-emerald);
+    --green-default: var(--lp-emerald);
+    --green-hover: var(--lp-emerald-deep);
     --icon-btn-arrow-default: var(--neutral-950);
     --icon-btn-arrow-hover: var(--neutral-50);
     --icon-btn-default: var(--neutral-565);
@@ -262,218 +294,238 @@
     --input-modal-text-low: var(--neutral-100);
     --label-menu: var(--neutral-00);
     --label-menu-hover: var(--neutral-100);
-    --menu: var(--neutral-00);
-    --modal: var(--neutral-00);
-    --slider-grey: var(--neutral-450);
-    --stroke-btn-arrow-default: var(--neutral-200);
-    --stroke-btn-arrow-hover: var(--neutral-1000);
-    --stroke-btn-low-contrast: var(--neutral-200);
-    --stroke-low-contrast: var(--neutral-300);
-    --stroke-menu: var(--neutral-200);
-    --stroke-swap-bloc: var(--neutral-200);
-    --sub-container-modal: var(--neutral-100);
+    --menu: #ffffff;
+    --modal: #ffffff;
+    --slider-grey: #c5ddd0;
+    --stroke-btn-arrow-default: #c5ddd0;
+    --stroke-btn-arrow-hover: var(--lp-ink);
+    --stroke-btn-low-contrast: #c5ddd0;
+    --stroke-low-contrast: #c5ddd0;
+    --stroke-menu: #c5ddd0;
+    --stroke-swap-bloc: #b7d4c6;
+    --sub-container-modal: var(--lp-paper);
     --success: var(--green-200);
-    --swap-bloc: var(--neutral-50);
-    --swap-global: var(--neutral-00);
-    --txt-amount: var(--neutral-950);
-    --txt-btn-animated-default: var(--neutral-950);
-    --txt-btn-animated-hover: var(--neutral-00);
-    --txt-btn-animated-inactive: var(--neutral-550);
-    --txt-btn-small-default: var(--neutral-570);
-    --txt-btn-small-focus: var(--neutral-50);
-    --txt-btn-small-hover: var(--neutral-50);
-    --txt-btn-small-inactive: var(--neutral-550);
-    --txt-contrast-1-default: var(--neutral-950);
-    --txt-contrast-1-hover: var(--neutral-00);
-    --txt-contrast-2: var(--neutral-550);
-    --txt-contrast-modal: var(--neutral-850);
-    --txt-dropdown-default: var(--neutral-900);
-    --txt-dropdown-hover: var(--neutral-50);
-    --txt-green-default: var(--neutral-1000);
-    --txt-green-hover: var(--neutral-00);
-    --txt-high-contrast: var(--neutral-850);
-    --txt-label-small: var(--neutral-565);
-    --txt-med-contrast: var(--neutral-560);
-    --txt-text-modal: var(--neutral-560);
-    --txt-title-modal: var(--neutral-850);
+    --swap-bloc: #f5fbf7;
+    --swap-global: var(--lp-paper);
+    --txt-amount: var(--lp-ink);
+    --txt-btn-animated-default: var(--lp-ink);
+    --txt-btn-animated-hover: var(--lp-paper);
+    --txt-btn-animated-inactive: var(--lp-forest);
+    --txt-btn-small-default: #1c3d2e;
+    --txt-btn-small-focus: var(--lp-on-emerald);
+    --txt-btn-small-hover: var(--lp-on-emerald);
+    --txt-btn-small-inactive: #6d8b7c;
+    --txt-contrast-1-default: var(--lp-ink);
+    --txt-contrast-1-hover: var(--lp-paper);
+    --txt-contrast-2: #4d6758;
+    --txt-contrast-modal: var(--lp-ink);
+    --txt-dropdown-default: var(--lp-ink);
+    --txt-dropdown-hover: var(--lp-emerald);
+    --txt-green-default: var(--lp-on-emerald);
+    --txt-green-hover: var(--lp-on-emerald);
+    --txt-high-contrast: var(--lp-ink);
+    --txt-label-small: var(--lp-moss);
+    --txt-med-contrast: var(--lp-forest);
+    --txt-text-modal: var(--lp-moss);
+    --txt-title-modal: var(--lp-ink);
     --warning: var(--orange-200);
 
-    --tyler: var(--bright);
-    --lawrence: var(--white);
-    --blade: var(--light);
-    --abraham: var(--bright);
-    --andy: var(--steel);
-    --leah: var(--dark);
-    --jacob: var(--yellow-l);
+    --tyler: var(--lp-paper);
+    --lawrence: #fffcf6;
+    --blade: #c5ddd0;
+    --abraham: var(--lp-paper);
+    --andy: #5d7268;
+    --leah: var(--lp-ink);
+    --jacob: var(--lp-gold-deep);
     --lucian: var(--red-l);
-    --liquidity-green: var(--green-100);
+    --liquidity-green: var(--lp-emerald);
 
-    --brand-first: var(--yellow-l);
-    --brand-second: var(--yellow-l);
-    --brand-third: var(--yellow-l);
+    --brand-first: var(--lp-gold-deep);
+    --brand-second: var(--lp-emerald);
+    --brand-third: var(--lp-gold);
     --thor-gray: var(--tg-l);
 
+    --glow-emerald: color-mix(in oklab, var(--lp-emerald) 26%, transparent);
+    --glow-gold: color-mix(in oklab, var(--lp-gold) 34%, transparent);
+    --glow-emerald-solid: color-mix(in oklab, var(--lp-emerald) 58%, transparent);
+    --gold-line: var(--lp-gold);
+    --tab-active: var(--lp-emerald);
+    --card-border-strong: #4f8a6e;
+    --card-border-soft: #b7d4c6;
+    --btn-emerald-start: #0c8150;
+    --btn-emerald-end: var(--lp-emerald-deep);
+
     --radius: 0.625rem;
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --background: var(--lp-paper);
+    --foreground: var(--lp-ink);
+    --card: #ffffff;
+    --card-foreground: var(--lp-ink);
+    --popover: #ffffff;
+    --popover-foreground: var(--lp-ink);
+    --primary: var(--lp-emerald);
+    --primary-foreground: var(--lp-on-emerald);
+    --secondary: var(--lp-paper-deep);
+    --secondary-foreground: var(--lp-ink);
+    --muted: var(--lp-paper-deep);
+    --muted-foreground: var(--lp-forest);
+    --accent: var(--lp-paper-deep);
+    --accent-foreground: var(--lp-ink);
     --destructive: var(--red-l);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --border: #c5ddd0;
+    --input: #c5ddd0;
+    --ring: var(--lp-gold-deep);
+    --chart-1: var(--lp-emerald);
+    --chart-2: #1faf6e;
+    --chart-3: var(--lp-gold-deep);
+    --chart-4: var(--lp-gold);
+    --chart-5: #c4533a;
+    --sidebar: #f7fcf9;
+    --sidebar-foreground: var(--lp-ink);
+    --sidebar-primary: var(--lp-emerald);
+    --sidebar-primary-foreground: var(--lp-on-emerald);
+    --sidebar-accent: var(--lp-paper-deep);
+    --sidebar-accent-foreground: var(--lp-ink);
+    --sidebar-border: #c5ddd0;
+    --sidebar-ring: var(--lp-gold-deep);
   }
 
   .dark {
-    --tyler: var(--black);
-    --lawrence: var(--dark);
-    --blade: var(--carbon);
-    --abraham: var(--carbon);
-    --andy: var(--smoke);
-    --leah: var(--bright);
-    --jacob: var(--yellow-d);
+    --tyler: var(--lp-night);
+    --lawrence: var(--lp-night-card);
+    --blade: #245443;
+    --abraham: var(--lp-night-card);
+    --andy: #8eaea0;
+    --leah: #f4fbf6;
+    --jacob: var(--lp-gold-bright);
     --lucian: var(--red-d);
-    --liquidity-green: var(--lg-d);
+    --liquidity-green: var(--lp-emerald-bright);
 
-    --brand-first: var(--yellow-d);
-    --brand-second: var(--yellow-d);
-    --brand-third: var(--yellow-d);
+    --brand-first: var(--lp-gold-bright);
+    --brand-second: var(--lp-emerald-bright);
+    --brand-third: var(--lp-gold);
     --thor-gray: var(--tg-d);
 
+    --glow-emerald: color-mix(in oklab, #1faf6e 48%, transparent);
+    --glow-gold: color-mix(in oklab, var(--lp-gold-bright) 36%, transparent);
+    --glow-emerald-solid: color-mix(in oklab, #1faf6e 72%, transparent);
+    --gold-line: var(--lp-gold-bright);
+    --tab-active: var(--lp-gold-bright);
+    --card-border-strong: #3d9a72;
+    --card-border-soft: #2c6a54;
+    --btn-emerald-start: var(--lp-emerald-sheen);
+    --btn-emerald-end: #1fbf78;
+
     /* === Design Token: Dark Mode Semantics === */
-    --body: var(--neutral-950);
-    --border-btn-modal-hover: var(--green-100);
-    --border-sub-container-modal: var(--neutral-700);
-    --border-sub-container-modal-hover: var(--neutral-700);
-    --border-sub-container-modal-low: var(--neutral-800);
-    --btn-animated-default: var(--neutral-950);
-    --btn-animated-dots: var(--neutral-565);
-    --btn-animated-hover: var(--neutral-50);
-    --btn-animated-inactive: var(--neutral-850);
+    --body: var(--lp-night);
+    --border-btn-modal-hover: var(--lp-emerald-bright);
+    --border-sub-container-modal: #245443;
+    --border-sub-container-modal-hover: #3d9a72;
+    --border-sub-container-modal-low: #1a4034;
+    --btn-animated-default: var(--lp-night-inset);
+    --btn-animated-dots: #8eaea0;
+    --btn-animated-hover: #f4fbf6;
+    --btn-animated-inactive: #14382c;
     --btn-arrow-default: var(--neutral-950);
     --btn-arrow-hover: var(--neutral-00);
     --btn-modal-default: var(--neutral-900);
     --btn-modal-hover: var(--neutral-850);
-    --btn-small-darker: var(--neutral-850);
-    --btn-small-default: var(--neutral-900);
-    --btn-small-focus: var(--neutral-200);
-    --btn-small-hover: var(--neutral-50);
-    --btn-small-inactive: var(--neutral-950);
+    --btn-small-darker: #0f2c22;
+    --btn-small-default: var(--lp-night-inset);
+    --btn-small-focus: var(--lp-emerald-sheen);
+    --btn-small-hover: var(--lp-emerald-bright);
+    --btn-small-inactive: #0f2c22;
     --btn-style-1-bg: var(--neutral-950);
     --btn-style-1-bg-hover: var(--neutral-450);
     --btn-style-1-bg-pressed: var(--neutral-50);
     --btn-style-1-border: var(--neutral-565);
     --btn-style-1-text: var(--neutral-50);
     --btn-style-1-text-pressed: var(--neutral-850);
-    --contrast-1-default: var(--neutral-950);
-    --contrast-1-hover: var(--neutral-50);
-    --contrast-2: var(--neutral-800);
-    --dropdown-default: var(--neutral-950);
-    --dropdown-hover: var(--neutral-50);
-    --error: #391a1a;
-    --green-contrast: var(--green-100);
-    --green-default: var(--green-100);
-    --green-hover: var(--neutral-00);
+    --contrast-1-default: var(--lp-night);
+    --contrast-1-hover: #f4fbf6;
+    --contrast-2: #1a4a38;
+    --dropdown-default: var(--lp-night-inset);
+    --dropdown-hover: #1c4a3a;
+    --error: #3a1c1c;
+    --green-contrast: #5ef0b4;
+    --green-default: var(--lp-emerald-bright);
+    --green-hover: var(--lp-emerald-sheen);
     --icon-btn-arrow-default: var(--neutral-50);
     --icon-btn-arrow-hover: var(--neutral-900);
     --icon-btn-default: var(--neutral-565);
-    --input-modal-bg: var(--neutral-850);
-    --input-modal-bg-active: var(--neutral-900);
-    --input-modal-border-active: var(--neutral-700);
-    --input-modal-text-high: var(--neutral-50);
-    --input-modal-text-low: var(--neutral-900);
-    --label-menu: var(--neutral-900);
-    --label-menu-hover: var(--neutral-750);
-    --menu: var(--neutral-900);
-    --modal: var(--neutral-900);
-    --slider-grey: var(--neutral-650);
-    --stroke-btn-arrow-default: var(--neutral-750);
-    --stroke-btn-arrow-hover: var(--neutral-00);
-    --stroke-btn-low-contrast: var(--neutral-700);
-    --stroke-low-contrast: var(--neutral-700);
-    --stroke-menu: var(--neutral-750);
-    --stroke-swap-bloc: var(--neutral-750);
-    --sub-container-modal: var(--neutral-850);
-    --success: #172c27;
-    --swap-bloc: var(--neutral-850);
-    --swap-global: var(--neutral-1000);
-    --txt-amount: var(--neutral-50);
-    --txt-btn-animated-default: var(--neutral-50);
-    --txt-btn-animated-hover: var(--neutral-900);
-    --txt-btn-animated-inactive: var(--neutral-650);
-    --txt-btn-small-default: var(--neutral-200);
-    --txt-btn-small-focus: var(--neutral-900);
-    --txt-btn-small-hover: var(--neutral-900);
-    --txt-btn-small-inactive: var(--neutral-650);
-    --txt-contrast-1-default: var(--neutral-50);
-    --txt-contrast-1-hover: var(--neutral-950);
-    --txt-contrast-2: var(--neutral-650);
-    --txt-contrast-modal: var(--neutral-50);
-    --txt-dropdown-default: var(--neutral-50);
-    --txt-dropdown-hover: var(--neutral-900);
-    --txt-green-default: var(--neutral-1000);
-    --txt-green-hover: var(--neutral-1000);
-    --txt-high-contrast: var(--neutral-50);
-    --txt-label-small: var(--neutral-200);
-    --txt-med-contrast: var(--neutral-560);
-    --txt-text-modal: var(--neutral-555);
-    --txt-title-modal: var(--neutral-50);
-    --warning: #38231a;
+    --input-modal-bg: var(--lp-night-inset);
+    --input-modal-bg-active: #1c4638;
+    --input-modal-border-active: #3d9a72;
+    --input-modal-text-high: #f4fbf6;
+    --input-modal-text-low: var(--lp-night-card);
+    --label-menu: var(--lp-night-card);
+    --label-menu-hover: #1a4034;
+    --menu: var(--lp-night-card);
+    --modal: var(--lp-night-card);
+    --slider-grey: #2c6a54;
+    --stroke-btn-arrow-default: #245443;
+    --stroke-btn-arrow-hover: #f4fbf6;
+    --stroke-btn-low-contrast: #245443;
+    --stroke-low-contrast: #245443;
+    --stroke-menu: #245443;
+    --stroke-swap-bloc: #2c6a54;
+    --sub-container-modal: var(--lp-night-inset);
+    --success: #14382e;
+    --swap-bloc: var(--lp-night-inset);
+    --swap-global: var(--lp-night);
+    --txt-amount: #f4fbf6;
+    --txt-btn-animated-default: #f4fbf6;
+    --txt-btn-animated-hover: var(--lp-on-bright);
+    --txt-btn-animated-inactive: #c5ddd0;
+    --txt-btn-small-default: #e7f6ec;
+    --txt-btn-small-focus: var(--lp-on-bright);
+    --txt-btn-small-hover: var(--lp-on-bright);
+    --txt-btn-small-inactive: #7d9e90;
+    --txt-contrast-1-default: #f4fbf6;
+    --txt-contrast-1-hover: var(--lp-night);
+    --txt-contrast-2: #8eaea0;
+    --txt-contrast-modal: #f4fbf6;
+    --txt-dropdown-default: #f4fbf6;
+    --txt-dropdown-hover: #5ef0b4;
+    --txt-green-default: var(--lp-on-bright);
+    --txt-green-hover: var(--lp-on-bright);
+    --txt-high-contrast: #f4fbf6;
+    --txt-label-small: #a9c8b8;
+    --txt-med-contrast: #c5ddd0;
+    --txt-text-modal: #a9c8b8;
+    --txt-title-modal: #f4fbf6;
+    --warning: #3a2c14;
 
-    --background: black;
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --background: var(--lp-night);
+    --foreground: #f4fbf6;
+    --card: var(--lp-night-card);
+    --card-foreground: #f4fbf6;
+    --popover: var(--lp-night-card);
+    --popover-foreground: #f4fbf6;
+    --primary: var(--lp-emerald-bright);
+    --primary-foreground: var(--lp-on-bright);
+    --secondary: var(--lp-night-inset);
+    --secondary-foreground: #f4fbf6;
+    --muted: var(--lp-night-inset);
+    --muted-foreground: #c5ddd0;
+    --accent: #164233;
+    --accent-foreground: #f4fbf6;
     --destructive: var(--red-d);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --border: #245443;
+    --input: #245443;
+    --ring: var(--lp-gold-bright);
+    --chart-1: var(--lp-emerald-bright);
+    --chart-2: #1faf6e;
+    --chart-3: var(--lp-gold-bright);
+    --chart-4: var(--lp-gold);
+    --chart-5: #ff6b6b;
+    --sidebar: #0c241c;
+    --sidebar-foreground: #f4fbf6;
+    --sidebar-primary: var(--lp-emerald-bright);
+    --sidebar-primary-foreground: var(--lp-on-bright);
+    --sidebar-accent: #164233;
+    --sidebar-accent-foreground: #f4fbf6;
+    --sidebar-border: #245443;
+    --sidebar-ring: var(--lp-gold-bright);
   }
 
   [data-brand='thorchain'] {
@@ -591,6 +643,184 @@
   input[type='number']::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
+  }
+}
+
+/* Page atmosphere and leprechaun chrome. Kept out of @layer so it wins over
+   utilities, and so the palette stays in this file instead of one-off classes.
+   Glows are static. Motion is a slow sheen and is dropped for reduced motion. */
+
+body.bg-body,
+main.bg-body,
+header.bg-body,
+footer.bg-body {
+  background-image:
+    radial-gradient(46rem 34rem at 50% 520px, var(--glow-emerald), transparent 70%),
+    radial-gradient(28rem 22rem at calc(100% - 4rem) 380px, var(--glow-gold), transparent 68%),
+    radial-gradient(32rem 24rem at -4rem 92vh, var(--glow-emerald), transparent 72%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+a.border-menu-tile-border:hover {
+  border-color: var(--menu-gold);
+  background-color: var(--menu-tile-hover);
+}
+
+@media (min-width: 48rem) {
+  a.border-menu-tile-border:hover {
+    box-shadow: 0 0 32px -8px var(--menu-glow);
+  }
+}
+
+.bg-menu-canvas {
+  background-image:
+    radial-gradient(34rem 26rem at 10% -4rem, color-mix(in oklab, #1faf6e 42%, transparent), transparent 70%),
+    radial-gradient(26rem 20rem at 100% 0, color-mix(in oklab, var(--menu-gold) 34%, transparent), transparent 68%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.bg-modal.rounded-20 {
+  border-color: var(--card-border-strong);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--gold-line) 55%, transparent),
+    0 22px 50px -28px var(--glow-emerald-solid);
+}
+
+.bg-swap-bloc.rounded-15 {
+  border-color: var(--card-border-soft);
+}
+
+.bg-swap-bloc.rounded-15:focus-within {
+  border-color: var(--card-border-strong);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold-line) 38%, transparent);
+}
+
+.bg-card.rounded-2xl,
+.bg-modal.rounded-2xl {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.bg-card.rounded-2xl:hover,
+.bg-modal.rounded-2xl:hover {
+  border-color: var(--card-border-strong);
+  box-shadow: 0 14px 34px -20px var(--glow-emerald-solid);
+}
+
+.swap-mode-tab[data-active='true'] {
+  color: var(--tab-active);
+  box-shadow: inset 0 -2px 0 var(--gold-line);
+}
+
+.swap-mode-tab:not([data-active='true']):hover {
+  color: var(--tab-active);
+}
+
+[role='tab'][aria-selected='true'] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-line) 75%, transparent);
+}
+
+button.bg-green-default,
+a.bg-green-default:not(.menu-launch) {
+  background-image: linear-gradient(
+    105deg,
+    var(--btn-emerald-end) 0%,
+    var(--btn-emerald-start) 42%,
+    var(--btn-emerald-end) 100%
+  );
+  background-size: 220% 100%;
+  background-position: 0% 50%;
+  color: var(--txt-green-default);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--gold-line) 72%, transparent),
+    0 12px 28px -14px var(--glow-emerald-solid);
+}
+
+button.bg-green-default:hover,
+a.bg-green-default:not(.menu-launch):hover {
+  box-shadow:
+    0 0 0 1px var(--gold-line),
+    0 0 26px -6px color-mix(in oklab, var(--gold-line) 70%, transparent),
+    0 14px 32px -12px var(--glow-emerald-solid);
+}
+
+button.bg-btn-animated-default {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-line) 42%, transparent);
+}
+
+button.bg-btn-small-default:not(:disabled) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lp-emerald) 30%, transparent);
+}
+
+button.bg-btn-small-default:not(:disabled):hover {
+  box-shadow: 0 8px 20px -12px var(--glow-emerald-solid);
+}
+
+a.menu-launch {
+  border-color: var(--menu-gold);
+  background-color: #1fbf78;
+  background-image: linear-gradient(180deg, #67f0b8 0%, #1fbf78 100%);
+  color: var(--lp-on-bright);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--menu-gold) 85%, transparent),
+    0 10px 28px -12px color-mix(in oklab, #1fbf78 80%, transparent);
+}
+
+a.menu-launch:hover {
+  background-image: none;
+  background-color: #ffffff;
+  color: var(--lp-on-bright);
+  box-shadow:
+    0 0 0 1px var(--menu-gold),
+    0 0 28px -6px var(--menu-glow);
+}
+
+button:focus-visible,
+a:focus-visible,
+[role='tab']:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold-line);
+  outline-offset: 3px;
+}
+
+@keyframes leprechaun-sheen {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes leprechaun-card-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--gold-line) 45%, transparent),
+      0 22px 50px -28px var(--glow-emerald-solid);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px var(--gold-line),
+      0 0 36px -10px color-mix(in oklab, var(--gold-line) 55%, transparent),
+      0 22px 50px -24px var(--glow-emerald-solid);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button.bg-green-default:not(:disabled),
+  a.bg-green-default:not(.menu-launch) {
+    animation: leprechaun-sheen 8s ease-in-out infinite;
+  }
+
+  .bg-modal.rounded-20 {
+    animation: leprechaun-card-glow 8s ease-in-out infinite;
   }
 }
 
