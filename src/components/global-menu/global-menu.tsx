@@ -170,14 +170,15 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                 target={AppConfig.logoLink ? '_blank' : '_self'}
                 aria-label="Leprechaun Swap"
               >
-                {/* Live site serves /public/logo.png (1152×1712). Override the upstream 36/41 aspect. */}
+                {/* public/logo.png is 1152×1712 (72:107). Width is fixed in w-menu-logo. */}
                 <Image
                   src={AppConfig.logo}
                   alt="Leprechaun Swap"
-                  width={36}
-                  height={54}
+                  width={216}
+                  height={321}
+                  sizes="72px"
                   priority
-                  className="w-menu-logo ![aspect-ratio:1152/1712]"
+                  className="w-menu-logo"
                 />
                 <span className="hidden text-[15px] leading-none font-semibold tracking-[0.06em] text-white md:inline-flex">
                   Leprechaun Swap

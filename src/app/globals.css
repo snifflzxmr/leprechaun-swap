@@ -515,19 +515,20 @@
   padding-inline: clamp(30px, calc(8.8732px + 5.6338vw), 90px);
 }
 
-/* Offsets clear the fixed header, which overlays the content. The 1200px step is
-   the menu's own; it doesn't line up with our xl. */
+/* Offsets clear the fixed header, which overlays the content. The logo is a
+   72×107 portrait, so the bar is taller than the old ~36px-wide mark. The
+   1200px step is the menu's own; it doesn't line up with our xl. */
 @utility menu-content {
   flex-wrap: wrap;
-  padding-top: 100px;
+  padding-top: 168px;
   padding-bottom: 30px;
 
   @media (min-width: 62rem) {
-    padding-top: 140px;
+    padding-top: 200px;
   }
   @media (min-width: 75rem) {
     flex-wrap: nowrap;
-    padding-top: clamp(140.56px, calc(-56.6197px + 16.4319vw), 180px);
+    padding-top: clamp(200px, calc(2.82px + 16.4319vw), 240px);
     padding-bottom: 60px;
   }
 }
@@ -556,9 +557,9 @@
 }
 
 @utility w-menu-logo {
-  width: clamp(25px, calc(21.127px + 1.03286vw), 36px);
+  width: 72px;
   height: auto;
-  aspect-ratio: 36 / 41;
+  aspect-ratio: 72 / 107;
 }
 
 @utility menu-nav {
