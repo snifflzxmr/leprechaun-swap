@@ -51,12 +51,12 @@ export function Header() {
               alt="Leprechaun Swap"
               width={432}
               height={642}
-              sizes="(min-width: 768px) 74px, 49px"
+              sizes="(min-width: 768px) 124px, 49px"
               quality={90}
               priority
-              className="aspect-[72/107] h-[72px] w-auto shrink-0 md:h-[110px]"
+              className="aspect-[72/107] h-[72px] w-auto shrink-0 md:h-[184px]"
             />
-            <span className="text-txt-high-contrast hidden text-[15px] leading-none font-semibold tracking-[0.06em] sm:inline">
+            <span className="text-txt-high-contrast hidden text-[15px] leading-none font-semibold tracking-[0.06em] sm:inline md:text-[26px]">
               Leprechaun Swap
             </span>
           </a>

@@ -516,19 +516,20 @@
 }
 
 /* Offsets clear the fixed header, which overlays the content. The logo is a
-   72×107 portrait, so the bar is taller than the old ~36px-wide mark. The
-   1200px step is the menu's own; it doesn't line up with our xl. */
+   72×107 portrait (108px wide from 992px), so the bar is taller than the
+   content. The row wraps and stays centered — nowrap pushed FAQ and Socials
+   off the right edge once the nav shrank to two tiles. */
 @utility menu-content {
   flex-wrap: wrap;
+  justify-content: center;
   padding-top: 168px;
   padding-bottom: 30px;
 
   @media (min-width: 62rem) {
-    padding-top: 200px;
+    padding-top: 240px;
   }
   @media (min-width: 75rem) {
-    flex-wrap: nowrap;
-    padding-top: clamp(200px, calc(2.82px + 16.4319vw), 240px);
+    padding-top: clamp(256px, calc(58.82px + 16.4319vw), 300px);
     padding-bottom: 60px;
   }
 }
@@ -560,13 +561,18 @@
   width: 72px;
   height: auto;
   aspect-ratio: 72 / 107;
+
+  @media (min-width: 62rem) {
+    width: 108px;
+  }
 }
 
 @utility menu-nav {
   width: 100%;
 
-  @media (min-width: 75rem) {
-    width: 66.666667%;
+  @media (min-width: 48rem) {
+    width: auto;
+    max-width: 100%;
   }
 }
 
