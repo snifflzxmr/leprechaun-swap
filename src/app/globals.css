@@ -651,7 +651,9 @@
    Glows are static. Motion is a slow sheen and is dropped for reduced motion. */
 
 body.bg-body,
-main.bg-body {
+main.bg-body,
+header.bg-body,
+footer.bg-body {
   background-image:
     radial-gradient(46rem 34rem at 50% 520px, var(--glow-emerald), transparent 70%),
     radial-gradient(28rem 22rem at calc(100% - 4rem) 380px, var(--glow-gold), transparent 68%),
