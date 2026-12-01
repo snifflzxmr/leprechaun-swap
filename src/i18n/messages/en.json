@@ -118,6 +118,8 @@
       "exchange": "Exchange",
       "button": "Confirm",
       "buttonLimit": "Confirm Limit Order",
+      "addressMismatch": "This quote's destination does not match the address you entered. The swap was stopped.",
+      "refundMismatch": "This quote's refund address does not match the address you entered. The swap was stopped.",
       "confirming": "Confirming",
       "rate": "Rate",
       "floatingRate": "Floating",

@@ -18,10 +18,15 @@ function useHostTheme(initial?: WidgetTheme) {
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      // Only the embedder can talk to us, and only about the theme.
+      // Only the parent window (the embedder) can talk to us.
       if (event.source !== window.parent) return
       const data = event.data
-      if (!data || data.source !== WIDGET_MESSAGE_SOURCE || data.type !== 'theme') return
+      if (!data || data.source !== WIDGET_MESSAGE_SOURCE) return
+      if (data.type === 'apiKey' && typeof data.apiKey === 'string' && data.apiKey && data.apiKey !== 'undefined' && data.apiKey.length <= 256) {
+        setUSwapApiKey(data.apiKey)
+        return
+      }
+      if (data.type !== 'theme') return
       if (data.theme === 'light' || data.theme === 'dark' || data.theme === 'system') setTheme(data.theme)
     }
 

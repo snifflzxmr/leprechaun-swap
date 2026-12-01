@@ -1,28 +1,13 @@
 import { NextRequest } from 'next/server'
+import { clientIp } from '@/lib/client-ip'
 
 const WINDOW_MS = 10 * 60 * 1000
 const MAX_TRACKED_CLIENTS = 10_000
 
 const hits = new Map<string, number[]>()
 
-/**
- * The caller's IP as seen by the proxy in front of this app.
- *
- * Never the *first* `x-forwarded-for` hop: Cloudflare appends the real client
- * IP to whatever the caller sent, so the leftmost entry is attacker-controlled
- * and rotating it hands out an unlimited number of buckets. `cf-connecting-ip`
- * is set by the edge and overwrites any client-supplied copy; the last
- * forwarded hop is the equivalent fallback for any other single proxy.
- */
 function clientKey(req: NextRequest) {
-  const edgeIp = req.headers.get('cf-connecting-ip')?.trim()
-  if (edgeIp) return edgeIp
-
-  const forwarded = req.headers.get('x-forwarded-for')
-  if (!forwarded) return 'unknown'
-
-  const hops = forwarded.split(',')
-  return hops[hops.length - 1].trim() || 'unknown'
+  return clientIp(req.headers)
 }
 
 function sweep(now: number) {
@@ -32,9 +17,10 @@ function sweep(now: number) {
 }
 
 /**
- * In-memory sliding-window limiter, sufficient for the single-instance
- * standalone deployment. Returns seconds to wait when the limit is hit,
- * or null when the request is allowed.
+ * In-memory sliding-window limiter. Best-effort per server instance: a second
+ * instance, or a restart, has its own counters. A Vercel Firewall rate limit
+ * should back this up. Returns seconds to wait when the limit is hit, or null
+ * when the request is allowed.
  */
 export function rateLimit(req: NextRequest, scope: string, limit: number): number | null {
   const now = Date.now()

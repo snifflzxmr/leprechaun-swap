@@ -3,6 +3,7 @@ import { ProviderName } from '@tcswap/helpers'
 import { QuoteResponseRoute } from '@tcswap/helpers/api'
 import type { Asset } from '@/components/swap/asset'
 import { getQuotes } from '@/lib/api'
+import { quoteAddressMismatch } from '@/lib/quote-address'
 import { prepareQuoteForLimitSwap } from '@/lib/memo-helpers'
 import { getUSwap } from '@/lib/wallets'
 
@@ -47,6 +48,19 @@ export async function placeLimitOrder({
 
   const buyAmount = new USwapNumber(pricePerUnit).mul(new USwapNumber(amountFrom)).getBaseValue('string', 8)
   const limitRoute = prepareQuoteForLimitSwap(quote, buyAmount, expiryBlocks)
+  const addressProblem = quoteAddressMismatch({
+    submittedDestination: destination,
+    submittedRefund: sourceAddress,
+    destinationAddress: limitRoute.destinationAddress,
+    refundAddress: limitRoute.refundAddress,
+    memo: limitRoute.memo
+  })
+  if (addressProblem === 'refund') {
+    throw new Error("This quote's refund address does not match your address. The swap was stopped.")
+  }
+  if (addressProblem) {
+    throw new Error("This quote's destination does not match the address you entered. The swap was stopped.")
+  }
 
   // Same TRON quirk SwapDialog handles: `expiration` is an absolute timestamp, but the TRON toolbox
   // feeds it to `extendExpiration` as a relative one, and consensus silently drops the broadcast.

@@ -14,6 +14,9 @@ const UPSTREAM_TIMEOUT_MS = 20_000
 
 const ALLOWED = new Set(['quote', 'swap', 'track', 'balance', 'providers', 'tokens', 'price', 'gas', 'chainflip', 'near', 'referral'])
 
+// Same ceiling as the Solana proxy. A quote is a few KB; a larger body is not the swap UI.
+const MAX_BODY_BYTES = 100_000
+
 function upstreamBase() {
   return (process.env.USWAP_API_URL || DEFAULT_UPSTREAM).replace(/\/$/, '')
 }
@@ -62,11 +65,23 @@ async function forward(req: NextRequest, path: string[]) {
 
   let bodies: string[] | undefined
   if (req.method !== 'GET' && req.method !== 'HEAD') {
+    const tooLarge = () =>
+      apiError(413, 'payload_too_large', 'Request body is too large', `Aggregator requests are limited to ${MAX_BODY_BYTES} bytes.`)
+
+    if (req.method === 'POST' && Number(req.headers.get('content-length')) > MAX_BODY_BYTES) return tooLarge()
+
     const raw = await req.text()
+    if (req.method === 'POST' && Buffer.byteLength(raw) > MAX_BODY_BYTES) return tooLarge()
+
     if (raw && req.method === 'POST' && path.length === 1 && path[0] === 'quote') {
       try {
         bodies = splitQuoteBodies(JSON.parse(raw), usingSiteKey).map(body => JSON.stringify(body))
       } catch {
+        // A site-key quote that is not JSON is refused. Forwarding it raw would
+        // skip the affiliate overwrite and let a client name the fee.
+        if (usingSiteKey) {
+          return apiError(400, 'bad_request', 'Invalid quote body', 'The quote body must be a JSON object.')
+        }
         bodies = [raw]
       }
     } else if (raw) {

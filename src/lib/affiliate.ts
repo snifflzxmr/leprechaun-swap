@@ -40,18 +40,27 @@ export function affiliateForFamily(family: Family): QuoteAffiliate | undefined {
   return readPair('AFFILIATE_NAME', 'AFFILIATE_BPS')
 }
 
+function withoutClientAffiliate(record: Record<string, unknown>): Record<string, unknown> {
+  const next = { ...record }
+  delete next.affiliate
+  delete next.affiliateFee
+  return next
+}
+
 // POST /quote takes one `affiliate` and one `affiliateFee` for every route in
 // that request. A list that mixes protocols is split into one body per
 // protocol, each carrying only that protocol's providers. Providers are not
 // added. A missing pair leaves that body's affiliate fields off.
+//
+// A client-supplied affiliate is never forwarded with the site key. The fields
+// are removed and, when the provider family is known, replaced with that
+// family's server pair.
 export function splitQuoteBodies(body: unknown, usingSiteKey: boolean): unknown[] {
   if (!usingSiteKey || !body || typeof body !== 'object' || Array.isArray(body)) return [body]
 
-  const record = body as Record<string, unknown>
-  if (typeof record.affiliate === 'string' && record.affiliate.trim()) return [body]
-
+  const record = withoutClientAffiliate(body as Record<string, unknown>)
   const providers = record.providers
-  if (!Array.isArray(providers) || providers.length === 0 || providers.some(provider => typeof provider !== 'string')) return [body]
+  if (!Array.isArray(providers) || providers.length === 0 || providers.some(provider => typeof provider !== 'string')) return [record]
 
   const groups = new Map<Family, string[]>()
   for (const provider of providers as string[]) {
@@ -63,8 +72,6 @@ export function splitQuoteBodies(body: unknown, usingSiteKey: boolean): unknown[
 
   return [...groups.entries()].map(([family, list]) => {
     const next: Record<string, unknown> = { ...record, providers: list }
-    delete next.affiliate
-    delete next.affiliateFee
     const fields = affiliateForFamily(family)
     if (fields) Object.assign(next, fields)
     return next

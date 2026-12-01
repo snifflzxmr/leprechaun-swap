@@ -53,7 +53,9 @@ Two-component architecture:
 - `public/widget.js` + `src/app/widget/` — the embeddable swap iframe. The loader mirrors the host page's dark/light mode into the iframe: it reads
   the effective background painted behind the widget (so a `.dark` class, `data-theme`, or a CSS-variable swap all work without configuration), boots
   the iframe with `?theme=`, and pushes later changes over `postMessage` — `src/app/widget/theme.ts` holds that contract plus the pre-paint script
-  that stops the embed flashing the wrong theme. Keep `widget.js` plain unbundled ES5-style script — it runs as-is on third-party sites.
+  that stops the embed flashing the wrong theme. The embedder's aggregator key is delivered with `postMessage` (`type: 'apiKey'`) after the iframe
+  loads, not in `?apiKey=`. The page still reads that query so a cached older loader keeps working. Keep `widget.js` plain unbundled ES5-style script
+  — it runs as-is on third-party sites.
 - `src/lib/agent/discovery-files.ts` — single registry of every static discovery file (`/llms.txt`, `/AGENTS.md`, `/openapi.json`, `/.well-known/*`,
   …), served by `src/proxy.ts` before filesystem routes. Add new agent/developer surfaces here, not as route folders.
 - `src/lib/agent/discovery.ts` — markdown content for `/AGENTS.md`, `/llms.txt`, `/llms-full.md`, `/auth.md`, and the agent skill;
@@ -91,9 +93,9 @@ Two-component architecture:
   lines whose ordering matters.
 - `src/app/api/` — support endpoints (`/api/v1/*` canonical, unversioned aliases kept); JSON errors via `src/lib/api-error.ts`, idempotency via
   `src/lib/agent/idempotency.ts`.
-- `src/lib/rate-limit.ts` — per-client limiter for the support endpoints; core MCP limits belong to the upstream deployment. Key on `cf-connecting-ip`
-  (or the _last_ forwarded hop), never the first `x-forwarded-for` entry: the edge appends to whatever the caller sent, so the leftmost value is
-  forgeable.
+- `src/lib/rate-limit.ts` — per-client limiter for the support endpoints; core MCP limits belong to the upstream deployment. Key on the Vercel client
+  IP (`x-vercel-forwarded-for`, then `x-real-ip`). Do not use `cf-connecting-ip` or `x-forwarded-for`: this deploy is on Vercel, so the Cloudflare
+  header is forgeable. The limiter is best-effort per instance; a Vercel Firewall rate limit should back it up.
 - `src/components/chatwoot-widget.tsx` — the live-chat widget (a Chatwoot **Website-channel** inbox), rendered only when
   `NEXT_PUBLIC_CHATWOOT_WEBSITE_TOKEN` is set. There is no bug-report form or `/api/report-bug` endpoint any more — support is live chat and email.
 - `server.json` — reference copy of the published canonical core MCP Registry record, not a second registry publication from this UI repo. Publishing

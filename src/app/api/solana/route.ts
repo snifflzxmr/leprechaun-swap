@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
+import { isAllowedSolanaRpc } from '@/lib/solana-rpc'
 
 // Server-side proxy for the Solana JSON-RPC calls the SDK's toolbox makes. No
 // free endpoint works from a browser: api.mainnet-beta.solana.com answers a
@@ -37,15 +38,7 @@ function warnIfUnconfigured() {
   )
 }
 
-// Every JSON-RPC method the toolbox needs is allowed -- pinning the list down
-// would break a swap the day the SDK reaches for one more -- but the shape is
-// checked so this cannot be used to POST arbitrary bodies at the upstream.
-function isJsonRpc(payload: unknown): boolean {
-  if (Array.isArray(payload)) return payload.length > 0 && payload.every(isJsonRpc)
-  if (!payload || typeof payload !== 'object') return false
-
-  return typeof (payload as { method?: unknown }).method === 'string'
-}
+// Only the methods the Solana toolbox calls. See src/lib/solana-rpc.ts.
 
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) {
@@ -75,9 +68,14 @@ export async function POST(req: NextRequest) {
   if (Buffer.byteLength(body) > MAX_BODY_BYTES) return tooLarge()
 
   try {
-    if (!isJsonRpc(JSON.parse(body))) throw new Error('not a JSON-RPC request')
+    if (!isAllowedSolanaRpc(JSON.parse(body))) throw new Error('unsupported JSON-RPC method')
   } catch {
-    return apiError(400, 'bad_request', 'Invalid JSON-RPC request', 'The body must be a JSON-RPC request object, or an array of them.')
+    return apiError(
+      400,
+      'bad_request',
+      'Invalid JSON-RPC request',
+      'The body must be a JSON-RPC request the wallet uses, or an array of them.'
+    )
   }
 
   warnIfUnconfigured()

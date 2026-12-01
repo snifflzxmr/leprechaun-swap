@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
 import { SUBDOMAIN_ROUTES } from '@/config'
+import { baselineSecurityHeaders, documentSecurityHeaders } from '@/lib/security-headers'
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 const discoveryLinks = [
@@ -15,6 +16,7 @@ const discoveryLinks = [
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  poweredByHeader: false,
   async headers() {
     return [
       {
@@ -32,8 +34,20 @@ const nextConfig: NextConfig = {
           {
             key: 'Content-Signal',
             value: 'search=yes, ai-input=yes, ai-train=yes'
-          }
+          },
+          ...baselineSecurityHeaders()
         ]
+      },
+      // The swap UI must not be framed. /widget is the embed and is excluded
+      // here; a second Content-Security-Policy would intersect with this one
+      // and could not loosen frame-ancestors.
+      {
+        source: '/((?!widget$).*)',
+        headers: documentSecurityHeaders(false).filter(header => header.key === 'Content-Security-Policy' || header.key === 'X-Frame-Options')
+      },
+      {
+        source: '/widget',
+        headers: documentSecurityHeaders(true).filter(header => header.key === 'Content-Security-Policy')
       }
     ]
   },

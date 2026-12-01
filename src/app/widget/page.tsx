@@ -13,6 +13,9 @@ interface WidgetPageProps {
 
 export default async function WidgetPage({ searchParams }: WidgetPageProps) {
   const params = await searchParams
+  // Older widget.js copies put the embedder key in the query string. The current
+  // loader sends it with postMessage instead. Keep reading the query so a cached
+  // loader still works; new embeds should not put the key here.
   const apiKey = typeof params.apiKey === 'string' ? params.apiKey : undefined
   const theme = parseWidgetTheme(params.theme)
 

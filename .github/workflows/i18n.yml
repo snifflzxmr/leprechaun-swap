@@ -25,6 +25,10 @@ concurrency:
 jobs:
   translate:
     runs-on: ubuntu-latest
+    # contents: write is required to push the translation commit. GitHub token
+    # permissions are not path-scoped, so this cannot be limited to
+    # src/i18n/messages and tools without a GitHub App the owner installs.
+    # Do not drop contents: write; the commit step would fail.
     permissions:
       contents: write
     steps:
