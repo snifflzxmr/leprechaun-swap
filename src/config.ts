@@ -14,7 +14,7 @@ export const AppConfig = {
   baseUrl: 'https://www.leprechaunswap.io',
   providers: [ProviderName.THORCHAIN, ProviderName.MAYACHAIN],
   privateProvider: ProviderName.HOUDINI,
-  favicon: '/clover.png',
+  favicon: '/favicon.ico',
   logo: '/logo.png',
   logoLink: 'https://www.leprechaunswap.io',
   gtag: 'G-VZ0FQ1WC7G',

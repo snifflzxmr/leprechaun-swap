@@ -2,14 +2,11 @@
 
 import Image from 'next/image'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import Lottie, { LottieRefCurrentProps } from 'lottie-react'
-import { useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { useTranslations } from 'next-intl'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import { Dialog, DialogPortal } from '@/components/ui/dialog'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
-import { swapAnim } from './animations'
 
 const SOCIAL_LINKS = [
   {
@@ -38,30 +35,18 @@ function RollingText({ text }: { text: string }) {
 
 interface TileProps {
   label: string
-  animationData?: object
-  imageSrc?: string
+  imageSrc: string
+  imageWidth: number
+  imageHeight: number
   href: string
   onClick?: () => void
 }
 
-function MenuTile({ label, animationData, imageSrc, href, onClick }: TileProps) {
-  const lottieRef = useRef<LottieRefCurrentProps>(null)
-
-  const handleMouseEnter = () => {
-    lottieRef.current?.animationItem?.setLoop(true)
-    lottieRef.current?.goToAndPlay(0, true)
-  }
-
-  const handleMouseLeave = () => {
-    lottieRef.current?.animationItem?.setLoop(false)
-  }
-
+function MenuTile({ label, imageSrc, imageWidth, imageHeight, href, onClick }: TileProps) {
   return (
     <a
       href={href}
       onClick={onClick}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
       className={cn(
         'flex size-full items-center gap-5 border-b border-[#333333] py-5 text-left transition-colors duration-150',
         'md:rounded-15 md:flex-col md:items-start md:gap-0 md:border md:border-black md:bg-[#1a1a1a] md:px-5 md:py-6.25',
@@ -69,45 +54,18 @@ function MenuTile({ label, animationData, imageSrc, href, onClick }: TileProps) 
       )}
     >
       <span className="text-fluid-30 font-medium text-white">{label}</span>
-      {imageSrc ? (
-        <>
-          <div className="hidden grow items-center justify-center md:flex">
-            <Image
-              src={imageSrc}
-              alt=""
-              width={96}
-              height={143}
-              className="h-auto max-h-36 w-auto object-contain"
-            />
-          </div>
-          <div className="-order-1 flex size-7.5 shrink-0 items-center justify-center md:hidden">
-            <Image src={imageSrc} alt="" width={30} height={45} className="h-full w-auto object-contain" />
-          </div>
-        </>
-      ) : (
-        <>
-          {/* Desktop: Lottie fills the bottom */}
-          <div className="hidden grow md:block">
-            <Lottie
-              lottieRef={lottieRef}
-              animationData={animationData}
-              autoplay={false}
-              loop={false}
-              className="inline-flex size-full items-center justify-center overflow-visible [&>svg]:size-full"
-            />
-          </div>
-          {/* Mobile: icon before label. Scaled up because the Lottie art carries ~40%
-              internal padding, so it fills the 30px box without resizing the box. */}
-          <div className="-order-1 size-7.5 shrink-0 md:hidden">
-            <Lottie
-              animationData={animationData}
-              autoplay={false}
-              loop={false}
-              className="inline-flex size-full items-center justify-center overflow-visible [&>svg]:size-full [&>svg]:scale-[1.667]"
-            />
-          </div>
-        </>
-      )}
+      <div className="hidden w-full grow items-center justify-center md:flex">
+        <Image
+          src={imageSrc}
+          alt=""
+          width={imageWidth}
+          height={imageHeight}
+          className="h-auto max-h-36 w-auto object-contain"
+        />
+      </div>
+      <div className="-order-1 flex size-7.5 shrink-0 items-center justify-center md:hidden">
+        <Image src={imageSrc} alt="" width={imageWidth} height={imageHeight} className="h-full w-auto object-contain" />
+      </div>
     </a>
   )
 }
@@ -139,8 +97,10 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
   const closeMenu = () => onOpenChange(false)
 
   const tiles: TileProps[] = [
-    { label: t('swap'), animationData: swapAnim, href: resolveHref('/'), onClick: closeMenu },
-    { label: 'About', imageSrc: '/logo.png', href: '/leprechaun', onClick: closeMenu }
+    // Square mark cropped from logo.png. The old swap tile was a THORChain lottie
+    // whose resting frame is two overlapping circles, clipped by the tile.
+    { label: t('swap'), imageSrc: '/icon.png', imageWidth: 512, imageHeight: 512, href: resolveHref('/'), onClick: closeMenu },
+    { label: 'About', imageSrc: '/logo.png', imageWidth: 1152, imageHeight: 1712, href: '/leprechaun', onClick: closeMenu }
   ]
 
   return (
@@ -180,7 +140,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                   priority
                   className="w-menu-logo"
                 />
-                <span className="hidden text-[15px] leading-none font-semibold tracking-[0.06em] text-white md:inline-flex">
+                <span className="hidden text-[15px] leading-none font-semibold tracking-[0.06em] text-white md:inline-flex min-[62rem]:text-[22px]">
                   Leprechaun Swap
                 </span>
               </a>
@@ -236,16 +196,18 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
             </div>
 
             {/* Main content */}
-            <div className="menu-content px-menu-gutter 3xl:px-37.5 flex flex-1 gap-7.5">
-              {/* Tiles nav */}
-              <nav className="menu-nav min-[75rem]:!w-fit shrink-0">
-                <ul className="w-full md:grid md:w-fit md:grid-cols-2 md:gap-5">
+            <div className="menu-content px-menu-gutter 3xl:px-37.5 flex flex-1 flex-wrap items-start justify-center gap-x-10 gap-y-10">
+              {/* Tiles nav. Width follows the tiles so the row can sit in the middle
+                  and wrap instead of running off the right edge. */}
+              <nav className="menu-nav shrink-0">
+                <ul className="flex w-full flex-col md:w-auto md:flex-row md:gap-5">
                   {tiles.map(tile => (
-                    <li key={tile.label} className="md:aspect-square md:max-w-55">
+                    <li key={tile.label} className="md:size-55">
                       <MenuTile
                         label={tile.label}
-                        animationData={tile.animationData}
                         imageSrc={tile.imageSrc}
+                        imageWidth={tile.imageWidth}
+                        imageHeight={tile.imageHeight}
                         href={tile.href}
                         onClick={tile.onClick}
                       />
@@ -254,8 +216,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                 </ul>
               </nav>
 
-              {/* Right column — w-full to fill the track left by the nav, not shrink to content */}
-              <div className="flex w-full flex-col gap-7.5 md:gap-20">
+              <div className="flex w-full flex-col gap-7.5 md:w-auto md:max-w-xs md:shrink-0 md:gap-16 md:pt-1">
                 <a href="/faq" onClick={closeMenu} className="w-fit text-base font-medium text-white/80 transition-colors hover:text-white">
                   {t('faq')}
                 </a>

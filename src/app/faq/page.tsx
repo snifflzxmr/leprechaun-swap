@@ -24,7 +24,7 @@ export default function FaqPage() {
     <main lang="en" className="bg-body min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd()) }} />
       <Header />
-      <article className="container mx-auto max-w-3xl px-4 py-10 pb-28">
+      <article className="mx-auto w-full max-w-2xl px-4 py-10 pb-28 text-center">
         <h1 className="text-txt-high-contrast text-3xl font-bold">FAQ</h1>
         <p className="text-txt-med-contrast mt-3 text-sm">
           <Link className="underline" href="/">

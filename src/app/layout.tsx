@@ -20,7 +20,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(AppConfig.baseUrl),
   title: AppConfig.title,
   icons: {
-    icon: AppConfig.favicon,
+    icon: [
+      { url: AppConfig.favicon, sizes: '48x48', type: 'image/x-icon' },
+      { url: '/icon.png', sizes: '512x512', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }
+    ],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }]
   },
   appleWebApp: {
