@@ -79,10 +79,11 @@ export default function LeprechaunPage() {
           <Image
             src="/logo.png"
             alt="Leprechaun Swap"
-            width={192}
-            height={286}
+            width={792}
+            height={1177}
+            sizes="(min-width: 768px) 220px, 140px"
             priority
-            className="h-auto w-28 sm:w-36 md:w-40"
+            className="aspect-[72/107] h-auto w-[140px] max-w-full md:w-[220px]"
           />
           <h1 className="text-txt-high-contrast mt-6 text-4xl font-bold tracking-tight sm:text-5xl">Leprechaun Swap</h1>
           <p className="text-txt-med-contrast mx-auto mt-4 max-w-xl text-base leading-relaxed sm:text-lg">

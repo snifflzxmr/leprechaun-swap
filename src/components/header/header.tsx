@@ -49,10 +49,11 @@ export function Header() {
             <Image
               src={AppConfig.logo}
               alt="Leprechaun Swap"
-              width={27}
-              height={40}
+              width={216}
+              height={321}
+              sizes="(min-width: 768px) 38px, 27px"
               priority
-              className="h-10 w-auto"
+              className="aspect-[72/107] h-10 w-auto shrink-0 md:h-14"
             />
             <span className="text-txt-high-contrast hidden text-[15px] leading-none font-semibold tracking-[0.06em] sm:inline">
               Leprechaun Swap
