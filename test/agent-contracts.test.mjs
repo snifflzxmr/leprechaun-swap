@@ -150,7 +150,7 @@ async function testHomepageMetadataAndStructure() {
   assert.ok(application, 'homepage needs WebApplication JSON-LD')
   assert.deepEqual(application.isPartOf, { '@id': `${CANONICAL_ORIGIN}/#website` })
   assert.deepEqual(application.publisher, { '@id': `${CANONICAL_ORIGIN}/#organization` })
-  assert.ok(application.sameAs?.includes('https://x.com/snifflz_XMR'))
+  assert.ok(application.sameAs?.includes('https://x.com/LeprechaunSwap'))
   assert.deepEqual(application.subjectOf, { '@id': `${CANONICAL_ORIGIN}/developers#webpage` })
   assert.ok(body.includes('rel="ai-catalog"'), 'homepage should advertise the ARD catalog in HTML discovery')
   assert.ok(body.includes('rel="ard"') && body.includes('/.well-known/ard.json'), 'homepage should advertise the canonical ARD catalog')
