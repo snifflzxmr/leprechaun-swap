@@ -3,6 +3,7 @@ import { CORE_MCP } from '@/lib/agent/core-mcp'
 import { developerDocBySlug } from '@/lib/agent/developer-docs'
 import { developersMarkdown } from '@/lib/agent/developer-portal'
 import { homeMarkdown } from '@/lib/agent/discovery-files'
+import { faqMarkdown } from '@/lib/faq'
 import { aboutMarkdown, contactMarkdown } from '@/lib/agent/trust-pages'
 
 // Markdown twins for HTML pages: appending .md to any content page URL returns
@@ -89,6 +90,7 @@ export function markdownForPage(pathname: string): string | null {
   if (pathname === '/developers') return developersMarkdown
   if (pathname === '/about') return aboutMarkdown
   if (pathname === '/contact') return contactMarkdown
+  if (pathname === '/faq') return faqMarkdown
 
   const DEVELOPERS_PREFIX = '/developers/'
   if (pathname.startsWith(DEVELOPERS_PREFIX)) {

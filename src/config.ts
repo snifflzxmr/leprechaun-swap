@@ -10,7 +10,7 @@ export const AppConfig = {
   id: 'leprechaun',
   appName: 'Leprechaun Swap',
   title: 'Leprechaun Swap – Magical Native Swaps',
-  description: 'The luckiest way to swap native BTC, ETH, SOL & more. No bridges, no wrapping, no accounts.',
+  description: 'Swap native BTC, ETH, SOL and more. No account. No KYC. Your keys.',
   baseUrl: 'https://www.leprechaunswap.io',
   providers: [ProviderName.THORCHAIN, ProviderName.MAYACHAIN],
   privateProvider: ProviderName.HOUDINI,

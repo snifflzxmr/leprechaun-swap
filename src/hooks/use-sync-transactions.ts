@@ -2,6 +2,8 @@ import { useQueries } from '@tanstack/react-query'
 import { getChainConfig } from '@tcswap/core'
 import { ProviderName } from '@tcswap/helpers'
 import { AxiosError } from 'axios'
+import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import { getTrack } from '@/lib/api'
 import { getTransferStatus, transferDropWindow } from '@/lib/transfer-status'
 import { SendTransaction, TxStatus, usePendingTransactions, useSetTransactionDetails, useSetTransactionStatus } from '@/store/transaction-store'
@@ -9,6 +11,7 @@ import { SendTransaction, TxStatus, usePendingTransactions, useSetTransactionDet
 // A send still unseen past its drop window becomes 'unknown' - but only after this many inconclusive
 // lookups, at most one per poll interval, so a single erroring or lagging node can't freeze a
 // confirmed send. Refocus and remount refetches don't count extra.
+const luckyToasted = new Set<string>()
 const SEND_POLL_MS = 15_000
 const LAPSED_MISSES_BEFORE_UNKNOWN = 8
 const lapsedMisses = new Map<string, { count: number; at: number }>()
@@ -47,6 +50,7 @@ const syncSend = async (tx: SendTransaction, setStatus: (uid: string, status: Tx
 }
 
 export const useSyncTransactions = () => {
+  const t = useTranslations('swap')
   const pendingTransactions = usePendingTransactions()
   const setTransactionDetails = useSetTransactionDetails()
   const setTransactionStatus = useSetTransactionStatus()
@@ -89,7 +93,12 @@ export const useSyncTransactions = () => {
           providerSwapId: tx.providerSwapId
         })
           .then(data => {
+            const becameComplete = data?.status === 'completed' && tx.status !== 'completed' && tx.kind !== 'send'
             setTransactionDetails(tx.uid, data)
+            if (becameComplete && !luckyToasted.has(tx.uid)) {
+              luckyToasted.add(tx.uid)
+              toast.success(t('toast.luckySwap'))
+            }
             return data
           })
           .catch(error => {

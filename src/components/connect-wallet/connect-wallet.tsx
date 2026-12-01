@@ -83,15 +83,18 @@ export const ConnectWallet = ({ isOpen, onOpenChange, chain }: ConnectWalletProp
       const isInstalled = isWalletAvailable(wallet.option)
       const isSelected = wallet === selectedWallet
       const isHighlighted = isWalletHighlighted(wallet.option)
+      const isDisabled = !!wallet.disabled
       const isClickable =
-        isInstalled && isHighlighted && (!isConnected || wallet.option === WalletOption.LEDGER || wallet.option === WalletOption.TREZOR)
+        !isDisabled && isInstalled && isHighlighted && (!isConnected || wallet.option === WalletOption.LEDGER || wallet.option === WalletOption.TREZOR)
 
       return (
         <div
           key={wallet.key}
+          aria-disabled={isDisabled || undefined}
           className={cn('mb-1 flex items-center space-x-3 rounded-2xl border border-transparent p-3', {
             'border-border-btn-modal-hover': isSelected,
             'opacity-25': !isHighlighted,
+            'opacity-50': isDisabled,
             'hover:bg-sub-container-modal/50 cursor-pointer': isClickable
           })}
           onClick={() => {
@@ -103,7 +106,9 @@ export const ConnectWallet = ({ isOpen, onOpenChange, chain }: ConnectWalletProp
           <div className="flex-1">
             <div className="text-txt-high-contrast font-medium">{wallet.label}</div>
             <div className="text-xs">
-              {isInstalled ? (
+              {isDisabled ? (
+                <span className="text-txt-label-small">{t('unavailable')}</span>
+              ) : isInstalled ? (
                 isConnected ? (
                   <span className="text-green-contrast">{t('connected')}</span>
                 ) : (

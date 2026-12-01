@@ -25,20 +25,20 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: 'Leprechaun Swap',
+    title: AppConfig.appName,
     statusBarStyle: 'black-translucent'
   },
   openGraph: {
     title: AppConfig.title,
     description: AppConfig.description,
     url: AppConfig.baseUrl,
-    siteName: 'Leprechaun Swap',
+    siteName: AppConfig.appName,
     images: [
       {
         url: `${AppConfig.baseUrl}/og-image.png`,
-        width: 2400,
-        height: 1260,
-        alt: AppConfig.title
+        width: 1200,
+        height: 630,
+        alt: AppConfig.appName
       }
     ],
     type: 'website',
@@ -48,12 +48,13 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: AppConfig.title,
     description: AppConfig.description,
+    creator: '@snifflz_XMR',
     images: [
       {
         url: `${AppConfig.baseUrl}/og-image.png`,
-        width: 2400,
-        height: 1260,
-        alt: AppConfig.title
+        width: 1200,
+        height: 630,
+        alt: AppConfig.appName
       }
     ]
   },
@@ -70,7 +71,7 @@ const structuredData = {
     {
       '@type': 'Organization',
       '@id': `${AppConfig.baseUrl}/#organization`,
-      name: 'Leprechaun Swap',
+      name: AppConfig.appName,
       url: AppConfig.baseUrl,
       logo: `${AppConfig.baseUrl}/logo.png`,
       sameAs: ['https://x.com/snifflz_XMR'],
@@ -83,14 +84,14 @@ const structuredData = {
     {
       '@type': 'WebSite',
       '@id': `${AppConfig.baseUrl}/#website`,
-      name: 'Leprechaun Swap',
+      name: AppConfig.appName,
       url: AppConfig.baseUrl,
       publisher: { '@id': `${AppConfig.baseUrl}/#organization` }
     },
     {
       '@type': 'WebApplication',
       '@id': `${AppConfig.baseUrl}/#webapplication`,
-      name: 'Leprechaun Swap',
+      name: AppConfig.appName,
       url: AppConfig.baseUrl,
       description: AppConfig.description,
       applicationCategory: 'FinanceApplication',

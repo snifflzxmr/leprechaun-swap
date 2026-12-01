@@ -8,6 +8,8 @@ export function FooterContent({ className }: { className?: string }) {
       <div className="text-txt-med-contrast flex items-center gap-2 text-xs">
         <span>© Leprechaun Swap</span>
         <Separator orientation="vertical" className="h-4" />
+        <a href="/faq">FAQ</a>
+        <Separator orientation="vertical" className="h-4" />
         <a href="https://x.com/snifflz_XMR" rel="noopener noreferrer" target="_blank">
           X
         </a>

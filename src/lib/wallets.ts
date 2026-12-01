@@ -1,4 +1,5 @@
 import { Chain, ChainToChainId, getEIP6963Wallets, getMetaMaskProvider, USwap, WalletOption } from '@tcswap/core'
+import { USwapConfig } from '@tcswap/helpers'
 import { EVMPlugin } from '@tcswap/plugins/evm'
 import { HoudiniPlugin } from '@tcswap/plugins/houdini'
 import { SolanaPlugin } from '@tcswap/plugins/solana'
@@ -17,6 +18,7 @@ import { tronlinkWallet } from '@/lib/tronlink'
 import { vultisigWallet } from '@tcswap/wallets/vultisig'
 import { preloadWalletconnect, walletconnectWallet } from '@tcswap/wallets/walletconnect'
 import { AppConfig } from '@/config'
+import { aggregatorBaseUrl, ensureAggregatorClient } from '@/lib/aggregator'
 import { useWalletStore } from '@/store/wallets-store'
 import { BTC_PURPOSE_ADDRESS_TYPE, btcAddressType } from '@/lib/swap-helpers'
 
@@ -58,6 +60,9 @@ let apiKeyOverride: string | undefined = undefined
 
 export function setUSwapApiKey(apiKey: string) {
   apiKeyOverride = apiKey
+  // Widget embeds pass the embedder's key. The site's own key is attached by
+  // the aggregator proxy and is never set here.
+  USwapConfig.setApiKey('uSwap', apiKey)
 }
 
 // Off for now: the paid Blockchair key ran out of quota, so the UTXO toolbox calls api.blockchair.com
@@ -87,10 +92,14 @@ const trezorManifest = {
 export function getUSwap() {
   if (instance) return instance
 
+  ensureAggregatorClient()
+
   instance = createUSwap({
     config: {
       apiKeys: {
-        uSwap: apiKeyOverride || process.env.NEXT_PUBLIC_USWAP_API_KEY,
+        // Only an embedder's key, already public in their widget snippet.
+        // The site key stays in USWAP_API_KEY on the server.
+        ...(apiKeyOverride ? { uSwap: apiKeyOverride } : {}),
         // blockchair: 'sto', // fake key to just avoid logs like: No Blockchair API key found
         walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
       },
@@ -102,7 +111,7 @@ export function getUSwap() {
         trezor: trezorManifest
       },
       envs: {
-        apiUrl: process.env.NEXT_PUBLIC_USWAP_API_URL,
+        apiUrl: aggregatorBaseUrl(),
         // blockchairApiUrl: blockchairProxyUrl(),
         memolessApiUrl: process.env.NEXT_PUBLIC_MEMOLESS_API
       }
@@ -165,6 +174,7 @@ export async function connectWallet(option: WalletOption, chains: Chain[], confi
     case WalletOption.EXODUS:
       return uSwap.connectExodus(chains)
     case WalletOption.WALLETCONNECT:
+      if (!walletConnectEnabled()) throw new Error('WalletConnect is unavailable.')
       // One session — one QR scan — for every chain; `restoreOnly` reuses a stored one rather than show a QR code.
       return uSwap.connectWalletconnect(chains, { metadata: walletConnectMetadata, restoreOnly: config?.restoreOnly })
     case WalletOption.KEYSTORE:
@@ -307,6 +317,7 @@ const walletConnectMetadata = {
 // Starts loading WalletConnect and its relay connection while the user picks a wallet, so its window
 // opens as soon as they press connect and the QR code follows quickly.
 export function preloadWalletConnect() {
+  if (!walletConnectEnabled()) return
   getUSwap()
   preloadWalletconnect({ metadata: walletConnectMetadata })
 }

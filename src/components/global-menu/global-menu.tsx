@@ -256,6 +256,9 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
 
               {/* Right column — w-full to fill the track left by the nav, not shrink to content */}
               <div className="flex w-full flex-col gap-7.5 md:gap-20">
+                <a href="/faq" onClick={closeMenu} className="w-fit text-base font-medium text-white/80 transition-colors hover:text-white">
+                  {t('faq')}
+                </a>
                 {/* Single official social: X @snifflz_XMR. Always show icon + label so one item doesn't sit in a 6-col icon grid. */}
                 <div className="gap-fluid-socials flex flex-col">
                   <span className="text-fluid-20 font-medium text-white">{t('socials')}</span>

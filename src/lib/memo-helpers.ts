@@ -117,12 +117,17 @@ export function modifyMemoForLimitSwap(memo: string, priceAtomic: string, expiry
   if (parts.length < 3) throw new Error('Invalid memo')
 
   const asset = parts[1]
-  const affiliate = parts[2]
+  // parts[2] is the destination. A quote memo that already names an affiliate
+  // keeps that name and fee; the limit rewrite used to drop them.
+  const destination = parts[2]
+  const affiliateName = parts[4]
+  const affiliateFee = parts[5]
+  const suffix = affiliateName && affiliateFee !== undefined && /^\d+$/.test(affiliateFee) ? `:${affiliateName}:${affiliateFee}` : ''
 
   const interval = expiryBlocks || 1
   const qty = 0
 
-  return `=<:${asset}:${affiliate}:${priceAtomic}/${interval}/${qty}`
+  return `=<:${asset}:${destination}:${priceAtomic}/${interval}/${qty}${suffix}`
 }
 
 export function prepareQuoteForLimitSwap(quote: QuoteResponseRoute, limitBuyAmount?: string, expiryBlocks?: number): QuoteResponseRoute {

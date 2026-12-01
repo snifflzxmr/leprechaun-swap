@@ -12,6 +12,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { AssetIcon } from '@/components/asset-icon'
 import { CopyButton } from '@/components/button-copy'
 import { chainLabel } from '@/components/connect-wallet/config'
+import { Clover } from '@/components/clover'
 import { DecimalText } from '@/components/decimal/decimal-text'
 import { useDialog } from '@/components/global-dialog'
 import { Icon } from '@/components/icons'
@@ -137,7 +138,8 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
               const isSend = tx.kind === 'send'
               const fromAddress: string | undefined = details?.fromAddress ?? tx.addressFrom
               const toAddress: string = details?.toAddress ?? tx.addressTo
-              const statusKey = isLimitSwapOpen ? 'open' : isSend && status === 'completed' ? 'sent' : status
+              const lucky = !isSend && status === 'completed'
+              const statusKey = isLimitSwapOpen ? 'open' : isSend && status === 'completed' ? 'sent' : lucky ? 'lucky' : status
               const statusTitle = t.has(`status.${statusKey}`) ? t(`status.${statusKey}`) : status.replace('_', ' ')
 
               const showRemainingTime = status === 'pending' && tx.estimatedTime && !isLimitSwapOpen
@@ -200,7 +202,10 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                               <Icon name="arrow-m-right" className="text-txt-label-small absolute size-3" />
                             </span>
                           ) : status === 'completed' ? (
-                            <Icon name="check" className="text-green-contrast size-6" />
+                            <span className="relative inline-flex size-6 items-center justify-center">
+                              <Icon name="check" className="text-green-contrast size-6" />
+                              {lucky && <Clover className="text-green-contrast absolute -top-1 -right-1 size-2.5" />}
+                            </span>
                           ) : status === 'failed' ? (
                             <X className="text-lucian" size={24} />
                           ) : status === 'expired' ? (
@@ -216,7 +221,8 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                         <span
                           className={cn('text-txt-label-small text-[10px] font-semibold', {
                             'text-lucian': status === 'expired',
-                            capitalize: !showRemainingTime
+                            capitalize: !showRemainingTime,
+                            'normal-case': lucky
                           })}
                         >
                           {showRemainingTime ? (
@@ -458,7 +464,10 @@ function renderLeg(tx: any, legTx: any, index: number, t: ReturnType<typeof useT
     <div className="text-txt-label-small flex justify-between">
       <div className="flex items-center gap-2">
         {legTx.status === 'completed' ? (
-          <CircleCheck className="text-green-contrast" size={16} />
+          <span className="relative inline-flex">
+            <CircleCheck className="text-green-contrast" size={16} />
+            {tx.kind !== 'send' && <Clover className="text-green-contrast absolute -top-1 -right-1 size-2" />}
+          </span>
         ) : legTx.status === 'not_started' ? (
           <ClockFading size={16} />
         ) : (
