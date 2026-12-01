@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { applyAffiliate } from '@/lib/affiliate'
+import { mergeQuoteResponses, splitQuoteBodies } from '@/lib/affiliate'
 import { apiError } from '@/lib/api-error'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
@@ -58,47 +58,66 @@ async function forward(req: NextRequest, path: string[]) {
   const incoming = callerKey(req)
   const key = incoming || siteKey()
   const usingSiteKey = !incoming && !!key
+  const referral = req.headers.get('x-referral-code')
 
-  let body: string | undefined
+  let bodies: string[] | undefined
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     const raw = await req.text()
     if (raw && req.method === 'POST' && path.length === 1 && path[0] === 'quote') {
       try {
-        body = JSON.stringify(applyAffiliate(JSON.parse(raw), usingSiteKey))
+        bodies = splitQuoteBodies(JSON.parse(raw), usingSiteKey).map(body => JSON.stringify(body))
       } catch {
-        body = raw
+        bodies = [raw]
       }
     } else if (raw) {
-      body = raw
+      bodies = [raw]
     }
   }
 
+  if (bodies && bodies.length > 1) {
+    const results = await Promise.all(bodies.map(body => callUpstream(target, req.method, key, referral, body)))
+    const reached = results.flatMap(result => (result ? [result] : []))
+    if (reached.length === 0) {
+      return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
+    }
+    const merged = mergeQuoteResponses(reached)
+    return NextResponse.json(merged.body, { status: merged.status, headers: { 'cache-control': 'no-store' } })
+  }
+
+  const upstream = await callUpstream(target, req.method, key, referral, bodies?.[0])
+  if (!upstream) {
+    return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
+  }
+
+  return new NextResponse(upstream.text, {
+    status: upstream.status,
+    headers: {
+      'content-type': upstream.contentType,
+      'cache-control': 'no-store'
+    }
+  })
+}
+
+async function callUpstream(target: URL, method: string, key: string | undefined, referral: string | null, body?: string) {
   const headers = new Headers()
-  if (body) headers.set('content-type', req.headers.get('content-type') || 'application/json')
-  const referral = req.headers.get('x-referral-code')
+  if (body) headers.set('content-type', 'application/json')
   if (referral) headers.set('x-referral-code', referral)
   if (key) headers.set('x-api-key', key)
 
   const upstream = await fetch(target, {
-    method: req.method,
+    method,
     headers,
     body,
     cache: 'no-store',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
   }).catch(() => null)
 
-  if (!upstream) {
-    return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
-  }
-
-  const payload = await upstream.arrayBuffer()
-  return new NextResponse(payload, {
+  if (!upstream) return null
+  return {
     status: upstream.status,
-    headers: {
-      'content-type': upstream.headers.get('content-type') ?? 'application/json',
-      'cache-control': 'no-store'
-    }
-  })
+    contentType: upstream.headers.get('content-type') ?? 'application/json',
+    text: await upstream.text()
+  }
 }
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
