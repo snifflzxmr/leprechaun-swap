@@ -1,14 +1,15 @@
 import axios from 'axios'
 import { AssetValue, Chain, getChainConfig } from '@tcswap/core'
 import { BalanceResponse, QuoteRequest, USwapApi } from '@tcswap/helpers/api'
+import { ensureAggregatorClient, aggregatorBaseUrl } from '@/lib/aggregator'
 import { normalizeThorBankDenom } from '@/lib/swap-helpers'
 import { referralHeaders } from '@/lib/referral'
 
-const uSwap = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_USWAP_API_URL,
-  headers: {
-    'x-api-key': process.env.NEXT_PUBLIC_USWAP_API_KEY
-  }
+// No API key here. /api/aggregator attaches USWAP_API_KEY on the server.
+const uSwap = axios.create()
+uSwap.interceptors.request.use(config => {
+  config.baseURL = aggregatorBaseUrl()
+  return config
 })
 
 const DEXSCREENER_MIN_LIQUIDITY_USD = 10_000
@@ -161,6 +162,7 @@ export const getQuotes = async (
   json: QuoteRequest & { streamingInterval?: number; streamingQuantity?: number; destinationMemo?: string },
   abortController?: AbortController
 ) => {
+  ensureAggregatorClient()
   return USwapApi.getSwapQuote(json as QuoteRequest, {
     abortController,
     retry: { maxRetries: 0 },

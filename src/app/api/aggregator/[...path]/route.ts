@@ -1,0 +1,117 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { applyAffiliate } from '@/lib/affiliate'
+import { apiError } from '@/lib/api-error'
+import { rateLimit } from '@/lib/rate-limit'
+import { isSameOrigin } from '@/lib/same-origin'
+
+// Browser stand-in for https://api.thorchain.org/v1. The aggregator key stays
+// in USWAP_API_KEY on the server. A widget embed may send its own x-api-key;
+// that key is the embedder's and is already in their page, so it is forwarded
+// and the site's affiliate fields are not added to it.
+
+const DEFAULT_UPSTREAM = 'https://api.thorchain.org/v1'
+const UPSTREAM_TIMEOUT_MS = 20_000
+
+const ALLOWED = new Set(['quote', 'swap', 'track', 'balance', 'providers', 'tokens', 'price', 'gas', 'chainflip', 'near', 'referral'])
+
+function upstreamBase() {
+  return (process.env.USWAP_API_URL || DEFAULT_UPSTREAM).replace(/\/$/, '')
+}
+
+function callerKey(req: NextRequest) {
+  const key = req.headers.get('x-api-key')?.trim()
+  if (!key || key === 'undefined' || key.length > 256) return undefined
+  return key
+}
+
+function siteKey() {
+  const key = process.env.USWAP_API_KEY?.trim()
+  return key || undefined
+}
+
+function targetUrl(req: NextRequest, path: string[]) {
+  if (!path.length || !ALLOWED.has(path[0])) return null
+  if (path.some(segment => !segment || segment === '.' || segment === '..' || segment.includes('/'))) return null
+
+  const url = new URL(`${upstreamBase()}/${path.map(encodeURIComponent).join('/')}`)
+  url.search = req.nextUrl.search
+  return url
+}
+
+async function forward(req: NextRequest, path: string[]) {
+  if (!isSameOrigin(req)) {
+    return apiError(403, 'forbidden', 'Cross-origin requests are not allowed', 'This proxy only serves this site.')
+  }
+
+  const retryAfter = rateLimit(req, 'aggregator', 600)
+  if (retryAfter !== null) {
+    return apiError(429, 'rate_limited', 'Too many requests', `Retry after ${retryAfter} seconds (see the Retry-After header).`, {
+      'Retry-After': String(retryAfter)
+    })
+  }
+
+  const target = targetUrl(req, path)
+  if (!target) {
+    return apiError(404, 'not_found', 'Unsupported aggregator path', 'This proxy only forwards the swap aggregator routes the interface uses.')
+  }
+
+  const incoming = callerKey(req)
+  const key = incoming || siteKey()
+  const usingSiteKey = !incoming && !!key
+
+  let body: string | undefined
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    const raw = await req.text()
+    if (raw && req.method === 'POST' && path.length === 1 && path[0] === 'quote') {
+      try {
+        body = JSON.stringify(applyAffiliate(JSON.parse(raw), usingSiteKey))
+      } catch {
+        body = raw
+      }
+    } else if (raw) {
+      body = raw
+    }
+  }
+
+  const headers = new Headers()
+  if (body) headers.set('content-type', req.headers.get('content-type') || 'application/json')
+  const referral = req.headers.get('x-referral-code')
+  if (referral) headers.set('x-referral-code', referral)
+  if (key) headers.set('x-api-key', key)
+
+  const upstream = await fetch(target, {
+    method: req.method,
+    headers,
+    body,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+  }).catch(() => null)
+
+  if (!upstream) {
+    return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
+  }
+
+  const payload = await upstream.arrayBuffer()
+  return new NextResponse(payload, {
+    status: upstream.status,
+    headers: {
+      'content-type': upstream.headers.get('content-type') ?? 'application/json',
+      'cache-control': 'no-store'
+    }
+  })
+}
+
+export async function GET(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params
+  return forward(req, path)
+}
+
+export async function POST(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params
+  return forward(req, path)
+}
+
+export async function HEAD(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const { path } = await ctx.params
+  return forward(req, path)
+}

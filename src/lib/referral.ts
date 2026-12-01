@@ -1,3 +1,5 @@
+import { aggregatorBaseUrl } from '@/lib/aggregator'
+
 // KOL referral links: `https://swap.thorchain.org/?ref=<code>`. The code is kept
 // client-side for an attribution window and attached to quote requests so the
 // server can credit swaps to the link that brought the user in.
@@ -84,7 +86,7 @@ export async function captureReferral(): Promise<void> {
 
   write(code)
 
-  const base = process.env.NEXT_PUBLIC_USWAP_API_URL
+  const base = aggregatorBaseUrl()
   if (!base) return
 
   try {

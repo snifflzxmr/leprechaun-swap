@@ -6,6 +6,7 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "Affiliate",
+    "faq": "FAQ",
     "launchApp": "Launch App",
     "socials": "Socials",
     "language": "Language",
@@ -24,6 +25,7 @@
     "dismiss": "Dismiss"
   },
   "footer": {
+    "faq": "FAQ",
     "privacyPolicy": "Privacy Policy",
     "termsOfUse": "Terms of Use",
     "riskPolicy": "Risk Policy",
@@ -70,6 +72,7 @@
       "description": "The network has temporarily halted trading for this pair. Swaps will resume automatically once trading is restored.",
       "descriptionChains": "The network has temporarily halted trading on {chains}. Swaps will resume automatically once trading is restored."
     },
+    "luckyTagline": "a little luck in every swap",
     "toast": {
       "approvalTransaction": "Approval Transaction",
       "resettingApproval": "Resetting Approval",
@@ -77,7 +80,8 @@
       "success": "Success",
       "errorSubmitting": "Error Submitting Transaction",
       "submittingTransaction": "Submitting Transaction",
-      "transactionSubmitted": "Transaction submitted"
+      "transactionSubmitted": "Transaction submitted",
+      "luckySwap": "lucky swap"
     },
     "confirm": {
       "titleLimit": "Confirm Limit Order",
@@ -583,6 +587,7 @@
     "walletconnectNoChains": "Your wallet didn't approve any of the selected chains.",
     "walletconnectNotLoaded": "WalletConnect didn't load. Reload the page and try again.",
     "walletconnectNotConnected": "WalletConnect didn't connect. Try again.",
+    "unavailable": "Unavailable",
     "connected": "Connected",
     "disconnected": "Disconnected",
     "install": "Install",
@@ -644,6 +649,30 @@
     "send": "Send",
     "sendToken": "Send {ticker}"
   },
+  "home": {
+    "whyLabel": "Why Leprechaun Swap",
+    "why": {
+      "account": "no account",
+      "accountDetail": "nothing to sign up for",
+      "kyc": "no kyc",
+      "kycDetail": "no identity check",
+      "keys": "your keys",
+      "keysDetail": "non-custodial. you sign",
+      "native": "native swaps",
+      "nativeDetail": "assets stay on their own chains"
+    },
+    "how": {
+      "title": "how it works",
+      "step1": "pick a pair",
+      "step1Detail": "choose what you send and what you receive, then read the quote",
+      "step2": "send it",
+      "step2Detail": "connect a wallet and sign, or send to the deposit address",
+      "step3": "receive it",
+      "step3Detail": "the other asset arrives on its own chain",
+      "more": "more in the faq"
+    },
+    "stat": "{count} swaps reported by the public network"
+  },
   "common": {
     "close": "Close"
   },
@@ -668,6 +697,7 @@
       "swapping": "Swapping",
       "open": "Open",
       "completed": "Completed",
+      "lucky": "lucky swap",
       "failed": "Failed",
       "expired": "Expired",
       "refunded": "Refunded",

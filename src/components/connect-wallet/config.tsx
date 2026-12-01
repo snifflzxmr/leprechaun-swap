@@ -17,6 +17,8 @@ export type WalletParams = {
   option: WalletOption
   link: string
   supportedChains: Chain[]
+  // Shown, but not selectable. WalletConnect uses this when no project id is set.
+  disabled?: boolean
 }
 
 export const ALL_CHAINS = [
@@ -130,19 +132,15 @@ export const WALLETS: WalletParams[] = [
     link: 'https://www.tronlink.org',
     supportedChains: supportedChains[WalletOption.TRONLINK]
   },
-  // Listed only with a Reown project id.
-  ...(walletConnectEnabled()
-    ? [
-        {
-          key: 'walletconnect',
-          type: WalletType.mobile,
-          label: 'WalletConnect',
-          option: WalletOption.WALLETCONNECT,
-          link: 'https://walletconnect.network',
-          supportedChains: supportedChains[WalletOption.WALLETCONNECT]
-        }
-      ]
-    : []),
+  {
+    key: 'walletconnect',
+    type: WalletType.mobile,
+    label: 'WalletConnect',
+    option: WalletOption.WALLETCONNECT,
+    link: 'https://walletconnect.network',
+    supportedChains: supportedChains[WalletOption.WALLETCONNECT],
+    disabled: !walletConnectEnabled()
+  },
   {
     key: 'ledger',
     type: WalletType.hardware,

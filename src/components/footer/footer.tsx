@@ -12,6 +12,8 @@ export function FooterContent({ className }: { className?: string }) {
     <div className={className}>
       <div className="text-txt-med-contrast flex items-center justify-between gap-4 text-xs">
         <div className="flex h-4 items-center gap-2">
+          <a href="/faq">{t('faq')}</a>
+          <Separator orientation="vertical" className="h-full" />
           <a href={AppConfig.privacyPolicyLink} rel="noopener noreferrer" target="_blank">
             {t('privacyPolicy')}
           </a>

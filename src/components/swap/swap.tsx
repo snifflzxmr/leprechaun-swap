@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { AssetValue, USwapNumber } from '@tcswap/core'
 import { type MemolessAsset } from '@tcswap/helpers/api'
 import { chainLabel } from '@/components/connect-wallet/config'
+import { Clover } from '@/components/clover'
 import { Asset } from '@/components/swap/asset'
 import { SwapAddressFrom } from '@/components/swap/swap-address-from'
 import { SwapButton } from '@/components/swap/swap-button'
@@ -129,8 +130,12 @@ export const Swap = () => {
   }, [quote, rateFrom, rateTo])
 
   return (
-    <div className="flex flex-col items-center justify-center px-4 pt-4 pb-4 md:pb-20">
+    <div className="flex flex-col items-center justify-center px-4 pt-4 pb-4">
       <div className="w-full max-w-md">
+        <p className="text-txt-label-small mb-2 flex h-5 items-center gap-1.5 text-xs">
+          <Clover className="text-green-contrast size-3.5" />
+          <span className="truncate">{t('luckyTagline')}</span>
+        </p>
         <div className="mb-3 flex items-center justify-between">
           <div className="flex cursor-pointer items-center gap-4 text-2xl font-medium">
             <span className={cn(mode === 'swap' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')} onClick={() => setMode('swap')}>
