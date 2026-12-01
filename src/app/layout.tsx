@@ -25,14 +25,14 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: 'THORChain Swap',
+    title: 'Leprechaun Swap',
     statusBarStyle: 'black-translucent'
   },
   openGraph: {
     title: AppConfig.title,
     description: AppConfig.description,
     url: AppConfig.baseUrl,
-    siteName: 'THORChain Swap',
+    siteName: 'Leprechaun Swap',
     images: [
       {
         url: `${AppConfig.baseUrl}/og-image.png`,
@@ -70,10 +70,10 @@ const structuredData = {
     {
       '@type': 'Organization',
       '@id': `${AppConfig.baseUrl}/#organization`,
-      name: 'THORChain',
-      url: 'https://www.thorchain.org',
-      logo: `${AppConfig.baseUrl}/logo.svg`,
-      sameAs: ['https://www.thorchain.org', 'https://x.com/THORChain', AppConfig.telegramLink],
+      name: 'Leprechaun Swap',
+      url: AppConfig.baseUrl,
+      logo: `${AppConfig.baseUrl}/logo.png`,
+      sameAs: ['https://x.com/snifflz_XMR'],
       contactPoint: {
         '@type': 'ContactPoint',
         email: AppConfig.supportEmail,
@@ -83,14 +83,14 @@ const structuredData = {
     {
       '@type': 'WebSite',
       '@id': `${AppConfig.baseUrl}/#website`,
-      name: 'THORChain Swap',
+      name: 'Leprechaun Swap',
       url: AppConfig.baseUrl,
       publisher: { '@id': `${AppConfig.baseUrl}/#organization` }
     },
     {
       '@type': 'WebApplication',
       '@id': `${AppConfig.baseUrl}/#webapplication`,
-      name: 'THORChain Swap',
+      name: 'Leprechaun Swap',
       url: AppConfig.baseUrl,
       description: AppConfig.description,
       applicationCategory: 'FinanceApplication',
@@ -98,7 +98,7 @@ const structuredData = {
       browserRequirements: 'Requires JavaScript',
       image: `${AppConfig.baseUrl}/og-image.png`,
       isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
-      sameAs: ['https://github.com/thorchain/swap.thorchain'],
+      sameAs: ['https://x.com/snifflz_XMR'],
       subjectOf: { '@id': `${AppConfig.baseUrl}/developers#webpage` },
       offers: {
         '@type': 'Offer',

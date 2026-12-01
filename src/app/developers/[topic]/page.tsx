@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ topic: st
       title: doc.title,
       description: doc.description,
       url,
-      siteName: 'THORChain Swap',
+      siteName: 'Leprechaun Swap',
       type: 'article'
     }
   }
@@ -57,7 +57,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
     breadcrumb: {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'THORChain Swap', item: AppConfig.baseUrl },
+        { '@type': 'ListItem', position: 1, name: 'Leprechaun Swap', item: AppConfig.baseUrl },
         { '@type': 'ListItem', position: 2, name: 'Developer Resources', item: `${AppConfig.baseUrl}/developers` },
         { '@type': 'ListItem', position: 3, name: doc.navTitle, item: url }
       ]
@@ -69,7 +69,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
       <header className="border-b">
         <div className="container mx-auto flex items-center justify-between p-4">
           <Link href="/" className="text-txt-high-contrast text-sm font-semibold">
-            THORChain Swap
+            Leprechaun Swap
           </Link>
           <Link href="/developers" className="text-txt-med-contrast text-sm underline">
             All developer resources
@@ -81,7 +81,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
       <article className="container mx-auto max-w-3xl px-4 py-10" lang="en">
         <nav className="text-txt-med-contrast text-xs">
           <Link className="underline" href="/developers">
-            THORChain Swap developer resources
+            Leprechaun Swap developer resources
           </Link>{' '}
           / {doc.navTitle}
         </nav>
@@ -96,7 +96,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
         </p>
 
         <nav className="mt-6 border-t pt-6">
-          <h2 className="text-txt-high-contrast text-sm font-semibold">More THORChain Swap developer resources</h2>
+          <h2 className="text-txt-high-contrast text-sm font-semibold">More Leprechaun Swap developer resources</h2>
           <ul className="text-txt-med-contrast mt-3 list-disc space-y-1 pl-5 text-sm">
             {DEVELOPER_DOCS.filter(other => other.slug !== doc.slug).map(other => (
               <li key={other.slug}>

@@ -21,18 +21,18 @@ export function buildOpenApiDocument() {
   const openapi = {
     openapi: '3.1.0',
     info: {
-      title: 'THORChain Swap Public API',
+      title: 'Leprechaun Swap Public API',
       version: '1.0.0',
       description:
-        'Public support endpoints exposed by the THORChain Swap web interface. All error responses are JSON objects with a machine-readable code, a human-readable message, and a resolution hint.\n\nVersioning: the API is versioned in the URL path (/api/v1/). The unversioned /api/* paths are stable aliases of the newest major version. Breaking changes ship as a new /api/vN prefix with at least six months of overlap; deprecated endpoints signal retirement with Deprecation and Sunset response headers and are documented on the developer portal.',
+        'Public support endpoints exposed by the Leprechaun Swap web interface. All error responses are JSON objects with a machine-readable code, a human-readable message, and a resolution hint.\n\nVersioning: the API is versioned in the URL path (/api/v1/). The unversioned /api/* paths are stable aliases of the newest major version. Breaking changes ship as a new /api/vN prefix with at least six months of overlap; deprecated endpoints signal retirement with Deprecation and Sunset response headers and are documented on the developer portal.',
       contact: {
-        name: 'THORChain Swap',
+        name: 'Leprechaun Swap',
         url: `${AppConfig.baseUrl}/developers`,
         email: AppConfig.supportEmail
       }
     },
     externalDocs: {
-      description: 'THORChain Swap developer portal',
+      description: 'Leprechaun Swap developer portal',
       url: `${AppConfig.baseUrl}/developers`
     },
     servers: [{ url: AppConfig.baseUrl }],
@@ -41,7 +41,7 @@ export function buildOpenApiDocument() {
     paths: {
       '/api/v1/newsletter': {
         post: {
-          summary: 'Subscribe an email address to THORChain Swap updates.',
+          summary: 'Subscribe an email address to Leprechaun Swap updates.',
           operationId: 'subscribeNewsletter',
           parameters: [idempotencyKeyParameter],
           requestBody: {
