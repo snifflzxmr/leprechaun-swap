@@ -1,5 +1,6 @@
 'use client'
 
+import { AppConfig } from '@/config'
 import { Separator } from '../ui/separator'
 
 export function FooterContent({ className }: { className?: string }) {
@@ -10,8 +11,8 @@ export function FooterContent({ className }: { className?: string }) {
         <Separator orientation="vertical" className="h-4" />
         <a href="/faq">FAQ</a>
         <Separator orientation="vertical" className="h-4" />
-        <a href="https://x.com/snifflz_XMR" rel="noopener noreferrer" target="_blank">
-          X
+        <a href={AppConfig.xUrl} rel="noopener noreferrer" target="_blank">
+          {AppConfig.xHandle}
         </a>
       </div>
     </div>

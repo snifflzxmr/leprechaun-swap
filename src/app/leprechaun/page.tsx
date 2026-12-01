@@ -31,6 +31,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
+    site: AppConfig.xHandle,
+    creator: AppConfig.xHandle,
     title,
     description,
     images: [
@@ -128,11 +130,11 @@ export default function LeprechaunPage() {
             updates, when there are any, live on{' '}
             <a
               className="text-txt-high-contrast underline underline-offset-2 hover:text-green-default"
-              href="https://x.com/snifflz_XMR"
+              href={AppConfig.xUrl}
               rel="noopener noreferrer"
               target="_blank"
             >
-              x.com/snifflz_XMR
+              {AppConfig.xHandle}
             </a>
             .
           </p>

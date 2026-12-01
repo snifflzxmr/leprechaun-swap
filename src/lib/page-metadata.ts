@@ -29,6 +29,8 @@ export function buildPageMetadata({ title, description }: { title: string; descr
     },
     twitter: {
       card: 'summary_large_image',
+      site: AppConfig.xHandle,
+      creator: AppConfig.xHandle,
       title,
       description,
       images: [ogImage]

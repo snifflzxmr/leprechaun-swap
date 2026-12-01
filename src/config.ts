@@ -24,7 +24,9 @@ export const AppConfig = {
   telegramLink: '',
   privacyPolicyLink: '/privacy',
   tosLink: '/terms',
-  supportEmail: 'snifflz@leprechaunswap.io'
+  supportEmail: 'snifflz@leprechaunswap.io',
+  xHandle: '@LeprechaunSwap',
+  xUrl: 'https://x.com/LeprechaunSwap'
 }
 
 export const PRIMARY_HOST = 'www.leprechaunswap.io'

@@ -13,8 +13,8 @@ import { swapAnim } from './animations'
 
 const SOCIAL_LINKS = [
   {
-    label: 'X',
-    href: 'https://x.com/snifflz_XMR',
+    label: AppConfig.xHandle,
+    href: AppConfig.xUrl,
     icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.8014 0H18.867L12.136 8.06273L20 19H13.8287L8.997 12.3535L3.46551 19H0.399867L7.53082 10.3764L0 0H6.32456L10.6898 6.07159L15.8014 0ZM14.7284 17.107H16.4279L5.43152 1.82288H3.60546L14.7284 17.107Z" fill="#FAFAFA"/></svg>`
   }
 ]
@@ -259,7 +259,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                 <a href="/faq" onClick={closeMenu} className="w-fit text-base font-medium text-white/80 transition-colors hover:text-white">
                   {t('faq')}
                 </a>
-                {/* Single official social: X @snifflz_XMR. Always show icon + label so one item doesn't sit in a 6-col icon grid. */}
+                {/* Single official social: X @LeprechaunSwap. Always show icon + label so one item doesn't sit in a 6-col icon grid. */}
                 <div className="gap-fluid-socials flex flex-col">
                   <span className="text-fluid-20 font-medium text-white">{t('socials')}</span>
                   <ul className="flex w-fit flex-col gap-1.5">

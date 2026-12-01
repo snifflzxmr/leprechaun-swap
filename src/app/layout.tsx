@@ -48,7 +48,8 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: AppConfig.title,
     description: AppConfig.description,
-    creator: '@snifflz_XMR',
+    site: AppConfig.xHandle,
+    creator: AppConfig.xHandle,
     images: [
       {
         url: `${AppConfig.baseUrl}/og-image.png`,
@@ -74,7 +75,7 @@ const structuredData = {
       name: AppConfig.appName,
       url: AppConfig.baseUrl,
       logo: `${AppConfig.baseUrl}/logo.png`,
-      sameAs: ['https://x.com/snifflz_XMR'],
+      sameAs: [AppConfig.xUrl],
       contactPoint: {
         '@type': 'ContactPoint',
         email: AppConfig.supportEmail,
@@ -99,7 +100,7 @@ const structuredData = {
       browserRequirements: 'Requires JavaScript',
       image: `${AppConfig.baseUrl}/og-image.png`,
       isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
-      sameAs: ['https://x.com/snifflz_XMR'],
+      sameAs: [AppConfig.xUrl],
       subjectOf: { '@id': `${AppConfig.baseUrl}/developers#webpage` },
       offers: {
         '@type': 'Offer',
