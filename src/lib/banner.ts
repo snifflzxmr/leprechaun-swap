@@ -1,7 +1,8 @@
 // The announcement banner is published from the affiliate admin (/banner there)
 // and read at runtime, so putting one up is a save rather than a deploy.
-
+// Functional upstream for banner content. Not a user-facing brand link.
 export const BANNER_API_URL = process.env.BANNER_API_URL || 'https://affiliate.thorchain.org/api/banner'
+
 
 export type BannerCopy = { title: string; text?: string; link?: string }
 

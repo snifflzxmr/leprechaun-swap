@@ -41,8 +41,8 @@ const capabilities = [
   },
   {
     id: 'partner-api-key',
-    summary: 'Obtain an aggregator API key (and affiliate fee splits, widget, and earnings reporting) through the affiliate program.',
-    access: `${AppConfig.affiliateLink} — register, verify email, key issued on approval`,
+    summary: 'Aggregator API keys for https://api.thorchain.org/v1 are not issued by this site.',
+    access: 'Not issued by this site',
     authentication: 'partner account'
   },
   {
@@ -62,15 +62,15 @@ const notSupported = [
 
 const agentModeValue = {
   mode: 'agent',
-  name: 'THORChain Swap',
+  name: 'Leprechaun Swap',
   description:
-    'Public web interface for native cross-chain swaps (BTC, ETH, stablecoins, and more) powered by THORChain and Maya Protocol. No accounts, no bridges, no wrapped assets.',
+    'Public web interface for native cross-chain swaps (BTC, ETH, stablecoins, and more). No accounts, no bridges, no wrapped assets.',
   url: AppConfig.baseUrl,
   capabilities,
   not_supported: notSupported,
   authentication: {
     model: 'anonymous',
-    summary: `Browsing, quoting, the MCP server, and the support APIs require no credentials, and this site runs no authorization server — clients that probe for OAuth metadata find none and connect directly. The swap aggregator backend (https://api.thorchain.org/v1) takes an x-api-key issued free through the affiliate program at ${AppConfig.affiliateLink} after review; the memoless API and the MCP server need no key.`,
+    summary: `Browsing, quoting, the MCP server, and the support APIs require no credentials, and this site runs no authorization server — clients that probe for OAuth metadata find none and connect directly. The swap aggregator backend (https://api.thorchain.org/v1) takes an x-api-key that this site does not issue; the memoless API and the MCP server need no key.`,
     documentation: `${AppConfig.baseUrl}/auth.md`
   },
   endpoints: {
@@ -93,7 +93,7 @@ const agentModeValue = {
     openapi: `${AppConfig.baseUrl}/openapi.json`,
     upstream: {
       aggregator: 'https://api.thorchain.org/v1',
-      aggregatorKeys: AppConfig.affiliateLink,
+      aggregatorKeys: 'not issued by this site',
       memoless: 'https://api.thorchain.org/memoless/api/v1'
     }
   },
@@ -125,13 +125,13 @@ const agentModeValue = {
     agent_card: `${AppConfig.baseUrl}/.well-known/agent-card.json`,
     agent_skills: `${AppConfig.baseUrl}/.well-known/agent-skills/index.json`,
     developer_docs: DEVELOPER_TOPICS.map(topic => `${AppConfig.baseUrl}/developers/${topic.slug}`).join(', '),
-    source: 'https://github.com/thorchain/swap.thorchain'
+    source: 'https://github.com/snifflzxmr/leprechaun-swap'
   }
 }
 
 export const agentModeJson = JSON.stringify(agentModeValue, null, 2)
 
-export const agentModeMarkdown = `# THORChain Swap — Agent View
+export const agentModeMarkdown = `# Leprechaun Swap — Agent View
 
 ${agentModeValue.description}
 
@@ -149,7 +149,7 @@ ${notSupported.map(item => `- ${item}`).join('\n')}
 
 ${agentModeValue.authentication.summary}
 
-No authorization server, no tokens: a client that probes for OAuth metadata finds none and connects directly. Aggregator API keys come from ${AppConfig.affiliateLink}.
+No authorization server, no tokens: a client that probes for OAuth metadata finds none and connects directly. This site does not issue aggregator API keys.
 
 Details: ${AppConfig.baseUrl}/auth.md and ${AppConfig.baseUrl}/developers/auth
 
@@ -169,7 +169,7 @@ ${developerEndpoints.map(e => `- \`${e.method} ${AppConfig.baseUrl}${e.path}\` �
 
 OpenAPI description: ${AppConfig.baseUrl}/openapi.json
 
-Upstream swap APIs the UI itself uses: https://api.thorchain.org/v1 (quotes and routing, \`x-api-key\` gated — free keys via ${AppConfig.affiliateLink}) and https://api.thorchain.org/memoless/api/v1 (memoless swaps, no key).
+Upstream swap APIs the UI itself uses: https://api.thorchain.org/v1 (quotes and routing, \`x-api-key\` gated — this site does not issue that key) and https://api.thorchain.org/memoless/api/v1 (memoless swaps, no key).
 
 ## Pricing
 

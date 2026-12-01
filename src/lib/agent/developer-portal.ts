@@ -11,7 +11,7 @@ export const developerEndpoints = [
     method: 'POST',
     path: '/api/v1/newsletter',
     authentication: 'none',
-    summary: 'Subscribe an email address to THORChain Swap updates.'
+    summary: 'Subscribe an email address to Leprechaun Swap updates.'
   },
   {
     method: 'GET',
@@ -25,7 +25,7 @@ export const developerEndpoints = [
 // markdown twin at /developers/<slug>.md.
 export const developerTopicLinks = DEVELOPER_TOPICS.map(topic => ({
   path: `/developers/${topic.slug}`,
-  title: `THORChain Swap ${topic.navTitle}`,
+  title: `Leprechaun Swap ${topic.navTitle}`,
   navTitle: topic.navTitle,
   description: topic.description
 }))
@@ -46,7 +46,7 @@ export const developerDiscoveryLinks = [
   { path: '/developers.md', summary: 'this developer portal as markdown' },
   { path: '/.well-known/openapi.json', summary: 'OpenAPI 3.1 description of the public REST API' },
   { path: '/.well-known/api-catalog', summary: 'RFC 9727 API catalog (linkset)' },
-  { path: '/.well-known/mcp/server-card.json', summary: 'live core MCP server-card mirror with THORChain branding' },
+  { path: '/.well-known/mcp/server-card.json', summary: 'live core MCP server-card mirror' },
   { path: '/.well-known/agent-card.json', summary: 'A2A agent card' },
   { path: '/.well-known/agent-skills/index.json', summary: 'published agent skills (navigation, quotes, pools, memoless swaps)' },
   { path: '/index.md', summary: 'homepage as markdown; append .md to any content page URL' },
@@ -88,9 +88,9 @@ export const errorExample = `{
   "documentation": "${AppConfig.baseUrl}/developers"
 }`
 
-export const developersMarkdown = `# THORChain Developer Resources
+export const developersMarkdown = `# Leprechaun Swap Developer Resources
 
-THORChain developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for THORChain Swap (${AppConfig.baseUrl}), the public web interface for native cross-chain swaps powered by THORChain and Maya Protocol.
+Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap (${AppConfig.baseUrl}), the public web interface for native cross-chain swaps.
 
 - HTML version: ${AppConfig.baseUrl}/developers
 - Markdown version: ${AppConfig.baseUrl}/developers.md
@@ -103,11 +103,11 @@ ${developerTopicLinks.map(link => `- [${link.title}](${AppConfig.baseUrl}${link.
 
 ## Architecture
 
-THORChain Swap consists of two components:
+Leprechaun Swap consists of two components:
 
 - **UI** — this web app. Users connect their own wallet and sign transactions locally, or swap without connecting a wallet via memoless ("instant") swaps.
 - **Backend API** — the THORChain/Maya Protocol swap aggregator:
-  - \`https://api.thorchain.org/v1\` — swap quotes and routes across THORChain and Maya Protocol providers. Requires an \`x-api-key\` header; keys are free through the affiliate program at ${AppConfig.affiliateLink} (register, verify your email, key issued on approval).
+  - \`https://api.thorchain.org/v1\` — swap quotes and routes across THORChain and Maya Protocol providers. Requires an \`x-api-key\` header; an x-api-key is required and is not issued by this site.
   - \`https://api.thorchain.org/memoless/api/v1\` — memoless (instant) swaps. No API key required.
 
 The UI also reads protocol metadata (pools, network parameters, THORNames, balances, inbound addresses) directly from public THORNode and Midgard APIs. The keyless path for agents is the MCP server below, which serves THORChain data from THORNode and Midgard.
@@ -172,7 +172,7 @@ Browsing, quoting, the public MCP server, and the support APIs are anonymous; th
 
 This site runs no authorization server and issues no tokens: there is no \`/.well-known/oauth-protected-resource\` and no \`/.well-known/oauth-authorization-server\` to discover, so an MCP client that probes for authorization metadata finds none and connects directly. If a connector UI asks for an OAuth client ID or API key for \`${CORE_MCP.endpoint}\`, leave it blank.
 
-The aggregator quote API (\`https://api.thorchain.org/v1\`) is a different system: it takes an \`x-api-key\`, issued free through the affiliate program at ${AppConfig.affiliateLink} after a short review. That same account sets affiliate/service fee splits, generates the embeddable widget, and reports earnings.
+The aggregator quote API (\`https://api.thorchain.org/v1\`) is a different system: it takes an \`x-api-key\`, not issued by this site.
 
 Details: ${AppConfig.baseUrl}/developers/auth and ${AppConfig.baseUrl}/auth.md
 
@@ -200,7 +200,7 @@ This site is an interface to the THORChain protocol. Protocol-level development 
 - THORChain developer docs: https://dev.thorchain.org
 - THORNode API: https://thornode.ninerealms.com/thorchain/doc
 - Midgard API: https://midgard.ninerealms.com/v2/doc
-- This interface's source code (with AGENTS.md instructions for AI coding agents): https://github.com/thorchain/swap.thorchain
+- This interface's source code (with AGENTS.md instructions for AI coding agents): https://github.com/snifflzxmr/leprechaun-swap
 
 ## Discovery Resources
 

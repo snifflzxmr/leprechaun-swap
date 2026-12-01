@@ -3,14 +3,14 @@ import Link from 'next/link'
 import { AppConfig } from '@/config'
 
 export const metadata: Metadata = {
-  title: 'Contact THORChain Swap',
-  description: 'Official support and community channels for THORChain Swap.',
+  title: 'Contact Leprechaun Swap',
+  description: 'Official support and community channels for Leprechaun Swap.',
   alternates: { canonical: `${AppConfig.baseUrl}/contact` },
   openGraph: {
-    title: 'Contact THORChain Swap',
-    description: 'Support and community channels for THORChain Swap.',
+    title: 'Contact Leprechaun Swap',
+    description: 'Support and community channels for Leprechaun Swap.',
     url: `${AppConfig.baseUrl}/contact`,
-    siteName: 'THORChain Swap',
+    siteName: 'Leprechaun Swap',
     type: 'website'
   }
 }
@@ -19,7 +19,7 @@ const contactJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
   '@id': `${AppConfig.baseUrl}/contact#webpage`,
-  name: 'Contact THORChain Swap',
+  name: 'Contact Leprechaun Swap',
   url: `${AppConfig.baseUrl}/contact`,
   isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
   mainEntity: { '@id': `${AppConfig.baseUrl}/#organization` }
@@ -31,7 +31,7 @@ export default function ContactPage() {
       <header className="border-b">
         <div className="container mx-auto flex items-center justify-between p-4">
           <Link href="/" className="text-txt-high-contrast text-sm font-semibold">
-            THORChain Swap
+            Leprechaun Swap
           </Link>
           <Link href="/" className="text-txt-med-contrast text-sm underline">
             Open the swap interface
@@ -40,7 +40,7 @@ export default function ContactPage() {
       </header>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }} />
       <article className="container mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-txt-high-contrast text-3xl font-bold">Contact THORChain Swap</h1>
+        <h1 className="text-txt-high-contrast text-3xl font-bold">Contact Leprechaun Swap</h1>
         <div className="text-txt-med-contrast mt-6 space-y-8 text-sm leading-relaxed">
           <section>
             <h2 className="text-txt-high-contrast text-xl font-semibold">Support</h2>
@@ -49,11 +49,6 @@ export default function ContactPage() {
                 Email:{' '}
                 <a className="underline" href={`mailto:${AppConfig.supportEmail}`}>
                   {AppConfig.supportEmail}
-                </a>
-              </li>
-              <li>
-                <a className="underline" href={AppConfig.telegramLink} rel="noopener noreferrer" target="_blank">
-                  THORChain Telegram
                 </a>
               </li>
             </ul>
@@ -66,7 +61,7 @@ export default function ContactPage() {
             </p>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>
-                <a className="underline" href="https://github.com/thorchain/swap.thorchain/issues" rel="noopener noreferrer" target="_blank">
+                <a className="underline" href="https://github.com/snifflzxmr/leprechaun-swap/issues" rel="noopener noreferrer" target="_blank">
                   GitHub issues
                 </a>
               </li>

@@ -7,7 +7,7 @@ import { SendMemoPool } from '@/components/send-memo/send-memo-pool'
 import { buildPageMetadata } from '@/lib/page-metadata'
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Add to or Withdraw from Liquidity Pools and RUNEPool | THORChain',
+  title: 'Add to or Withdraw from Liquidity Pools and RUNEPool | Leprechaun Swap',
   description: 'Manage your liquidity on every pool supported by THORChain as well as your RUNEPool position.'
 })
 

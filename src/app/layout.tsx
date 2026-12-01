@@ -74,7 +74,7 @@ const structuredData = {
       name: AppConfig.appName,
       url: AppConfig.baseUrl,
       logo: `${AppConfig.baseUrl}/logo.png`,
-      sameAs: ['https://x.com/snifflz_XMR', 'https://github.com/thorchain/swap.thorchain', AppConfig.telegramLink],
+      sameAs: ['https://x.com/snifflz_XMR'],
       contactPoint: {
         '@type': 'ContactPoint',
         email: AppConfig.supportEmail,
@@ -99,7 +99,7 @@ const structuredData = {
       browserRequirements: 'Requires JavaScript',
       image: `${AppConfig.baseUrl}/og-image.png`,
       isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
-      sameAs: ['https://github.com/thorchain/swap.thorchain'],
+      sameAs: ['https://x.com/snifflz_XMR'],
       subjectOf: { '@id': `${AppConfig.baseUrl}/developers#webpage` },
       offers: {
         '@type': 'Offer',

@@ -20,20 +20,15 @@ export const AppConfig = {
   gtag: 'G-VZ0FQ1WC7G',
   pixelId: 'qki4a',
   pixelEvent: 'tw-qki4a-qop3i',
-  affiliateLink: 'https://affiliate.thorchain.org',
-  telegramLink: 'https://t.me/thorchain_org',
+  affiliateLink: '',
+  telegramLink: '',
   privacyPolicyLink: '/privacy',
   tosLink: '/terms',
-  supportEmail: 'support@thorchain.org'
+  supportEmail: 'snifflz@leprechaunswap.io'
 }
 
 export const PRIMARY_HOST = 'www.leprechaunswap.io'
 
-export const SUBDOMAIN_ROUTES = [
-  { path: '/tcy', host: 'tcy.thorchain.org' },
-  { path: '/bond', host: 'bond.thorchain.org' },
-  { path: '/memo', host: 'memo.thorchain.org' },
-  { path: '/pool', host: 'pool.thorchain.org' },
-  { path: '/thorname', host: 'thorname.thorchain.org' },
-  { path: '/affiliate', host: 'affiliate.thorchain.org' }
-] as const
+// No off-site tool redirects. /tcy, /bond, /memo, /pool, /thorname, and /affiliate
+// stay on this origin (local pages where they exist, otherwise 404).
+export const SUBDOMAIN_ROUTES: readonly { path: string; host: string }[] = []

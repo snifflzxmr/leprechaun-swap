@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { AppConfig } from '@/config'
 
-const paths = ['', '/about', '/contact', '/faq'] as const
+const paths = ['', '/about', '/contact', '/faq', '/leprechaun'] as const
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return paths.map(path => ({

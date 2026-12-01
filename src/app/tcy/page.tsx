@@ -7,7 +7,7 @@ import { SendMemoStake } from '@/components/send-memo/send-memo-stake'
 import { buildPageMetadata } from '@/lib/page-metadata'
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'TCY Token: Stake & Earn RUNE Rewards | THORChain',
+  title: 'TCY Token: Stake & Earn RUNE Rewards | Leprechaun Swap',
   description:
     'TCY holders earn a share of THORChain protocol income, paid daily in RUNE. Claim, stake, or trade TCY directly from your crypto wallet.'
 })

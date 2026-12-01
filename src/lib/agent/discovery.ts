@@ -10,7 +10,7 @@ Use the canonical ${CORE_MCP.title} server, registered as [\`${CORE_MCP.registry
 
 - Endpoint: ${CORE_MCP.endpoint} (JSON-RPC over HTTP POST)
 - Live core server card: ${CORE_MCP.serverCard}
-- This site's live card mirror: ${AppConfig.baseUrl}/.well-known/mcp/server-card.json (with THORChain branding)
+- This site's live card mirror: ${AppConfig.baseUrl}/.well-known/mcp/server-card.json (live core card)
 - Core source and deployment: ${CORE_MCP.repository}
 
 Selected tools only; call \`tools/list\` for the complete current inventory and input schemas:
@@ -32,9 +32,9 @@ ${mcpResponseExample}
 The live core card and initialization response own the protocol revisions, tool inventory, capabilities, and limits. This site's old \`/mcp\` URL permanently redirects to the canonical endpoint without translating legacy tool names or parameters. Configure new clients with the canonical URL directly. The server never holds keys, signs, or submits transactions.
 `
 
-export const agentsMarkdown = `# AGENTS.md — THORChain Swap
+export const agentsMarkdown = `# AGENTS.md — Leprechaun Swap
 
-Guidance for AI agents interacting with the public THORChain Swap web interface.
+Guidance for AI agents interacting with the public Leprechaun Swap web interface.
 
 ## When To Use This Site
 
@@ -46,7 +46,7 @@ Not a fit for: fiat on/off-ramps, NFTs, derivatives, or custodial accounts.
 
 ## What This Site Does
 
-THORChain Swap (${AppConfig.baseUrl}) is a public web interface for native cross-chain swaps powered by THORChain and Maya Protocol.
+Leprechaun Swap (${AppConfig.baseUrl}) is a public web interface for native cross-chain swaps.
 There are no user accounts. Users either connect their own wallet in the browser and sign transactions locally, or swap without connecting a wallet at all via memoless ("instant") swaps — sending funds directly to a deposit address.
 
 ## Architecture and Data Sources
@@ -55,7 +55,7 @@ The application consists of two components:
 
 - **UI** — this site (${AppConfig.baseUrl}).
 - **Backend API** — the THORChain/Maya Protocol swap aggregator, which the UI queries for swap quotes and routing:
-  - https://api.thorchain.org/v1 — swap quotes and routes across THORChain and Maya Protocol providers. Requires an \`x-api-key\` header; keys are free and issued through the affiliate program at ${AppConfig.affiliateLink} after review (see ${AppConfig.baseUrl}/auth.md).
+  - https://api.thorchain.org/v1 — swap quotes and routes across THORChain and Maya Protocol providers. Requires an \`x-api-key\` header. This site does not issue that key (see ${AppConfig.baseUrl}/auth.md).
   - https://api.thorchain.org/memoless/api/v1 — memoless ("instant") swaps without a connected wallet. No API key required.
 
 The UI additionally reads protocol metadata (pools, network parameters, balances, THORNames, inbound addresses) directly from public THORNode and Midgard APIs.
@@ -72,11 +72,6 @@ ${coreMcpReference}
 ## Public Pages
 
 - Swap: ${AppConfig.baseUrl}/
-- Pool: https://pool.thorchain.org/
-- Bond: https://bond.thorchain.org/
-- Memo: https://memo.thorchain.org/
-- TCY: https://tcy.thorchain.org/
-- THORName: https://thorname.thorchain.org/
 
 ## Public REST APIs
 
@@ -115,21 +110,21 @@ Reference: ${AppConfig.baseUrl}/developers/sdks
 - ${AppConfig.baseUrl}/.well-known/agent-card.json
 - ${AppConfig.baseUrl}/pricing.md — pricing and per-swap fee model
 - ${AppConfig.baseUrl}/?mode=agent — structured agent view of the homepage (JSON with \`Accept: application/json\`)
-- Source code (with AGENTS.md for coding agents): https://github.com/thorchain/swap.thorchain
+- Source code (with AGENTS.md for coding agents): https://github.com/snifflzxmr/leprechaun-swap
 `
 
-export const llmsTxt = `# THORChain Swap
+export const llmsTxt = `# Leprechaun Swap
 
-> THORChain Swap is the public web interface for native cross-chain swaps (BTC, ETH, and more) powered by THORChain and Maya Protocol. No accounts, no bridges, no wrapping; users sign transactions in their own wallets, or swap without connecting a wallet via memoless (instant) swaps.
+> Leprechaun Swap is the public web interface for native cross-chain swaps (BTC, ETH, and more). No accounts, no bridges, no wrapping; users sign transactions in their own wallets, or swap without connecting a wallet via memoless (instant) swaps.
 
 ## Architecture
 
 - UI: this site (${AppConfig.baseUrl})
-- Backend API: the THORChain/Maya swap aggregator — quotes and routing at https://api.thorchain.org/v1 (\`x-api-key\` gated; free keys via the affiliate program at ${AppConfig.affiliateLink}), memoless (instant) swaps at https://api.thorchain.org/memoless/api/v1 (no key required)
+- Backend API: the THORChain/Maya swap aggregator — quotes and routing at https://api.thorchain.org/v1 (\`x-api-key\` gated; this site does not issue that key), memoless (instant) swaps at https://api.thorchain.org/memoless/api/v1 (no key required)
 - Protocol metadata (pools, network, names, balances): public THORNode and Midgard APIs
 - Keyless agent access to quotes, pools, and network data: MCP server at ${CORE_MCP.endpoint}
 
-## When To Use THORChain Swap
+## When To Use Leprechaun Swap
 
 Reach for this site (or the canonical core MCP server) when a user wants to:
 
@@ -143,23 +138,22 @@ Do not use this site for fiat on/off-ramps, NFTs, derivatives, or custodial acco
 
 ## Developer Resources
 
-- [Developer portal](${AppConfig.baseUrl}/developers): THORChain Swap API docs, quickstart, MCP server, auth scopes, and sandbox
+- [Developer portal](${AppConfig.baseUrl}/developers): Leprechaun Swap API docs, quickstart, MCP server, auth scopes, and sandbox
 - [Developer portal (markdown)](${AppConfig.baseUrl}/developers.md): the same documentation as markdown
 - [Developer section index](${AppConfig.baseUrl}/developers/llms.txt): focused index of API, MCP, authentication, and SDK guides
-${DEVELOPER_DOCS.map(doc => `- [THORChain Swap ${doc.navTitle}](${AppConfig.baseUrl}/developers/${doc.slug}): ${doc.description}`).join('\n')}
+${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${AppConfig.baseUrl}/developers/${doc.slug}): ${doc.description}`).join('\n')}
 - [SDK packages](${AppConfig.baseUrl}/developers/sdks): ${SDK_PACKAGES.map(pkg => `${pkg.language} (\`${pkg.name}\`)`).join(', ')}
-- [Affiliate program](${AppConfig.affiliateLink}): free \`x-api-key\` for the swap aggregator API (quotes and routing), affiliate/service fee splits, the embeddable widget, and earnings reporting — register, verify your email, key issued on approval
-- [Pricing](${AppConfig.baseUrl}/pricing.md): what THORChain Swap costs to use (free) and how per-swap protocol fees work
+- [Pricing](${AppConfig.baseUrl}/pricing.md): what Leprechaun Swap costs to use (free) and how per-swap protocol fees work
 - [About](${AppConfig.baseUrl}/about): product identity, architecture, and self-custody model
 - [Contact](${AppConfig.baseUrl}/contact): official support channels and security guidance
-- [Source code](https://github.com/thorchain/swap.thorchain): public repository, with AGENTS.md instructions for AI coding agents
+- [Source code](https://github.com/snifflzxmr/leprechaun-swap): public repository, with AGENTS.md instructions for AI coding agents
 
 ## Agent Resources
 
 - [Agent library (full)](${AppConfig.baseUrl}/llms-full.md): the complete single-file reference — URL scheme, MCP examples, asset notation, quote semantics, REST endpoints, and safety rules (also at [/llms-full.txt](${AppConfig.baseUrl}/llms-full.txt))
 - [AGENTS.md](${AppConfig.baseUrl}/AGENTS.md): guidance for AI agents using this site
 - [MCP registry entry](${CORE_MCP.registryUrl}): canonical \`${CORE_MCP.registryName}\` identity
-- [MCP server card](${AppConfig.baseUrl}/.well-known/mcp/server-card.json): live core server-card mirror with THORChain branding
+- [MCP server card](${AppConfig.baseUrl}/.well-known/mcp/server-card.json): live core server-card mirror
 - [OpenAPI description](${AppConfig.baseUrl}/.well-known/openapi.json): public REST endpoints
 - [API catalog](${AppConfig.baseUrl}/.well-known/api-catalog): RFC 9727 linkset of public APIs
 - [ARD AI catalog](${AppConfig.baseUrl}/.well-known/ai-catalog.json): consolidated discovery of MCP, A2A, OpenAPI, API catalog, and Agent Skills resources
@@ -173,20 +167,15 @@ ${DEVELOPER_DOCS.map(doc => `- [THORChain Swap ${doc.navTitle}](${AppConfig.base
 ## Interfaces
 
 - [Swap](${AppConfig.baseUrl}/): main cross-chain swap interface
-- [Pool](https://pool.thorchain.org/): liquidity pools
-- [Bond](https://bond.thorchain.org/): node bonding
-- [Memo](https://memo.thorchain.org/): raw memo transactions
-- [TCY](https://tcy.thorchain.org/): TCY interface
-- [THORName](https://thorname.thorchain.org/): THORName registration
 `
 
-export const authMarkdown = `# auth.md — THORChain Swap
+export const authMarkdown = `# auth.md — Leprechaun Swap
 
-How agents authenticate against THORChain Swap (${AppConfig.baseUrl}): anonymously, always. This site issues no credential of any kind and accepts none; calls are rate limited per client.
+How agents authenticate against Leprechaun Swap (${AppConfig.baseUrl}): anonymously, always. This site issues no credential of any kind and accepts none; calls are rate limited per client.
 
 ## Audience
 
-Agents and developers using the public THORChain Swap web interface, the canonical core MCP server, and the site's public support APIs.
+Agents and developers using the public Leprechaun Swap web interface, the canonical core MCP server, and the site's public support APIs.
 
 ## Current Authentication Model
 
@@ -194,7 +183,7 @@ The public web interface requires no account authentication for browsing. Wallet
 
 The canonical core MCP server at ${CORE_MCP.endpoint} and this site's public support APIs are anonymous. Support API rate limits are enforced by this site; core MCP limits belong to the core deployment. No credential issued by this site can move funds, sign a transaction, or read anything that is not already public.
 
-The swap aggregator backend that powers the UI (https://api.thorchain.org/v1) is separate: it requires an \`x-api-key\` header. Keys are free and issued through the affiliate program — register at ${AppConfig.affiliateLink} with your name, email, website, and Telegram, verify the email, and the key is issued once the account is approved. The same account sets affiliate/service fee splits, embeds the swap widget, and tracks earnings. The memoless API (https://api.thorchain.org/memoless/api/v1) requires no API key.
+The swap aggregator backend that powers the UI (https://api.thorchain.org/v1) is separate: it requires an \`x-api-key\` header that this site does not issue. The memoless API (https://api.thorchain.org/memoless/api/v1) requires no API key.
 
 ## Which Credential Do I Need?
 
@@ -203,7 +192,7 @@ Two different things, often confused:
 | Want to | Need | How |
 | --- | --- | --- |
 | Read quotes, pools, network state | Nothing at all | Call ${CORE_MCP.endpoint} directly |
-| Build a swap flow on the aggregator, earn affiliate fees, embed the widget | An \`x-api-key\` for https://api.thorchain.org/v1 | Apply at ${AppConfig.affiliateLink} (free, reviewed) |
+| Build a swap flow on the aggregator | An \`x-api-key\` for https://api.thorchain.org/v1 | Not issued by this site |
 
 ## No Authorization Server
 
@@ -219,7 +208,7 @@ If a client asks for an OAuth client ID, API key, or bearer token for ${CORE_MCP
 
 ## Partner API Keys
 
-The swap aggregator behind the UI (https://api.thorchain.org/v1) is a separate system and does take an \`x-api-key\`. Keys are free through the affiliate program: register at ${AppConfig.affiliateLink} with your name, email, website, and Telegram, verify the email, and the key is issued once the account is approved. That account also sets affiliate/service fee splits, generates the embeddable widget, and reports earnings. Nothing on this site issues or replaces that key.
+The swap aggregator behind the UI (https://api.thorchain.org/v1) is a separate system and does take an \`x-api-key\`. This site does not issue that key.
 
 ## Discovery Metadata
 
@@ -233,13 +222,13 @@ Full documentation: ${AppConfig.baseUrl}/developers/auth (markdown: ${AppConfig.
 
 // Complete single-file agent reference (llmstxt.org convention), served at
 // /llms-full.md and /llms-full.txt.
-export const llmsFullMarkdown = `# THORChain Swap — Agent Library
+export const llmsFullMarkdown = `# Leprechaun Swap — Agent Library
 
-The complete reference for AI agents using THORChain Swap (${AppConfig.baseUrl}), the public web interface for native cross-chain swaps powered by THORChain and Maya Protocol. Everything here is public; nothing requires authentication.
+The complete reference for AI agents using Leprechaun Swap (${AppConfig.baseUrl}), the public web interface for native cross-chain swaps. Everything here is public; nothing requires authentication.
 
 ## What This Site Does
 
-THORChain Swap swaps native layer-1 assets (BTC, ETH, stablecoins, and more) directly between chains — no bridges, no wrapped tokens, no order books, and no user accounts. Swaps settle in native assets on their own chains. Users either connect their own wallet and sign locally, or swap without connecting a wallet at all via memoless ("instant") swaps: they send funds to a deposit address and receive the swapped asset at their destination address.
+Leprechaun Swap swaps native layer-1 assets (BTC, ETH, stablecoins, and more) directly between chains — no bridges, no wrapped tokens, no order books, and no user accounts. Swaps settle in native assets on their own chains. Users either connect their own wallet and sign locally, or swap without connecting a wallet at all via memoless ("instant") swaps: they send funds to a deposit address and receive the swapped asset at their destination address.
 
 ## When To Use
 
@@ -254,7 +243,7 @@ Not a fit for: fiat on/off-ramps, NFTs, derivatives, or custodial account manage
 Two components:
 
 - **UI** — ${AppConfig.baseUrl}
-- **Backend API** — the THORChain/Maya swap aggregator: https://api.thorchain.org/v1 for quotes and routing (requires an \`x-api-key\` header — free, via the affiliate program at ${AppConfig.affiliateLink}, issued after review) and https://api.thorchain.org/memoless/api/v1 for memoless swaps (no key).
+- **Backend API** — the THORChain/Maya swap aggregator: https://api.thorchain.org/v1 for quotes and routing (requires an \`x-api-key\` header that this site does not issue) and https://api.thorchain.org/memoless/api/v1 for memoless swaps (no key).
 
 Protocol metadata (pools, network parameters, THORNames, balances, inbound addresses) comes from public THORNode and Midgard APIs. Keyless agent access to quotes, pools, and network data: the MCP server below.
 
@@ -294,7 +283,7 @@ It is unauthenticated, rate limited per client (429 with Retry-After), and accep
 
 Browsing, quoting, and the support APIs are anonymous. Wallet connection and signing happen in user-controlled wallets in the browser; memoless swaps need no wallet.
 
-This site runs no authorization server and issues no tokens, so there is no \`/.well-known/oauth-protected-resource\` or \`/.well-known/oauth-authorization-server\` to discover — an MCP client that probes for them finds nothing and connects directly. The aggregator API (https://api.thorchain.org/v1) is separate and takes an \`x-api-key\` issued free through the affiliate program at ${AppConfig.affiliateLink}. Details: ${AppConfig.baseUrl}/auth.md.
+This site runs no authorization server and issues no tokens, so there is no \`/.well-known/oauth-protected-resource\` or \`/.well-known/oauth-authorization-server\` to discover — an MCP client that probes for them finds nothing and connects directly. The aggregator API (https://api.thorchain.org/v1) is separate and takes an \`x-api-key\` that this site does not issue. Details: ${AppConfig.baseUrl}/auth.md.
 
 ## SDKs
 
@@ -314,15 +303,7 @@ ${DEVELOPER_DOCS.map(doc => `- ${AppConfig.baseUrl}/developers/${doc.slug} — $
 - ${AppConfig.baseUrl}/.well-known/agent-card.json — A2A agent card
 - ${AppConfig.baseUrl}/.well-known/agent-skills/index.json — agent skills index
 - ${AppConfig.baseUrl}/auth.md — authentication model
-- Source code (with AGENTS.md for coding agents): https://github.com/thorchain/swap.thorchain
-
-## Other Interfaces
-
-- Pool: https://pool.thorchain.org/
-- Bond: https://bond.thorchain.org/
-- Memo: https://memo.thorchain.org/
-- TCY: https://tcy.thorchain.org/
-- THORName: https://thorname.thorchain.org/
+- Source code (with AGENTS.md for coding agents): https://github.com/snifflzxmr/leprechaun-swap
 
 ## Safety Rules
 

@@ -7,7 +7,7 @@ import { SendMemo } from '@/components/send-memo/send-memo'
 import { buildPageMetadata } from '@/lib/page-metadata'
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Memo Tool: Build Custom Memos | THORChain',
+  title: 'Memo Tool: Build Custom Memos | Leprechaun Swap',
   description:
     'Create a custom THORChain memo for any transaction such as swaps, adding liquidity, withdrawals. Fill in the details and use it with your self-custody wallet.'
 })

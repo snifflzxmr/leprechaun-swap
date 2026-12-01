@@ -12,7 +12,6 @@ import { useDialog } from '@/components/global-dialog'
 import { GenericButton } from '@/components/generic-button'
 import { Icon } from '@/components/icons'
 import { WalletSidebar } from '@/components/wallet-sidebar/wallet-sidebar'
-import { HeaderLogoText } from '@/components/header/header-logo-text'
 import { ReplacementOrderWatcher } from '@/components/swap/replacement-order-watcher'
 import { AppConfig } from '@/config'
 import { cn } from '@/lib/utils'
@@ -36,7 +35,7 @@ export function Header() {
       <ReplacementOrderWatcher />
       <AnnouncementBanner />
       <header
-        className={cn('bg-body sticky inset-x-0 top-0 z-50 container mx-auto p-4 transition-all duration-200', {
+        className={cn('bg-body sticky inset-x-0 top-0 z-50 container mx-auto px-4 py-2 transition-all duration-200', {
           'border-b': isScrolled
         })}
       >
@@ -47,9 +46,19 @@ export function Header() {
             rel="noopener noreferrer"
             target={AppConfig.logoLink ? '_blank' : '_self'}
           >
-            <Image src={AppConfig.logo} alt={AppConfig.title} width={140} height={140} priority />
-            <span className="hidden sm:block">
-      </span>
+            <Image
+              src={AppConfig.logo}
+              alt="Leprechaun Swap"
+              width={432}
+              height={642}
+              sizes="(min-width: 768px) 74px, 49px"
+              quality={90}
+              priority
+              className="aspect-[72/107] h-[72px] w-auto shrink-0 md:h-[110px]"
+            />
+            <span className="text-txt-high-contrast hidden text-[15px] leading-none font-semibold tracking-[0.06em] sm:inline">
+              Leprechaun Swap
+            </span>
           </a>
 
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:gap-3">

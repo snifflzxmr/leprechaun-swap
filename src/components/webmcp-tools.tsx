@@ -26,11 +26,7 @@ declare global {
 
 const publicRoutes: Record<string, string> = {
   swap: '/',
-  pool: 'https://pool.thorchain.org/',
-  bond: 'https://bond.thorchain.org/',
-  memo: 'https://memo.thorchain.org/',
-  tcy: 'https://tcy.thorchain.org/',
-  thorname: 'https://thorname.thorchain.org/'
+  about: '/leprechaun'
 }
 
 const PAGE_SECTIONS = ['page', 'discovery', 'all'] as const
@@ -59,7 +55,7 @@ export function WebMcpTools() {
       {
         name: 'get-thorchain-swap-page',
         description:
-          'Return public metadata for the current THORChain Swap page: its identity, and where this site publishes agent discovery documents.',
+          'Return public metadata for the current Leprechaun Swap page: its identity, and where this site publishes agent discovery documents.',
         inputSchema: {
           type: 'object',
           additionalProperties: false,
@@ -92,7 +88,7 @@ export function WebMcpTools() {
       },
       {
         name: 'open-thorchain-swap-route',
-        description: 'Navigate to a stable public THORChain Swap route.',
+        description: 'Navigate to a stable public Leprechaun Swap route.',
         inputSchema: {
           type: 'object',
           additionalProperties: false,

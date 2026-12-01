@@ -19,8 +19,8 @@ const json = (value: unknown) => JSON.stringify(value, null, 2)
 const openApiBody = json(buildOpenApiDocument())
 
 const agentsJson = json({
-  name: 'THORChain Swap',
-  description: 'Public web interface for native cross-chain swaps powered by THORChain and Maya Protocol.',
+  name: 'Leprechaun Swap',
+  description: 'Public web interface for native cross-chain swaps.',
   url: AppConfig.baseUrl,
   documentation: `${AppConfig.baseUrl}/AGENTS.md`,
   mcp: {
@@ -45,7 +45,7 @@ const agentsJson = json({
   auth: {
     model: 'anonymous',
     summary: 'No credential of any kind is required or accepted by this site. Aggregator API keys come from the affiliate program.',
-    aggregatorApiKeys: AppConfig.affiliateLink,
+    aggregatorApiKeys: 'not issued by this site',
     documentation: `${AppConfig.baseUrl}/developers/auth`
   },
   discovery: {
@@ -65,8 +65,8 @@ const agentsJson = json({
 })
 
 const agentCard = json({
-  name: 'THORChain Swap',
-  description: 'Public discovery card for the THORChain Swap web interface.',
+  name: 'Leprechaun Swap',
+  description: 'Public discovery card for the Leprechaun Swap web interface.',
   version: '0.1.0',
   capabilities: {
     streaming: false,
@@ -91,7 +91,7 @@ const agentCard = json({
     {
       id: 'inspect-public-discovery',
       name: 'Inspect Public Discovery',
-      description: 'Read public discovery documents for the THORChain Swap interface.',
+      description: 'Read public discovery documents for the Leprechaun Swap interface.',
       tags: ['discovery', 'thorchain', 'swap'],
       inputModes: ['text/plain', 'application/json'],
       outputModes: ['text/plain', 'application/json']
@@ -120,12 +120,12 @@ const apiCatalog = json({
         {
           href: `${AppConfig.baseUrl}/developers.md`,
           type: 'text/markdown',
-          title: 'THORChain Swap developer portal'
+          title: 'Leprechaun Swap developer portal'
         },
         {
           href: `${AppConfig.baseUrl}/auth.md`,
           type: 'text/markdown',
-          title: 'THORChain Swap authentication model'
+          title: 'Leprechaun Swap authentication model'
         },
         ...DEVELOPER_DOCS.map(doc => ({
           href: `${AppConfig.baseUrl}/developers/${doc.slug}.md`,
@@ -163,15 +163,15 @@ const agentSkillsIndex = json({
 const trustManifest = (claims: string[]) => ({
   assurance: 'self-attested',
   identity: {
-    name: 'THORChain Swap',
-    domain: 'swap.thorchain.org',
+    name: 'Leprechaun Swap',
+    domain: 'www.leprechaunswap.io',
     canonicalUrl: AppConfig.baseUrl,
     verificationMethod: 'https-origin',
     verificationEvidence: [
       `${AppConfig.baseUrl}/.well-known/ai-catalog.json`,
       `${AppConfig.baseUrl}/about.md`,
       `${AppConfig.baseUrl}/contact.md`,
-      'https://github.com/thorchain/swap.thorchain'
+      'https://github.com/snifflzxmr/leprechaun-swap'
     ]
   },
   attestations: claims.map(claim => ({ type: 'self-attested', claim, evidence: `${AppConfig.baseUrl}/AGENTS.md` })),
@@ -205,9 +205,9 @@ const DISCOVERY_CLAIMS = [
 const aiCatalog = json({
   specVersion: '1.0',
   host: {
-    displayName: 'THORChain Swap',
+    displayName: 'Leprechaun Swap',
     documentationUrl: `${AppConfig.baseUrl}/developers`,
-    logoUrl: `${AppConfig.baseUrl}/logo.svg`,
+    logoUrl: `${AppConfig.baseUrl}/logo.png`,
     trustManifest: trustManifest(CUSTODY_CLAIMS)
   },
   entries: [
@@ -225,7 +225,7 @@ const aiCatalog = json({
     },
     {
       identifier: 'urn:air:swap.thorchain.org:api:openapi',
-      displayName: 'THORChain Swap OpenAPI description',
+      displayName: 'Leprechaun Swap OpenAPI description',
       type: 'application/vnd.oai.openapi+json',
       url: `${AppConfig.baseUrl}/.well-known/openapi.json`,
       description: 'OpenAPI 3.1 description for the public support endpoints.',
@@ -234,7 +234,7 @@ const aiCatalog = json({
     },
     {
       identifier: 'urn:air:swap.thorchain.org:api:catalog',
-      displayName: 'THORChain Swap API catalog',
+      displayName: 'Leprechaun Swap API catalog',
       type: 'application/linkset+json',
       url: `${AppConfig.baseUrl}/.well-known/api-catalog`,
       description: 'RFC 9727 catalog for the public API and its documentation.',
@@ -243,16 +243,16 @@ const aiCatalog = json({
     },
     {
       identifier: 'urn:air:swap.thorchain.org:a2a:agent-card',
-      displayName: 'THORChain Swap A2A agent card',
+      displayName: 'Leprechaun Swap A2A agent card',
       type: 'application/a2a-agent-card+json',
       url: `${AppConfig.baseUrl}/.well-known/agent-card.json`,
-      description: 'A2A discovery card for the public THORChain Swap interfaces.',
+      description: 'A2A discovery card for the public Leprechaun Swap interfaces.',
       tags: ['a2a', 'discovery', 'thorchain'],
       trustManifest: trustManifest(DISCOVERY_CLAIMS)
     },
     {
       identifier: 'urn:air:swap.thorchain.org:skills:index',
-      displayName: 'THORChain Swap Agent Skills index',
+      displayName: 'Leprechaun Swap Agent Skills index',
       type: 'application/json',
       url: `${AppConfig.baseUrl}/.well-known/agent-skills/index.json`,
       description: 'Agent Skills v0.2 index for public swap, quote, pool, and network guidance.',
@@ -268,9 +268,9 @@ const status = json({
   url: AppConfig.baseUrl
 })
 
-const developerLlmsTxt = `# THORChain Swap Developer Resources
+const developerLlmsTxt = `# Leprechaun Swap Developer Resources
 
-> Focused index for integrating with THORChain Swap. The canonical THORChain MCP service is anonymous; the separate aggregator API requires an affiliate API key.
+> Focused index for integrating with Leprechaun Swap. The canonical THORChain MCP service is anonymous; the separate aggregator API requires an affiliate API key.
 
 ## Guides
 
@@ -286,29 +286,23 @@ ${DEVELOPER_DOCS.map(doc => `- [${doc.navTitle}](${AppConfig.baseUrl}/developers
 `
 
 // Homepage markdown variant, served when a client Accepts text/markdown on /.
-export const homeMarkdown = `# THORChain Swap
+export const homeMarkdown = `# Leprechaun Swap
 
-THORChain Swap is the public swap interface for THORChain powered cross-chain swaps.
+Leprechaun Swap is the public swap interface for native cross-chain swaps.
 
 ## Public Pages
 
 - [Swap interface](${AppConfig.baseUrl}/)
-- [About THORChain Swap](${AppConfig.baseUrl}/about)
+- [About Leprechaun Swap](${AppConfig.baseUrl}/about)
 - [Contact and support](${AppConfig.baseUrl}/contact)
-- [Pool interface](https://pool.thorchain.org/)
-- [Bond interface](https://bond.thorchain.org/)
-- [Memo interface](https://memo.thorchain.org/)
-- [TCY interface](https://tcy.thorchain.org/)
-- [THORName interface](https://thorname.thorchain.org/)
 
 ## Developer Resources
 
 - [Developer portal](${AppConfig.baseUrl}/developers)
 - [Developer portal (markdown)](${AppConfig.baseUrl}/developers.md)
-- [Affiliate program — free aggregator API key and widget](${AppConfig.affiliateLink})
-${DEVELOPER_DOCS.map(doc => `- [THORChain Swap ${doc.navTitle}](${AppConfig.baseUrl}/developers/${doc.slug})`).join('\n')}
+${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${AppConfig.baseUrl}/developers/${doc.slug})`).join('\n')}
 - [Pricing](${AppConfig.baseUrl}/pricing.md)
-- [Source code](https://github.com/thorchain/swap.thorchain)
+- [Source code](https://github.com/snifflzxmr/leprechaun-swap)
 
 ## Machine-Readable Discovery
 

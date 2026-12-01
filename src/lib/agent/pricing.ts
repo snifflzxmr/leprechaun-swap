@@ -2,7 +2,7 @@ import { AppConfig } from '@/config'
 import { CORE_MCP } from '@/lib/agent/core-mcp'
 
 // Machine-readable pricing, served at /pricing.md and summarised in the
-// ?mode=agent view. THORChain Swap sells nothing: the plans below exist so
+// ?mode=agent view. Leprechaun Swap sells nothing: the plans below exist so
 // agents comparing products can see there is no paywall, and so the real
 // per-swap costs (protocol fees, not our fees) are stated in one place.
 
@@ -21,15 +21,15 @@ export const pricingPlans = [
   },
   {
     name: 'Swap aggregator API',
-    price: 'Free — issued through the affiliate program after review',
+    price: 'Not issued by this site',
     audience: 'Partners needing direct quote/routing access to api.thorchain.org/v1',
-    limits: `Requires an x-api-key header; register at ${AppConfig.affiliateLink}`
+    limits: 'Requires an x-api-key header. This site does not issue that key.'
   }
 ]
 
-export const pricingMarkdown = `# THORChain Swap Pricing
+export const pricingMarkdown = `# Leprechaun Swap Pricing
 
-THORChain Swap (${AppConfig.baseUrl}) is free to use. There are no accounts, subscriptions, seats, credits, or usage tiers, and the public agent surfaces need no API key.
+Leprechaun Swap (${AppConfig.baseUrl}) is free to use. There are no accounts, subscriptions, seats, credits, or usage tiers, and the public agent surfaces need no API key.
 
 ## Plans
 
