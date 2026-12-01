@@ -662,6 +662,17 @@ footer.bg-body {
   background-attachment: fixed;
 }
 
+a.border-menu-tile-border:hover {
+  border-color: var(--menu-gold);
+  background-color: var(--menu-tile-hover);
+}
+
+@media (min-width: 48rem) {
+  a.border-menu-tile-border:hover {
+    box-shadow: 0 0 32px -8px var(--menu-glow);
+  }
+}
+
 .bg-menu-canvas {
   background-image:
     radial-gradient(34rem 26rem at 10% -4rem, color-mix(in oklab, #1faf6e 42%, transparent), transparent 70%),
