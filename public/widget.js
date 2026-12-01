@@ -1,10 +1,10 @@
 /**
- * THORChain Swap Widget loader.
+ * Leprechaun Swap Widget loader.
  *
- * <script src="https://swap.thorchain.org/widget.js"></script>
+ * <script src="https://www.leprechaunswap.io/widget.js"></script>
  * <script>
  *   ThorchainWidget.init({
- *     apiKey: "YOUR_API_KEY",       // required, issued on swap.thorchain.org/affiliate
+ *     apiKey: "YOUR_API_KEY",       // required by the aggregator; this site does not issue it
  *     type: "floating",             // floating | static (default: static)
  *     container: "#swap",           // static only: selector or element to render into
  *     horizontalPosition: "right",  // floating only: left | right
@@ -98,7 +98,7 @@
   function createIframe(options, theme) {
     var iframe = document.createElement('iframe')
     iframe.src = widgetUrl(options, theme)
-    iframe.title = 'THORChain Swap'
+    iframe.title = 'Leprechaun Swap'
     iframe.allow = 'clipboard-write'
     iframe.style.cssText = 'border:0;width:100%;height:100%;color-scheme:' + theme + ';'
     return iframe

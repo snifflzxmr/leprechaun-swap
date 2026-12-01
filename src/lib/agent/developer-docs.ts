@@ -11,9 +11,9 @@ import { DEVELOPER_TOPICS, type DeveloperTopic } from '@/lib/agent/developer-top
 
 const base = AppConfig.baseUrl
 
-const quickstart = `# THORChain Swap API Quickstart
+const quickstart = `# Leprechaun Swap API Quickstart
 
-Fetch a live THORChain quote for a THORChain Swap (${base}) integration in one request — no account, no API key, no registration.
+Fetch a live THORChain quote for a Leprechaun Swap (${base}) integration in one request — no account, no API key, no registration.
 
 ## 1. Call the MCP server
 
@@ -44,7 +44,7 @@ ${base}/sell-BTC-buy-ETH
 ${base}/sell-BTC.BTC-buy-ETH.USDC
 \`\`\`
 
-The user completes and signs the swap themselves, in their own wallet or through the wallet-free memoless flow. THORChain Swap holds no keys and submits nothing on a user's behalf.
+The user completes and signs the swap themselves, in their own wallet or through the wallet-free memoless flow. Leprechaun Swap holds no keys and submits nothing on a user's behalf.
 
 ## Conventions
 
@@ -61,9 +61,9 @@ The user completes and signs the swap themselves, in their own wallet or through
 - [Developer portal](${base}/developers) — the full index
 `
 
-const api = `# THORChain Swap REST API Reference
+const api = `# Leprechaun Swap REST API Reference
 
-The public REST API of THORChain Swap (${base}). Described by an OpenAPI 3.1 document at [${base}/openapi.json](${base}/openapi.json) (canonical alias: [${base}/.well-known/openapi.json](${base}/.well-known/openapi.json)), catalogued per RFC 9727 at [${base}/.well-known/api-catalog](${base}/.well-known/api-catalog).
+The public REST API of Leprechaun Swap (${base}). Described by an OpenAPI 3.1 document at [${base}/openapi.json](${base}/openapi.json) (canonical alias: [${base}/.well-known/openapi.json](${base}/.well-known/openapi.json)), catalogued per RFC 9727 at [${base}/.well-known/api-catalog](${base}/.well-known/api-catalog).
 
 These are the site's own support endpoints. **Swap quotes are not served here** — use the [MCP server](${base}/developers/mcp) or the aggregator backend described in the [developer portal](${base}/developers).
 
@@ -118,14 +118,14 @@ The hosted canonical core MCP endpoint uses mainnet. Test stagenet integrations 
 - [SDKs](${base}/developers/sdks)
 `
 
-const mcp = `# THORChain Swap MCP Server
+const mcp = `# Leprechaun Swap MCP Server
 
 Use the canonical [${CORE_MCP.title}](${CORE_MCP.documentation}) server for live THORChain data. Its official registry identity is [\`${CORE_MCP.registryName}\`](${CORE_MCP.registryUrl}).
 
 - **Endpoint:** ${CORE_MCP.endpoint}
 - **Transport:** Streamable HTTP, stateless; send JSON-RPC over POST and parse SSE responses
 - **Server card:** [live core card](${CORE_MCP.serverCard}) — current version, supported protocol revisions, capabilities, and tool schemas
-- **Local mirror:** [THORChain Swap server card](${base}/.well-known/mcp/server-card.json) — the live core card with THORChain branding
+- **Local mirror:** [Leprechaun Swap server card](${base}/.well-known/mcp/server-card.json) — the live core card
 - **Authentication:** none — no key, token, or OAuth
 - **Source and deployment ownership:** ${CORE_MCP.repository}
 
@@ -222,14 +222,14 @@ The server never holds keys, signs, or submits transactions.
 - [AGENTS.md](${base}/AGENTS.md)
 `
 
-const auth = `# THORChain Swap API Authentication
+const auth = `# Leprechaun Swap API Authentication
 
-How agents authenticate against THORChain Swap (${base}): they do not.
+How agents authenticate against Leprechaun Swap (${base}): they do not.
 
 ## Which credential do I need?
 
 - **Reading quotes, pools, or network state** — nothing. Call [${CORE_MCP.endpoint}](${CORE_MCP.endpoint}) directly. No key, no token, no sign-in.
-- **Building a swap flow on the aggregator, earning affiliate fees, or embedding the widget** — an \`x-api-key\` for \`https://api.thorchain.org/v1\`, issued free through the affiliate program at [${AppConfig.affiliateLink}](${AppConfig.affiliateLink}) after a short review. Different system, different backend.
+- **Building a swap flow on the aggregator, earning affiliate fees, or embedding the widget** — an \`x-api-key\` for \`https://api.thorchain.org/v1\`, not issued by this site. Different system, different backend.
 
 ## Anonymous by design
 
@@ -247,15 +247,9 @@ So: if a client asks for an OAuth client ID, an API key, or a bearer token for \
 claude mcp add --transport http thorchain ${CORE_MCP.endpoint}
 \`\`\`
 
-## Partner API keys (the affiliate program)
+## Aggregator API keys
 
-The swap aggregator that powers this interface — \`https://api.thorchain.org/v1\`, quotes and routing across every supported provider — is \`x-api-key\` gated. Keys are free:
-
-1. Register at [${AppConfig.affiliateLink}](${AppConfig.affiliateLink}) with your name, email, website, and Telegram, and verify the email.
-2. The account is reviewed; the API key is issued once it is approved.
-3. The same dashboard configures affiliate and service fee splits per provider, generates the embeddable swap widget, and reports earnings.
-
-Use that key with [\`@tcswap/sdk\`](${base}/developers/sdks), which takes it as the \`uSwap\` API key. The memoless API and the canonical core MCP server need no key at all.
+The swap aggregator that powers this interface — \`https://api.thorchain.org/v1\`, quotes and routing across every supported provider — is \`x-api-key\` gated. This site does not issue that key. The memoless API and the canonical core MCP server need no key at all. [\`@tcswap/sdk\`](${base}/developers/sdks) accepts an aggregator key as \`uSwap\` when one is supplied.
 
 ## Related
 
@@ -264,9 +258,9 @@ Use that key with [\`@tcswap/sdk\`](${base}/developers/sdks), which takes it as 
 - [auth.md](${base}/auth.md)
 `
 
-const sdks = `# THORChain Swap SDKs
+const sdks = `# Leprechaun Swap SDKs
 
-Official client libraries for THORChain Swap (${base}). Two kinds, because there are two kinds of integration:
+Official client libraries for Leprechaun Swap (${base}). Two kinds, because there are two kinds of integration:
 
 - **Building swaps** — \`@tcswap/sdk\` on npm: quotes and routing across THORChain and Maya, wallet connection, and transaction building. It is the SDK this interface is itself built on.
 - **Reading public data** — the Python and Go clients here: thin, dependency-free wrappers over the canonical core [MCP tools](${base}/developers/mcp) and this site's [support endpoints](${base}/developers/api). No credential of any kind.
@@ -299,9 +293,9 @@ None of them hold keys, sign transactions, or submit swaps on a user's behalf: t
 - [Authentication](${base}/developers/auth)
 `
 
-const webhooks = `# THORChain Swap Webhooks and Event Polling
+const webhooks = `# Leprechaun Swap Webhooks and Event Polling
 
-**THORChain Swap does not emit webhooks.** The site holds no accounts and no server-side user state, so there is no subscription to register a callback URL against. Swap state lives on the chains themselves, and that is where an agent should watch for it.
+**Leprechaun Swap does not emit webhooks.** The site holds no accounts and no server-side user state, so there is no subscription to register a callback URL against. Swap state lives on the chains themselves, and that is where an agent should watch for it.
 
 ## Watch a swap instead
 

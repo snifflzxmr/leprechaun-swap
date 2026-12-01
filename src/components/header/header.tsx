@@ -12,7 +12,6 @@ import { useDialog } from '@/components/global-dialog'
 import { GenericButton } from '@/components/generic-button'
 import { Icon } from '@/components/icons'
 import { WalletSidebar } from '@/components/wallet-sidebar/wallet-sidebar'
-import { HeaderLogoText } from '@/components/header/header-logo-text'
 import { ReplacementOrderWatcher } from '@/components/swap/replacement-order-watcher'
 import { AppConfig } from '@/config'
 import { cn } from '@/lib/utils'
@@ -47,9 +46,17 @@ export function Header() {
             rel="noopener noreferrer"
             target={AppConfig.logoLink ? '_blank' : '_self'}
           >
-            <Image src={AppConfig.logo} alt={AppConfig.title} width={140} height={140} priority />
-            <span className="hidden sm:block">
-      </span>
+            <Image
+              src={AppConfig.logo}
+              alt="Leprechaun Swap"
+              width={27}
+              height={40}
+              priority
+              className="h-10 w-auto"
+            />
+            <span className="text-txt-high-contrast hidden text-[15px] leading-none font-semibold tracking-[0.06em] sm:inline">
+              Leprechaun Swap
+            </span>
           </a>
 
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:gap-3">

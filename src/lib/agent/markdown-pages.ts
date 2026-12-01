@@ -32,9 +32,9 @@ function swapPairMarkdown(slug: string, pair: { sell: string; buy: string }) {
   const fromAsset = sell.includes('.') ? sell : `<CHAIN>.${sell}`
   const toAsset = buy.includes('.') ? buy : `<CHAIN>.${buy}`
 
-  return `# Swap ${sell} to ${buy} — THORChain Swap
+  return `# Swap ${sell} to ${buy} — Leprechaun Swap
 
-Markdown view of ${AppConfig.baseUrl}/${slug}, the THORChain Swap page for swapping ${sell} to ${buy}.
+Markdown view of ${AppConfig.baseUrl}/${slug}, the Leprechaun Swap page for swapping ${sell} to ${buy}.
 
 This page is an interface to a native cross-chain swap: no bridge, no wrapped token, no account. A user either connects their own wallet and signs locally, or sends funds to a deposit address via a memoless ("instant") swap.
 

@@ -14,19 +14,19 @@ import {
 import { SDK_PACKAGES } from '@/lib/agent/sdks'
 
 export const metadata: Metadata = {
-  title: 'THORChain Developer Resources | Swap API Docs, MCP Server & Agent Tools',
+  title: 'Leprechaun Swap Developer Resources | Swap API Docs, MCP Server & Agent Tools',
   description:
-    'THORChain developer resources for the swap interface: public REST API with OpenAPI description, MCP server for AI agents, JSON error format, rate limits, and stagenet sandbox.',
-  keywords: ['THORChain developer resources', 'THORChain API', 'THORChain Swap API', 'THORChain MCP server', 'cross-chain swap API'],
+    'Developer resources for the swap interface: public REST API with OpenAPI description, MCP server for AI agents, JSON error format, rate limits, and stagenet sandbox.',
+  keywords: ['Developer resources', 'THORChain API', 'Leprechaun Swap API', 'THORChain MCP server', 'cross-chain swap API'],
   alternates: {
     canonical: `${AppConfig.baseUrl}/developers`,
     types: { 'text/markdown': `${AppConfig.baseUrl}/developers.md` }
   },
   openGraph: {
-    title: 'THORChain Developer Resources | Swap API Docs & MCP Server',
-    description: 'THORChain developer resources: API docs, MCP server, agent tools, and sandbox for the swap interface.',
+    title: 'Leprechaun Swap Developer Resources | Swap API Docs & MCP Server',
+    description: 'Developer resources: API docs, MCP server, agent tools, and sandbox for the swap interface.',
     url: `${AppConfig.baseUrl}/developers`,
-    siteName: 'THORChain Swap',
+    siteName: 'Leprechaun Swap',
     type: 'website'
   }
 }
@@ -37,15 +37,15 @@ const developersJsonLd = {
     {
       '@type': 'WebPage',
       '@id': `${AppConfig.baseUrl}/developers#webpage`,
-      name: 'THORChain Developer Resources',
+      name: 'Leprechaun Swap Developer Resources',
       url: `${AppConfig.baseUrl}/developers`,
       description:
-        'THORChain developer resources for the swap interface: REST API, OpenAPI description, MCP server for AI agents, anonymous access, and sandbox.',
+        'Developer resources for the swap interface: REST API, OpenAPI description, MCP server for AI agents, anonymous access, and sandbox.',
       isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
       breadcrumb: {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'THORChain Swap', item: AppConfig.baseUrl },
+          { '@type': 'ListItem', position: 1, name: 'Leprechaun Swap', item: AppConfig.baseUrl },
           { '@type': 'ListItem', position: 2, name: 'Developer Resources', item: `${AppConfig.baseUrl}/developers` }
         ]
       }
@@ -53,7 +53,7 @@ const developersJsonLd = {
     {
       '@type': 'WebAPI',
       '@id': `${AppConfig.baseUrl}/developers#webapi`,
-      name: 'THORChain Swap Public API',
+      name: 'Leprechaun Swap Public API',
       url: `${AppConfig.baseUrl}/developers`,
       documentation: `${AppConfig.baseUrl}/.well-known/openapi.json`,
       termsOfService: AppConfig.tosLink,
@@ -85,7 +85,7 @@ export default function DevelopersPage() {
       <header className="border-b">
         <div className="container mx-auto flex items-center justify-between p-4">
           <Link href="/" className="text-txt-high-contrast text-sm font-semibold">
-            THORChain Swap
+            Leprechaun Swap
           </Link>
           <Link href="/" className="text-txt-med-contrast text-sm underline">
             Open the swap interface
@@ -95,10 +95,10 @@ export default function DevelopersPage() {
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(developersJsonLd) }} />
       <article className="container mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-txt-high-contrast text-3xl font-bold">THORChain Developer Resources</h1>
+        <h1 className="text-txt-high-contrast text-3xl font-bold">Leprechaun Swap Developer Resources</h1>
         <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">
-          THORChain developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for THORChain Swap, the public
-          web interface for native cross-chain swaps powered by THORChain and Maya Protocol. Everything on this page is also available as markdown at{' '}
+          Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap, the public
+          web interface for native cross-chain swaps. Everything on this page is also available as markdown at{' '}
           <a className="underline" href="/developers.md">
             /developers.md
           </a>
@@ -122,7 +122,7 @@ export default function DevelopersPage() {
         </Section>
 
         <Section id="architecture" title="Architecture">
-          <p>THORChain Swap consists of two components:</p>
+          <p>Leprechaun Swap consists of two components:</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
               <strong>UI</strong> — this web app. Users connect their own wallet and sign transactions locally, or swap without connecting a wallet
@@ -130,11 +130,8 @@ export default function DevelopersPage() {
             </li>
             <li>
               <strong>Backend API</strong> — the THORChain/Maya Protocol swap aggregator: <code>https://api.thorchain.org/v1</code> for swap quotes
-              and routes (requires an <code>x-api-key</code> header; keys are free through the{' '}
-              <a className="underline" href={AppConfig.affiliateLink} rel="noopener noreferrer" target="_blank">
-                affiliate program
-              </a>
-              , issued after review) and <code>https://api.thorchain.org/memoless/api/v1</code> for memoless (instant) swaps (no API key required).
+              and routes (requires an <code>x-api-key</code> header; this site does not issue that key) and{' '}
+              <code>https://api.thorchain.org/memoless/api/v1</code> for memoless (instant) swaps (no API key required).
             </li>
           </ul>
           <p>
@@ -171,7 +168,7 @@ export default function DevelopersPage() {
             <a className="underline" href="/.well-known/mcp/server-card.json">
               server-card mirror
             </a>{' '}
-            serves that live card with THORChain branding. The full integration reference lives at{' '}
+            serves that live card. The full integration reference lives at{' '}
             <Link className="underline" href="/developers/mcp">
               /developers/mcp
             </Link>
@@ -266,12 +263,8 @@ export default function DevelopersPage() {
             connects directly. If a connector UI asks for an OAuth client ID or an API key for <code>{CORE_MCP.endpoint}</code>, leave it blank.
           </p>
           <p>
-            The aggregator quote API (<code>https://api.thorchain.org/v1</code>) is a different system: it takes an <code>x-api-key</code>, issued
-            free through the{' '}
-            <a className="underline" href={AppConfig.affiliateLink} rel="noopener noreferrer" target="_blank">
-              affiliate program
-            </a>{' '}
-            after a short review. That account also sets affiliate and service fee splits, generates the embeddable widget, and reports earnings.
+            The aggregator quote API (<code>https://api.thorchain.org/v1</code>) is a different system: it takes an <code>x-api-key</code> that
+            this site does not issue.
           </p>
           <p>
             See{' '}
@@ -340,7 +333,7 @@ export default function DevelopersPage() {
               </a>
             </li>
             <li>
-              <a className="underline" href="https://github.com/thorchain/swap.thorchain" rel="noopener noreferrer" target="_blank">
+              <a className="underline" href="https://github.com/snifflzxmr/leprechaun-swap" rel="noopener noreferrer" target="_blank">
                 This interface&apos;s source code
               </a>{' '}
               (with AGENTS.md instructions for AI coding agents)

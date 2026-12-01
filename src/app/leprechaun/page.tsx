@@ -8,7 +8,7 @@ import { Header } from '@/components/header/header'
 import { AppConfig } from '@/config'
 
 const title = 'Leprechaun Swap'
-const description = 'Native cross-chain swaps. No account, no KYC, your keys. Powered by THORChain.'
+const description = 'Native cross-chain swaps. No account, no KYC, your keys.'
 
 export const metadata: Metadata = {
   title,
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 const features = [
   {
     title: 'native swaps',
-    body: 'swap btc, eth, and other native assets across chains. no wrapping. no bridges. just the coins, on their own chains. powered by THORChain.'
+    body: 'swap btc, eth, and other native assets across chains. no wrapping. no bridges. just the coins, on their own chains.'
   },
   {
     title: 'no account, no kyc',
@@ -59,7 +59,7 @@ const features = [
   },
   {
     title: 'monero, when available',
-    body: "an xmr pool on THORChain isn't live yet. when it is, this interface should list it with the rest of the assets. not a promise — just the plan, when available."
+    body: "an xmr pool isn't live yet. when it is, this interface should list it with the rest of the assets. not a promise — just the plan, when available."
   }
 ]
 
@@ -93,7 +93,6 @@ export default function LeprechaunPage() {
               <Link href="/">Launch App</Link>
             </GenericButton>
           </div>
-          <p className="text-txt-med-contrast mt-4 text-xs">powered by THORChain</p>
         </section>
 
         <section className="mt-16 md:mt-20">

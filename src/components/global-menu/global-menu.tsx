@@ -9,7 +9,7 @@ import { useTranslations } from 'next-intl'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import { Dialog, DialogPortal } from '@/components/ui/dialog'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
-import { poolsAnim, swapAnim } from './animations'
+import { swapAnim } from './animations'
 
 const SOCIAL_LINKS = [
   {
@@ -140,8 +140,6 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
 
   const tiles: TileProps[] = [
     { label: t('swap'), animationData: swapAnim, href: resolveHref('/'), onClick: closeMenu },
-    // /pool 307s to https://pool.thorchain.org/ via src/proxy.ts when PRIMARY_HOST matches.
-    { label: t('pool'), animationData: poolsAnim, href: resolveHref('/pool'), onClick: closeMenu },
     { label: 'About', imageSrc: '/logo.png', href: '/leprechaun', onClick: closeMenu }
   ]
 
@@ -240,7 +238,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
             <div className="menu-content px-menu-gutter 3xl:px-37.5 flex flex-1 gap-7.5">
               {/* Tiles nav */}
               <nav className="menu-nav min-[75rem]:!w-fit shrink-0">
-                <ul className="w-full md:grid md:w-fit md:grid-cols-3 md:gap-5">
+                <ul className="w-full md:grid md:w-fit md:grid-cols-2 md:gap-5">
                   {tiles.map(tile => (
                     <li key={tile.label} className="md:aspect-square md:max-w-55">
                       <MenuTile

@@ -150,7 +150,7 @@ async function testHomepageMetadataAndStructure() {
   assert.ok(application, 'homepage needs WebApplication JSON-LD')
   assert.deepEqual(application.isPartOf, { '@id': `${CANONICAL_ORIGIN}/#website` })
   assert.deepEqual(application.publisher, { '@id': `${CANONICAL_ORIGIN}/#organization` })
-  assert.ok(application.sameAs?.includes('https://github.com/thorchain/swap.thorchain'))
+  assert.ok(application.sameAs?.includes('https://x.com/snifflz_XMR'))
   assert.deepEqual(application.subjectOf, { '@id': `${CANONICAL_ORIGIN}/developers#webpage` })
   assert.ok(body.includes('rel="ai-catalog"'), 'homepage should advertise the ARD catalog in HTML discovery')
   assert.ok(body.includes('rel="ard"') && body.includes('/.well-known/ard.json'), 'homepage should advertise the canonical ARD catalog')
@@ -167,8 +167,8 @@ async function testHomepageMetadataAndStructure() {
 
 async function testTrustPagesAreLinkedAndCanonical() {
   const pages = new Map([
-    ['/about', 'About THORChain Swap'],
-    ['/contact', 'Contact THORChain Swap']
+    ['/about', 'About Leprechaun Swap'],
+    ['/contact', 'Contact Leprechaun Swap']
   ])
   for (const [path, heading] of pages) {
     const { response, body } = await request(path)
@@ -180,7 +180,7 @@ async function testTrustPagesAreLinkedAndCanonical() {
   }
 
   const contact = await request('/contact')
-  assert.ok(contact.body.includes('mailto:contact@thorchain.org'), 'contact page should publish the official support email')
+  assert.ok(contact.body.includes('mailto:snifflz@leprechaunswap.io'), 'contact page should publish the official support email')
 
   const home = await request('/')
   assert.ok(home.body.includes('href="/about"'), 'homepage should link to About')
@@ -280,26 +280,26 @@ async function testNoAuthorizationSurfaceBlocksConnectors() {
     'auth docs should say to leave connector credential fields blank'
   )
   assert.ok(
-    authDoc.body.includes('https://affiliate.thorchain.org'),
-    '/developers/auth.md should point aggregator-key seekers at the affiliate program'
+    authDoc.body.includes('https://api.thorchain.org/v1') && authDoc.body.includes('does not issue'),
+    '/developers/auth.md should name the aggregator and say this site does not issue its key'
   )
 }
 
 async function testDeveloperResourcesArePublishedByName() {
   const topics = new Map([
-    ['quickstart', 'THORChain Swap API Quickstart'],
-    ['api', 'THORChain Swap REST API Reference'],
-    ['mcp', 'THORChain Swap MCP Server'],
-    ['auth', 'THORChain Swap API Authentication'],
-    ['sdks', 'THORChain Swap SDKs'],
-    ['webhooks', 'THORChain Swap Webhooks and Event Polling']
+    ['quickstart', 'Leprechaun Swap API Quickstart'],
+    ['api', 'Leprechaun Swap REST API Reference'],
+    ['mcp', 'Leprechaun Swap MCP Server'],
+    ['auth', 'Leprechaun Swap API Authentication'],
+    ['sdks', 'Leprechaun Swap SDKs'],
+    ['webhooks', 'Leprechaun Swap Webhooks and Event Polling']
   ])
 
   for (const [slug, heading] of topics) {
     const page = await request(`/developers/${slug}`)
     assert.equal(page.response.status, 200, `/developers/${slug} should return HTTP 200`)
     assertCanonical(page.body, `/developers/${slug}`)
-    assert.ok(page.body.includes('THORChain Swap'), `/developers/${slug} should carry the product name`)
+    assert.ok(page.body.includes('Leprechaun Swap'), `/developers/${slug} should carry the product name`)
     assert.ok(page.body.includes(heading), `/developers/${slug} should render its heading`)
     assert.ok(page.body.includes('<title>'), `/developers/${slug} needs a title`)
 
@@ -347,7 +347,7 @@ async function testArdCatalogEnumeratesTruthfulResources() {
   assert.equal(catalog.specVersion, '1.0')
   const canonical = await json('/.well-known/ard.json')
   assert.deepEqual(canonical.value, catalog, 'canonical ARD and legacy AI Catalog must describe the same resources')
-  assert.equal(catalog.host?.displayName, 'THORChain Swap')
+  assert.equal(catalog.host?.displayName, 'Leprechaun Swap')
   assert.ok(Array.isArray(catalog.entries) && catalog.entries.length >= 5, 'ARD catalog should enumerate the primary agent resources')
 
   const expectedMediaTypes = new Map([
@@ -361,7 +361,7 @@ async function testArdCatalogEnumeratesTruthfulResources() {
   const assertTrustManifest = (manifest, label) => {
     assert.ok(manifest, `${label} needs a trustManifest`)
     assert.equal(manifest.assurance, 'self-attested', `${label} must label its assurance level`)
-    assert.equal(manifest.identity?.domain, 'swap.thorchain.org', `${label} trustManifest needs a domain identity`)
+    assert.equal(manifest.identity?.domain, 'www.leprechaunswap.io', `${label} trustManifest needs a domain identity`)
     assert.equal(manifest.identity?.canonicalUrl, CANONICAL_ORIGIN)
     assert.ok(Array.isArray(manifest.attestations) && manifest.attestations.length > 0, `${label} needs attestations`)
     for (const attestation of manifest.attestations) {
