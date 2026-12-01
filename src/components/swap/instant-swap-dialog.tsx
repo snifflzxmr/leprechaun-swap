@@ -13,6 +13,7 @@ import { SwapRecipient } from '@/components/swap/swap-recipient'
 import { GenericButton } from '@/components/generic-button'
 import { houdiniTxRates, useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
+import { quoteAddressMismatch } from '@/lib/quote-address'
 import { isHoudiniProvider, resolvePriceImpact } from '@/lib/swap-helpers'
 import { generateId } from '@/lib/utils'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
@@ -54,7 +55,8 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
 
   const priceImpact = resolvePriceImpact(quote, rateFrom, rateTo)
   const requiresHighPriceImpactAcceptance = !isLimitSwap && !!priceImpact && priceImpact.gt(2)
-  const confirmBlocked = requiresHighPriceImpactAcceptance && !highPriceImpactAccepted
+  const addressProblem = quote ? quoteAddressMismatch(quote) : null
+  const confirmBlocked = (requiresHighPriceImpactAcceptance && !highPriceImpactAccepted) || !!addressProblem
 
   if (!assetFrom || !assetTo) return null
 
@@ -99,7 +101,7 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
   }
 
   const onConfirm = () => {
-    if (!quote || !assetFrom) return
+    if (!quote || !assetFrom || quoteAddressMismatch(quote)) return
 
     // A deposit-address provider created the order on the non-dry quote: the deposit address,
     // exact amount and QR code are already on the route, so there is no channel to register.
@@ -199,6 +201,9 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
             )}
 
             <div className="space-y-3 p-4 pt-2 md:p-8 md:pt-2">
+              {addressProblem && (
+                <SwapError error={new Error(t(addressProblem === 'refund' ? 'confirm.refundMismatch' : 'confirm.addressMismatch'))} />
+              )}
               {requiresHighPriceImpactAcceptance && (
                 <SwapAddressWarning
                   checked={highPriceImpactAccepted}

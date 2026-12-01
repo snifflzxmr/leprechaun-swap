@@ -41,7 +41,9 @@ import { WalletAccount } from '@/store/wallets-store'
 
 interface SwapRecipientProps {
   provider: ProviderName
-  onFetchQuote: (quote: QuoteResponseRoute & { destinationMemo?: string }) => void
+  onFetchQuote: (
+    quote: QuoteResponseRoute & { destinationMemo?: string; submittedDestination?: string; submittedRefund?: string }
+  ) => void
 }
 
 export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) => {
@@ -146,8 +148,15 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
           quote = prepareQuoteForLimitSwap(quote, limitSwapBuyAmount, Math.min(limitSwapExpiry, limitSwapMaxAge))
         }
 
-        // Carried on the quote so the confirm screen can show it; the route itself does not echo it.
-        onFetchQuote(memo ? { ...quote, destinationMemo: memo } : quote)
+        // Carried on the quote so the confirm screen can show the memo; the route itself does not echo it.
+        // submittedDestination / submittedRefund are what this request asked for. The confirm
+        // step refuses the quote when the route pays somewhere else.
+        const submittedRefund = refundRequired ? refundAddress : provider === 'MAYACHAIN' ? undefined : selectedAccount?.address
+        onFetchQuote({
+          ...(memo ? { ...quote, destinationMemo: memo } : quote),
+          submittedDestination: destinationAddress.trim(),
+          ...(submittedRefund?.trim() ? { submittedRefund: submittedRefund.trim() } : {})
+        })
       })
       .catch(error => {
         const resolved = error instanceof USwapError ? resolveQuoteError(error) : error

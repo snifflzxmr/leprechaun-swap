@@ -7,6 +7,7 @@ import { LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Credenza, CredenzaContent } from '@/components/ui/credenza'
 import { SwapConfirm } from '@/components/swap/swap-confirm'
+import { SwapError } from '@/components/swap/swap-error'
 import { SwapRecipient } from '@/components/swap/swap-recipient'
 import { SwapAddressWarning } from '@/components/swap/swap-address-warning'
 import { GenericButton } from '@/components/generic-button'
@@ -14,6 +15,7 @@ import { useBalance } from '@/hooks/use-balance'
 import { houdiniTxRates, useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
 import { readableError } from '@/lib/errors'
+import { quoteAddressMismatch } from '@/lib/quote-address'
 import { isHoudiniProvider, resolvePriceImpact } from '@/lib/swap-helpers'
 import { generateId } from '@/lib/utils'
 import { getUSwap } from '@/lib/wallets'
@@ -53,10 +55,11 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
 
   const priceImpact = resolvePriceImpact(quote, rateFrom, rateTo)
   const requiresHighPriceImpactAcceptance = !isLimitSwap && !!priceImpact && priceImpact.gt(2)
-  const confirmBlocked = requiresHighPriceImpactAcceptance && !highPriceImpactAccepted
+  const addressProblem = quote ? quoteAddressMismatch(quote) : null
+  const confirmBlocked = (requiresHighPriceImpactAcceptance && !highPriceImpactAccepted) || !!addressProblem
 
   const onConfirm = () => {
-    if (!quote || !assetFrom || !assetTo) return
+    if (!quote || !assetFrom || !assetTo || quoteAddressMismatch(quote)) return
 
     setSubmitting(true)
 
@@ -128,6 +131,9 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
             <SwapConfirm quote={quote} priceImpact={priceImpact} />
 
             <div className="space-y-3 p-4 pt-2 md:p-8 md:pt-2">
+              {addressProblem && (
+                <SwapError error={new Error(t(addressProblem === 'refund' ? 'confirm.refundMismatch' : 'confirm.addressMismatch'))} />
+              )}
               {requiresHighPriceImpactAcceptance && (
                 <SwapAddressWarning
                   checked={highPriceImpactAccepted}

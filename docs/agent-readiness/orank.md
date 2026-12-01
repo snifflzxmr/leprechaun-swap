@@ -80,7 +80,7 @@ are `quote_swap`, `list_pools`, and `get_network_summary`; the complete inventor
   `server.json`'s version matches `MCP_SERVER_INFO.version`, and `HOST_HEADER` now works — Node's fetch drops a `Host` header, so the suite could not
   be pointed at a local server before, which is what made it a post-deploy check only. Separately, `src/lib/rate-limit.ts` keyed on the _first_
   `x-forwarded-for` hop — Cloudflare appends the real client IP to whatever the caller sent, so that entry is forgeable and rotating it gave an
-  unlimited number of buckets (confirmed against production). It now keys on `cf-connecting-ip`, falling back to the last forwarded hop.
+  unlimited number of buckets (confirmed against production, which was behind Cloudflare). This Vercel deploy does not set `cf-connecting-ip`, so a caller can forge it; the limiter keys on `x-vercel-forwarded-for`, then `x-real-ip`.
 - **Agent platform configs** — repo-root `AGENTS.md` with instructions for AI coding agents (the repo is public at
   github.com/thorchain/swap.thorchain); linked from llms.txt, the developer portal, the site AGENTS.md, and the homepage's server-rendered section so
   probes can find it without guessing.

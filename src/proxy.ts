@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
+import { documentSecurityHeaders } from '@/lib/security-headers'
 import { agentModeJson, agentModeMarkdown } from '@/lib/agent/agent-mode'
 import { discoveryFiles } from '@/lib/agent/discovery-files'
 import { markdownForPage, markdownForSuffixPath } from '@/lib/agent/markdown-pages'
@@ -24,6 +25,13 @@ function prefersMarkdown(req: NextRequest) {
   return markdownQ > 0 && markdownQ >= htmlQ
 }
 
+// next.config headers are not applied to a response this proxy returns itself.
+function withSecurityHeaders(response: NextResponse, pathname: string) {
+  const allowFraming = pathname === '/widget'
+  for (const header of documentSecurityHeaders(allowFraming)) response.headers.set(header.key, header.value)
+  return response
+}
+
 export async function proxy(req: NextRequest) {
   if (MCP_ENDPOINT_ALIASES.has(req.nextUrl.pathname)) {
     if (req.method === 'GET' || req.method === 'HEAD') return coreMcpServerCardResponse(req.method)
@@ -41,7 +49,7 @@ export async function proxy(req: NextRequest) {
       if (req.nextUrl.pathname === '/.well-known/api-catalog') {
         headers.Link = `<${AppConfig.baseUrl}/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"`
       }
-      return new NextResponse(req.method === 'HEAD' ? null : file.body, { headers })
+      return withSecurityHeaders(new NextResponse(req.method === 'HEAD' ? null : file.body, { headers }), req.nextUrl.pathname)
     }
 
     // Markdown twin for any content page: appending .md to a page URL returns
@@ -49,9 +57,12 @@ export async function proxy(req: NextRequest) {
     // /index.md keep their canonical bodies.
     const twin = markdownForSuffixPath(req.nextUrl.pathname)
     if (twin) {
-      return new NextResponse(req.method === 'HEAD' ? null : twin, {
-        headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
-      })
+      return withSecurityHeaders(
+        new NextResponse(req.method === 'HEAD' ? null : twin, {
+          headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
+        }),
+        req.nextUrl.pathname
+      )
     }
   }
 
@@ -64,13 +75,16 @@ export async function proxy(req: NextRequest) {
   // the client-rendered swap UI: capabilities, endpoints, auth, and pricing.
   if (host === PRIMARY_HOST && pathname === '/' && req.nextUrl.searchParams.get('mode') === 'agent') {
     const wantsJson = (req.headers.get('accept') || '').toLowerCase().includes('application/json')
-    return new NextResponse(wantsJson ? agentModeJson : agentModeMarkdown, {
-      headers: {
-        'Content-Type': wantsJson ? 'application/json; charset=utf-8' : 'text/markdown; charset=utf-8',
-        Vary: 'Accept',
-        'Cache-Control': 'no-store'
-      }
-    })
+    return withSecurityHeaders(
+      new NextResponse(wantsJson ? agentModeJson : agentModeMarkdown, {
+        headers: {
+          'Content-Type': wantsJson ? 'application/json; charset=utf-8' : 'text/markdown; charset=utf-8',
+          Vary: 'Accept',
+          'Cache-Control': 'no-store'
+        }
+      }),
+      pathname
+    )
   }
 
   const negotiated = host === PRIMARY_HOST && prefersMarkdown(req) ? markdownForPage(pathname) : null
@@ -78,14 +92,17 @@ export async function proxy(req: NextRequest) {
     // no-store: these URLs serve HTML to browsers, and CDNs don't reliably
     // key their cache on Accept, so the markdown variant must never land
     // in a shared cache.
-    return new NextResponse(negotiated, {
-      headers: {
-        'Content-Type': 'text/markdown; charset=utf-8',
-        Vary: 'Accept',
-        'Cache-Control': 'no-store',
-        'x-markdown-tokens': String(Math.ceil(negotiated.split(/\s+/).length * 1.35))
-      }
-    })
+    return withSecurityHeaders(
+      new NextResponse(negotiated, {
+        headers: {
+          'Content-Type': 'text/markdown; charset=utf-8',
+          Vary: 'Accept',
+          'Cache-Control': 'no-store',
+          'x-markdown-tokens': String(Math.ceil(negotiated.split(/\s+/).length * 1.35))
+        }
+      }),
+      pathname
+    )
   }
 
   for (const route of SUBDOMAIN_ROUTES) {

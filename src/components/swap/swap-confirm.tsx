@@ -150,13 +150,15 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
               )}
 
               {quote.destinationAddress && (
-                <div className="text-txt-label-small flex justify-between text-sm">
-                  <div className="flex items-center gap-1">
+                <div className="text-txt-label-small flex items-start justify-between gap-3 text-sm">
+                  <div className="flex shrink-0 items-center gap-1">
                     <span>{t('confirm.chainAddress', { chain: chainLabel(assetTo.chain) })}</span>
                     <InfoTooltip>{isSend ? t('confirm.destinationAddressTooltipSend') : t('confirm.destinationAddressTooltip')}</InfoTooltip>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-txt-high-contrast font-semibold">{truncate(quote.destinationAddress)}</span>
+                  <div className="flex min-w-0 items-start justify-end gap-2">
+                    <span className="text-txt-high-contrast min-w-0 font-mono text-xs font-semibold break-all text-right">
+                      {quote.destinationAddress}
+                    </span>
                     <CopyButton text={quote.destinationAddress} />
                   </div>
                 </div>
@@ -173,13 +175,13 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
               )}
 
               {quote.refundAddress && quote.sourceAddress != quote.refundAddress && (
-                <div className="text-txt-label-small flex justify-between text-sm">
-                  <div className="flex items-center gap-1">
+                <div className="text-txt-label-small flex items-start justify-between gap-3 text-sm">
+                  <div className="flex shrink-0 items-center gap-1">
                     <span>{t('confirm.refundAddress')}</span>
                     <InfoTooltip>{isSend ? t('confirm.refundAddressTooltipSend') : t('confirm.refundAddressTooltip')}</InfoTooltip>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-txt-high-contrast font-semibold">{truncate(quote.refundAddress)}</span>
+                  <div className="flex min-w-0 items-start justify-end gap-2">
+                    <span className="text-txt-high-contrast min-w-0 font-mono text-xs font-semibold break-all text-right">{quote.refundAddress}</span>
                     <CopyButton text={quote.refundAddress} />
                   </div>
                 </div>

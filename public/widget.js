@@ -4,7 +4,9 @@
  * <script src="https://www.leprechaunswap.io/widget.js"></script>
  * <script>
  *   ThorchainWidget.init({
- *     apiKey: "YOUR_API_KEY",       // required by the aggregator; this site does not issue it
+ *     apiKey: "YOUR_API_KEY",       // required by the aggregator; this site does not issue it.
+ *                                   // Sent to the iframe with postMessage after load, not in the URL.
+ *                                   // A cached older loader still puts it in ?apiKey=; the page accepts that.
  *     type: "floating",             // floating | static (default: static)
  *     container: "#swap",           // static only: selector or element to render into
  *     horizontalPosition: "right",  // floating only: left | right
@@ -87,7 +89,6 @@
 
   function widgetUrl(options, theme) {
     var params = new URLSearchParams()
-    if (options.apiKey) params.set('apiKey', options.apiKey)
     if (options.sellAsset) params.set('from', options.sellAsset)
     if (options.buyAsset) params.set('to', options.buyAsset)
     if (options.private === true) params.set('private', 'true')
@@ -110,6 +111,13 @@
     iframe.contentWindow.postMessage({ source: MESSAGE_SOURCE, type: 'theme', theme: theme }, origin)
   }
 
+  // The aggregator key stays out of the iframe URL (server logs, history, Referer).
+  // The iframe only accepts this from its parent window.
+  function postApiKey(iframe, apiKey) {
+    if (!iframe || !iframe.contentWindow || !apiKey) return
+    iframe.contentWindow.postMessage({ source: MESSAGE_SOURCE, type: 'apiKey', apiKey: apiKey }, origin)
+  }
+
   // One instance per init() call: tracks its own anchor element so a widget dropped into a
   // dark panel on an otherwise light page still reads the panel, not the page.
   function register(options, anchor, onThemeChange) {
@@ -117,6 +125,7 @@
       mode: options.theme === 'light' || options.theme === 'dark' || options.theme === 'system' ? options.theme : 'auto',
       anchor: anchor,
       iframe: null,
+      apiKey: options.apiKey,
       theme: null,
       apply: onThemeChange
     }
@@ -163,7 +172,10 @@
       var data = event.data
       if (!data || data.source !== MESSAGE_SOURCE || data.type !== 'ready') return
       for (var i = 0; i < instances.length; i++) {
-        if (instances[i].iframe && instances[i].iframe.contentWindow === event.source) postTheme(instances[i].iframe, instances[i].theme)
+        if (instances[i].iframe && instances[i].iframe.contentWindow === event.source) {
+          postTheme(instances[i].iframe, instances[i].theme)
+          postApiKey(instances[i].iframe, instances[i].apiKey)
+        }
       }
     })
   }
@@ -177,6 +189,9 @@
 
     var instance = register(options, container, function () {})
     instance.iframe = createIframe(options, instance.theme)
+    instance.iframe.addEventListener('load', function () {
+      postApiKey(instance.iframe, instance.apiKey)
+    })
     instance.iframe.style.minHeight = '640px'
     container.appendChild(instance.iframe)
   }
@@ -209,6 +224,9 @@
       var isOpen = panel.style.display !== 'none'
       if (!isOpen && !instance.iframe) {
         instance.iframe = createIframe(options, instance.theme)
+        instance.iframe.addEventListener('load', function () {
+          postApiKey(instance.iframe, instance.apiKey)
+        })
         panel.appendChild(instance.iframe)
       }
       panel.style.display = isOpen ? 'none' : 'block'
