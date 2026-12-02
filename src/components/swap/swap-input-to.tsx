@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { USwapNumber } from '@tcswap/core'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -16,7 +16,7 @@ import { useSwapRates } from '@/hooks/use-rates'
 import { useAssetTo, useSetAssetTo } from '@/hooks/use-swap'
 import { useIsLimitSwap, useIsPrivateSend, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 import { startPrivateSendOnSamePick } from '@/store/swap-store'
-import { toCurrencyFixed } from '@/lib/utils'
+import { cn, toCurrencyFixed } from '@/lib/utils'
 
 export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
   const t = useTranslations('swap')
@@ -36,7 +36,21 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
   const fiatValueTo = (rateTo && value && value.mul(rateTo)) || new USwapNumber(0)
 
   const [isSelectOpen, setIsSelectOpen] = useState(false)
+  const [landed, setLanded] = useState(false)
+  const wasLoading = useRef(false)
   const hasOpenDialogs = useDialog(state => state.dialogs.length > 0)
+
+  useEffect(() => {
+    if (isLoading) {
+      wasLoading.current = true
+      return
+    }
+    if (!wasLoading.current || !quote) return
+    wasLoading.current = false
+    setLanded(true)
+    const id = window.setTimeout(() => setLanded(false), 700)
+    return () => window.clearTimeout(id)
+  }, [isLoading, quote])
 
   useEffect(() => {
     if (!hasOpenDialogs) setIsSelectOpen(false)
@@ -54,24 +68,33 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
   }
 
   return (
-    <div className="bg-swap-bloc rounded-15 border p-7">
+    <div
+      className={cn('swap-field bg-swap-bloc rounded-15 border p-4 sm:p-5', isLoading && 'is-quoting', landed && 'is-landed')}
+      aria-busy={isLoading}
+    >
       <div className="mb-3 flex items-center justify-between">
-        <label htmlFor="swap-buy-amount" className="text-txt-label-small font-semibold">
+        <label htmlFor="swap-buy-amount" className="text-txt-label-small text-xs font-semibold tracking-wide uppercase">
           {buyLabel}
         </label>
         <SwapQuoteTimer quote={quote} isLoading={isLoading} refetch={refetch} />
       </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex-1">
-          <DecimalInput
-            id="swap-buy-amount"
-            className="text-txt-high-contrast w-full bg-transparent text-2xl font-medium outline-none"
-            amount={value ? value.toSignificant() : ''}
-            onAmountChange={() => null}
-            autoComplete="off"
-            disabled
-          />
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="relative min-h-[46px]">
+            <DecimalInput
+              id="swap-buy-amount"
+              className={cn(
+                'text-txt-high-contrast min-h-[46px] w-full bg-transparent text-2xl leading-none font-medium tabular-nums outline-none',
+                isLoading && 'opacity-0'
+              )}
+              amount={value ? value.toSignificant() : ''}
+              onAmountChange={() => null}
+              autoComplete="off"
+              disabled
+            />
+            {isLoading && <div className="quote-shimmer absolute inset-y-1 left-0 w-36 max-w-full" aria-hidden="true" />}
+          </div>
           <div className="flex gap-2 text-sm font-medium">
             <span className="text-txt-label-small">{toCurrencyFixed(fiatValueTo.toCurrency('$', { trimTrailingZeros: false }))}</span>
             {priceImpact && (
@@ -86,7 +109,7 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
         {!isPrivateSend && (
           <DropdownCoinButton aria-label={`${t('selectAsset.title')}: ${buyLabel}`} open={isSelectOpen} onClick={onClick}>
             <span className="flex items-center gap-2">
-              <AssetIcon asset={assetTo} />
+              <AssetIcon asset={assetTo} className="size-[30px] [&_img]:size-[30px]" />
               <span className="flex w-16 flex-col items-start gap-1 text-left">
                 <span className="inline-block w-full truncate text-base leading-none font-medium">
                   {assetTo ? assetTo.ticker : <Skeleton className="h-4 w-12" />}

@@ -55,16 +55,16 @@ export const SwapInputFrom = () => {
   }
 
   return (
-    <div className="bg-swap-bloc rounded-15 border p-7">
-      <label htmlFor="swap-sell-amount" className="text-txt-label-small mb-3 block font-semibold">
+    <div className="swap-field bg-swap-bloc rounded-15 border p-4 sm:p-5">
+      <label htmlFor="swap-sell-amount" className="text-txt-label-small mb-2 block text-xs font-semibold tracking-wide uppercase">
         {sellLabel}
       </label>
 
-      <div className="flex items-center justify-between">
-        <div className="flex-1">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">
           <DecimalInput
             id="swap-sell-amount"
-            className="text-txt-high-contrast w-full bg-transparent text-2xl font-medium outline-none"
+            className="text-txt-high-contrast min-h-[46px] w-full bg-transparent text-2xl leading-none font-medium tabular-nums outline-none"
             amount={amountFrom}
             onAmountChange={e => setAmountFrom(e)}
             autoComplete="off"
@@ -75,7 +75,7 @@ export const SwapInputFrom = () => {
         </div>
         <DropdownCoinButton aria-label={`${t('selectAsset.title')}: ${sellLabel}`} open={isSelectOpen} onClick={onClick}>
           <span className="flex items-center gap-2">
-            <AssetIcon asset={assetFrom} />
+            <AssetIcon asset={assetFrom} className="size-[30px] [&_img]:size-[30px]" />
             <span className="flex w-16 flex-col items-start gap-1 text-left">
               <span className="inline-block w-full truncate text-base leading-none font-medium">
                 {assetFrom ? assetFrom.ticker : <Skeleton className="h-4 w-12" />}
@@ -90,13 +90,13 @@ export const SwapInputFrom = () => {
 
       <div className="mt-2 flex items-end justify-between">
         <div className="flex gap-2">
-          <GenericButton size="small" onClick={() => setAmountFrom('')} disabled={amountFrom === ''}>
+          <GenericButton size="small" className="btn-ghost" onClick={() => setAmountFrom('')} disabled={amountFrom === ''}>
             {t('input.clear')}
           </GenericButton>
-          <GenericButton size="small" onClick={() => handleSetPercent(50)} disabled={!balance || balance.spendable.eqValue(0)}>
+          <GenericButton size="small" className="btn-ghost" onClick={() => handleSetPercent(50)} disabled={!balance || balance.spendable.eqValue(0)}>
             50%
           </GenericButton>
-          <GenericButton size="small" onClick={() => handleSetPercent(100)} disabled={!balance || balance.spendable.eqValue(0)}>
+          <GenericButton size="small" className="btn-ghost" onClick={() => handleSetPercent(100)} disabled={!balance || balance.spendable.eqValue(0)}>
             100%
           </GenericButton>
         </div>

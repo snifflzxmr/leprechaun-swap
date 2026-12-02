@@ -16,6 +16,7 @@ import { useSimulation } from '@/hooks/use-simulation'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
 import { useExternalWalletMode, useSelectedAccount, useSetExternalWalletMode } from '@/hooks/use-wallets'
 import { readableError } from '@/lib/errors'
+import { cn } from '@/lib/utils'
 import { isDepositOnlyPrivateSell, isMayaProvider, isPrivateSend, isTaprootAddress, waitForAllowance } from '@/lib/swap-helpers'
 import { getUSwap } from '@/lib/wallets'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
@@ -201,7 +202,7 @@ export const SwapButton = ({ instantSwapSupported, instantSwapAvailable }: SwapB
     <AnimatedButton
       aria-label={state.text || t('button.enterAmount')}
       colorType={state.accent ? 'accent' : 'default'}
-      className="w-full"
+      className={cn('swap-cta w-full', state.spinner && 'swap-cta-loading')}
       onClick={state.onClick}
       disabled={!state.onClick}
       loading={state.spinner}

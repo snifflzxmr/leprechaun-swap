@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Script from 'next/script'
-import localFont from 'next/font/local'
-import { Noto_Sans_Runic } from 'next/font/google'
+import { DM_Sans, Noto_Sans_Runic } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
@@ -116,21 +115,11 @@ const structuredData = {
   ]
 }
 
-const crit = localFont({
-  variable: '--font-crit',
+const dmSans = DM_Sans({
+  variable: '--font-dm',
   display: 'swap',
-  src: [
-    { path: './fonts/Crit-Light-Trial.otf', weight: '300', style: 'normal' },
-    { path: './fonts/Crit-Light-Italic-Trial.otf', weight: '300', style: 'italic' },
-    { path: './fonts/Crit-Regular-Trial.otf', weight: '400', style: 'normal' },
-    { path: './fonts/Crit-Italic-Trial.otf', weight: '400', style: 'italic' },
-    { path: './fonts/Crit-Medium-Trial.otf', weight: '500', style: 'normal' },
-    { path: './fonts/Crit-Medium-Italic-Trial.otf', weight: '500', style: 'italic' },
-    { path: './fonts/Crit-Semibold-Trial.otf', weight: '600', style: 'normal' },
-    { path: './fonts/Crit-Semibold-Italic-Trial.otf', weight: '600', style: 'italic' },
-    { path: './fonts/Crit-Bold-Trial.otf', weight: '700', style: 'normal' },
-    { path: './fonts/Crit-Bold-Italic-Trial.otf', weight: '700', style: 'italic' }
-  ]
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700']
 })
 
 const notoRunic = Noto_Sans_Runic({
@@ -148,6 +137,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={locale} dir={getLangDir(locale)} data-brand={AppConfig.id} suppressHydrationWarning>
       <head>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script id="reveal-ready" dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('reveal-ready')` }} />
       </head>
       {AppConfig.gtag && (
         <>
@@ -167,7 +157,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           }}
         />
       )}
-      <body className={`${crit.variable} ${notoRunic.variable} bg-body font-sans antialiased`}>
+      <body className={`${dmSans.variable} ${notoRunic.variable} bg-body font-sans antialiased`}>
         {/* Agent discovery links; React hoists them into <head>. */}
         <link rel="mcp-server-card" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json" />
         <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />

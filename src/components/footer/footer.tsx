@@ -2,7 +2,6 @@
 
 import Image from 'next/image'
 import { AppConfig } from '@/config'
-import { Separator } from '../ui/separator'
 
 function FooterCredit() {
   return (
@@ -19,28 +18,57 @@ function FooterCredit() {
 
 function MinimalFooterBar() {
   return (
-    <div className="text-txt-med-contrast container mx-auto flex items-center border-t px-4 py-2.5 pr-16 text-xs md:pr-4">
+    <div className="container mx-auto flex items-center px-4 py-2.5 pr-16 text-xs md:pr-4">
       <FooterCredit />
     </div>
   )
 }
 
+const columns = [
+  {
+    title: 'Product',
+    links: [
+      { href: '/', label: 'Swap' },
+      { href: '/swap', label: 'Pairs' },
+      { href: '/status', label: 'Track' },
+      { href: '/faq', label: 'FAQ' }
+    ]
+  },
+  {
+    title: 'Learn',
+    links: [
+      { href: '/#how', label: 'How it works' },
+      { href: '/about', label: 'About' },
+      { href: '/leprechaun', label: 'The leprechaun' },
+      { href: '/faq', label: 'FAQ' }
+    ]
+  },
+  {
+    title: 'Developers',
+    links: [
+      { href: '/developers', label: 'Developer portal' },
+      { href: '/developers/quickstart', label: 'Quickstart' },
+      { href: '/developers/api', label: 'REST API' },
+      { href: '/developers/mcp', label: 'MCP' },
+      { href: '/AGENTS.md', label: 'AGENTS.md' },
+      { href: '/llms.txt', label: 'llms.txt' }
+    ]
+  },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/privacy', label: 'Privacy' },
+      { href: '/terms', label: 'Terms' },
+      { href: '/contact', label: 'Contact' }
+    ]
+  }
+] as const
+
 export function FooterContent({ className }: { className?: string }) {
   return (
     <div className={className}>
-      <div className="text-txt-med-contrast flex flex-wrap items-center gap-2 text-xs">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
         <span>© Leprechaun Swap</span>
-        <Separator orientation="vertical" className="h-4" />
-        <a href="/faq">FAQ</a>
-        <Separator orientation="vertical" className="h-4" />
-        <a href="/status">Track</a>
-        <Separator orientation="vertical" className="h-4" />
-        <a href="/swap">Pairs</a>
-        <Separator orientation="vertical" className="h-4" />
-        <a href={AppConfig.xUrl} rel="noopener noreferrer" target="_blank">
-          {AppConfig.xHandle}
-        </a>
-        <Separator orientation="vertical" className="h-4" />
         <FooterCredit />
       </div>
     </div>
@@ -50,17 +78,38 @@ export function FooterContent({ className }: { className?: string }) {
 export function Footer({ minimal = false }: { minimal?: boolean }) {
   if (minimal) {
     return (
-      <footer className="bg-body fixed inset-x-0 bottom-0 mx-auto">
+      <footer className="site-footer fixed inset-x-0 bottom-0 mx-auto">
         <MinimalFooterBar />
       </footer>
     )
   }
 
   return (
-    <footer className="bg-body fixed inset-x-0 bottom-0 mx-auto">
-      <FooterContent className="container mx-auto hidden border-t p-4 md:block" />
-      <div className="md:hidden">
-        <MinimalFooterBar />
+    <footer className="site-footer">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-2 md:py-14 lg:grid-cols-4">
+        {columns.map(column => (
+          <div key={column.title}>
+            <h2 className="eyebrow">{column.title}</h2>
+            <ul className="mt-3 space-y-2">
+              {column.links.map(link => (
+                <li key={column.title + link.href + link.label}>
+                  <a href={link.href} className="text-sm text-[var(--ink-muted)] underline-offset-2 hover:underline">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 pr-16 text-xs sm:flex-row sm:items-center sm:justify-between md:pr-4">
+        <span>© Leprechaun Swap</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <a href={AppConfig.xUrl} rel="noopener noreferrer" target="_blank" className="underline-offset-2 hover:underline">
+            {AppConfig.xHandle}
+          </a>
+          <FooterCredit />
+        </div>
       </div>
     </footer>
   )
