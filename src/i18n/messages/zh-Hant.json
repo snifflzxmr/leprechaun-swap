@@ -6,6 +6,9 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "聯盟",
+    "faq": "常見問題",
+    "track": "查詢兌換",
+    "pairs": "交易對",
     "launchApp": "啟動應用",
     "socials": "社交媒體",
     "language": "語言",
@@ -18,12 +21,16 @@
   },
   "header": {
     "wallet": "錢包",
-    "history": "歷史記錄"
+    "history": "歷史記錄",
+    "colorTheme": "切換色彩主題",
+    "switchToDark": "切換到深色主題",
+    "switchToLight": "切換到淺色主題"
   },
   "announcement": {
     "dismiss": "關閉"
   },
   "footer": {
+    "faq": "常見問題",
     "privacyPolicy": "隱私政策",
     "termsOfUse": "使用條款",
     "riskPolicy": "風險政策",
@@ -70,6 +77,8 @@
       "description": "網路已暫時暫停此交易對的交易。交易恢復後，Swap 將自動恢復運作。",
       "descriptionChains": "網路已暫時暫停 {chains} 上的交易。交易恢復後，Swap 將自動恢復運作。"
     },
+    "luckyTagline": "每次兌換，都帶一點運氣",
+    "switchDirection": "對調發送與接收",
     "toast": {
       "approvalTransaction": "授權交易",
       "resettingApproval": "正在重設授權",
@@ -77,7 +86,8 @@
       "success": "成功",
       "errorSubmitting": "提交交易出錯",
       "submittingTransaction": "正在提交交易",
-      "transactionSubmitted": "交易已提交"
+      "transactionSubmitted": "交易已提交",
+      "luckySwap": "幸運兌換"
     },
     "confirm": {
       "titleLimit": "確認限價訂單",
@@ -114,6 +124,8 @@
       "exchange": "交易所",
       "button": "確認",
       "buttonLimit": "確認限價訂單",
+      "addressMismatch": "此報價的目標地址與你輸入的地址不一致。兌換已停止。",
+      "refundMismatch": "此報價的退款地址與你輸入的地址不一致。兌換已停止。",
       "confirming": "確認中",
       "rate": "匯率",
       "floatingRate": "浮動",
@@ -583,6 +595,7 @@
     "walletconnectNoChains": "您的錢包未核准任何所選的鏈。",
     "walletconnectNotLoaded": "WalletConnect 未載入。請重新整理頁面後再試一次。",
     "walletconnectNotConnected": "WalletConnect 未連接。請再試一次。",
+    "unavailable": "無法使用",
     "connected": "已連接",
     "disconnected": "已斷開",
     "install": "安裝",
@@ -644,8 +657,112 @@
     "send": "發送",
     "sendToken": "發送{ticker}"
   },
+  "home": {
+    "heroEyebrow": "無需帳戶 · 無需 KYC · 金鑰在你手中",
+    "heroLead": "原生",
+    "heroAccent": "跨鏈",
+    "heroTail": "兌換",
+    "heroSub": "交易 Bitcoin、Ethereum 和其他原生資產。金鑰由你自己保管。",
+    "whyLabel": "為什麼選擇 Leprechaun Swap",
+    "trustEyebrow": "為什麼在這裡",
+    "why": {
+      "account": "無需帳戶",
+      "accountDetail": "沒有要註冊的內容",
+      "kyc": "無需 KYC",
+      "kycDetail": "不核對身分",
+      "keys": "金鑰在你手中",
+      "keysDetail": "非託管。由你簽名",
+      "native": "原生兌換",
+      "nativeDetail": "資產留在各自的鏈上"
+    },
+    "howEyebrow": "三步",
+    "how": {
+      "title": "如何運作",
+      "step1": "選擇交易對",
+      "step1Detail": "選擇發送和接收的資產，然後查看報價",
+      "step2": "發送",
+      "step2Detail": "連接錢包並簽名，或發送到存入地址",
+      "step3": "接收",
+      "step3Detail": "另一種資產在它自己的鏈上到帳",
+      "more": "更多內容見常見問題"
+    },
+    "pairsEyebrow": "從一個交易對開始",
+    "pairsTitle": "熱門交易對",
+    "pairsAll": "全部交易對",
+    "faqEyebrow": "問題",
+    "faqTitle": "常見問題",
+    "factsEyebrow": "一目了然",
+    "factsTitle": "關鍵資訊",
+    "facts": {
+      "account": "帳戶",
+      "accountDetail": "沒有。沒有任何需要註冊的內容。",
+      "kyc": "身分核對",
+      "kycDetail": "沒有。無需 KYC。",
+      "keys": "金鑰",
+      "keysDetail": "你在自己控制的錢包裡簽名。本站不持有你的金鑰。",
+      "native": "資產",
+      "nativeDetail": "原生幣留在各自的鏈上。",
+      "quote": "報價",
+      "quoteDetail": "發送之前，表單會顯示預計到帳數量、費用和一筆估算。",
+      "wallet": "錢包",
+      "walletDetail": "連接你已經在用的錢包，或從你控制的任一錢包發送存入。"
+    },
+    "aboutEyebrow": "關於",
+    "stat": "公共網路已回報 {count} 筆兌換"
+  },
   "common": {
     "close": "關閉"
+  },
+  "status": {
+    "title": "查詢兌換",
+    "intro": "貼上錢包或區塊瀏覽器中的交易雜湊。本頁讀取公開紀錄，並顯示兌換仍在處理中、等待確認、已完成、已退款還是已失敗。私人訂單請選擇「私人訂單」，並貼上訂單編號。",
+    "emptyHint": "可分享的連結形如 /status/ 後接雜湊。剛送出的交易可能要到第一次確認後才會出現。",
+    "metaTitle": "查詢兌換",
+    "metaDescription": "用交易雜湊查詢一筆兌換。查看它是處理中、確認中、已完成、已退款還是已失敗。",
+    "hashLabel": "交易雜湊",
+    "hashPlaceholder": "貼上交易雜湊或訂單編號",
+    "networkLabel": "在哪裡查",
+    "network": {
+      "auto": "自動",
+      "maya": "Maya",
+      "private": "私人訂單"
+    },
+    "submit": "查詢狀態",
+    "looking": "正在查詢這筆兌換…",
+    "invalidTitle": "這看起來不是交易雜湊",
+    "invalidBody": "請貼上錢包或區塊瀏覽器中的 64 位雜湊。完整的瀏覽器連結也可以。私人訂單請選擇「私人訂單」，並貼上訂單編號。",
+    "notFoundTitle": "找不到兌換",
+    "notFoundBody": "還沒有與此雜湊相符的索引紀錄。剛送出的交易可能要到第一次確認後才會顯示。請核對雜湊；如果知道是哪條網路處理的，也可以換一條網路再試。",
+    "unavailableTitle": "無法載入狀態",
+    "unavailableBody": "狀態服務沒有回應。請稍後再試。",
+    "privateUnavailableTitle": "無法在這裡查詢私人訂單",
+    "privateUnavailableBody": "私人訂單透過兌換服務查詢。此伺服器尚未設定為存取該服務。原生兌換的公開紀錄仍可用「自動」查詢。",
+    "sent": "已送出",
+    "received": "已收到",
+    "estimated": "預計數量，尚未發送",
+    "fromAddress": "從",
+    "toAddress": "到",
+    "inbound": "入金交易",
+    "outbound": "出金交易",
+    "shareHint": "本頁是該雜湊的分享連結。拿到連結的人會看到同一筆公開紀錄。",
+    "viaMaya": "來自 Maya 的紀錄",
+    "viaPrivate": "私人訂單",
+    "state": {
+      "pending": "處理中",
+      "confirming": "確認中",
+      "completed": "已完成",
+      "refunded": "已退款",
+      "failed": "失敗"
+    },
+    "detail": {
+      "pending": "兌換正在進行。",
+      "confirming": "已看到入金交易，正在等待確認。",
+      "outbound": "入金側已經完成。出金尚未發送。",
+      "completed": "兌換已完成，出金已記錄。",
+      "refunded": "兌換已退款。",
+      "refunding": "退款正在進行。",
+      "failed": "兌換沒有完成。"
+    }
   },
   "tx": {
     "title": "歷史記錄",
@@ -668,6 +785,7 @@
       "swapping": "兌換中",
       "open": "掛單中",
       "completed": "已完成",
+      "lucky": "幸運兌換",
       "failed": "失敗",
       "expired": "已過期",
       "refunded": "已退款",

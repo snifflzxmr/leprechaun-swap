@@ -6,6 +6,9 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "Đối tác liên kết",
+    "faq": "Câu hỏi thường gặp",
+    "track": "Theo dõi hoán đổi",
+    "pairs": "Cặp",
     "launchApp": "Mở ứng dụng",
     "socials": "Mạng xã hội",
     "language": "Ngôn ngữ",
@@ -18,12 +21,16 @@
   },
   "header": {
     "wallet": "Ví",
-    "history": "Lịch sử"
+    "history": "Lịch sử",
+    "colorTheme": "Đổi chủ đề màu",
+    "switchToDark": "Chuyển sang chủ đề tối",
+    "switchToLight": "Chuyển sang chủ đề sáng"
   },
   "announcement": {
     "dismiss": "Đóng"
   },
   "footer": {
+    "faq": "Câu hỏi thường gặp",
     "privacyPolicy": "Chính sách bảo mật",
     "termsOfUse": "Điều khoản sử dụng",
     "riskPolicy": "Chính sách rủi ro",
@@ -70,6 +77,8 @@
       "description": "Mạng lưới đã tạm dừng giao dịch cho cặp này. Việc hoán đổi sẽ tự động tiếp tục khi giao dịch được khôi phục.",
       "descriptionChains": "Mạng lưới đã tạm dừng giao dịch trên {chains}. Việc hoán đổi sẽ tự động tiếp tục khi giao dịch được khôi phục."
     },
+    "luckyTagline": "một chút may mắn trong mỗi lần hoán đổi",
+    "switchDirection": "Đổi chỗ gửi và nhận",
     "toast": {
       "approvalTransaction": "Giao dịch phê duyệt",
       "resettingApproval": "Đang đặt lại phê duyệt",
@@ -77,7 +86,8 @@
       "success": "Thành công",
       "errorSubmitting": "Lỗi khi gửi giao dịch",
       "submittingTransaction": "Đang gửi giao dịch",
-      "transactionSubmitted": "Giao dịch đã được gửi"
+      "transactionSubmitted": "Giao dịch đã được gửi",
+      "luckySwap": "hoán đổi may mắn"
     },
     "confirm": {
       "titleLimit": "Xác nhận lệnh giới hạn",
@@ -114,6 +124,8 @@
       "exchange": "Sàn",
       "button": "Xác nhận",
       "buttonLimit": "Xác nhận lệnh giới hạn",
+      "addressMismatch": "Đích của báo giá này không khớp với địa chỉ bạn đã nhập. Hoán đổi đã dừng.",
+      "refundMismatch": "Địa chỉ hoàn tiền của báo giá này không khớp với địa chỉ bạn đã nhập. Hoán đổi đã dừng.",
       "confirming": "Đang xác nhận",
       "rate": "Tỷ giá",
       "floatingRate": "Thả nổi",
@@ -583,6 +595,7 @@
     "walletconnectNoChains": "Ví của bạn chưa phê duyệt bất kỳ chain nào đã chọn.",
     "walletconnectNotLoaded": "WalletConnect chưa tải được. Hãy tải lại trang và thử lại.",
     "walletconnectNotConnected": "WalletConnect chưa kết nối. Hãy thử lại.",
+    "unavailable": "Không dùng được",
     "connected": "Đã kết nối",
     "disconnected": "Đã ngắt kết nối",
     "install": "Cài đặt",
@@ -644,8 +657,112 @@
     "send": "Gửi",
     "sendToken": "Gửi {ticker}"
   },
+  "home": {
+    "heroEyebrow": "Không tài khoản · Không KYC · Khóa của bạn",
+    "heroLead": "Hoán đổi",
+    "heroAccent": "xuyên chuỗi",
+    "heroTail": "gốc",
+    "heroSub": "Giao dịch Bitcoin, Ethereum và các tài sản gốc khác. Khóa vẫn ở chỗ bạn.",
+    "whyLabel": "Vì sao Leprechaun Swap",
+    "trustEyebrow": "Vì sao ở đây",
+    "why": {
+      "account": "không tài khoản",
+      "accountDetail": "không có gì để đăng ký",
+      "kyc": "không KYC",
+      "kycDetail": "không kiểm tra danh tính",
+      "keys": "khóa của bạn",
+      "keysDetail": "không giữ hộ. bạn ký",
+      "native": "hoán đổi gốc",
+      "nativeDetail": "tài sản ở lại chuỗi của chúng"
+    },
+    "howEyebrow": "Ba bước",
+    "how": {
+      "title": "cách hoạt động",
+      "step1": "chọn một cặp",
+      "step1Detail": "chọn thứ bạn gửi và thứ bạn nhận, rồi đọc báo giá",
+      "step2": "gửi đi",
+      "step2Detail": "kết nối ví và ký, hoặc gửi tới địa chỉ nạp",
+      "step3": "nhận về",
+      "step3Detail": "tài sản kia đến trên chuỗi của nó",
+      "more": "xem thêm trong câu hỏi thường gặp"
+    },
+    "pairsEyebrow": "Bắt đầu từ một cặp",
+    "pairsTitle": "Cặp phổ biến",
+    "pairsAll": "Mọi cặp",
+    "faqEyebrow": "Câu hỏi",
+    "faqTitle": "Câu hỏi thường gặp",
+    "factsEyebrow": "Lướt qua",
+    "factsTitle": "Điểm chính",
+    "facts": {
+      "account": "Tài khoản",
+      "accountDetail": "Không. Không có gì để đăng ký.",
+      "kyc": "Kiểm tra danh tính",
+      "kycDetail": "Không. Không KYC.",
+      "keys": "Khóa",
+      "keysDetail": "Bạn ký trong ví do bạn kiểm soát. Trang này không giữ khóa của bạn.",
+      "native": "Tài sản",
+      "nativeDetail": "Coin gốc ở lại chuỗi của chúng.",
+      "quote": "Báo giá",
+      "quoteDetail": "Biểu mẫu hiện số lượng dự kiến, phí và một ước tính trước khi bạn gửi.",
+      "wallet": "Ví",
+      "walletDetail": "Kết nối ví bạn đang dùng, hoặc gửi khoản nạp từ bất kỳ ví nào bạn kiểm soát."
+    },
+    "aboutEyebrow": "Giới thiệu",
+    "stat": "{count} hoán đổi do mạng công khai báo cáo"
+  },
   "common": {
     "close": "Đóng"
+  },
+  "status": {
+    "title": "Theo dõi hoán đổi",
+    "intro": "Dán hash giao dịch từ ví hoặc trình khám phá khối. Trang này đọc bản ghi công khai và cho biết hoán đổi còn đang chờ, đang chờ xác nhận, đã xong, đã hoàn tiền hay đã thất bại. Với lệnh riêng tư, chọn Lệnh riêng tư và dán mã lệnh.",
+    "emptyHint": "Liên kết chia sẻ có dạng /status/ rồi đến hash. Giao dịch vừa gửi có thể phải tới lần xác nhận đầu tiên mới hiện.",
+    "metaTitle": "Theo dõi hoán đổi",
+    "metaDescription": "Tra hoán đổi bằng hash giao dịch. Xem nó đang chờ, đang xác nhận, đã xong, đã hoàn tiền hay đã thất bại.",
+    "hashLabel": "Hash giao dịch",
+    "hashPlaceholder": "Dán hash giao dịch hoặc mã lệnh",
+    "networkLabel": "Tìm ở đâu",
+    "network": {
+      "auto": "Tự động",
+      "maya": "Maya",
+      "private": "Lệnh riêng tư"
+    },
+    "submit": "Xem trạng thái",
+    "looking": "Đang tìm hoán đổi này…",
+    "invalidTitle": "Đây không giống hash giao dịch",
+    "invalidBody": "Dán hash 64 ký tự từ ví hoặc trình khám phá khối. Liên kết khám phá đầy đủ cũng được. Với lệnh riêng tư, chọn Lệnh riêng tư và dán mã lệnh.",
+    "notFoundTitle": "Không thấy hoán đổi",
+    "notFoundBody": "Chưa có mục nào được lập chỉ mục khớp với hash này. Giao dịch vừa gửi có thể phải tới lần xác nhận đầu tiên mới hiện. Kiểm tra hash, hoặc thử mạng kia nếu bạn biết mạng nào đã xử lý.",
+    "unavailableTitle": "Không tải được trạng thái",
+    "unavailableBody": "Dịch vụ trạng thái không trả lời. Hãy thử lại sau giây lát.",
+    "privateUnavailableTitle": "Không kiểm tra được lệnh riêng tư từ đây",
+    "privateUnavailableBody": "Lệnh riêng tư được tra qua dịch vụ hoán đổi. Máy chủ này chưa được thiết lập để tới đó. Bản ghi công khai của một hoán đổi gốc vẫn có thể kiểm tra bằng Tự động.",
+    "sent": "Đã gửi",
+    "received": "Đã nhận",
+    "estimated": "dự kiến, chưa gửi",
+    "fromAddress": "Từ",
+    "toAddress": "Đến",
+    "inbound": "Giao dịch vào",
+    "outbound": "Giao dịch ra",
+    "shareHint": "Trang này là liên kết chia sẻ của hash. Ai có nó đều thấy cùng một bản ghi công khai.",
+    "viaMaya": "Bản ghi từ Maya",
+    "viaPrivate": "Lệnh riêng tư",
+    "state": {
+      "pending": "Đang chờ",
+      "confirming": "Đang xác nhận",
+      "completed": "Hoàn tất",
+      "refunded": "Đã hoàn tiền",
+      "failed": "Thất bại"
+    },
+    "detail": {
+      "pending": "Hoán đổi đang diễn ra.",
+      "confirming": "Giao dịch vào đã được thấy và đang chờ xác nhận.",
+      "outbound": "Phía vào của hoán đổi đã xong. Phía ra chưa được gửi.",
+      "completed": "Hoán đổi đã xong và phía ra đã được ghi.",
+      "refunded": "Hoán đổi đã được hoàn tiền.",
+      "refunding": "Đang hoàn tiền.",
+      "failed": "Hoán đổi không hoàn tất."
+    }
   },
   "tx": {
     "title": "Lịch sử",
@@ -668,6 +785,7 @@
       "swapping": "Đang hoán đổi",
       "open": "Đang mở",
       "completed": "Hoàn tất",
+      "lucky": "hoán đổi may mắn",
       "failed": "Thất bại",
       "expired": "Đã hết hạn",
       "refunded": "Đã hoàn tiền",

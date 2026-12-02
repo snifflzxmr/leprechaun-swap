@@ -6,6 +6,9 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "제휴",
+    "faq": "FAQ",
+    "track": "스왑 추적",
+    "pairs": "페어",
     "launchApp": "앱 실행",
     "socials": "소셜 미디어",
     "language": "언어",
@@ -18,12 +21,16 @@
   },
   "header": {
     "wallet": "지갑",
-    "history": "내역"
+    "history": "내역",
+    "colorTheme": "색상 테마 전환",
+    "switchToDark": "어두운 테마로 전환",
+    "switchToLight": "밝은 테마로 전환"
   },
   "announcement": {
     "dismiss": "닫기"
   },
   "footer": {
+    "faq": "FAQ",
     "privacyPolicy": "개인정보 처리방침",
     "termsOfUse": "이용약관",
     "riskPolicy": "위험 고지",
@@ -70,6 +77,8 @@
       "description": "네트워크에서 이 페어의 거래를 일시적으로 중단했습니다. 거래가 복구되면 스왑이 자동으로 재개됩니다.",
       "descriptionChains": "네트워크에서 {chains}의 거래를 일시적으로 중단했습니다. 거래가 복구되면 스왑이 자동으로 재개됩니다."
     },
+    "luckyTagline": "모든 스왑에 약간의 행운을",
+    "switchDirection": "보내기와 받기 바꾸기",
     "toast": {
       "approvalTransaction": "승인 트랜잭션",
       "resettingApproval": "승인 초기화 중",
@@ -77,7 +86,8 @@
       "success": "성공",
       "errorSubmitting": "트랜잭션 제출 오류",
       "submittingTransaction": "트랜잭션 제출 중",
-      "transactionSubmitted": "트랜잭션이 제출되었습니다"
+      "transactionSubmitted": "트랜잭션이 제출되었습니다",
+      "luckySwap": "럭키 스왑"
     },
     "confirm": {
       "titleLimit": "지정가 주문 확인",
@@ -114,6 +124,8 @@
       "exchange": "거래소",
       "button": "확인",
       "buttonLimit": "지정가 주문 확인",
+      "addressMismatch": "이 견적의 받는 주소가 입력한 주소와 다릅니다. 스왑을 중단했습니다.",
+      "refundMismatch": "이 견적의 환불 주소가 입력한 주소와 다릅니다. 스왑을 중단했습니다.",
       "confirming": "확인 중",
       "rate": "환율",
       "floatingRate": "변동",
@@ -583,6 +595,7 @@
     "walletconnectNoChains": "지갑이 선택한 체인을 하나도 승인하지 않았습니다.",
     "walletconnectNotLoaded": "WalletConnect가 로드되지 않았습니다. 페이지를 새로고침한 후 다시 시도하세요.",
     "walletconnectNotConnected": "WalletConnect가 연결되지 않았습니다. 다시 시도하세요.",
+    "unavailable": "사용할 수 없음",
     "connected": "연결됨",
     "disconnected": "연결 해제됨",
     "install": "설치",
@@ -644,8 +657,112 @@
     "send": "보내기",
     "sendToken": "{ticker} 보내기"
   },
+  "home": {
+    "heroEyebrow": "계정 없음 · KYC 없음 · 키는 내 것",
+    "heroLead": "네이티브",
+    "heroAccent": "크로스체인",
+    "heroTail": "스왑",
+    "heroSub": "Bitcoin, Ethereum 및 다른 네이티브 자산을 거래하세요. 키는 직접 보관합니다.",
+    "whyLabel": "Leprechaun Swap을 쓰는 이유",
+    "trustEyebrow": "여기서 하는 이유",
+    "why": {
+      "account": "계정 없음",
+      "accountDetail": "가입할 것이 없습니다",
+      "kyc": "KYC 없음",
+      "kycDetail": "신원 확인 없음",
+      "keys": "키는 내 것",
+      "keysDetail": "비수탁. 서명은 직접",
+      "native": "네이티브 스왑",
+      "nativeDetail": "자산은 각자 체인에 남습니다"
+    },
+    "howEyebrow": "세 단계",
+    "how": {
+      "title": "이용 방법",
+      "step1": "페어 선택",
+      "step1Detail": "보낼 자산과 받을 자산을 고른 다음 견적을 확인합니다",
+      "step2": "보내기",
+      "step2Detail": "지갑을 연결해 서명하거나 입금 주소로 보냅니다",
+      "step3": "받기",
+      "step3Detail": "다른 자산이 자기 체인으로 도착합니다",
+      "more": "자세한 내용은 FAQ"
+    },
+    "pairsEyebrow": "페어에서 시작",
+    "pairsTitle": "인기 페어",
+    "pairsAll": "모든 페어",
+    "faqEyebrow": "질문",
+    "faqTitle": "FAQ",
+    "factsEyebrow": "한눈에",
+    "factsTitle": "핵심 정보",
+    "facts": {
+      "account": "계정",
+      "accountDetail": "없습니다. 가입할 것이 없습니다.",
+      "kyc": "신원 확인",
+      "kycDetail": "없습니다. KYC가 없습니다.",
+      "keys": "키",
+      "keysDetail": "직접 관리하는 지갑에서 서명합니다. 이 사이트는 키를 보관하지 않습니다.",
+      "native": "자산",
+      "nativeDetail": "네이티브 코인은 각자 체인에 남습니다.",
+      "quote": "견적",
+      "quoteDetail": "보내기 전에 양식에서 예상 수령액, 수수료, 추정치를 보여 줍니다.",
+      "wallet": "지갑",
+      "walletDetail": "이미 쓰는 지갑을 연결하거나, 직접 관리하는 아무 지갑에서 입금합니다."
+    },
+    "aboutEyebrow": "소개",
+    "stat": "공개 네트워크가 보고한 스왑 {count}건"
+  },
   "common": {
     "close": "닫기"
+  },
+  "status": {
+    "title": "스왑 추적",
+    "intro": "지갑이나 블록 탐색기의 트랜잭션 해시를 붙여 넣으세요. 이 페이지는 공개 기록을 읽어 스왑이 아직 대기 중인지, 확인을 기다리는지, 완료됐는지, 환불됐는지, 실패했는지를 보여 줍니다. 비공개 주문은 비공개 주문을 선택한 뒤 주문 ID를 붙여 넣으세요.",
+    "emptyHint": "공유 링크는 /status/ 뒤에 해시가 붙는 형식입니다. 방금 보낸 트랜잭션은 첫 확인 전까지 나타나지 않을 수 있습니다.",
+    "metaTitle": "스왑 추적",
+    "metaDescription": "트랜잭션 해시로 스왑을 조회합니다. 대기 중, 확인 중, 완료, 환불, 실패 여부를 확인하세요.",
+    "hashLabel": "트랜잭션 해시",
+    "hashPlaceholder": "트랜잭션 해시 또는 주문 ID를 붙여 넣기",
+    "networkLabel": "찾을 위치",
+    "network": {
+      "auto": "자동",
+      "maya": "Maya",
+      "private": "비공개 주문"
+    },
+    "submit": "상태 확인",
+    "looking": "이 스왑을 찾는 중…",
+    "invalidTitle": "트랜잭션 해시 형식이 아닙니다",
+    "invalidBody": "지갑이나 블록 탐색기의 64자 해시를 붙여 넣으세요. 탐색기 전체 링크도 됩니다. 비공개 주문은 비공개 주문을 선택한 뒤 주문 ID를 붙여 넣으세요.",
+    "notFoundTitle": "스왑을 찾지 못했습니다",
+    "notFoundBody": "이 해시와 일치하는 색인 기록이 아직 없습니다. 방금 보낸 트랜잭션은 첫 확인 전까지 보이지 않을 수 있습니다. 해시를 확인하거나, 어느 네트워크가 처리했는지 알면 다른 네트워크를 시도하세요.",
+    "unavailableTitle": "상태를 불러오지 못했습니다",
+    "unavailableBody": "상태 서비스가 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
+    "privateUnavailableTitle": "비공개 주문은 여기서 확인할 수 없습니다",
+    "privateUnavailableBody": "비공개 주문은 스왑 서비스를 통해 조회합니다. 이 서버는 그 서비스에 연결하도록 설정되어 있지 않습니다. 네이티브 스왑의 공개 기록은 계속 자동으로 확인할 수 있습니다.",
+    "sent": "전송 완료",
+    "received": "받음",
+    "estimated": "예상치, 아직 보내지 않음",
+    "fromAddress": "보낸 곳",
+    "toAddress": "받는 곳",
+    "inbound": "입금 트랜잭션",
+    "outbound": "출금 트랜잭션",
+    "shareHint": "이 페이지가 해당 해시의 공유 링크입니다. 링크가 있는 사람은 같은 공개 기록을 봅니다.",
+    "viaMaya": "Maya 기록",
+    "viaPrivate": "비공개 주문",
+    "state": {
+      "pending": "대기 중",
+      "confirming": "확인 중",
+      "completed": "완료됨",
+      "refunded": "환불됨",
+      "failed": "실패"
+    },
+    "detail": {
+      "pending": "스왑이 진행 중입니다.",
+      "confirming": "입금 트랜잭션이 확인됐고 컨펌을 기다리는 중입니다.",
+      "outbound": "들어오는 쪽의 스왑은 끝났습니다. 출금은 아직 보내지 않았습니다.",
+      "completed": "스왑이 끝났고 출금이 기록됐습니다.",
+      "refunded": "스왑이 환불됐습니다.",
+      "refunding": "환불이 진행 중입니다.",
+      "failed": "스왑이 완료되지 않았습니다."
+    }
   },
   "tx": {
     "title": "내역",
@@ -668,6 +785,7 @@
       "swapping": "스왑 중",
       "open": "미체결",
       "completed": "완료됨",
+      "lucky": "럭키 스왑",
       "failed": "실패",
       "expired": "만료됨",
       "refunded": "환불됨",

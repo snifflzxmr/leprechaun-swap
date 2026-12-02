@@ -6,6 +6,9 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "联盟",
+    "faq": "常见问题",
+    "track": "查询兑换",
+    "pairs": "交易对",
     "launchApp": "启动应用",
     "socials": "社交媒体",
     "language": "语言",
@@ -18,12 +21,16 @@
   },
   "header": {
     "wallet": "钱包",
-    "history": "历史记录"
+    "history": "历史记录",
+    "colorTheme": "切换颜色主题",
+    "switchToDark": "切换到深色主题",
+    "switchToLight": "切换到浅色主题"
   },
   "announcement": {
     "dismiss": "关闭"
   },
   "footer": {
+    "faq": "常见问题",
     "privacyPolicy": "隐私政策",
     "termsOfUse": "使用条款",
     "riskPolicy": "风险政策",
@@ -70,6 +77,8 @@
       "description": "网络已暂时暂停该交易对的交易。交易恢复后，兑换将自动继续。",
       "descriptionChains": "网络已暂时暂停 {chains} 上的交易。交易恢复后，兑换将自动继续。"
     },
+    "luckyTagline": "每次兑换，都带一点运气",
+    "switchDirection": "对调发送与接收",
     "toast": {
       "approvalTransaction": "授权交易",
       "resettingApproval": "正在重置授权",
@@ -77,7 +86,8 @@
       "success": "成功",
       "errorSubmitting": "提交交易出错",
       "submittingTransaction": "正在提交交易",
-      "transactionSubmitted": "交易已提交"
+      "transactionSubmitted": "交易已提交",
+      "luckySwap": "幸运兑换"
     },
     "confirm": {
       "titleLimit": "确认限价订单",
@@ -114,6 +124,8 @@
       "exchange": "交易所",
       "button": "确认",
       "buttonLimit": "确认限价订单",
+      "addressMismatch": "此报价的目标地址与你输入的地址不一致。兑换已停止。",
+      "refundMismatch": "此报价的退款地址与你输入的地址不一致。兑换已停止。",
       "confirming": "确认中",
       "rate": "汇率",
       "floatingRate": "浮动",
@@ -583,6 +595,7 @@
     "walletconnectNoChains": "您的钱包未批准任何所选链。",
     "walletconnectNotLoaded": "WalletConnect 加载失败。请重新加载页面后重试。",
     "walletconnectNotConnected": "WalletConnect 连接失败。请重试。",
+    "unavailable": "不可用",
     "connected": "已连接",
     "disconnected": "已断开",
     "install": "安装",
@@ -644,8 +657,112 @@
     "send": "发送",
     "sendToken": "发送{ticker}"
   },
+  "home": {
+    "heroEyebrow": "无需账户 · 无需 KYC · 密钥在你手中",
+    "heroLead": "原生",
+    "heroAccent": "跨链",
+    "heroTail": "兑换",
+    "heroSub": "交易 Bitcoin、Ethereum 和其他原生资产。密钥由你自己保管。",
+    "whyLabel": "为什么选择 Leprechaun Swap",
+    "trustEyebrow": "为什么在这里",
+    "why": {
+      "account": "无需账户",
+      "accountDetail": "没有要注册的内容",
+      "kyc": "无需 KYC",
+      "kycDetail": "不核验身份",
+      "keys": "密钥在你手中",
+      "keysDetail": "非托管。由你签名",
+      "native": "原生兑换",
+      "nativeDetail": "资产留在各自的链上"
+    },
+    "howEyebrow": "三步",
+    "how": {
+      "title": "如何运作",
+      "step1": "选择交易对",
+      "step1Detail": "选择发送和接收的资产，然后查看报价",
+      "step2": "发送",
+      "step2Detail": "连接钱包并签名，或发送到存入地址",
+      "step3": "接收",
+      "step3Detail": "另一种资产在它自己的链上到账",
+      "more": "更多内容见常见问题"
+    },
+    "pairsEyebrow": "从一个交易对开始",
+    "pairsTitle": "热门交易对",
+    "pairsAll": "全部交易对",
+    "faqEyebrow": "问题",
+    "faqTitle": "常见问题",
+    "factsEyebrow": "一目了然",
+    "factsTitle": "关键信息",
+    "facts": {
+      "account": "账户",
+      "accountDetail": "没有。没有任何需要注册的内容。",
+      "kyc": "身份核验",
+      "kycDetail": "没有。无需 KYC。",
+      "keys": "密钥",
+      "keysDetail": "你在自己控制的钱包里签名。本站不持有你的密钥。",
+      "native": "资产",
+      "nativeDetail": "原生币留在各自的链上。",
+      "quote": "报价",
+      "quoteDetail": "发送之前，表单会显示预计到账数量、费用和一笔估算。",
+      "wallet": "钱包",
+      "walletDetail": "连接你已经在用的钱包，或从你控制的任意钱包发送存入。"
+    },
+    "aboutEyebrow": "关于",
+    "stat": "公共网络已报告 {count} 笔兑换"
+  },
   "common": {
     "close": "关闭"
+  },
+  "status": {
+    "title": "查询兑换",
+    "intro": "粘贴钱包或区块浏览器中的交易哈希。本页读取公开记录，并显示兑换仍在处理中、等待确认、已完成、已退款还是已失败。私人订单请选择“私人订单”，并粘贴订单编号。",
+    "emptyHint": "可分享的链接形如 /status/ 后接哈希。刚发出的交易可能要到第一次确认后才会出现。",
+    "metaTitle": "查询兑换",
+    "metaDescription": "用交易哈希查询一笔兑换。查看它是处理中、确认中、已完成、已退款还是已失败。",
+    "hashLabel": "交易哈希",
+    "hashPlaceholder": "粘贴交易哈希或订单编号",
+    "networkLabel": "在哪里查",
+    "network": {
+      "auto": "自动",
+      "maya": "Maya",
+      "private": "私人订单"
+    },
+    "submit": "查询状态",
+    "looking": "正在查询这笔兑换…",
+    "invalidTitle": "这看起来不是交易哈希",
+    "invalidBody": "请粘贴钱包或区块浏览器中的 64 位哈希。完整的浏览器链接也可以。私人订单请选择“私人订单”，并粘贴订单编号。",
+    "notFoundTitle": "未找到兑换",
+    "notFoundBody": "还没有与此哈希匹配的索引记录。刚发出的交易可能要到第一次确认后才会显示。请核对哈希；如果知道是哪条网络处理的，也可以换一条网络再试。",
+    "unavailableTitle": "无法加载状态",
+    "unavailableBody": "状态服务没有响应。请稍后再试。",
+    "privateUnavailableTitle": "无法在这里查询私人订单",
+    "privateUnavailableBody": "私人订单通过兑换服务查询。此服务器尚未配置为访问该服务。原生兑换的公开记录仍可用“自动”查询。",
+    "sent": "已发送",
+    "received": "已收到",
+    "estimated": "预计数量，尚未发送",
+    "fromAddress": "从",
+    "toAddress": "到",
+    "inbound": "入金交易",
+    "outbound": "出金交易",
+    "shareHint": "本页是该哈希的分享链接。拿到链接的人会看到同一条公开记录。",
+    "viaMaya": "来自 Maya 的记录",
+    "viaPrivate": "私人订单",
+    "state": {
+      "pending": "处理中",
+      "confirming": "确认中",
+      "completed": "已完成",
+      "refunded": "已退款",
+      "failed": "失败"
+    },
+    "detail": {
+      "pending": "兑换正在进行。",
+      "confirming": "已看到入金交易，正在等待确认。",
+      "outbound": "入金侧已经完成。出金尚未发送。",
+      "completed": "兑换已完成，出金已记录。",
+      "refunded": "兑换已退款。",
+      "refunding": "退款正在进行。",
+      "failed": "兑换没有完成。"
+    }
   },
   "tx": {
     "title": "历史记录",
@@ -668,6 +785,7 @@
       "swapping": "兑换中",
       "open": "挂单中",
       "completed": "已完成",
+      "lucky": "幸运兑换",
       "failed": "失败",
       "expired": "已过期",
       "refunded": "已退款",

@@ -6,6 +6,9 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "Ortaklık",
+    "faq": "SSS",
+    "track": "Takası izle",
+    "pairs": "Çiftler",
     "launchApp": "Uygulamayı Aç",
     "socials": "Sosyal Medya",
     "language": "Dil",
@@ -18,12 +21,16 @@
   },
   "header": {
     "wallet": "Cüzdan",
-    "history": "Geçmiş"
+    "history": "Geçmiş",
+    "colorTheme": "Renk temasını değiştir",
+    "switchToDark": "Koyu temaya geç",
+    "switchToLight": "Açık temaya geç"
   },
   "announcement": {
     "dismiss": "Kapat"
   },
   "footer": {
+    "faq": "SSS",
     "privacyPolicy": "Gizlilik Politikası",
     "termsOfUse": "Kullanım Koşulları",
     "riskPolicy": "Risk Politikası",
@@ -70,6 +77,8 @@
       "description": "Ağ, bu çift için işlemleri geçici olarak durdurdu. İşlemler yeniden başladığında takaslar otomatik olarak devam edecek.",
       "descriptionChains": "Ağ, {chains} üzerindeki işlemleri geçici olarak durdurdu. İşlemler yeniden başladığında takaslar otomatik olarak devam edecek."
     },
+    "luckyTagline": "her takasta biraz şans",
+    "switchDirection": "Gönderim ve alımı yer değiştir",
     "toast": {
       "approvalTransaction": "Onay İşlemi",
       "resettingApproval": "Onay Sıfırlanıyor",
@@ -77,7 +86,8 @@
       "success": "Başarılı",
       "errorSubmitting": "İşlem Gönderilirken Hata Oluştu",
       "submittingTransaction": "İşlem Gönderiliyor",
-      "transactionSubmitted": "İşlem gönderildi"
+      "transactionSubmitted": "İşlem gönderildi",
+      "luckySwap": "şanslı takas"
     },
     "confirm": {
       "titleLimit": "Limit Emrini Onayla",
@@ -114,6 +124,8 @@
       "exchange": "Borsa",
       "button": "Onayla",
       "buttonLimit": "Limit Emrini Onayla",
+      "addressMismatch": "Bu teklifin hedefi, girdiğiniz adresle eşleşmiyor. Takas durduruldu.",
+      "refundMismatch": "Bu teklifin iade adresi, girdiğiniz adresle eşleşmiyor. Takas durduruldu.",
       "confirming": "Onaylanıyor",
       "rate": "Kur",
       "floatingRate": "Değişken",
@@ -583,6 +595,7 @@
     "walletconnectNoChains": "Cüzdanınız seçilen zincirlerin hiçbirini onaylamadı.",
     "walletconnectNotLoaded": "WalletConnect yüklenmedi. Sayfayı yenileyip tekrar deneyin.",
     "walletconnectNotConnected": "WalletConnect bağlanmadı. Tekrar deneyin.",
+    "unavailable": "Kullanılamıyor",
     "connected": "Bağlandı",
     "disconnected": "Bağlantı Kesildi",
     "install": "Yükle",
@@ -644,8 +657,112 @@
     "send": "Gönder",
     "sendToken": "{ticker} Gönder"
   },
+  "home": {
+    "heroEyebrow": "Hesap yok · KYC yok · Anahtarlar sizde",
+    "heroLead": "Yerel",
+    "heroAccent": "zincirler arası",
+    "heroTail": "takaslar",
+    "heroSub": "Bitcoin, Ethereum ve diğer yerel varlıkları takas edin. Anahtarlar sizde kalır.",
+    "whyLabel": "Neden Leprechaun Swap",
+    "trustEyebrow": "Neden burada",
+    "why": {
+      "account": "hesap yok",
+      "accountDetail": "kaydolacak bir şey yok",
+      "kyc": "KYC yok",
+      "kycDetail": "kimlik kontrolü yok",
+      "keys": "anahtarlar sizde",
+      "keysDetail": "emanet yok. imzayı siz atarsınız",
+      "native": "yerel takaslar",
+      "nativeDetail": "varlıklar kendi zincirlerinde kalır"
+    },
+    "howEyebrow": "Üç adım",
+    "how": {
+      "title": "nasıl çalışır",
+      "step1": "bir çift seçin",
+      "step1Detail": "ne göndereceğinizi ve ne alacağınızı seçin, sonra teklifi okuyun",
+      "step2": "gönderin",
+      "step2Detail": "bir cüzdan bağlayıp imzalayın veya yatırma adresine gönderin",
+      "step3": "alın",
+      "step3Detail": "diğer varlık kendi zincirine gelir",
+      "more": "devamı SSS'de"
+    },
+    "pairsEyebrow": "Bir çiftten başlayın",
+    "pairsTitle": "Popüler çiftler",
+    "pairsAll": "Tüm çiftler",
+    "faqEyebrow": "Sorular",
+    "faqTitle": "SSS",
+    "factsEyebrow": "Kısaca",
+    "factsTitle": "Önemli bilgiler",
+    "facts": {
+      "account": "Hesap",
+      "accountDetail": "Yok. Kaydolacak bir şey yok.",
+      "kyc": "Kimlik kontrolü",
+      "kycDetail": "Yok. KYC yok.",
+      "keys": "Anahtarlar",
+      "keysDetail": "Kontrol ettiğiniz bir cüzdanda imzalarsınız. Bu site anahtarlarınızı tutmaz.",
+      "native": "Varlıklar",
+      "nativeDetail": "Yerel coin'ler kendi zincirlerinde kalır.",
+      "quote": "Teklif",
+      "quoteDetail": "Form, göndermeden önce beklenen miktarı, ücretleri ve bir tahmini gösterir.",
+      "wallet": "Cüzdan",
+      "walletDetail": "Zaten kullandığınız birini bağlayın veya yatırmayı kontrol ettiğiniz herhangi bir cüzdandan gönderin."
+    },
+    "aboutEyebrow": "Hakkında",
+    "stat": "Herkese açık ağın bildirdiği {count} takas"
+  },
   "common": {
     "close": "Kapat"
+  },
+  "status": {
+    "title": "Takası izle",
+    "intro": "Cüzdanınızdaki veya bir blok gezginindeki işlem hash'ini yapıştırın. Bu sayfa herkese açık kaydı okur ve takasın hâlâ beklemede mi, onay bekliyor mu, tamamlandı mı, iade edildi mi yoksa başarısız mı olduğunu gösterir. Özel bir emir için Özel emir'i seçin ve emir kimliğini yapıştırın.",
+    "emptyHint": "Paylaşılabilir bir bağlantı /status/ ve ardından hash biçimindedir. Çok yeni işlemler ilk onaya kadar görünmeyebilir.",
+    "metaTitle": "Takası izle",
+    "metaDescription": "Bir takası işlem hash'iyle arayın. Beklemede mi, onaylanıyor mu, tamamlandı mı, iade edildi mi yoksa başarısız mı görün.",
+    "hashLabel": "İşlem hash'i",
+    "hashPlaceholder": "Bir işlem hash'i veya emir kimliği yapıştırın",
+    "networkLabel": "Nerede aransın",
+    "network": {
+      "auto": "Otomatik",
+      "maya": "Maya",
+      "private": "Özel emir"
+    },
+    "submit": "Durumu kontrol et",
+    "looking": "Bu takas aranıyor…",
+    "invalidTitle": "Bu bir işlem hash'ine benzemiyor",
+    "invalidBody": "Cüzdan veya blok gezginindeki 64 karakterlik hash'i yapıştırın. Tam bir gezgin bağlantısı da olur. Özel bir emir için Özel emir'i seçin ve emir kimliğini yapıştırın.",
+    "notFoundTitle": "Takas bulunamadı",
+    "notFoundBody": "Bu hash ile eşleşen dizine alınmış bir kayıt henüz yok. Yeni gönderilen bir işlem ilk onaya kadar görünmeyebilir. Hash'i kontrol edin veya hangi ağın işlediğini biliyorsanız diğer ağı deneyin.",
+    "unavailableTitle": "Durum yüklenemedi",
+    "unavailableBody": "Durum hizmeti yanıt vermedi. Biraz sonra yeniden deneyin.",
+    "privateUnavailableTitle": "Özel emirler buradan kontrol edilemez",
+    "privateUnavailableBody": "Özel bir emir takas hizmeti üzerinden sorgulanır. Bu sunucu ona ulaşacak şekilde ayarlı değil. Yerel bir takasın herkese açık kaydı hâlâ Otomatik ile kontrol edilebilir.",
+    "sent": "Gönderildi",
+    "received": "Alındı",
+    "estimated": "bekleniyor, henüz gönderilmedi",
+    "fromAddress": "Kimden",
+    "toAddress": "Kime",
+    "inbound": "Gelen işlem",
+    "outbound": "Giden işlem",
+    "shareHint": "Bu sayfa, hash için paylaşılabilir bağlantıdır. Ona sahip olan herkes aynı herkese açık kaydı görür.",
+    "viaMaya": "Maya kaydı",
+    "viaPrivate": "Özel emir",
+    "state": {
+      "pending": "Beklemede",
+      "confirming": "Onaylanıyor",
+      "completed": "Tamamlandı",
+      "refunded": "İade edildi",
+      "failed": "Başarısız"
+    },
+    "detail": {
+      "pending": "Takas sürüyor.",
+      "confirming": "Gelen işlem görüldü ve onay bekliyor.",
+      "outbound": "Takasın giriş tarafı bitti. Çıkış henüz gönderilmedi.",
+      "completed": "Takas bitti ve çıkış kayda geçti.",
+      "refunded": "Takas iade edildi.",
+      "refunding": "Bir iade sürüyor.",
+      "failed": "Takas tamamlanmadı."
+    }
   },
   "tx": {
     "title": "Geçmiş",
@@ -668,6 +785,7 @@
       "swapping": "Takas ediliyor",
       "open": "Açık",
       "completed": "Tamamlandı",
+      "lucky": "şanslı takas",
       "failed": "Başarısız",
       "expired": "Süresi doldu",
       "refunded": "İade edildi",

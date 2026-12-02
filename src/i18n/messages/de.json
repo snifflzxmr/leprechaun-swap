@@ -6,6 +6,9 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "Affiliate",
+    "faq": "FAQ",
+    "track": "Swap verfolgen",
+    "pairs": "Paare",
     "launchApp": "App starten",
     "socials": "Soziale Netzwerke",
     "language": "Sprache",
@@ -18,12 +21,16 @@
   },
   "header": {
     "wallet": "Wallet",
-    "history": "Verlauf"
+    "history": "Verlauf",
+    "colorTheme": "Farbschema wechseln",
+    "switchToDark": "Zum dunklen Design wechseln",
+    "switchToLight": "Zum hellen Design wechseln"
   },
   "announcement": {
     "dismiss": "Ausblenden"
   },
   "footer": {
+    "faq": "FAQ",
     "privacyPolicy": "Datenschutzrichtlinie",
     "termsOfUse": "Nutzungsbedingungen",
     "riskPolicy": "Risikorichtlinie",
@@ -70,6 +77,8 @@
       "description": "Das Netzwerk hat den Handel für dieses Paar vorübergehend pausiert. Swaps werden automatisch fortgesetzt, sobald der Handel wiederhergestellt ist.",
       "descriptionChains": "Das Netzwerk hat den Handel auf {chains} vorübergehend pausiert. Swaps werden automatisch fortgesetzt, sobald der Handel wiederhergestellt ist."
     },
+    "luckyTagline": "ein bisschen Glück bei jedem Swap",
+    "switchDirection": "Senden und Empfangen tauschen",
     "toast": {
       "approvalTransaction": "Genehmigungstransaktion",
       "resettingApproval": "Genehmigung wird zurückgesetzt",
@@ -77,7 +86,8 @@
       "success": "Erfolgreich",
       "errorSubmitting": "Fehler beim Senden der Transaktion",
       "submittingTransaction": "Transaktion wird gesendet",
-      "transactionSubmitted": "Transaktion gesendet"
+      "transactionSubmitted": "Transaktion gesendet",
+      "luckySwap": "Glücks-Swap"
     },
     "confirm": {
       "titleLimit": "Limit-Order bestätigen",
@@ -114,6 +124,8 @@
       "exchange": "Tausch",
       "button": "Bestätigen",
       "buttonLimit": "Limit-Order bestätigen",
+      "addressMismatch": "Das Ziel dieses Angebots stimmt nicht mit der Adresse überein, die du eingegeben hast. Der Swap wurde gestoppt.",
+      "refundMismatch": "Die Rückerstattungsadresse dieses Angebots stimmt nicht mit der Adresse überein, die du eingegeben hast. Der Swap wurde gestoppt.",
       "confirming": "Wird bestätigt",
       "rate": "Kurs",
       "floatingRate": "Variabel",
@@ -583,6 +595,7 @@
     "walletconnectNoChains": "Ihre Wallet hat keine der ausgewählten Chains genehmigt.",
     "walletconnectNotLoaded": "WalletConnect wurde nicht geladen. Laden Sie die Seite neu und versuchen Sie es erneut.",
     "walletconnectNotConnected": "WalletConnect konnte keine Verbindung herstellen. Bitte erneut versuchen.",
+    "unavailable": "Nicht verfügbar",
     "connected": "Verbunden",
     "disconnected": "Getrennt",
     "install": "Installieren",
@@ -644,8 +657,112 @@
     "send": "Senden",
     "sendToken": "{ticker} senden"
   },
+  "home": {
+    "heroEyebrow": "Kein Konto · Kein KYC · Deine Schlüssel",
+    "heroLead": "Native",
+    "heroAccent": "kettenübergreifende",
+    "heroTail": "Swaps",
+    "heroSub": "Handle Bitcoin, Ethereum und andere native Assets. Die Schlüssel bleiben bei dir.",
+    "whyLabel": "Warum Leprechaun Swap",
+    "trustEyebrow": "Warum hier",
+    "why": {
+      "account": "kein Konto",
+      "accountDetail": "nichts, wofür man sich anmelden müsste",
+      "kyc": "kein KYC",
+      "kycDetail": "keine Identitätsprüfung",
+      "keys": "deine Schlüssel",
+      "keysDetail": "nicht verwahrt. du signierst",
+      "native": "native Swaps",
+      "nativeDetail": "Assets bleiben auf ihrer eigenen Chain"
+    },
+    "howEyebrow": "Drei Schritte",
+    "how": {
+      "title": "so funktioniert es",
+      "step1": "Paar wählen",
+      "step1Detail": "wähle, was du sendest und was du erhältst, und lies dann das Angebot",
+      "step2": "senden",
+      "step2Detail": "Wallet verbinden und signieren, oder an die Einzahlungsadresse senden",
+      "step3": "empfangen",
+      "step3Detail": "das andere Asset kommt auf seiner eigenen Chain an",
+      "more": "mehr in den FAQ"
+    },
+    "pairsEyebrow": "Mit einem Paar starten",
+    "pairsTitle": "Beliebte Paare",
+    "pairsAll": "Alle Paare",
+    "faqEyebrow": "Fragen",
+    "faqTitle": "FAQ",
+    "factsEyebrow": "Auf einen Blick",
+    "factsTitle": "Das Wichtigste",
+    "facts": {
+      "account": "Konto",
+      "accountDetail": "Keins. Es gibt nichts, wofür man sich anmelden müsste.",
+      "kyc": "Identitätsprüfung",
+      "kycDetail": "Keine. Kein KYC.",
+      "keys": "Schlüssel",
+      "keysDetail": "Du signierst in einer Wallet, die du selbst kontrollierst. Diese Website verwahrt deine Schlüssel nicht.",
+      "native": "Assets",
+      "nativeDetail": "Native Coins bleiben auf ihrer eigenen Chain.",
+      "quote": "Angebot",
+      "quoteDetail": "Das Formular zeigt die erwartete Menge, die Gebühren und eine Schätzung, bevor du sendest.",
+      "wallet": "Wallet",
+      "walletDetail": "Verbinde eine, die du schon nutzt, oder sende die Einzahlung aus einer Wallet, die du selbst kontrollierst."
+    },
+    "aboutEyebrow": "Über uns",
+    "stat": "{count} Swaps, vom öffentlichen Netzwerk gemeldet"
+  },
   "common": {
     "close": "Schließen"
+  },
+  "status": {
+    "title": "Swap verfolgen",
+    "intro": "Füge den Transaktions-Hash aus deiner Wallet oder einem Block-Explorer ein. Diese Seite liest den öffentlichen Eintrag und zeigt, ob der Swap noch aussteht, auf Bestätigungen wartet, abgeschlossen, erstattet oder fehlgeschlagen ist. Für einen privaten Auftrag wähle Privater Auftrag und füge die Auftrags-ID ein.",
+    "emptyHint": "Ein teilbarer Link sieht aus wie /status/ gefolgt vom Hash. Ganz neue Transaktionen können bis zur ersten Bestätigung brauchen, bis sie erscheinen.",
+    "metaTitle": "Swap verfolgen",
+    "metaDescription": "Suche einen Swap über den Transaktions-Hash. Sieh, ob er aussteht, bestätigt wird, abgeschlossen, erstattet oder fehlgeschlagen ist.",
+    "hashLabel": "Transaktions-Hash",
+    "hashPlaceholder": "Transaktions-Hash oder Auftrags-ID einfügen",
+    "networkLabel": "Wo suchen",
+    "network": {
+      "auto": "Auto",
+      "maya": "Maya",
+      "private": "Privater Auftrag"
+    },
+    "submit": "Status prüfen",
+    "looking": "Dieser Swap wird gesucht…",
+    "invalidTitle": "Das sieht nicht nach einem Transaktions-Hash aus",
+    "invalidBody": "Füge den 64-stelligen Hash aus der Wallet oder dem Block-Explorer ein. Ein vollständiger Explorer-Link geht auch. Für einen privaten Auftrag wähle Privater Auftrag und füge die Auftrags-ID ein.",
+    "notFoundTitle": "Kein Swap gefunden",
+    "notFoundBody": "Zu diesem Hash ist noch nichts indexiert. Eine gerade gesendete Transaktion kann bis zur ersten Bestätigung brauchen, bis sie erscheint. Prüfe den Hash, oder versuche das andere Netzwerk, wenn du weißt, welches ihn bearbeitet hat.",
+    "unavailableTitle": "Status konnte nicht geladen werden",
+    "unavailableBody": "Der Statusdienst hat nicht geantwortet. Versuche es gleich noch einmal.",
+    "privateUnavailableTitle": "Private Aufträge können von hier nicht geprüft werden",
+    "privateUnavailableBody": "Ein privater Auftrag wird über den Swap-Dienst abgefragt. Dieser Server ist nicht dafür eingerichtet. Den öffentlichen Eintrag eines nativen Swaps kannst du weiter mit Auto prüfen.",
+    "sent": "Gesendet",
+    "received": "Empfangen",
+    "estimated": "erwartet, noch nicht gesendet",
+    "fromAddress": "Von",
+    "toAddress": "An",
+    "inbound": "Eingehende Transaktion",
+    "outbound": "Ausgehende Transaktion",
+    "shareHint": "Diese Seite ist der teilbare Link für den Hash. Wer ihn hat, sieht denselben öffentlichen Eintrag.",
+    "viaMaya": "Eintrag von Maya",
+    "viaPrivate": "Privater Auftrag",
+    "state": {
+      "pending": "Ausstehend",
+      "confirming": "Wird bestätigt",
+      "completed": "Abgeschlossen",
+      "refunded": "Erstattet",
+      "failed": "Fehlgeschlagen"
+    },
+    "detail": {
+      "pending": "Der Swap läuft.",
+      "confirming": "Die eingehende Transaktion wurde gesehen und wartet auf Bestätigungen.",
+      "outbound": "Der Swap ist auf dem Hinweg abgeschlossen. Die Auszahlung wurde noch nicht gesendet.",
+      "completed": "Der Swap ist abgeschlossen und die Auszahlung ist verzeichnet.",
+      "refunded": "Der Swap wurde erstattet.",
+      "refunding": "Eine Erstattung läuft.",
+      "failed": "Der Swap wurde nicht abgeschlossen."
+    }
   },
   "tx": {
     "title": "Verlauf",
@@ -668,6 +785,7 @@
       "swapping": "Swap läuft",
       "open": "Offen",
       "completed": "Abgeschlossen",
+      "lucky": "Glücks-Swap",
       "failed": "Fehlgeschlagen",
       "expired": "Abgelaufen",
       "refunded": "Erstattet",

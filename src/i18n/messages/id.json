@@ -6,6 +6,9 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "Afiliasi",
+    "faq": "FAQ",
+    "track": "Lacak swap",
+    "pairs": "Pasangan",
     "launchApp": "Buka aplikasi",
     "socials": "Media sosial",
     "language": "Bahasa",
@@ -18,12 +21,16 @@
   },
   "header": {
     "wallet": "Dompet",
-    "history": "Riwayat"
+    "history": "Riwayat",
+    "colorTheme": "Ganti tema warna",
+    "switchToDark": "Beralih ke tema gelap",
+    "switchToLight": "Beralih ke tema terang"
   },
   "announcement": {
     "dismiss": "Tutup"
   },
   "footer": {
+    "faq": "FAQ",
     "privacyPolicy": "Kebijakan privasi",
     "termsOfUse": "Ketentuan penggunaan",
     "riskPolicy": "Kebijakan risiko",
@@ -70,6 +77,8 @@
       "description": "Jaringan untuk sementara menghentikan perdagangan untuk pasangan ini. Swap akan otomatis dilanjutkan setelah perdagangan dipulihkan.",
       "descriptionChains": "Jaringan untuk sementara menghentikan perdagangan di {chains}. Swap akan otomatis dilanjutkan setelah perdagangan dipulihkan."
     },
+    "luckyTagline": "sedikit keberuntungan di setiap swap",
+    "switchDirection": "Tukar kirim dan terima",
     "toast": {
       "approvalTransaction": "Transaksi persetujuan",
       "resettingApproval": "Menyetel ulang persetujuan",
@@ -77,7 +86,8 @@
       "success": "Berhasil",
       "errorSubmitting": "Gagal mengirim transaksi",
       "submittingTransaction": "Mengirim transaksi",
-      "transactionSubmitted": "Transaksi terkirim"
+      "transactionSubmitted": "Transaksi terkirim",
+      "luckySwap": "swap keberuntungan"
     },
     "confirm": {
       "titleLimit": "Konfirmasi limit order",
@@ -114,6 +124,8 @@
       "exchange": "Tukar",
       "button": "Konfirmasi",
       "buttonLimit": "Konfirmasi limit order",
+      "addressMismatch": "Tujuan kutipan ini tidak cocok dengan alamat yang Anda masukkan. Swap dihentikan.",
+      "refundMismatch": "Alamat pengembalian dana pada kutipan ini tidak cocok dengan alamat yang Anda masukkan. Swap dihentikan.",
       "confirming": "Mengonfirmasi",
       "rate": "Kurs",
       "floatingRate": "Mengambang",
@@ -583,6 +595,7 @@
     "walletconnectNoChains": "Dompet Anda tidak menyetujui satu pun chain yang dipilih.",
     "walletconnectNotLoaded": "WalletConnect gagal dimuat. Muat ulang halaman dan coba lagi.",
     "walletconnectNotConnected": "WalletConnect tidak terhubung. Coba lagi.",
+    "unavailable": "Tidak tersedia",
     "connected": "Terhubung",
     "disconnected": "Terputus",
     "install": "Pasang",
@@ -644,8 +657,112 @@
     "send": "Kirim",
     "sendToken": "Kirim {ticker}"
   },
+  "home": {
+    "heroEyebrow": "Tanpa akun · Tanpa KYC · Kunci Anda",
+    "heroLead": "Swap",
+    "heroAccent": "lintas rantai",
+    "heroTail": "asli",
+    "heroSub": "Perdagangkan Bitcoin, Ethereum, dan aset asli lainnya. Kunci tetap di tangan Anda.",
+    "whyLabel": "Mengapa Leprechaun Swap",
+    "trustEyebrow": "Mengapa di sini",
+    "why": {
+      "account": "tanpa akun",
+      "accountDetail": "tidak ada yang perlu didaftarkan",
+      "kyc": "tanpa KYC",
+      "kycDetail": "tanpa pemeriksaan identitas",
+      "keys": "kunci Anda",
+      "keysDetail": "non-kustodian. Anda yang menandatangani",
+      "native": "swap asli",
+      "nativeDetail": "aset tetap di rantainya sendiri"
+    },
+    "howEyebrow": "Tiga langkah",
+    "how": {
+      "title": "cara kerjanya",
+      "step1": "pilih pasangan",
+      "step1Detail": "pilih yang Anda kirim dan yang Anda terima, lalu baca kutipannya",
+      "step2": "kirim",
+      "step2Detail": "hubungkan wallet dan tandatangani, atau kirim ke alamat setoran",
+      "step3": "terima",
+      "step3Detail": "aset lain tiba di rantainya sendiri",
+      "more": "selengkapnya di FAQ"
+    },
+    "pairsEyebrow": "Mulai dari satu pasangan",
+    "pairsTitle": "Pasangan populer",
+    "pairsAll": "Semua pasangan",
+    "faqEyebrow": "Pertanyaan",
+    "faqTitle": "FAQ",
+    "factsEyebrow": "Sekilas",
+    "factsTitle": "Fakta utama",
+    "facts": {
+      "account": "Akun",
+      "accountDetail": "Tidak ada. Tidak ada yang perlu didaftarkan.",
+      "kyc": "Pemeriksaan identitas",
+      "kycDetail": "Tidak ada. Tanpa KYC.",
+      "keys": "Kunci",
+      "keysDetail": "Anda menandatangani di wallet yang Anda kendalikan. Situs ini tidak menyimpan kunci Anda.",
+      "native": "Aset",
+      "nativeDetail": "Koin asli tetap di rantainya sendiri.",
+      "quote": "Kutipan",
+      "quoteDetail": "Formulir menampilkan jumlah yang diharapkan, biaya, dan perkiraan sebelum Anda mengirim.",
+      "wallet": "Wallet",
+      "walletDetail": "Hubungkan yang sudah Anda pakai, atau kirim setoran dari wallet mana pun yang Anda kendalikan."
+    },
+    "aboutEyebrow": "Tentang",
+    "stat": "{count} swap dilaporkan oleh jaringan publik"
+  },
   "common": {
     "close": "Tutup"
+  },
+  "status": {
+    "title": "Lacak swap",
+    "intro": "Tempel hash transaksi dari wallet atau penjelajah blok. Halaman ini membaca catatan publik dan menunjukkan apakah swap masih tertunda, menunggu konfirmasi, selesai, dikembalikan, atau gagal. Untuk pesanan privat, pilih Pesanan privat dan tempel id pesanan.",
+    "emptyHint": "Tautan yang bisa dibagikan berbentuk /status/ diikuti hash. Transaksi yang baru saja dikirim bisa baru muncul setelah konfirmasi pertama.",
+    "metaTitle": "Lacak swap",
+    "metaDescription": "Cari swap berdasarkan hash transaksi. Lihat apakah tertunda, sedang dikonfirmasi, selesai, dikembalikan, atau gagal.",
+    "hashLabel": "Hash transaksi",
+    "hashPlaceholder": "Tempel hash transaksi atau id pesanan",
+    "networkLabel": "Cari di mana",
+    "network": {
+      "auto": "Otomatis",
+      "maya": "Maya",
+      "private": "Pesanan privat"
+    },
+    "submit": "Periksa status",
+    "looking": "Mencari swap ini…",
+    "invalidTitle": "Ini tidak terlihat seperti hash transaksi",
+    "invalidBody": "Tempel hash 64 karakter dari wallet atau penjelajah blok. Tautan penjelajah yang lengkap juga bisa. Untuk pesanan privat, pilih Pesanan privat dan tempel id pesanan.",
+    "notFoundTitle": "Swap tidak ditemukan",
+    "notFoundBody": "Belum ada yang terindeks cocok dengan hash ini. Transaksi yang baru dikirim bisa baru muncul setelah konfirmasi pertama. Periksa hash-nya, atau coba jaringan lain jika Anda tahu mana yang menanganinya.",
+    "unavailableTitle": "Status tidak dapat dimuat",
+    "unavailableBody": "Layanan status tidak menjawab. Coba lagi sebentar lagi.",
+    "privateUnavailableTitle": "Pesanan privat tidak dapat diperiksa dari sini",
+    "privateUnavailableBody": "Pesanan privat dicari lewat layanan swap. Server ini tidak disiapkan untuk menjangkaunya. Catatan publik swap asli tetap dapat diperiksa dengan Otomatis.",
+    "sent": "Terkirim",
+    "received": "Diterima",
+    "estimated": "perkiraan, belum dikirim",
+    "fromAddress": "Dari",
+    "toAddress": "Ke",
+    "inbound": "Transaksi masuk",
+    "outbound": "Transaksi keluar",
+    "shareHint": "Halaman ini adalah tautan hash yang bisa dibagikan. Siapa pun yang memilikinya melihat catatan publik yang sama.",
+    "viaMaya": "Catatan dari Maya",
+    "viaPrivate": "Pesanan privat",
+    "state": {
+      "pending": "Tertunda",
+      "confirming": "Mengonfirmasi",
+      "completed": "Selesai",
+      "refunded": "Dikembalikan",
+      "failed": "Gagal"
+    },
+    "detail": {
+      "pending": "Swap sedang berjalan.",
+      "confirming": "Transaksi masuk sudah terlihat dan menunggu konfirmasi.",
+      "outbound": "Sisi masuk swap sudah selesai. Keluarannya belum dikirim.",
+      "completed": "Swap selesai dan keluarannya tercatat.",
+      "refunded": "Swap dikembalikan.",
+      "refunding": "Pengembalian dana sedang berjalan.",
+      "failed": "Swap tidak selesai."
+    }
   },
   "tx": {
     "title": "Riwayat",
@@ -668,6 +785,7 @@
       "swapping": "Menukar",
       "open": "Terbuka",
       "completed": "Selesai",
+      "lucky": "swap keberuntungan",
       "failed": "Gagal",
       "expired": "Kedaluwarsa",
       "refunded": "Dikembalikan",
