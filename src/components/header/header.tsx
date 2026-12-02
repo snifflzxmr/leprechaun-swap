@@ -22,23 +22,24 @@ export function Header() {
     <>
       <ReplacementOrderWatcher />
       <AnnouncementBanner />
-      <header className="sticky inset-x-0 top-0 z-50 border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_78%,transparent)] backdrop-blur-xl">
-        <div className="mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between gap-2 px-4 md:h-16">
+      <header className="sticky inset-x-0 top-0 z-50 flex h-[68px] items-center border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_78%,transparent)] backdrop-blur-xl md:h-[96px]">
+        <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-2 px-4">
           <a
             href={AppConfig.logoLink || '/'}
             className="flex shrink-0 items-center gap-2.5"
             rel="noopener noreferrer"
             target={AppConfig.logoLink ? '_blank' : '_self'}
           >
+            {/* public/logo.png is 1152×1712 (72:107). Displayed height is 56px, 80px from 768px. */}
             <Image
               src={AppConfig.logo}
               alt="Leprechaun Swap"
-              width={432}
-              height={642}
-              sizes="48px"
+              width={1152}
+              height={1712}
+              sizes="(min-width: 768px) 54px, 38px"
               quality={90}
               priority
-              className="aspect-[72/107] h-9 w-auto shrink-0 md:h-12"
+              className="aspect-[72/107] h-[56px] w-auto shrink-0 md:h-[80px]"
             />
             <span className="text-txt-high-contrast hidden text-[15px] leading-none font-semibold tracking-[0.04em] sm:inline">Leprechaun Swap</span>
           </a>
