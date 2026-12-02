@@ -43,6 +43,15 @@ interface TileProps {
   onClick?: () => void
 }
 
+// icon.png is square. logo.png is a taller lockup (character plus wordmark), so
+// object-contain letterboxes it smaller. Both marks share one square; the crop
+// sits just above the wordmark so the character fills the same box.
+const menuMarkClass = 'size-full object-cover object-[center_4.6%]'
+
+function MenuMark({ imageSrc, imageWidth, imageHeight }: Pick<TileProps, 'imageSrc' | 'imageWidth' | 'imageHeight'>) {
+  return <Image src={imageSrc} alt="" width={imageWidth} height={imageHeight} className={menuMarkClass} />
+}
+
 function MenuTile({ label, imageSrc, imageWidth, imageHeight, href, onClick }: TileProps) {
   return (
     <a
@@ -56,16 +65,12 @@ function MenuTile({ label, imageSrc, imageWidth, imageHeight, href, onClick }: T
     >
       <span className="text-fluid-30 font-medium text-white">{label}</span>
       <div className="hidden w-full grow items-center justify-center md:flex">
-        <Image
-          src={imageSrc}
-          alt=""
-          width={imageWidth}
-          height={imageHeight}
-          className="h-auto max-h-36 w-auto object-contain"
-        />
+        <div className="size-36 overflow-hidden">
+          <MenuMark imageSrc={imageSrc} imageWidth={imageWidth} imageHeight={imageHeight} />
+        </div>
       </div>
-      <div className="-order-1 flex size-7.5 shrink-0 items-center justify-center md:hidden">
-        <Image src={imageSrc} alt="" width={imageWidth} height={imageHeight} className="h-full w-auto object-contain" />
+      <div className="-order-1 size-16 shrink-0 overflow-hidden md:hidden">
+        <MenuMark imageSrc={imageSrc} imageWidth={imageWidth} imageHeight={imageHeight} />
       </div>
     </a>
   )
