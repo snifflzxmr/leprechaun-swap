@@ -63,8 +63,9 @@ function MenuTile({ label, imageSrc, imageWidth, imageHeight, href, onClick }: T
           className="h-auto max-h-36 w-auto object-contain"
         />
       </div>
-      <div className="-order-1 flex size-7.5 shrink-0 items-center justify-center md:hidden">
-        <Image src={imageSrc} alt="" width={imageWidth} height={imageHeight} className="h-full w-auto object-contain" />
+      {/* The stacked rows used a 30px box sized for a padded Lottie. These portraits need to read next to the label. */}
+      <div className="-order-1 flex size-16 shrink-0 items-center justify-center md:hidden">
+        <Image src={imageSrc} alt="" width={imageWidth} height={imageHeight} className="size-full object-contain" />
       </div>
     </a>
   )
