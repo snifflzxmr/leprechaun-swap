@@ -4,6 +4,7 @@ import { developerDocBySlug } from '@/lib/agent/developer-docs'
 import { developersMarkdown } from '@/lib/agent/developer-portal'
 import { homeMarkdown } from '@/lib/agent/discovery-files'
 import { faqMarkdown } from '@/lib/faq'
+import { PAIR_PAGES, pairBySlug, pairMarkdown } from '@/lib/pair-pages'
 import { aboutMarkdown, contactMarkdown } from '@/lib/agent/trust-pages'
 
 // Markdown twins for HTML pages: appending .md to any content page URL returns
@@ -26,6 +27,26 @@ function parsePair(slug: string) {
   if (!sell || !buy) return null
   return { sell, buy }
 }
+
+const statusMarkdown = `# Track a swap — Leprechaun Swap
+
+Look up a swap by the transaction hash from your wallet or a block explorer.
+
+- Form: ${AppConfig.baseUrl}/status
+- A shareable result is ${AppConfig.baseUrl}/status/<hash>
+- Add \`?network=maya\` to read the Maya record, or \`?network=private\` for a private order id
+
+The page reports pending, confirming, completed, refunded, or failed, with the amounts, assets, shortened addresses, and block-explorer links the public record exposes. It does not publish a live rate.
+
+Very new transactions can take until the first confirmation to appear. A private order is checked through the same swap tracker the interface uses for its own history.
+`
+
+const swapIndexMarkdown = `# Swap pairs — Leprechaun Swap
+
+Curated pages for pairs the swap form can open with the assets already selected. USDC and USDT on these pages are the Ethereum tokens. Each page links to the form and does not publish a rate, a fee, or a settlement time.
+
+${PAIR_PAGES.map(page => `- [${page.title}](${AppConfig.baseUrl}/swap/${page.slug}) — ${page.blurb}`).join('\n')}
+`
 
 function swapPairMarkdown(slug: string, pair: { sell: string; buy: string }) {
   const sell = pair.sell.toUpperCase()
@@ -91,6 +112,12 @@ export function markdownForPage(pathname: string): string | null {
   if (pathname === '/about') return aboutMarkdown
   if (pathname === '/contact') return contactMarkdown
   if (pathname === '/faq') return faqMarkdown
+  if (pathname === '/status') return statusMarkdown
+  if (pathname === '/swap') return swapIndexMarkdown
+  if (pathname.startsWith('/swap/')) {
+    const page = pairBySlug(pathname.slice('/swap/'.length))
+    return page ? pairMarkdown(page, AppConfig.baseUrl) : null
+  }
 
   const DEVELOPERS_PREFIX = '/developers/'
   if (pathname.startsWith(DEVELOPERS_PREFIX)) {

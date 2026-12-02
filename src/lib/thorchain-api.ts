@@ -158,3 +158,16 @@ export interface ThorInboundAddress {
 export const getThorInboundAddresses = async (): Promise<ThorInboundAddress[]> => {
   return thornode.get('/thorchain/inbound_addresses').then(res => res.data)
 }
+
+// A hash the network has not seen still answers 200, with an empty observation
+// stage, so a 200 is not proof of a swap. Callers tell "not indexed" from a
+// real record. Same gateways as the lookups above.
+export const getThorActionsByTxid = async (txid: string) => {
+  const res = await midgard.get('/v2/actions', { params: { txid }, timeout: 12_000 })
+  return res.data
+}
+
+export const getThorTxStatus = async (txid: string) => {
+  const res = await thornode.get(`/thorchain/tx/status/${encodeURIComponent(txid)}`, { timeout: 12_000 })
+  return res.data
+}

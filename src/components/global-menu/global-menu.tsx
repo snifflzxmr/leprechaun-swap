@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { useTranslations } from 'next-intl'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import { Dialog, DialogPortal } from '@/components/ui/dialog'
+import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
 
 const SOCIAL_LINKS = [
@@ -146,6 +147,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
               </a>
 
               <div className="flex items-center gap-2.5">
+                <ThemeSwitchButton tone="onDark" />
                 <a
                   href={resolveHref('/')}
                   onClick={closeMenu}
@@ -219,6 +221,12 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
               <div className="flex w-full flex-col gap-7.5 md:w-auto md:max-w-xs md:shrink-0 md:gap-16 md:pt-1">
                 <a href="/faq" onClick={closeMenu} className="w-fit text-base font-medium text-white/80 transition-colors hover:text-white">
                   {t('faq')}
+                </a>
+                <a href="/status" onClick={closeMenu} className="w-fit text-base font-medium text-white/80 transition-colors hover:text-white">
+                  {t('track')}
+                </a>
+                <a href="/swap" onClick={closeMenu} className="w-fit text-base font-medium text-white/80 transition-colors hover:text-white">
+                  {t('pairs')}
                 </a>
                 {/* Single official social: X @LeprechaunSwap. Always show icon + label so one item doesn't sit in a 6-col icon grid. */}
                 <div className="gap-fluid-socials flex flex-col">

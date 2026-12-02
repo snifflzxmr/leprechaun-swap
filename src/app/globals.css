@@ -650,6 +650,33 @@
    utilities, and so the palette stays in this file instead of one-off classes.
    Glows are static. Motion is a slow sheen and is dropped for reduced motion. */
 
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* theme-transition: background and text ease between light and dark. */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  main.bg-body,
+  footer.bg-body {
+    transition:
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  main.bg-body,
+  footer.bg-body {
+    transition: none;
+  }
+}
+
 body.bg-body,
 main.bg-body,
 header.bg-body,

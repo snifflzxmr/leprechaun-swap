@@ -1,5 +1,5 @@
 /* eslint-disable react/display-name */
-import { memo, ReactNode, SVGProps } from 'react'
+import { memo, ReactNode, SVGProps, useId } from 'react'
 
 type IconProps = {
   children?: ReactNode
@@ -69,19 +69,22 @@ const ClockFilledIcon = memo<IconProps>(props => (
   </SVG>
 ))
 
-const LightModeIcon = memo<IconProps>(props => (
+const LightModeIcon = memo<IconProps>(props => {
+  const maskId = `sun-${useId().replace(/:/g, '')}`
+  return (
   <SVG {...props} viewBox="0 0 28 28">
-    <mask id="mask0_3554_41184" style={{ maskType: 'alpha' }} maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="28">
+    <mask id={maskId} style={{ maskType: 'alpha' }} maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="28">
       <rect width="28" height="28" fill="currentColor" />
     </mask>
-    <g mask="url(#mask0_3554_41184)">
+    <g mask={`url(#${maskId})`}>
       <path
         d="M12.8337 5.83317V1.1665H15.167V5.83317H12.8337ZM20.592 9.0415L18.9878 7.43734L22.2545 4.08317L23.8878 5.74567L20.592 9.0415ZM22.167 15.1665V12.8332H26.8337V15.1665H22.167ZM12.8337 26.8332V22.1665H15.167V26.8332H12.8337ZM7.40866 8.98317L4.08366 5.74567L5.74616 4.11234L9.04199 7.40817L7.40866 8.98317ZM22.2253 23.9165L18.9878 20.5623L20.5628 18.9873L23.8878 22.1957L22.2253 23.9165ZM1.16699 15.1665V12.8332H5.83366V15.1665H1.16699ZM5.74616 23.9165L4.11283 22.254L7.37949 18.9873L8.22533 19.7748L9.07116 20.5915L5.74616 23.9165ZM14.0003 20.9998C12.0559 20.9998 10.4031 20.3193 9.04199 18.9582C7.68088 17.5971 7.00033 15.9443 7.00033 13.9998C7.00033 12.0554 7.68088 10.4026 9.04199 9.0415C10.4031 7.68039 12.0559 6.99984 14.0003 6.99984C15.9448 6.99984 17.5975 7.68039 18.9587 9.0415C20.3198 10.4026 21.0003 12.0554 21.0003 13.9998C21.0003 15.9443 20.3198 17.5971 18.9587 18.9582C17.5975 20.3193 15.9448 20.9998 14.0003 20.9998ZM14.0003 18.6665C15.2837 18.6665 16.3823 18.2096 17.2962 17.2957C18.21 16.3818 18.667 15.2832 18.667 13.9998C18.667 12.7165 18.21 11.6179 17.2962 10.704C16.3823 9.79012 15.2837 9.33317 14.0003 9.33317C12.717 9.33317 11.6184 9.79012 10.7045 10.704C9.7906 11.6179 9.33366 12.7165 9.33366 13.9998C9.33366 15.2832 9.7906 16.3818 10.7045 17.2957C11.6184 18.2096 12.717 18.6665 14.0003 18.6665Z"
         fill="currentColor"
       />
     </g>
   </SVG>
-))
+  )
+})
 
 const DarkModeIcon = memo<IconProps>(props => (
   <SVG {...props}>
