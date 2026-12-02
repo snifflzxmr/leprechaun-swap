@@ -6,6 +6,9 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "アフィリエイト",
+    "faq": "FAQ",
+    "track": "スワップを追跡",
+    "pairs": "ペア",
     "launchApp": "アプリを起動",
     "socials": "ソーシャル",
     "language": "言語",
@@ -18,12 +21,16 @@
   },
   "header": {
     "wallet": "ウォレット",
-    "history": "履歴"
+    "history": "履歴",
+    "colorTheme": "色テーマを切り替える",
+    "switchToDark": "ダークテーマに切り替え",
+    "switchToLight": "ライトテーマに切り替え"
   },
   "announcement": {
     "dismiss": "閉じる"
   },
   "footer": {
+    "faq": "FAQ",
     "privacyPolicy": "プライバシーポリシー",
     "termsOfUse": "利用規約",
     "riskPolicy": "リスクポリシー",
@@ -70,6 +77,8 @@
       "description": "ネットワークがこのペアの取引を一時的に停止しています。取引が再開されると、スワップは自動的に利用可能になります。",
       "descriptionChains": "ネットワークが {chains} での取引を一時的に停止しています。取引が再開されると、スワップは自動的に利用可能になります。"
     },
+    "luckyTagline": "すべてのスワップに、少しの幸運を",
+    "switchDirection": "送る側と受け取る側を入れ替える",
     "toast": {
       "approvalTransaction": "承認トランザクション",
       "resettingApproval": "承認をリセット中",
@@ -77,7 +86,8 @@
       "success": "成功",
       "errorSubmitting": "トランザクションの送信エラー",
       "submittingTransaction": "トランザクションを送信中",
-      "transactionSubmitted": "トランザクションが送信されました"
+      "transactionSubmitted": "トランザクションが送信されました",
+      "luckySwap": "ラッキースワップ"
     },
     "confirm": {
       "titleLimit": "指値注文の確認",
@@ -114,6 +124,8 @@
       "exchange": "交換",
       "button": "確認",
       "buttonLimit": "指値注文を確認",
+      "addressMismatch": "この見積もりの送金先が、入力したアドレスと一致しません。スワップを中止しました。",
+      "refundMismatch": "この見積もりの返金先が、入力したアドレスと一致しません。スワップを中止しました。",
       "confirming": "確認中",
       "rate": "レート",
       "floatingRate": "変動",
@@ -583,6 +595,7 @@
     "walletconnectNoChains": "ウォレットが選択したチェーンをいずれも承認しませんでした。",
     "walletconnectNotLoaded": "WalletConnectを読み込めませんでした。ページを再読み込みして再試行してください。",
     "walletconnectNotConnected": "WalletConnectに接続できませんでした。再試行してください。",
+    "unavailable": "利用できません",
     "connected": "接続済み",
     "disconnected": "切断済み",
     "install": "インストール",
@@ -644,8 +657,112 @@
     "send": "送信",
     "sendToken": "{ticker} を送信"
   },
+  "home": {
+    "heroEyebrow": "アカウント不要 · KYC 不要 · 鍵はあなたのもの",
+    "heroLead": "ネイティブ",
+    "heroAccent": "クロスチェーン",
+    "heroTail": "スワップ",
+    "heroSub": "Bitcoin、Ethereum、その他のネイティブ資産を取引。鍵はあなたが保管します。",
+    "whyLabel": "Leprechaun Swap を選ぶ理由",
+    "trustEyebrow": "ここで行う理由",
+    "why": {
+      "account": "アカウント不要",
+      "accountDetail": "登録するものはありません",
+      "kyc": "KYC 不要",
+      "kycDetail": "本人確認はありません",
+      "keys": "鍵はあなたのもの",
+      "keysDetail": "非カストディ。署名するのはあなた",
+      "native": "ネイティブスワップ",
+      "nativeDetail": "資産はそれぞれのチェーンに留まります"
+    },
+    "howEyebrow": "3 つのステップ",
+    "how": {
+      "title": "使い方",
+      "step1": "ペアを選ぶ",
+      "step1Detail": "送るものと受け取るものを選び、見積もりを確認します",
+      "step2": "送る",
+      "step2Detail": "ウォレットを接続して署名するか、入金アドレスへ送ります",
+      "step3": "受け取る",
+      "step3Detail": "もう一方の資産が、そのチェーンに届きます",
+      "more": "詳しくは FAQ"
+    },
+    "pairsEyebrow": "ペアから始める",
+    "pairsTitle": "人気のペア",
+    "pairsAll": "すべてのペア",
+    "faqEyebrow": "質問",
+    "faqTitle": "FAQ",
+    "factsEyebrow": "ひと目で",
+    "factsTitle": "要点",
+    "facts": {
+      "account": "アカウント",
+      "accountDetail": "不要です。登録するものはありません。",
+      "kyc": "本人確認",
+      "kycDetail": "ありません。KYC はありません。",
+      "keys": "鍵",
+      "keysDetail": "自分で管理するウォレットで署名します。このサイトは鍵を預かりません。",
+      "native": "資産",
+      "nativeDetail": "ネイティブコインはそれぞれのチェーンに留まります。",
+      "quote": "見積もり",
+      "quoteDetail": "送信前に、フォームで受取予定額、手数料、概算を確認できます。",
+      "wallet": "ウォレット",
+      "walletDetail": "すでにお使いのウォレットを接続するか、自分で管理する任意のウォレットから入金します。"
+    },
+    "aboutEyebrow": "概要",
+    "stat": "公開ネットワークが報告したスワップ {count} 件"
+  },
   "common": {
     "close": "閉じる"
+  },
+  "status": {
+    "title": "スワップを追跡",
+    "intro": "ウォレットまたはブロックエクスプローラーのトランザクションハッシュを貼り付けます。このページは公開記録を読み、スワップがまだ保留中か、確認待ちか、完了か、返金済みか、失敗かを表示します。プライベート注文の場合は「プライベート注文」を選び、注文 ID を貼り付けてください。",
+    "emptyHint": "共有リンクは /status/ のあとにハッシュが続きます。送信直後のトランザクションは、最初の確認まで表示されないことがあります。",
+    "metaTitle": "スワップを追跡",
+    "metaDescription": "トランザクションハッシュでスワップを調べます。保留中、確認中、完了、返金済み、失敗のいずれかを確認できます。",
+    "hashLabel": "トランザクションハッシュ",
+    "hashPlaceholder": "トランザクションハッシュまたは注文 ID を貼り付け",
+    "networkLabel": "探す場所",
+    "network": {
+      "auto": "自動",
+      "maya": "Maya",
+      "private": "プライベート注文"
+    },
+    "submit": "ステータスを確認",
+    "looking": "このスワップを検索しています…",
+    "invalidTitle": "トランザクションハッシュの形式ではありません",
+    "invalidBody": "ウォレットまたはブロックエクスプローラーの 64 文字のハッシュを貼り付けてください。エクスプローラーの完全なリンクでも構いません。プライベート注文の場合は「プライベート注文」を選び、注文 ID を貼り付けてください。",
+    "notFoundTitle": "スワップが見つかりません",
+    "notFoundBody": "このハッシュに一致する索引はまだありません。送信直後のトランザクションは、最初の確認まで表示されないことがあります。ハッシュを確認するか、処理したネットワークが分かっていればもう一方を試してください。",
+    "unavailableTitle": "ステータスを読み込めませんでした",
+    "unavailableBody": "ステータスサービスが応答しませんでした。しばらくしてからもう一度お試しください。",
+    "privateUnavailableTitle": "プライベート注文はここから確認できません",
+    "privateUnavailableBody": "プライベート注文はスワップサービス経由で照会します。このサーバーはそのサービスに接続する設定になっていません。ネイティブスワップの公開記録は、引き続き「自動」で確認できます。",
+    "sent": "送信済み",
+    "received": "受取済み",
+    "estimated": "見込み。まだ送信されていません",
+    "fromAddress": "送信元",
+    "toAddress": "送信先",
+    "inbound": "入金トランザクション",
+    "outbound": "出金トランザクション",
+    "shareHint": "このページが、そのハッシュの共有リンクです。リンクを持つ人は同じ公開記録を見られます。",
+    "viaMaya": "Maya の記録",
+    "viaPrivate": "プライベート注文",
+    "state": {
+      "pending": "保留中",
+      "confirming": "確認中",
+      "completed": "完了",
+      "refunded": "返金済み",
+      "failed": "失敗"
+    },
+    "detail": {
+      "pending": "スワップを処理しています。",
+      "confirming": "入金トランザクションを確認し、承認を待っています。",
+      "outbound": "入金側のスワップは完了しています。出金はまだ送信されていません。",
+      "completed": "スワップは完了し、出金が記録されています。",
+      "refunded": "スワップは返金されました。",
+      "refunding": "返金を処理しています。",
+      "failed": "スワップは完了しませんでした。"
+    }
   },
   "tx": {
     "title": "履歴",
@@ -668,6 +785,7 @@
       "swapping": "スワップ中",
       "open": "オープン",
       "completed": "完了",
+      "lucky": "ラッキースワップ",
       "failed": "失敗",
       "expired": "期限切れ",
       "refunded": "返金済み",

@@ -6,6 +6,9 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "Affiliate",
+    "faq": "FAQ",
+    "track": "Track one swap",
+    "pairs": "Pairs",
     "launchApp": "Launch App",
     "socials": "Socials",
     "language": "Language",
@@ -18,12 +21,16 @@
   },
   "header": {
     "wallet": "Wallet",
-    "history": "History"
+    "history": "History",
+    "colorTheme": "Change color theme",
+    "switchToDark": "Change to dark theme",
+    "switchToLight": "Change to light theme"
   },
   "announcement": {
     "dismiss": "Close am"
   },
   "footer": {
+    "faq": "FAQ",
     "privacyPolicy": "Privacy Policy",
     "termsOfUse": "Terms of Use",
     "riskPolicy": "Risk Policy",
@@ -70,6 +77,8 @@
       "description": "Di network don stop trading for dis pair small time. Swap go start again by imsef once trading come back.",
       "descriptionChains": "Di network don stop trading for {chains} small time. Swap go start again by imsef once trading come back."
     },
+    "luckyTagline": "small luck for every swap",
+    "switchDirection": "Switch wetin you dey send and wetin you go receive",
     "toast": {
       "approvalTransaction": "Approval Transaction",
       "resettingApproval": "Dey Reset Approval",
@@ -77,7 +86,8 @@
       "success": "E work",
       "errorSubmitting": "Error Dey Submit Transaction",
       "submittingTransaction": "Dey Submit Transaction",
-      "transactionSubmitted": "We don submit transaction"
+      "transactionSubmitted": "We don submit transaction",
+      "luckySwap": "lucky swap"
     },
     "confirm": {
       "titleLimit": "Confam Limit Order",
@@ -114,6 +124,8 @@
       "exchange": "Exchange",
       "button": "Confam",
       "buttonLimit": "Confam Limit Order",
+      "addressMismatch": "Di place wey dis quote wan send am no match di address wey you type. Di swap don stop.",
+      "refundMismatch": "Di refund address for dis quote no match di address wey you type. Di swap don stop.",
       "confirming": "Dey confam",
       "rate": "Rate",
       "floatingRate": "Floating",
@@ -583,6 +595,7 @@
     "walletconnectNoChains": "Your wallet no approve any of the chains wey you pick.",
     "walletconnectNotLoaded": "WalletConnect no load. Reload the page make you try again.",
     "walletconnectNotConnected": "WalletConnect no connect. Try again.",
+    "unavailable": "E no dey available",
     "connected": "Connected",
     "disconnected": "Disconnected",
     "install": "Install",
@@ -644,8 +657,112 @@
     "send": "Send",
     "sendToken": "Send {ticker}"
   },
+  "home": {
+    "heroEyebrow": "No account · No KYC · Your keys",
+    "heroLead": "Native",
+    "heroAccent": "cross-chain",
+    "heroTail": "swaps",
+    "heroSub": "Trade Bitcoin, Ethereum, and other native assets. You go still hold di keys.",
+    "whyLabel": "Why Leprechaun Swap",
+    "trustEyebrow": "Why here",
+    "why": {
+      "account": "no account",
+      "accountDetail": "nothing to sign up for",
+      "kyc": "no KYC",
+      "kycDetail": "no identity check",
+      "keys": "your keys",
+      "keysDetail": "we no dey hold am. na you go sign",
+      "native": "native swaps",
+      "nativeDetail": "assets dey stay for their own chains"
+    },
+    "howEyebrow": "Three steps",
+    "how": {
+      "title": "how e dey work",
+      "step1": "pick one pair",
+      "step1Detail": "choose wetin you wan send and wetin you wan receive, then read di quote",
+      "step2": "send am",
+      "step2Detail": "connect wallet and sign, or send am to di deposit address",
+      "step3": "receive am",
+      "step3Detail": "di other asset go land for im own chain",
+      "more": "more dey for di FAQ"
+    },
+    "pairsEyebrow": "Start from one pair",
+    "pairsTitle": "Popular pairs",
+    "pairsAll": "All di pairs",
+    "faqEyebrow": "Questions",
+    "faqTitle": "FAQ",
+    "factsEyebrow": "For one look",
+    "factsTitle": "Key facts",
+    "facts": {
+      "account": "Account",
+      "accountDetail": "None. Nothing dey to sign up for.",
+      "kyc": "Identity check",
+      "kycDetail": "None. No KYC.",
+      "keys": "Keys",
+      "keysDetail": "You dey sign for wallet wey you control. Dis site no dey hold your keys.",
+      "native": "Assets",
+      "nativeDetail": "Native coins dey stay for their own chains.",
+      "quote": "Quote",
+      "quoteDetail": "Di form go show di amount wey you expect, di fees, and one estimate before you send.",
+      "wallet": "Wallet",
+      "walletDetail": "Connect one wey you dey use already, or send di deposit from any wallet wey you control."
+    },
+    "aboutEyebrow": "About",
+    "stat": "{count} swaps wey di public network report"
+  },
   "common": {
     "close": "Close"
+  },
+  "status": {
+    "title": "Track one swap",
+    "intro": "Paste di transaction hash from your wallet or one block explorer. Dis page go read di public record and show if di swap still dey pending, dey wait for confirmations, don complete, dem refund am, or e fail. For private order, choose Private order and paste di order id.",
+    "emptyHint": "Link wey person fit share be like /status/ then di hash. Transaction wey just land fit wait until di first confirmation before e show.",
+    "metaTitle": "Track one swap",
+    "metaDescription": "Check one swap with di transaction hash. See if e dey pending, dey confirm, don complete, dem refund am, or e fail.",
+    "hashLabel": "Transaction hash",
+    "hashPlaceholder": "Paste transaction hash or order id",
+    "networkLabel": "Where to look",
+    "network": {
+      "auto": "Auto",
+      "maya": "Maya",
+      "private": "Private order"
+    },
+    "submit": "Check status",
+    "looking": "We dey look for dis swap…",
+    "invalidTitle": "Dis one no look like transaction hash",
+    "invalidBody": "Paste di 64-character hash from di wallet or di block explorer. Full explorer link dey ok. For private order, choose Private order and paste di order id.",
+    "notFoundTitle": "No swap dey",
+    "notFoundBody": "Nothing wey dem don index match dis hash yet. Transaction wey you just send fit wait until di first confirmation before e show. Check di hash, or try di other network if you know which one handle am.",
+    "unavailableTitle": "Status no load",
+    "unavailableBody": "Di status service no answer. Try again after small time.",
+    "privateUnavailableTitle": "You no fit check private order from here",
+    "privateUnavailableBody": "Private order dey check through di swap service. Dis server no set to reach am. You still fit check di public record of one native swap with Auto.",
+    "sent": "Don Send",
+    "received": "Don receive",
+    "estimated": "na estimate, dem never send am",
+    "fromAddress": "From",
+    "toAddress": "To",
+    "inbound": "Inbound transaction",
+    "outbound": "Outbound transaction",
+    "shareHint": "Dis page na di link wey person fit share for di hash. Anybody wey get am go see di same public record.",
+    "viaMaya": "Record from Maya",
+    "viaPrivate": "Private order",
+    "state": {
+      "pending": "Pending",
+      "confirming": "Dey confirm",
+      "completed": "Completed",
+      "refunded": "Refunded",
+      "failed": "E Fail"
+    },
+    "detail": {
+      "pending": "Di swap still dey go.",
+      "confirming": "Dem don see di inbound transaction and e dey wait for confirmations.",
+      "outbound": "Di swap don finish for di way in. Dem never send di outbound.",
+      "completed": "Di swap don finish and di outbound don record.",
+      "refunded": "Dem don refund di swap.",
+      "refunding": "Refund dey go on.",
+      "failed": "Di swap no complete."
+    }
   },
   "tx": {
     "title": "History",
@@ -668,6 +785,7 @@
       "swapping": "Dey Swap",
       "open": "Open",
       "completed": "Completed",
+      "lucky": "lucky swap",
       "failed": "E Fail",
       "expired": "E Don Expire",
       "refunded": "Refunded",

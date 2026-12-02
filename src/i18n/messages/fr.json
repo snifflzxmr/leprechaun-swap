@@ -6,6 +6,9 @@
     "pool": "Pool",
     "thorname": "THORName",
     "affiliate": "Affiliation",
+    "faq": "FAQ",
+    "track": "Suivre un swap",
+    "pairs": "Paires",
     "launchApp": "Lancer l'application",
     "socials": "Réseaux sociaux",
     "language": "Langue",
@@ -18,12 +21,16 @@
   },
   "header": {
     "wallet": "Portefeuille",
-    "history": "Historique"
+    "history": "Historique",
+    "colorTheme": "Changer le thème de couleur",
+    "switchToDark": "Passer au thème sombre",
+    "switchToLight": "Passer au thème clair"
   },
   "announcement": {
     "dismiss": "Ignorer"
   },
   "footer": {
+    "faq": "FAQ",
     "privacyPolicy": "Politique de confidentialité",
     "termsOfUse": "Conditions d'utilisation",
     "riskPolicy": "Politique de risque",
@@ -70,6 +77,8 @@
       "description": "Le réseau a temporairement suspendu le trading pour cette paire. Les swaps reprendront automatiquement dès le rétablissement du trading.",
       "descriptionChains": "Le réseau a temporairement suspendu le trading sur {chains}. Les swaps reprendront automatiquement dès le rétablissement du trading."
     },
+    "luckyTagline": "un peu de chance à chaque swap",
+    "switchDirection": "Inverser envoi et réception",
     "toast": {
       "approvalTransaction": "Transaction d'approbation",
       "resettingApproval": "Réinitialisation de l'approbation",
@@ -77,7 +86,8 @@
       "success": "Réussi",
       "errorSubmitting": "Erreur lors de l'envoi de la transaction",
       "submittingTransaction": "Envoi de la transaction",
-      "transactionSubmitted": "Transaction envoyée"
+      "transactionSubmitted": "Transaction envoyée",
+      "luckySwap": "swap chanceux"
     },
     "confirm": {
       "titleLimit": "Confirmer l'ordre limite",
@@ -114,6 +124,8 @@
       "exchange": "Échange",
       "button": "Confirmer",
       "buttonLimit": "Confirmer l'ordre limite",
+      "addressMismatch": "La destination de cette cotation ne correspond pas à l'adresse saisie. Le swap a été arrêté.",
+      "refundMismatch": "L'adresse de remboursement de cette cotation ne correspond pas à l'adresse saisie. Le swap a été arrêté.",
       "confirming": "Confirmation",
       "rate": "Taux",
       "floatingRate": "Variable",
@@ -583,6 +595,7 @@
     "walletconnectNoChains": "Votre portefeuille n'a approuvé aucune des chaînes sélectionnées.",
     "walletconnectNotLoaded": "WalletConnect ne s'est pas chargé. Rechargez la page et réessayez.",
     "walletconnectNotConnected": "WalletConnect ne s'est pas connecté. Réessayez.",
+    "unavailable": "Indisponible",
     "connected": "Connecté",
     "disconnected": "Déconnecté",
     "install": "Installer",
@@ -644,8 +657,112 @@
     "send": "Envoyer",
     "sendToken": "Envoyer {ticker}"
   },
+  "home": {
+    "heroEyebrow": "Pas de compte · Pas de KYC · Vos clés",
+    "heroLead": "Swaps",
+    "heroAccent": "inter-chaînes",
+    "heroTail": "natifs",
+    "heroSub": "Échangez Bitcoin, Ethereum et d'autres actifs natifs. Vous gardez les clés.",
+    "whyLabel": "Pourquoi Leprechaun Swap",
+    "trustEyebrow": "Pourquoi ici",
+    "why": {
+      "account": "pas de compte",
+      "accountDetail": "rien à quoi s'inscrire",
+      "kyc": "pas de KYC",
+      "kycDetail": "pas de vérification d'identité",
+      "keys": "vos clés",
+      "keysDetail": "non dépositaire. vous signez",
+      "native": "swaps natifs",
+      "nativeDetail": "les actifs restent sur leur propre chaîne"
+    },
+    "howEyebrow": "Trois étapes",
+    "how": {
+      "title": "comment ça marche",
+      "step1": "choisir une paire",
+      "step1Detail": "choisissez ce que vous envoyez et ce que vous recevez, puis lisez la cotation",
+      "step2": "envoyer",
+      "step2Detail": "connectez un wallet et signez, ou envoyez à l'adresse de dépôt",
+      "step3": "recevoir",
+      "step3Detail": "l'autre actif arrive sur sa propre chaîne",
+      "more": "la suite dans la FAQ"
+    },
+    "pairsEyebrow": "Partir d'une paire",
+    "pairsTitle": "Paires populaires",
+    "pairsAll": "Toutes les paires",
+    "faqEyebrow": "Questions",
+    "faqTitle": "FAQ",
+    "factsEyebrow": "En un coup d'œil",
+    "factsTitle": "L'essentiel",
+    "facts": {
+      "account": "Compte",
+      "accountDetail": "Aucun. Il n'y a rien à quoi s'inscrire.",
+      "kyc": "Vérification d'identité",
+      "kycDetail": "Aucune. Pas de KYC.",
+      "keys": "Clés",
+      "keysDetail": "Vous signez dans un wallet que vous contrôlez. Ce site ne détient pas vos clés.",
+      "native": "Actifs",
+      "nativeDetail": "Les pièces natives restent sur leur propre chaîne.",
+      "quote": "Cotation",
+      "quoteDetail": "Le formulaire affiche le montant attendu, les frais et une estimation avant l'envoi.",
+      "wallet": "Wallet",
+      "walletDetail": "Connectez-en un que vous utilisez déjà, ou envoyez le dépôt depuis n'importe quel wallet que vous contrôlez."
+    },
+    "aboutEyebrow": "À propos",
+    "stat": "{count} swaps signalés par le réseau public"
+  },
   "common": {
     "close": "Fermer"
+  },
+  "status": {
+    "title": "Suivre un swap",
+    "intro": "Collez le hash de transaction de votre wallet ou d'un explorateur de blocs. Cette page lit l'enregistrement public et indique si le swap est encore en attente, en attente de confirmations, terminé, remboursé ou échoué. Pour un ordre privé, choisissez Ordre privé et collez l'identifiant de l'ordre.",
+    "emptyHint": "Un lien à partager ressemble à /status/ suivi du hash. Une transaction toute récente peut n'apparaître qu'à la première confirmation.",
+    "metaTitle": "Suivre un swap",
+    "metaDescription": "Retrouvez un swap par son hash de transaction. Voyez s'il est en attente, en confirmation, terminé, remboursé ou échoué.",
+    "hashLabel": "Hash de transaction",
+    "hashPlaceholder": "Collez un hash de transaction ou un identifiant d'ordre",
+    "networkLabel": "Où chercher",
+    "network": {
+      "auto": "Auto",
+      "maya": "Maya",
+      "private": "Ordre privé"
+    },
+    "submit": "Vérifier le statut",
+    "looking": "Recherche de ce swap…",
+    "invalidTitle": "Cela ne ressemble pas à un hash de transaction",
+    "invalidBody": "Collez le hash de 64 caractères du wallet ou de l'explorateur de blocs. Un lien d'explorateur complet convient. Pour un ordre privé, choisissez Ordre privé et collez l'identifiant de l'ordre.",
+    "notFoundTitle": "Aucun swap trouvé",
+    "notFoundBody": "Rien d'indexé ne correspond encore à ce hash. Une transaction qui vient d'être envoyée peut n'apparaître qu'à la première confirmation. Vérifiez le hash, ou essayez l'autre réseau si vous savez lequel l'a traité.",
+    "unavailableTitle": "Le statut n'a pas pu être chargé",
+    "unavailableBody": "Le service de statut n'a pas répondu. Réessayez dans un instant.",
+    "privateUnavailableTitle": "Les ordres privés ne peuvent pas être vérifiés d'ici",
+    "privateUnavailableBody": "Un ordre privé est consulté via le service de swap. Ce serveur n'est pas configuré pour l'atteindre. L'enregistrement public d'un swap natif peut toujours être vérifié avec Auto.",
+    "sent": "Envoyé",
+    "received": "Reçu",
+    "estimated": "attendu, pas encore envoyé",
+    "fromAddress": "De",
+    "toAddress": "Vers",
+    "inbound": "Transaction entrante",
+    "outbound": "Transaction sortante",
+    "shareHint": "Cette page est le lien à partager pour le hash. Quiconque le possède voit le même enregistrement public.",
+    "viaMaya": "Enregistrement de Maya",
+    "viaPrivate": "Ordre privé",
+    "state": {
+      "pending": "En attente",
+      "confirming": "Confirmation",
+      "completed": "Terminé",
+      "refunded": "Remboursé",
+      "failed": "Échoué"
+    },
+    "detail": {
+      "pending": "Le swap est en cours.",
+      "confirming": "La transaction entrante a été vue et attend des confirmations.",
+      "outbound": "Le swap est terminé à l'entrée. La sortie n'a pas encore été envoyée.",
+      "completed": "Le swap est terminé et la sortie est enregistrée.",
+      "refunded": "Le swap a été remboursé.",
+      "refunding": "Un remboursement est en cours.",
+      "failed": "Le swap ne s'est pas terminé."
+    }
   },
   "tx": {
     "title": "Historique",
@@ -668,6 +785,7 @@
       "swapping": "Échange en cours",
       "open": "Ouvert",
       "completed": "Terminé",
+      "lucky": "swap chanceux",
       "failed": "Échoué",
       "expired": "Expiré",
       "refunded": "Remboursé",
