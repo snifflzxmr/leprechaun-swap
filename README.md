@@ -1,7 +1,7 @@
-# THORChain Swap
+# Leprechaun Swap
 
 The official web interface for native cross-chain swaps, powered by [THORChain](https://www.thorchain.org) and Maya Protocol — live at
-[swap.thorchain.org](https://swap.thorchain.org).
+[leprechaunswap.io](https://leprechaunswap.io).
 
 Trade Bitcoin, Ethereum, stablecoins, and other layer-1 assets directly between chains: no bridges, no wrapped tokens, no order books, and no user
 accounts. Users connect their own wallet and sign transactions locally, or swap without connecting a wallet at all via memoless ("instant") swaps.
