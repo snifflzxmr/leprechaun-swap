@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Footer } from '@/components/footer/footer'
 import { AppConfig } from '@/config'
 import { MarkdownArticle } from '@/components/markdown-article'
 import { DEVELOPER_DOCS, developerDocBySlug } from '@/lib/agent/developer-docs'
@@ -78,7 +79,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
       </header>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <article className="container mx-auto max-w-3xl px-4 py-10" lang="en">
+      <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28" lang="en">
         <nav className="text-txt-med-contrast text-xs">
           <Link className="underline" href="/developers">
             Leprechaun Swap developer resources
@@ -108,6 +109,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
           </ul>
         </nav>
       </article>
+      <Footer minimal />
     </main>
   )
 }

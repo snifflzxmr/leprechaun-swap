@@ -43,7 +43,7 @@ export function SwapPage() {
       <Suspense fallback={null}>
         <NetworkStat />
       </Suspense>
-      <div className="pb-8 md:pb-24" />
+      <div className="pb-16 md:pb-24" />
       <GlobalDialog />
       <Footer />
       {AppConfig.pixelEvent && (

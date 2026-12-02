@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Footer } from '@/components/footer/footer'
 import { AppConfig } from '@/config'
 
 export const metadata: Metadata = {
@@ -39,7 +40,7 @@ export default function ContactPage() {
         </div>
       </header>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }} />
-      <article className="container mx-auto max-w-3xl px-4 py-10">
+      <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">Contact Leprechaun Swap</h1>
         <div className="text-txt-med-contrast mt-6 space-y-8 text-sm leading-relaxed">
           <section>
@@ -80,6 +81,7 @@ export default function ContactPage() {
           </section>
         </div>
       </article>
+      <Footer minimal />
     </main>
   )
 }
