@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { Clover } from '@/components/clover'
+import { Clover, FeatureClover } from '@/components/clover'
 import { getNetworkSwapCount } from '@/lib/network-stats'
 
 const points = ['account', 'kyc', 'keys', 'native'] as const
@@ -27,9 +27,9 @@ export async function HomePitch() {
         </h2>
         <ol className="mt-3 grid gap-2 sm:grid-cols-3">
           {steps.map(step => (
-            <li key={step} className="bg-modal rounded-2xl border px-4 py-4">
-              <div className="text-txt-label-small flex items-center gap-2.5 text-xs">
-                <Clover className="text-green-contrast size-12" />
+            <li key={step} className="bg-modal rounded-2xl border px-3.5 py-3.5">
+              <div className="text-txt-label-small flex items-center gap-2 text-xs">
+                <FeatureClover id={`how-${step}`} className="h-9 w-8" />
                 <span>{step}</span>
               </div>
               <div className="text-txt-high-contrast mt-1 text-sm font-medium">{t(`how.step${step}`)}</div>
