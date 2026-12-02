@@ -27,9 +27,9 @@ export async function HomePitch() {
         </h2>
         <ol className="mt-3 grid gap-2 sm:grid-cols-3">
           {steps.map(step => (
-            <li key={step} className="bg-modal rounded-2xl border px-3 py-3">
-              <div className="text-txt-label-small flex items-center gap-1.5 text-xs">
-                <Clover className="text-green-contrast size-3" />
+            <li key={step} className="bg-modal rounded-2xl border px-4 py-4">
+              <div className="text-txt-label-small flex items-center gap-2.5 text-xs">
+                <Clover className="text-green-contrast size-12" />
                 <span>{step}</span>
               </div>
               <div className="text-txt-high-contrast mt-1 text-sm font-medium">{t(`how.step${step}`)}</div>
