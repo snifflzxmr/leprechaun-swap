@@ -54,8 +54,8 @@ are `quote_swap`, `list_pools`, and `get_network_summary`; the complete inventor
   the catch-all `src/app/api/[...path]/route.ts` and return JSON 404 instead of the HTML 404 page.
 
 - **Content without JavaScript** — the homepage raw HTML had ~90 chars of text (the swap UI is client-rendered). `src/app/components/swap-page.tsx`
-  now server-renders an `sr-only` section with an H1 and 700+ chars of accurate descriptive prose plus links to /developers, /AGENTS.md, and
-  /llms.txt. Visually hidden to keep the consumer UI clean; present in raw HTML for crawlers and screen readers.
+  server-renders a visible hero H1 plus an About section lower on the page with 700+ chars of the same descriptive prose and links to /developers,
+  /AGENTS.md, and /llms.txt. The prose stays in the raw HTML for crawlers and screen readers.
 - **Agent instruction / when-to-use** — llms.txt gained a "When To Use THORChain Swap" section and AGENTS.md a "When To Use This Site" section
   (`src/lib/agent/discovery.ts`): specific fit/no-fit use cases and how to call (MCP tools, memoless flow).
 - **MCP Apps support** — the MCP server implements the MCP Apps extension (spec 2026-01-26, io.modelcontextprotocol/ui):
@@ -80,7 +80,8 @@ are `quote_swap`, `list_pools`, and `get_network_summary`; the complete inventor
   `server.json`'s version matches `MCP_SERVER_INFO.version`, and `HOST_HEADER` now works — Node's fetch drops a `Host` header, so the suite could not
   be pointed at a local server before, which is what made it a post-deploy check only. Separately, `src/lib/rate-limit.ts` keyed on the _first_
   `x-forwarded-for` hop — Cloudflare appends the real client IP to whatever the caller sent, so that entry is forgeable and rotating it gave an
-  unlimited number of buckets (confirmed against production, which was behind Cloudflare). This Vercel deploy does not set `cf-connecting-ip`, so a caller can forge it; the limiter keys on `x-vercel-forwarded-for`, then `x-real-ip`.
+  unlimited number of buckets (confirmed against production, which was behind Cloudflare). This Vercel deploy does not set `cf-connecting-ip`, so a
+  caller can forge it; the limiter keys on `x-vercel-forwarded-for`, then `x-real-ip`.
 - **Agent platform configs** — repo-root `AGENTS.md` with instructions for AI coding agents (the repo is public at
   github.com/thorchain/swap.thorchain); linked from llms.txt, the developer portal, the site AGENTS.md, and the homepage's server-rendered section so
   probes can find it without guessing.

@@ -8,7 +8,7 @@ const dropdownCoinButtonVariants = cva(
   {
     variants: {
       colorType: {
-        coin: 'bg-dropdown-default text-txt-dropdown-default hover:bg-dropdown-hover hover:text-txt-dropdown-hover pl-2.5',
+        coin: 'bg-dropdown-default text-txt-dropdown-default hover:bg-dropdown-hover hover:text-txt-dropdown-hover h-[46px] pl-1.5',
         select: 'bg-green-default text-txt-green-default hover:bg-green-hover hover:text-txt-green-hover pl-5'
       }
     },

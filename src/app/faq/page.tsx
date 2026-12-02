@@ -4,6 +4,7 @@ import { Footer } from '@/components/footer/footer'
 import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { AppConfig } from '@/config'
+import { FaqList } from '@/components/home/faq-list'
 import { faqEntries, faqJsonLd } from '@/lib/faq'
 
 export const metadata: Metadata = {
@@ -31,13 +32,8 @@ export default function FaqPage() {
             Back to the swap
           </Link>
         </p>
-        <div className="mt-8 space-y-8">
-          {faqEntries.map(entry => (
-            <section key={entry.question}>
-              <h2 className="text-txt-high-contrast text-lg font-semibold">{entry.question}</h2>
-              <p className="text-txt-med-contrast mt-2 text-sm leading-relaxed">{entry.answer}</p>
-            </section>
-          ))}
+        <div className="mt-8">
+          <FaqList entries={faqEntries} />
         </div>
       </article>
       <GlobalDialog />

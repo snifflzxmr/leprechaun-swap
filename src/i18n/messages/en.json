@@ -78,6 +78,7 @@
       "descriptionChains": "The network has temporarily halted trading on {chains}. Swaps will resume automatically once trading is restored."
     },
     "luckyTagline": "a little luck in every swap",
+    "switchDirection": "Switch send and receive",
     "toast": {
       "approvalTransaction": "Approval Transaction",
       "resettingApproval": "Resetting Approval",
@@ -657,7 +658,13 @@
     "sendToken": "Send {ticker}"
   },
   "home": {
+    "heroEyebrow": "No account · No KYC · Your keys",
+    "heroLead": "Native",
+    "heroAccent": "cross-chain",
+    "heroTail": "swaps",
+    "heroSub": "Trade Bitcoin, Ethereum, and other native assets. You keep the keys.",
     "whyLabel": "Why Leprechaun Swap",
+    "trustEyebrow": "Why here",
     "why": {
       "account": "no account",
       "accountDetail": "nothing to sign up for",
@@ -668,6 +675,7 @@
       "native": "native swaps",
       "nativeDetail": "assets stay on their own chains"
     },
+    "howEyebrow": "Three steps",
     "how": {
       "title": "how it works",
       "step1": "pick a pair",
@@ -678,6 +686,28 @@
       "step3Detail": "the other asset arrives on its own chain",
       "more": "more in the faq"
     },
+    "pairsEyebrow": "Start from a pair",
+    "pairsTitle": "Popular pairs",
+    "pairsAll": "All pairs",
+    "faqEyebrow": "Questions",
+    "faqTitle": "FAQ",
+    "factsEyebrow": "At a glance",
+    "factsTitle": "Key facts",
+    "facts": {
+      "account": "Account",
+      "accountDetail": "None. There is nothing to sign up for.",
+      "kyc": "Identity check",
+      "kycDetail": "None. No KYC.",
+      "keys": "Keys",
+      "keysDetail": "You sign in a wallet you control. This site does not hold your keys.",
+      "native": "Assets",
+      "nativeDetail": "Native coins stay on their own chains.",
+      "quote": "Quote",
+      "quoteDetail": "The form shows the expected output, fees, and an estimate before you send.",
+      "wallet": "Wallet",
+      "walletDetail": "Connect one you already use, or send the deposit from any wallet you control."
+    },
+    "aboutEyebrow": "About",
     "stat": "{count} swaps reported by the public network"
   },
   "common": {
