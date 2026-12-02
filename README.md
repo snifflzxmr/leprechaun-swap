@@ -1,4 +1,4 @@
-# Leprechaun Swap
+# 🍀 Leprechaun Swap
 
 The official web interface for native cross-chain swaps, powered by [THORChain](https://www.thorchain.org) and Maya Protocol — live at
 [leprechaunswap.io](https://leprechaunswap.io).
