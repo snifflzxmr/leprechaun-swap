@@ -13,16 +13,9 @@ export interface WalletAccount {
   derivationPath?: number[]
 }
 
-interface WalletPreference {
-  provider: WalletOption
-  network: Chain
-}
-
 interface WalletState {
   accounts: WalletAccount[]
   selected?: WalletAccount
-  // Which wallet to reselect after a reload. The address is not stored.
-  preferred?: WalletPreference
   connectedWallets: WalletOption[]
   hasHydrated: boolean
   externalWalletMode: boolean
@@ -45,7 +38,6 @@ export const useWalletStore = create<WalletState>()(
       accounts: [],
       connectedWallets: [],
       selected: undefined,
-      preferred: undefined,
       hasHydrated: false,
       externalWalletMode: false,
 
@@ -99,34 +91,11 @@ export const useWalletStore = create<WalletState>()(
     }),
     {
       name: 'tc-wallet-store',
-      version: 2,
+      version: 1,
       skipHydration: true, // Rehydrate on the client to avoid an import-cycle TDZ.
-      // The address used to be stored on `selected`. Version 2 keeps the wallet
-      // and chain so the same account can be reselected, and drops the address.
-      migrate: persisted => {
-        const saved = persisted as {
-          externalWalletMode?: boolean
-          selected?: Partial<WalletAccount>
-          preferred?: Partial<WalletPreference>
-        }
-        const fromSelected =
-          saved?.selected?.provider && saved.selected.network
-            ? { provider: saved.selected.provider, network: saved.selected.network }
-            : undefined
-        const preferred =
-          saved?.preferred?.provider && saved.preferred.network
-            ? { provider: saved.preferred.provider, network: saved.preferred.network }
-            : fromSelected
-        return {
-          externalWalletMode: !!saved?.externalWalletMode,
-          ...(preferred ? { preferred } : {})
-        }
-      },
       partialize: state => ({
-        externalWalletMode: state.externalWalletMode,
-        preferred: state.selected
-          ? { provider: state.selected.provider, network: state.selected.network }
-          : state.preferred
+        selected: state.selected,
+        externalWalletMode: state.externalWalletMode
       }),
       onRehydrateStorage: () => async () => {
 
@@ -162,14 +131,10 @@ export const useWalletStore = create<WalletState>()(
             useWalletStore.setState(state => {
               const connected = new Set(state.accounts.map(a => `${a.provider}:${a.network}`))
               const accounts = [...state.accounts, ...rehydrated.filter(a => !connected.has(`${a.provider}:${a.network}`))]
-              const selected = state.selected?.address
-                ? state.selected
-                : accounts.find(a => a.provider === state.preferred?.provider && a.network === state.preferred?.network)
 
               return {
                 accounts,
-                connectedWallets: Array.from(new Set(accounts.map(w => w.provider))),
-                ...(selected ? { selected } : {})
+                connectedWallets: Array.from(new Set(accounts.map(w => w.provider)))
               }
             })
           })

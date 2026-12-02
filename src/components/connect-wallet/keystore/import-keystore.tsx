@@ -40,6 +40,8 @@ export function ImportKeystore({ chains, onBack, onConnect }: { chains: Chain[];
   }
 
   const handleFile = (file: File) => {
+    console.log(file.type)
+
     if (!['application/json', 'text/plain'].includes(file.type)) return setError(new Error(t('error.invalidFileType')))
 
     setError(undefined)

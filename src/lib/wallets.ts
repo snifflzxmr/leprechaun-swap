@@ -130,7 +130,7 @@ export async function connectWallet(option: WalletOption, chains: Chain[], confi
         await connect([chain])
         successCount++
       } catch {
-        // One chain failing must not abort the rest. The caller reports a wallet that connected none.
+        // One chain failing must not abort the rest. The error can name an address, so it is not logged.
       }
     }
 
@@ -176,14 +176,7 @@ export async function connectWallet(option: WalletOption, chains: Chain[], confi
     case WalletOption.WALLETCONNECT:
       if (!walletConnectEnabled()) throw new Error('WalletConnect is unavailable.')
       // One session — one QR scan — for every chain; `restoreOnly` reuses a stored one rather than show a QR code.
-      // telemetryEnabled stops the client's calls to pulse.walletconnect.org. logger silent keeps
-      // session topics out of the console. The SDK spreads these into SignClient.init.
-      return uSwap.connectWalletconnect(chains, {
-        metadata: walletConnectMetadata,
-        restoreOnly: config?.restoreOnly,
-        telemetryEnabled: false,
-        logger: 'silent'
-      })
+      return uSwap.connectWalletconnect(chains, { metadata: walletConnectMetadata, restoreOnly: config?.restoreOnly })
     case WalletOption.KEYSTORE:
       return uSwap.connectKeystore(chains, config?.phrase, config?.derivationPath)
     case WalletOption.LEDGER:
@@ -326,7 +319,7 @@ const walletConnectMetadata = {
 export function preloadWalletConnect() {
   if (!walletConnectEnabled()) return
   getUSwap()
-  preloadWalletconnect({ metadata: walletConnectMetadata, telemetryEnabled: false, logger: 'silent' })
+  preloadWalletconnect({ metadata: walletConnectMetadata })
 }
 
 const BTC_ADDRESS_TYPE_LABEL = {

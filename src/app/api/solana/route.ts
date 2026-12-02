@@ -34,7 +34,7 @@ function warnIfUnconfigured() {
   warnedAboutDefaultUpstream = true
 
   console.warn(
-    'SOLANA_RPC_URL is not set, so Solana RPC calls use the public mainnet endpoint, which rate limits per IP. ' +
+    `SOLANA_RPC_URL is not set, so Solana RPC calls fall back to ${UPSTREAM}, which rate limits per IP. ` +
       'Every visitor of this deployment shares that one bucket -- point SOLANA_RPC_URL at a dedicated endpoint.'
   )
 }
@@ -102,8 +102,7 @@ export async function POST(req: NextRequest) {
     status: upstream.status,
     headers: {
       'Content-Type': upstream.headers.get('content-type') ?? 'application/json',
-      'Cache-Control': 'no-store',
-      'Referrer-Policy': 'no-referrer'
+      'Cache-Control': 'no-store'
     }
   })
 }

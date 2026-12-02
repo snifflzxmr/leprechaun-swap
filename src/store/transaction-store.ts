@@ -1,7 +1,6 @@
 import { ProviderName } from '@tcswap/helpers'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { sessionJsonStorage } from '@/lib/session-storage'
 import { useShallow } from 'zustand/react/shallow'
 import { Asset } from '@/components/swap/asset'
 
@@ -50,9 +49,6 @@ export interface SendTransaction extends BaseTransaction {
 }
 
 export type Transaction = SwapTransaction | SendTransaction
-
-// Finished swaps stay in memory for this page view. They are not written to storage.
-const TERMINAL_STATUSES: TxStatus[] = ['completed', 'failed', 'expired', 'refunded']
 
 interface TransactionStore {
   transactions: Transaction[]
@@ -124,11 +120,7 @@ export const transactionStore = create<TransactionStore>()(
     }),
     {
       name: 'tc-transactions',
-      version: 2,
-      storage: sessionJsonStorage(),
-      partialize: state => ({
-        transactions: state.transactions.filter(tx => !TERMINAL_STATUSES.includes(tx.status))
-      })
+      version: 1
     }
   )
 )
@@ -144,7 +136,7 @@ export const useHasTransactions = () => transactionStore(state => state.transact
 export const useTransaction = (uid?: string) => transactionStore(state => (uid ? state.transactions.find(tx => tx.uid === uid) : undefined))
 
 export const isTxPending = (status: string) => status === 'not_started' || status === 'swapping' || status === 'pending'
-export const isTxTerminal = (status: string) => TERMINAL_STATUSES.includes(status as TxStatus)
+export const isTxTerminal = (status: string) => status === 'completed' || status === 'failed' || status === 'expired' || status === 'refunded'
 // The tracker has seen the deposit into a channel: it has a hash, or the swap moved past waiting.
 const DEPOSIT_SEEN_STATUSES: TxStatus[] = ['pending', 'swapping', 'completed', 'failed', 'refunded']
 export const hasDepositArrived = (tx: Transaction) => !!tx.hash || DEPOSIT_SEEN_STATUSES.includes(tx.status)

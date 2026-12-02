@@ -1,9 +1,11 @@
+import Script from 'next/script'
 import { Suspense } from 'react'
 import { Footer } from '@/components/footer/footer'
 import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { HomePitch, NetworkStat } from '@/components/home/home-pitch'
 import { Swap } from '@/components/swap/swap'
+import { AppConfig } from '@/config'
 
 export function SwapPage() {
   return (
@@ -44,6 +46,9 @@ export function SwapPage() {
       <div className="pb-8 md:pb-24" />
       <GlobalDialog />
       <Footer />
+      {AppConfig.pixelEvent && (
+        <Script id="twitter-events" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: `twq('event', '${AppConfig.pixelEvent}', {})` }} />
+      )}
     </main>
   )
 }

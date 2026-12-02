@@ -11,8 +11,6 @@ export function FooterContent({ className }: { className?: string }) {
         <Separator orientation="vertical" className="h-4" />
         <a href="/faq">FAQ</a>
         <Separator orientation="vertical" className="h-4" />
-        <a href={AppConfig.privacyPolicyLink}>Privacy</a>
-        <Separator orientation="vertical" className="h-4" />
         <a href="/status">Track</a>
         <Separator orientation="vertical" className="h-4" />
         <a href="/swap">Pairs</a>

@@ -42,8 +42,7 @@ async function handlePost(req: NextRequest) {
     })
   })
 
-  // The provider's own message can echo the address. The caller already knows
-  // what they submitted, and this app does not keep a copy of either.
+  // The provider's message can echo the email. Do not pass it back.
   if (!res.ok && res.status !== 204) {
     return apiError(
       502,
@@ -53,7 +52,7 @@ async function handlePost(req: NextRequest) {
     )
   }
 
-  return NextResponse.json({ success: true }, { headers: { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } })
+  return NextResponse.json({ success: true }, { headers: { 'cache-control': 'no-store' } })
 }
 
 export const POST = withIdempotency('newsletter', handlePost)

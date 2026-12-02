@@ -118,6 +118,7 @@ function injectSdk() {
   // Drop the tag (and the loading flag) so a later attempt retries rather than
   // assuming it loaded.
   script.onerror = () => {
+    console.error('[chatwoot] Widget SDK failed to load from', BASE_URL)
     sdkLoading = false
     pendingOpen = false
     script.remove()

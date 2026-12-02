@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import localFont from 'next/font/local'
 import { Noto_Sans_Runic } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
@@ -9,7 +10,6 @@ import { WebMcpTools } from '@/components/webmcp-tools'
 import { ChatwootWidget } from '@/components/chatwoot-widget'
 import { ReactQueryProvider } from '@/components/react-query/react-query-provider'
 import { WalletStoreHydration } from '@/components/wallet-store-hydration'
-import { ForgetLegacyStorage } from '@/components/forget-legacy-storage'
 import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig } from '@/config'
 import { themeInitScript } from '@/lib/theme-init'
@@ -149,6 +149,24 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <head>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
+      {AppConfig.gtag && (
+        <>
+          <Script id="ga-src" src={`https://www.googletagmanager.com/gtag/js?id=${AppConfig.gtag}`} />
+          <Script
+            id="ga-init"
+            dangerouslySetInnerHTML={{
+              __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${AppConfig.gtag}',{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});`
+            }}
+          />
+        </>
+      )}
+      {AppConfig.pixelId && (
+        <Script
+          dangerouslySetInnerHTML={{
+            __html: `!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');twq('config','${AppConfig.pixelId}')`
+          }}
+        />
+      )}
       <body className={`${crit.variable} ${notoRunic.variable} bg-body font-sans antialiased`}>
         {/* Agent discovery links; React hoists them into <head>. */}
         <link rel="mcp-server-card" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json" />
@@ -157,7 +175,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <WebMcpTools />
-        <ForgetLegacyStorage />
         <WalletStoreHydration />
         <ReferralCapture />
         <ReactQueryProvider>

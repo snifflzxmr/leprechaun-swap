@@ -48,15 +48,6 @@ const nextConfig: NextConfig = {
       {
         source: '/widget',
         headers: documentSecurityHeaders(true).filter(header => header.key === 'Content-Security-Policy')
-      },
-      // A status URL contains a transaction id. Do not let a shared cache keep the page.
-      {
-        source: '/status',
-        headers: [{ key: 'Cache-Control', value: 'no-store' }]
-      },
-      {
-        source: '/status/:path*',
-        headers: [{ key: 'Cache-Control', value: 'no-store' }]
       }
     ]
   },

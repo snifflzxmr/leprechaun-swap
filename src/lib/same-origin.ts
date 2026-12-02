@@ -17,9 +17,6 @@ export function isSameOrigin(req: NextRequest) {
 
   // Browsers predating Sec-Fetch-* (Safari < 16.4) still send a Referer on a
   // same-origin fetch, so fall back to matching its host against ours.
-  // The site's Referrer-Policy is no-referrer, so this fallback does not fire
-  // in a browser that honors it. Those old browsers are the only ones that
-  // need it; current ones send Sec-Fetch-Site and never reach this branch.
   const referer = req.headers.get('referer')
   if (!referer) return false
 

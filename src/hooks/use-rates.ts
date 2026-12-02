@@ -33,8 +33,8 @@ const getThorPrices = async (): Promise<[{ asset: string; price: number }[], num
     // With no stablecoin pool to anchor TOR the node answers 200 with every price at zero
     if (!(runePrice > 0)) throw new Error('THORNode has no TOR prices')
     return [pools.map(pool => ({ asset: pool.asset, price: parseFloat(pool.asset_tor_price) / TOR_UNIT })), runePrice]
-  } catch {
-    // THORNode prices are unavailable. Midgard is the fallback; the error can carry a response body.
+  } catch (error) {
+    console.warn('THORNode prices unavailable, falling back to Midgard', error)
     const [pools, runePrice] = await Promise.all([getMidgardPools(), getMidgardRunePrice()])
     return [pools.map(pool => ({ asset: pool.asset, price: parseFloat(pool.assetPriceUSD) })), runePrice]
   }

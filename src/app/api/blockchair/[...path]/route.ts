@@ -110,8 +110,7 @@ async function forward(req: NextRequest, path: string[], endpoints: string[], bo
     status: upstream.status,
     headers: {
       'Content-Type': upstream.headers.get('content-type') ?? 'application/json',
-      'Cache-Control': 'no-store',
-      'Referrer-Policy': 'no-referrer'
+      'Cache-Control': 'no-store'
     }
   })
 }

@@ -23,8 +23,8 @@ export function CreateWallet({ chains, onBack, onConnect }: { chains: Chain[]; o
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(phrase)
-    } catch {
-      // The words stay on screen for the user to copy by hand.
+    } catch (err) {
+      console.log('Failed to copy text: ', err)
     }
   }
 
@@ -47,7 +47,8 @@ export function CreateWallet({ chains, onBack, onConnect }: { chains: Chain[]; o
         phrase
       })
       onConnect()
-    } catch {
+    } catch (e: any) {
+      console.log(e.message)
       setConnecting(false)
     }
   }

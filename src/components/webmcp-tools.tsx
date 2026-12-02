@@ -115,8 +115,8 @@ export function WebMcpTools() {
       try {
         const unregister = modelContext.registerTool(tool, { signal: controller.signal })
         if (typeof unregister === 'function') unregisters.push(unregister)
-      } catch {
-        // This browser has no tool registry, or it rejected the tool. The page still works.
+      } catch (error) {
+        console.warn('[webmcp] Failed to register tool', tool.name, error)
       }
     }
 

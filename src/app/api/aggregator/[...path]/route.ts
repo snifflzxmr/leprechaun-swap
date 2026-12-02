@@ -97,10 +97,7 @@ async function forward(req: NextRequest, path: string[]) {
       return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
     }
     const merged = mergeQuoteResponses(reached)
-    return NextResponse.json(merged.body, {
-    status: merged.status,
-    headers: { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }
-  })
+    return NextResponse.json(merged.body, { status: merged.status, headers: { 'cache-control': 'no-store' } })
   }
 
   const upstream = await callUpstream(target, req.method, key, referral, bodies?.[0])
@@ -112,8 +109,7 @@ async function forward(req: NextRequest, path: string[]) {
     status: upstream.status,
     headers: {
       'content-type': upstream.contentType,
-      'cache-control': 'no-store',
-      'referrer-policy': 'no-referrer'
+      'cache-control': 'no-store'
     }
   })
 }
