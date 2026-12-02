@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Footer } from '@/components/footer/footer'
 import { AppConfig } from '@/config'
 import { CORE_MCP } from '@/lib/agent/core-mcp'
 import {
@@ -94,7 +95,7 @@ export default function DevelopersPage() {
       </header>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(developersJsonLd) }} />
-      <article className="container mx-auto max-w-3xl px-4 py-10">
+      <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">Leprechaun Swap Developer Resources</h1>
         <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">
           Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap, the public
@@ -365,6 +366,7 @@ export default function DevelopersPage() {
           </ul>
         </Section>
       </article>
+      <Footer minimal />
     </main>
   )
 }
