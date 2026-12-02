@@ -477,8 +477,7 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
       })
 
       notifySubmitted()
-    } catch (err: any) {
-      console.error(`Failed to ${mode} limit swap:`, err)
+    } catch (err: unknown) {
       setError(new Error(readableError(err, mode === 'cancel' ? t('limitCancel.error.cancelFailed') : t('limitCancel.error.modifyFailed'))))
     } finally {
       setSubmitting(false)

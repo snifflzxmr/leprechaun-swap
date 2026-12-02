@@ -1,5 +1,7 @@
 import { Chain, getEIP6963Provider, getMetaMaskProvider, okxMobileEnabled, RABBY_RDNS, WalletOption } from '@tcswap/core'
 import { getChainConfig } from '@tcswap/helpers'
+// Type-only: brings in the wallet SDK's Window providers (ethereum, phantom, …).
+import type {} from '@tcswap/wallet-extensions'
 import { getBinanceBitcoinProvider, getBinanceEVMProvider } from '@tcswap/wallets/binance'
 import { getBraveEVMProvider, getBraveSolanaProvider } from '@tcswap/wallets/brave'
 import { supportedChains, walletConnectEnabled } from '@/lib/wallets'

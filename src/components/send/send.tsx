@@ -70,8 +70,7 @@ async function evmGasPrices(chain: EVMChain) {
     // Some toolboxes (Optimism) expose this as an already-resolving promise rather than a function.
     const estimateFn = toolbox.estimateGasPrices
     return await (typeof estimateFn === 'function' ? estimateFn() : estimateFn)
-  } catch (error) {
-    console.warn(`Failed to read ${chain} gas prices:`, error)
+  } catch {
     return undefined
   }
 }
@@ -195,8 +194,8 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
   const recordTransaction = (build: () => Transaction) => {
     try {
       setTransaction(build())
-    } catch (error) {
-      console.error('Failed to record the send in history:', error)
+    } catch {
+      // The send is already broadcast. Failing to record it must not invite a second one.
     }
   }
 

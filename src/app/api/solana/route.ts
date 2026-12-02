@@ -3,6 +3,7 @@ import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { isAllowedSolanaRpc } from '@/lib/solana-rpc'
+import { upstreamFetch } from '@/lib/upstream'
 
 // Server-side proxy for the Solana JSON-RPC calls the SDK's toolbox makes. No
 // free endpoint works from a browser: api.mainnet-beta.solana.com answers a
@@ -80,11 +81,10 @@ export async function POST(req: NextRequest) {
 
   warnIfUnconfigured()
 
-  const upstream = await fetch(UPSTREAM, {
+  const upstream = await upstreamFetch(UPSTREAM, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body,
-    cache: 'no-store',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
   }).catch(() => null)
 

@@ -5,9 +5,11 @@ import { AppConfig } from '@/config'
 // original human-readable string for existing clients; `code` and `hint` give
 // agents a stable machine-readable code and a resolution hint.
 export function apiError(status: number, code: string, message: string, hint: string, headers?: HeadersInit) {
+  const responseHeaders = new Headers(headers)
+  if (!responseHeaders.has('cache-control')) responseHeaders.set('cache-control', 'no-store')
   return NextResponse.json(
     { error: message, code, hint, documentation: `${AppConfig.baseUrl}/developers` },
-    { status, headers }
+    { status, headers: responseHeaders }
   )
 }
 

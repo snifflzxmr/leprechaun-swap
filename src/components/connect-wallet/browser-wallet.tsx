@@ -44,9 +44,6 @@ export const BrowserWallet = ({ wallet, chains, onConnect }: { wallet: WalletPar
         }
         if (!closeFirst) onConnect()
       })
-      .catch(err => {
-        console.log(err.message)
-      })
       .finally(() => {
         setConnecting(false)
       })

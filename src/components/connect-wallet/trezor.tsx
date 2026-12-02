@@ -90,9 +90,6 @@ export const Trezor = ({ wallet }: { wallet: WalletParams; onConnect: () => void
     setConnecting(true)
 
     connect(WalletOption.TREZOR, chains as Chain[], { derivationPath })
-      .catch(err => {
-        console.log(err)
-      })
       .finally(() => {
         setConnecting(false)
       })

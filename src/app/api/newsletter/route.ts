@@ -3,6 +3,7 @@ import { AppConfig } from '@/config'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { withIdempotency } from '@/lib/agent/idempotency'
 import { rateLimit } from '@/lib/rate-limit'
+import { upstreamFetch } from '@/lib/upstream'
 
 async function handlePost(req: NextRequest) {
   const retryAfter = rateLimit(req, 'newsletter', 5)
@@ -28,7 +29,7 @@ async function handlePost(req: NextRequest) {
     return apiError(500, 'server_misconfigured', 'Server misconfiguration', `The subscription provider is not configured. Retry later or contact ${AppConfig.supportEmail}.`)
   }
 
-  const res = await fetch('https://api.brevo.com/v3/contacts', {
+  const res = await upstreamFetch('https://api.brevo.com/v3/contacts', {
     method: 'POST',
     headers: {
       'api-key': apiKey,
@@ -41,13 +42,17 @@ async function handlePost(req: NextRequest) {
     })
   })
 
+  // The provider's message can echo the email. Do not pass it back.
   if (!res.ok && res.status !== 204) {
-    const body = await res.json().catch(() => ({}))
-    const message = (body as { message?: string }).message ?? 'Failed to subscribe'
-    return apiError(res.status, 'upstream_error', message, 'The subscription provider rejected the request. Verify the email address and retry later.')
+    return apiError(
+      502,
+      'upstream_error',
+      'Could not subscribe',
+      'The subscription provider rejected the request. Verify the email address and retry later.'
+    )
   }
 
-  return NextResponse.json({ success: true })
+  return NextResponse.json({ success: true }, { headers: { 'cache-control': 'no-store' } })
 }
 
 export const POST = withIdempotency('newsletter', handlePost)

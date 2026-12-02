@@ -129,8 +129,8 @@ export async function connectWallet(option: WalletOption, chains: Chain[], confi
       try {
         await connect([chain])
         successCount++
-      } catch (error) {
-        console.warn(`Failed to connect to ${chain}:`, error)
+      } catch {
+        // One chain failing must not abort the rest. The error can name an address, so it is not logged.
       }
     }
 

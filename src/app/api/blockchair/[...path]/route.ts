@@ -3,6 +3,7 @@ import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { rateLimit } from '@/lib/rate-limit'
 import { BLOCKCHAIR_CHAINS } from '@/lib/blockchair'
 import { isSameOrigin } from '@/lib/same-origin'
+import { upstreamFetch } from '@/lib/upstream'
 
 // Server-side proxy for the Blockchair calls the UTXO toolbox makes, so the
 // paid API key stays on the server instead of shipping in the client bundle.
@@ -93,11 +94,10 @@ async function forward(req: NextRequest, path: string[], endpoints: string[], bo
   url.searchParams.delete('key')
   url.searchParams.set('key', apiKey)
 
-  const upstream = await fetch(url, {
+  const upstream = await upstreamFetch(url, {
     method: body === undefined ? 'GET' : 'POST',
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body,
-    cache: 'no-store',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
   }).catch(() => null)
 

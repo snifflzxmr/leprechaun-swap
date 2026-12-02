@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import localFont from 'next/font/local'
 import { Noto_Sans_Runic } from 'next/font/google'
-import { GoogleAnalytics } from '@next/third-parties/google'
 import { ThemeProvider } from 'next-themes'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
@@ -150,7 +149,17 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <head>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      {AppConfig.gtag && <GoogleAnalytics gaId={AppConfig.gtag} />}
+      {AppConfig.gtag && (
+        <>
+          <Script id="ga-src" src={`https://www.googletagmanager.com/gtag/js?id=${AppConfig.gtag}`} />
+          <Script
+            id="ga-init"
+            dangerouslySetInnerHTML={{
+              __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${AppConfig.gtag}',{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});`
+            }}
+          />
+        </>
+      )}
       {AppConfig.pixelId && (
         <Script
           dangerouslySetInnerHTML={{

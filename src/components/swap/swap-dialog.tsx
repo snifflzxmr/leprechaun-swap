@@ -111,7 +111,6 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
         onOpenChange(false)
       })
       .catch((err: any) => {
-        console.log(err)
         setSubmitting(false)
         throw err
       })
