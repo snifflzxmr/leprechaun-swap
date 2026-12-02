@@ -13,6 +13,7 @@ import { ReactQueryProvider } from '@/components/react-query/react-query-provide
 import { WalletStoreHydration } from '@/components/wallet-store-hydration'
 import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig } from '@/config'
+import { themeInitScript } from '@/lib/theme-init'
 import { getLangDir, type Locale } from '@/i18n/config'
 import './globals.css'
 
@@ -146,6 +147,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang={locale} dir={getLangDir(locale)} data-brand={AppConfig.id} suppressHydrationWarning>
+      <head>
+        <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       {AppConfig.gtag && <GoogleAnalytics gaId={AppConfig.gtag} />}
       {AppConfig.pixelId && (
         <Script
@@ -166,7 +170,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ReferralCapture />
         <ReactQueryProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <ThemeProvider defaultTheme="light" attribute="class" disableTransitionOnChange>
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="theme">
               {children}
               <ChatwootWidget />
             </ThemeProvider>

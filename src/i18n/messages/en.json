@@ -7,6 +7,8 @@
     "thorname": "THORName",
     "affiliate": "Affiliate",
     "faq": "FAQ",
+    "track": "Track a swap",
+    "pairs": "Pairs",
     "launchApp": "Launch App",
     "socials": "Socials",
     "language": "Language",
@@ -19,7 +21,10 @@
   },
   "header": {
     "wallet": "Wallet",
-    "history": "History"
+    "history": "History",
+    "colorTheme": "Switch color theme",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme"
   },
   "announcement": {
     "dismiss": "Dismiss"
@@ -677,6 +682,57 @@
   },
   "common": {
     "close": "Close"
+  },
+  "status": {
+    "title": "Track a swap",
+    "intro": "Paste the transaction hash from your wallet or a block explorer. This page reads the public record and shows whether the swap is still pending, waiting on confirmations, complete, refunded, or failed. For a private order, choose Private order and paste the order id.",
+    "emptyHint": "A shareable link looks like /status/ followed by the hash. Very new transactions can take until the first confirmation to appear.",
+    "metaTitle": "Track a swap",
+    "metaDescription": "Look up a swap by transaction hash. See whether it is pending, confirming, completed, refunded, or failed.",
+    "hashLabel": "Transaction hash",
+    "hashPlaceholder": "Paste a transaction hash or order id",
+    "networkLabel": "Where to look",
+    "network": {
+      "auto": "Auto",
+      "maya": "Maya",
+      "private": "Private order"
+    },
+    "submit": "Check status",
+    "looking": "Looking up this swap…",
+    "invalidTitle": "That does not look like a transaction hash",
+    "invalidBody": "Paste the 64-character hash from the wallet or the block explorer. A full explorer link is fine. For a private order, choose Private order and paste the order id.",
+    "notFoundTitle": "No swap found",
+    "notFoundBody": "Nothing indexed matches this hash yet. A transaction that was just sent can take until the first confirmation to show up. Check the hash, or try the other network if you know which one handled it.",
+    "unavailableTitle": "Status could not be loaded",
+    "unavailableBody": "The status service did not answer. Try again in a moment.",
+    "privateUnavailableTitle": "Private orders cannot be checked from here",
+    "privateUnavailableBody": "A private order is looked up through the swap service. This server is not set up to reach it. The public record of a native swap can still be checked with Auto.",
+    "sent": "Sent",
+    "received": "Received",
+    "estimated": "expected, not yet sent",
+    "fromAddress": "From",
+    "toAddress": "To",
+    "inbound": "Inbound transaction",
+    "outbound": "Outbound transaction",
+    "shareHint": "This page is the shareable link for the hash. Anyone with it can see the same public record.",
+    "viaMaya": "Record from Maya",
+    "viaPrivate": "Private order",
+    "state": {
+      "pending": "Pending",
+      "confirming": "Confirming",
+      "completed": "Completed",
+      "refunded": "Refunded",
+      "failed": "Failed"
+    },
+    "detail": {
+      "pending": "The swap is in progress.",
+      "confirming": "The inbound transaction has been seen and is waiting for confirmations.",
+      "outbound": "The swap is done on the way in. The outbound has not been sent yet.",
+      "completed": "The swap finished and the outbound is recorded.",
+      "refunded": "The swap was refunded.",
+      "refunding": "A refund is in progress.",
+      "failed": "The swap did not complete."
+    }
   },
   "tx": {
     "title": "History",

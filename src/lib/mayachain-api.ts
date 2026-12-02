@@ -62,3 +62,13 @@ export const getMayaLastBlock = async (): Promise<number> => {
   const first = Array.isArray(data) ? data[0] : data
   return first?.mayachain ?? 0
 }
+
+export const getMayaActionsByTxid = async (txid: string) => {
+  const res = await mayaMidgard.get('/v2/actions', { params: { txid }, timeout: 12_000 })
+  return res.data
+}
+
+export const getMayaTxStatus = async (txid: string) => {
+  const res = await mayanode.get(`/mayachain/tx/status/${encodeURIComponent(txid)}`, { timeout: 12_000 })
+  return res.data
+}
