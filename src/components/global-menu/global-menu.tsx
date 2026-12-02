@@ -43,13 +43,25 @@ interface TileProps {
   onClick?: () => void
 }
 
-// icon.png is square. logo.png is a taller lockup (character plus wordmark), so
-// object-contain letterboxes it smaller. Both marks share one square; the crop
-// sits just above the wordmark so the character fills the same box.
-const menuMarkClass = 'size-full object-cover object-[center_4.6%]'
+// menu-mark.png is a 1024 square of the character, cropped above the wordmark
+// and antialiased. logo.png is the full lockup: covering it into this square
+// sliced the plaque and, because its transparent pixels are white, left a hard
+// fringe once next/image resampled it. Both tiles use the same file so the
+// marks stay the same size. 64px below md, 144px from md up.
+const menuMarkClass = 'size-full object-contain'
+const menuMarkSizes = '(min-width: 768px) 144px, 64px'
 
 function MenuMark({ imageSrc, imageWidth, imageHeight }: Pick<TileProps, 'imageSrc' | 'imageWidth' | 'imageHeight'>) {
-  return <Image src={imageSrc} alt="" width={imageWidth} height={imageHeight} className={menuMarkClass} />
+  return (
+    <Image
+      src={imageSrc}
+      alt=""
+      width={imageWidth}
+      height={imageHeight}
+      sizes={menuMarkSizes}
+      className={menuMarkClass}
+    />
+  )
 }
 
 function MenuTile({ label, imageSrc, imageWidth, imageHeight, href, onClick }: TileProps) {
@@ -103,10 +115,10 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
   const closeMenu = () => onOpenChange(false)
 
   const tiles: TileProps[] = [
-    // Square mark cropped from logo.png. The old swap tile was a THORChain lottie
-    // whose resting frame is two overlapping circles, clipped by the tile.
-    { label: t('swap'), imageSrc: '/icon.png', imageWidth: 512, imageHeight: 512, href: resolveHref('/'), onClick: closeMenu },
-    { label: 'About', imageSrc: '/logo.png', imageWidth: 1152, imageHeight: 1712, href: '/leprechaun', onClick: closeMenu }
+    // Same square character on both tiles. icon.png still backs the favicon;
+    // it keeps a sliver of the wordmark, so the menu does not use it.
+    { label: t('swap'), imageSrc: '/menu-mark.png', imageWidth: 1024, imageHeight: 1024, href: resolveHref('/'), onClick: closeMenu },
+    { label: 'About', imageSrc: '/menu-mark.png', imageWidth: 1024, imageHeight: 1024, href: '/leprechaun', onClick: closeMenu }
   ]
 
   return (
