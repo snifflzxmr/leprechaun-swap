@@ -2,13 +2,14 @@ import { useCallback } from 'react'
 import { ProviderName } from '@tcswap/helpers'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { sessionJsonStorage } from '@/lib/session-storage'
 import { Asset } from '@/components/swap/asset'
 import { useSetAmountFrom, useSetAssetFrom, useSetAssetTo } from '@/hooks/use-swap'
 import { useSetIsLimitSwap, useSetPendingLimitOrder } from '@/store/limit-swap-store'
 
 // THORChain cannot edit an open limit order's expiry, so changing it cancels the order and places a
 // new one. The deposit only comes back after an outbound, minutes later, and the replacement needs a
-// second signature - so the intent is parked here, persisted, until the refund lands.
+// second signature - so the intent is parked here, in this tab's session, until the refund lands.
 export interface ReplacementOrder {
   // Inbound hash of the cancelled order; the refund shows up as its outbound.
   orderTxId?: string
@@ -48,7 +49,8 @@ export const useReplacementOrderStore = create<ReplacementOrderState>()(
     }),
     {
       name: 'tc-replacement-order',
-      version: 1,
+      version: 2,
+      storage: sessionJsonStorage(),
       // `inDialog` is a claim by a mounted dialog. Persisting it would leave a reloaded tab with an
       // owner that no longer exists, and the global watcher would stand aside forever.
       partialize: state => ({ replacement: state.replacement && { ...state.replacement, inDialog: false } })

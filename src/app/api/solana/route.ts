@@ -3,6 +3,7 @@ import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { isAllowedSolanaRpc } from '@/lib/solana-rpc'
+import { upstreamFetch } from '@/lib/upstream'
 
 // Server-side proxy for the Solana JSON-RPC calls the SDK's toolbox makes. No
 // free endpoint works from a browser: api.mainnet-beta.solana.com answers a
@@ -33,7 +34,7 @@ function warnIfUnconfigured() {
   warnedAboutDefaultUpstream = true
 
   console.warn(
-    `SOLANA_RPC_URL is not set, so Solana RPC calls fall back to ${UPSTREAM}, which rate limits per IP. ` +
+    'SOLANA_RPC_URL is not set, so Solana RPC calls use the public mainnet endpoint, which rate limits per IP. ' +
       'Every visitor of this deployment shares that one bucket -- point SOLANA_RPC_URL at a dedicated endpoint.'
   )
 }
@@ -80,11 +81,10 @@ export async function POST(req: NextRequest) {
 
   warnIfUnconfigured()
 
-  const upstream = await fetch(UPSTREAM, {
+  const upstream = await upstreamFetch(UPSTREAM, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body,
-    cache: 'no-store',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
   }).catch(() => null)
 
@@ -102,7 +102,8 @@ export async function POST(req: NextRequest) {
     status: upstream.status,
     headers: {
       'Content-Type': upstream.headers.get('content-type') ?? 'application/json',
-      'Cache-Control': 'no-store'
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer'
     }
   })
 }

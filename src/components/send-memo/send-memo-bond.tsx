@@ -29,7 +29,6 @@ import { InfoTooltip } from '@/components/tooltip'
 import { useThorName } from '@/hooks/thorname/use-thorname'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { isNameLike } from '@/lib/name-resolution'
-import { deleteCookie, readCookie, writeCookie } from '@/lib/cookies'
 import { getUSwap } from '@/lib/wallets'
 import { WalletAccount } from '@/store/wallets-store'
 import { cn, toCurrencyFixed } from '@/lib/utils'
@@ -43,14 +42,6 @@ const RATE_IDS = [RUNE_IDENTIFIER]
 
 // Same parameter as the other bond trackers (rune.tools, boone.tools)
 const BOND_ADDRESS_PARAM = 'bond_address'
-const BOND_ADDRESS_COOKIE = 'bond-address'
-
-function writeBondAddressParam(value: string): void {
-  const url = new URL(window.location.href)
-  if (value) url.searchParams.set(BOND_ADDRESS_PARAM, value)
-  else url.searchParams.delete(BOND_ADDRESS_PARAM)
-  window.history.replaceState(window.history.state, '', url)
-}
 
 interface BondFormProps {
   account?: WalletAccount
@@ -106,28 +97,20 @@ export function SendMemoBond({ account, initialTab = 'bond' }: BondFormProps) {
   const bondAddressValid = isThorAddress(bondAddress)
   const { position, nodeOperator, isLoading: positionLoading, error: positionError } = useBondPosition(trackTab && bondAddressValid ? bondAddress : '')
 
-  // On load only: the URL is rewritten below, and reacting to it would undo what the user typed
+  // On load only: a shared link may name the address once. Take it off the URL
+  // so later requests do not keep it in the address bar, and do not write a cookie.
   useEffect(() => {
-    if (bondAddressChosen.current) return
-    const saved = readCookie(BOND_ADDRESS_COOKIE)
-    if (saved) chooseBondAddress(saved)
-  }, [])
-
-  // The selected account can briefly be another chain's until useResolveAccount switches it
+    if (!bondAddressParam) return
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has(BOND_ADDRESS_PARAM)) return
+    url.searchParams.delete(BOND_ADDRESS_PARAM)
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+  }, [bondAddressParam])
   const walletAddress = thorAccount?.address
   useEffect(() => {
     if (bondAddressChosen.current) return
     setBondAddress(walletAddress && isThorAddress(walletAddress) ? walletAddress : '')
   }, [walletAddress])
-
-  useEffect(() => {
-    if (!trackTab) return
-    const value = bondAddress.trim()
-    if (value && !bondAddressValid) return
-    if (value) writeCookie(BOND_ADDRESS_COOKIE, value)
-    else deleteCookie(BOND_ADDRESS_COOKIE)
-    writeBondAddressParam(value)
-  }, [trackTab, bondAddress, bondAddressValid])
 
   const addressValue = trackTab ? bondAddress : nodeAddress
   const setAddressValue = trackTab ? chooseBondAddress : setNodeAddress
@@ -323,7 +306,6 @@ export function SendMemoBond({ account, initialTab = 'bond' }: BondFormProps) {
               setAmount('')
               setYieldPercent('')
               setPayoutAddress('')
-              if (key !== 'track') writeBondAddressParam('')
             }}
             className={cn('cursor-pointer transition-colors', tab === key ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
           >

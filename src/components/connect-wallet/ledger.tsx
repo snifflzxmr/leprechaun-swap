@@ -178,9 +178,6 @@ export const Ledger = ({ wallet }: { wallet: WalletParams; onConnect: () => void
     setConnecting(true)
 
     connect(WalletOption.LEDGER, chains as Chain[], { derivationPath })
-      .catch(err => {
-        console.log(err)
-      })
       .finally(() => {
         setConnecting(false)
       })

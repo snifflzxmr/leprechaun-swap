@@ -1,20 +1,15 @@
 // Response headers for the swap UI. The policy is static (no per-request nonce):
-// Next injects inline bootstrap scripts, JSON-LD, and the analytics snippets,
-// so script-src allows 'unsafe-inline'. External scripts are limited to the
-// hosts the page actually loads. Chain RPCs are chosen by the wallet SDK and
-// are not a fixed host list, so connect-src allows https and wss.
+// Next injects inline bootstrap scripts and JSON-LD, so script-src allows
+// 'unsafe-inline'. External scripts are limited to the hosts the page actually
+// loads: WalletConnect's verify frames, Trezor's popup, and live chat when it
+// is opened. Chain RPCs are chosen by the wallet SDK and are not a fixed host
+// list, so connect-src allows https and wss.
 //
 // HSTS does not set includeSubDomains. That flag would force HTTPS on every
 // name under leprechaunswap.io, and this repo cannot see whether each of those
 // names already serves HTTPS.
 
-const SCRIPT_HOSTS = [
-  'https://www.googletagmanager.com',
-  'https://www.google-analytics.com',
-  'https://ssl.google-analytics.com',
-  'https://static.ads-twitter.com',
-  'https://connect.trezor.io'
-]
+const SCRIPT_HOSTS = ['https://connect.trezor.io']
 
 const FRAME_HOSTS = [
   'https://verify.walletconnect.com',
@@ -74,7 +69,7 @@ export type SecurityHeader = { key: string; value: string }
 export function baselineSecurityHeaders(): SecurityHeader[] {
   return [
     { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    { key: 'Referrer-Policy', value: 'no-referrer' },
     {
       key: 'Permissions-Policy',
       value: 'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(self), hid=(self), serial=(), bluetooth=(), clipboard-write=(self)'

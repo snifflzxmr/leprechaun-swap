@@ -3,6 +3,7 @@ import { mergeQuoteResponses, splitQuoteBodies } from '@/lib/affiliate'
 import { apiError } from '@/lib/api-error'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
+import { upstreamFetch } from '@/lib/upstream'
 
 // Browser stand-in for https://api.thorchain.org/v1. The aggregator key stays
 // in USWAP_API_KEY on the server. A widget embed may send its own x-api-key;
@@ -96,7 +97,10 @@ async function forward(req: NextRequest, path: string[]) {
       return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
     }
     const merged = mergeQuoteResponses(reached)
-    return NextResponse.json(merged.body, { status: merged.status, headers: { 'cache-control': 'no-store' } })
+    return NextResponse.json(merged.body, {
+    status: merged.status,
+    headers: { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }
+  })
   }
 
   const upstream = await callUpstream(target, req.method, key, referral, bodies?.[0])
@@ -108,22 +112,24 @@ async function forward(req: NextRequest, path: string[]) {
     status: upstream.status,
     headers: {
       'content-type': upstream.contentType,
-      'cache-control': 'no-store'
+      'cache-control': 'no-store',
+      'referrer-policy': 'no-referrer'
     }
   })
 }
 
 async function callUpstream(target: URL, method: string, key: string | undefined, referral: string | null, body?: string) {
+  // Fresh headers only. upstreamFetch also drops IP, user-agent, referer, and cookies
+  // if one of those were ever added here by mistake.
   const headers = new Headers()
   if (body) headers.set('content-type', 'application/json')
   if (referral) headers.set('x-referral-code', referral)
   if (key) headers.set('x-api-key', key)
 
-  const upstream = await fetch(target, {
+  const upstream = await upstreamFetch(target, {
     method,
     headers,
     body,
-    cache: 'no-store',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
   }).catch(() => null)
 

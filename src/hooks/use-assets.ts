@@ -52,7 +52,6 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean } => {
         providers.map(provider =>
           USwapApi.getTokenList(provider).catch(error => {
             if (provider !== AppConfig.privateProvider) throw error
-            console.warn(`Token list for ${provider} unavailable`, error)
             return { tokens: [] }
           })
         )

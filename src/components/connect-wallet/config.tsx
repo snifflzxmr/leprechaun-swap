@@ -1,5 +1,7 @@
 import { Chain, getEIP6963Provider, getMetaMaskProvider, okxMobileEnabled, RABBY_RDNS, WalletOption } from '@tcswap/core'
 import { getChainConfig } from '@tcswap/helpers'
+// The wallet SDK augments `Window` (injected providers). A type-only import is enough to see it.
+import type {} from '@tcswap/wallet-extensions'
 import { getBinanceBitcoinProvider, getBinanceEVMProvider } from '@tcswap/wallets/binance'
 import { getBraveEVMProvider, getBraveSolanaProvider } from '@tcswap/wallets/brave'
 import { supportedChains, walletConnectEnabled } from '@/lib/wallets'
