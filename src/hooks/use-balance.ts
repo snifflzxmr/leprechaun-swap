@@ -145,8 +145,8 @@ export const useBalance = (): UseBalance => {
           } else if (assetFrom.chain === Chain.Tron) {
             return new USwapNumber(1)
           }
-        } catch (e) {
-          console.log({ e })
+        } catch {
+          // The fee estimate is optional. A failure leaves the spendable amount unreduced.
         }
 
         return new USwapNumber(0)

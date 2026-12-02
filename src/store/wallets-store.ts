@@ -97,8 +97,7 @@ export const useWalletStore = create<WalletState>()(
         selected: state.selected,
         externalWalletMode: state.externalWalletMode
       }),
-      onRehydrateStorage: () => async (_state, error) => {
-        if (error) console.log(error)
+      onRehydrateStorage: () => async () => {
 
         const link = readWalletLink()
         if (link.length === 0) {

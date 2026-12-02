@@ -29,8 +29,14 @@ const rpcBase = async (chain: Chain) => {
 }
 
 const postJson = async (url: string, body: unknown) => {
-  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-  if (!res.ok) throw new Error(`${url} answered ${res.status}`)
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+    referrerPolicy: 'no-referrer'
+  })
+  if (!res.ok) throw new Error('Transaction lookup failed')
   return res.json()
 }
 
@@ -48,8 +54,8 @@ const ESPLORA_URLS: Partial<Record<Chain, string>> = {
 }
 
 async function esploraStatus(base: string, hash: string): Promise<TransferStatus> {
-  const res = await fetch(`${base}/tx/${encodeURIComponent(hash)}/status`)
-  if (!res.ok) throw new Error(`Esplora answered ${res.status}`)
+  const res = await fetch(`${base}/tx/${encodeURIComponent(hash)}/status`, { cache: 'no-store', referrerPolicy: 'no-referrer' })
+  if (!res.ok) throw new Error('Transaction lookup failed')
   // An unknown hash answers `{ confirmed: false }` too, the same as one still in the mempool.
   const { confirmed } = await res.json()
   return confirmed ? 'completed' : 'pending'
@@ -58,8 +64,11 @@ async function esploraStatus(base: string, hash: string): Promise<TransferStatus
 // The UTXO chains without an Esplora host. Keyless, straight from the browser, as the UTXO toolbox
 // does while our proxy is off (see `blockchairProxyUrl`).
 async function blockchairStatus(slug: string, hash: string): Promise<TransferStatus> {
-  const res = await fetch(`https://api.blockchair.com/${slug}/dashboards/transaction/${encodeURIComponent(hash)}`)
-  if (!res.ok) throw new Error(`Blockchair answered ${res.status}`)
+  const res = await fetch(`https://api.blockchair.com/${slug}/dashboards/transaction/${encodeURIComponent(hash)}`, {
+    cache: 'no-store',
+    referrerPolicy: 'no-referrer'
+  })
+  if (!res.ok) throw new Error('Transaction lookup failed')
   const { data } = await res.json()
   // Unknown hashes come back as an empty `data`; a mempool transaction has block_id -1.
   const blockId = data?.[hash]?.transaction?.block_id
@@ -69,13 +78,16 @@ async function blockchairStatus(slug: string, hash: string): Promise<TransferSta
 // Tendermint RPC: a hash the node has not indexed is an error whose data says "not found".
 async function tendermintStatus(chain: Chain, hash: string): Promise<TransferStatus> {
   const rpc = await rpcBase(chain)
-  const res = await fetch(`${rpc}/tx?hash=0x${hash.startsWith('0x') ? hash.slice(2) : hash}`)
+  const res = await fetch(`${rpc}/tx?hash=0x${hash.startsWith('0x') ? hash.slice(2) : hash}`, {
+    cache: 'no-store',
+    referrerPolicy: 'no-referrer'
+  })
   const { result, error } = await res.json()
   if (error) {
     if (String(error.data).includes('not found')) return 'pending'
-    throw new Error(error.data ?? error.message)
+    throw new Error('Transaction lookup failed')
   }
-  if (!result?.tx_result) throw new Error(`${chain} RPC returned no result for ${hash}`)
+  if (!result?.tx_result) throw new Error('Transaction lookup failed')
   // Protobuf JSON may omit a zero-valued field, so a missing code is code 0: success.
   return (result.tx_result.code ?? 0) === 0 ? 'completed' : 'failed'
 }

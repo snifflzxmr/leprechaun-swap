@@ -1,5 +1,6 @@
 import { getMayaActionsByTxid, getMayaTxStatus } from './mayachain-api'
 import { getThorActionsByTxid, getThorTxStatus } from './thorchain-api'
+import { upstreamFetch } from '@/lib/upstream'
 import {
   resolveLookup,
   viewFromPublicRecord,
@@ -28,11 +29,10 @@ export {
 } from './swap-status-model'
 
 async function readJson(url: string, body: Record<string, string>, key: string) {
-  const res = await fetch(url, {
+  const res = await upstreamFetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key },
     body: JSON.stringify(body),
-    cache: 'no-store',
     signal: AbortSignal.timeout(20_000)
   })
   return res

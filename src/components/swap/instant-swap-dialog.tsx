@@ -160,7 +160,6 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
       })
       .then(preflight => {
         if (!preflight.data.qr_code_data_url || !preflight.data.inbound_address) {
-          console.log('Failed to preflight request', { preflight })
           throw new Error(t('error.preflightRequest'))
         }
 

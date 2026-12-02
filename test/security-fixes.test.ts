@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { splitQuoteBodies } from '../src/lib/affiliate.ts'
-import { clientIp } from '../src/lib/client-ip.ts'
+import { clientIp, hashRateLimitKey } from '../src/lib/client-ip.ts'
 import { addressesMatch, quoteAddressMismatch } from '../src/lib/quote-address.ts'
 import { contentSecurityPolicy, documentSecurityHeaders } from '../src/lib/security-headers.ts'
 import { isAllowedSolanaRpc } from '../src/lib/solana-rpc.ts'
@@ -69,6 +69,15 @@ test('client ip ignores a forged Cloudflare header', () => {
   assert.equal(clientIp(headers), '203.0.113.5')
   assert.equal(clientIp(new Headers({ 'x-real-ip': '198.51.100.4', 'cf-connecting-ip': '1.1.1.1' })), '198.51.100.4')
   assert.equal(clientIp(new Headers({ 'cf-connecting-ip': '1.1.1.1', 'x-forwarded-for': '8.8.8.8' })), 'unknown')
+})
+
+test('rate limit keys are a salted hash, not the address', () => {
+  const ip = '203.0.113.9'
+  const key = hashRateLimitKey(ip)
+  assert.equal(key.includes(ip), false)
+  assert.equal(key, hashRateLimitKey(ip))
+  assert.notEqual(key, hashRateLimitKey('203.0.113.10'))
+  assert.equal(key.length, 64)
 })
 
 test('quote destination and refund must match what the user submitted', () => {
@@ -153,8 +162,13 @@ test('hotjar is gone and the privacy page names the trackers that remain', () =>
 
   assert.equal(/hotjar|6592863/i.test(layout), false)
   assert.equal(layout.includes('GoogleTagManager'), false)
-  assert.match(layout, /GoogleAnalytics/)
+  assert.match(layout, /googletagmanager\.com\/gtag\/js/)
+  assert.match(layout, /anonymize_ip:true/)
+  assert.match(layout, /allow_google_signals:false/)
+  assert.equal(layout.includes('user_id'), false)
   assert.match(privacy, /Google Analytics/)
+  assert.match(privacy, /IP anonymization/)
+  assert.match(privacy, /salted hash/)
   assert.match(privacy, /X \(Twitter\) pixel/)
   assert.equal(/no analytics/i.test(privacy), false)
   assert.equal(/hotjar/i.test(privacy), false)
