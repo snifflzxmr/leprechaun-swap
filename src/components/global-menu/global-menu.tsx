@@ -37,34 +37,21 @@ function RollingText({ text }: { text: string }) {
 interface TileProps {
   label: string
   imageSrc: string
-  imageWidth: number
-  imageHeight: number
   href: string
   onClick?: () => void
 }
 
-// menu-mark.png is a 1024 square of the character, cropped above the wordmark
-// and antialiased. logo.png is the full lockup: covering it into this square
-// sliced the plaque and, because its transparent pixels are white, left a hard
-// fringe once next/image resampled it. Both tiles use the same file so the
-// marks stay the same size. 64px below md, 144px from md up.
+// Original illustrated marks, one file per tile, both a 256 square so they
+// render at the same size: 64px below md, 144px from md up. Served as SVG
+// images rather than next/image so the vectors are not resampled.
+// icon.png still backs the favicon and logo.png is the header lockup.
 const menuMarkClass = 'size-full object-contain'
-const menuMarkSizes = '(min-width: 768px) 144px, 64px'
 
-function MenuMark({ imageSrc, imageWidth, imageHeight }: Pick<TileProps, 'imageSrc' | 'imageWidth' | 'imageHeight'>) {
-  return (
-    <Image
-      src={imageSrc}
-      alt=""
-      width={imageWidth}
-      height={imageHeight}
-      sizes={menuMarkSizes}
-      className={menuMarkClass}
-    />
-  )
+function MenuMark({ imageSrc }: Pick<TileProps, 'imageSrc'>) {
+  return <img src={imageSrc} alt="" width={256} height={256} className={menuMarkClass} />
 }
 
-function MenuTile({ label, imageSrc, imageWidth, imageHeight, href, onClick }: TileProps) {
+function MenuTile({ label, imageSrc, href, onClick }: TileProps) {
   return (
     <a
       href={href}
@@ -78,11 +65,11 @@ function MenuTile({ label, imageSrc, imageWidth, imageHeight, href, onClick }: T
       <span className="text-fluid-30 font-medium text-white">{label}</span>
       <div className="hidden w-full grow items-center justify-center md:flex">
         <div className="size-36 overflow-hidden">
-          <MenuMark imageSrc={imageSrc} imageWidth={imageWidth} imageHeight={imageHeight} />
+          <MenuMark imageSrc={imageSrc} />
         </div>
       </div>
       <div className="-order-1 size-16 shrink-0 overflow-hidden md:hidden">
-        <MenuMark imageSrc={imageSrc} imageWidth={imageWidth} imageHeight={imageHeight} />
+        <MenuMark imageSrc={imageSrc} />
       </div>
     </a>
   )
@@ -115,10 +102,8 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
   const closeMenu = () => onOpenChange(false)
 
   const tiles: TileProps[] = [
-    // Same square character on both tiles. icon.png still backs the favicon;
-    // it keeps a sliver of the wordmark, so the menu does not use it.
-    { label: t('swap'), imageSrc: '/menu-mark.png', imageWidth: 1024, imageHeight: 1024, href: resolveHref('/'), onClick: closeMenu },
-    { label: 'About', imageSrc: '/menu-mark.png', imageWidth: 1024, imageHeight: 1024, href: '/leprechaun', onClick: closeMenu }
+    { label: t('swap'), imageSrc: '/menu-swap.svg', href: resolveHref('/'), onClick: closeMenu },
+    { label: 'About', imageSrc: '/menu-about.svg', href: '/leprechaun', onClick: closeMenu }
   ]
 
   return (
@@ -225,8 +210,6 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                       <MenuTile
                         label={tile.label}
                         imageSrc={tile.imageSrc}
-                        imageWidth={tile.imageWidth}
-                        imageHeight={tile.imageHeight}
                         href={tile.href}
                         onClick={tile.onClick}
                       />
