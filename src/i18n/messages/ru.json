@@ -26,6 +26,18 @@
     "switchToDark": "Переключить на тёмную тему",
     "switchToLight": "Переключить на светлую тему"
   },
+  "onion": {
+    "button": "Сайт Onion",
+    "buttonLabel": "Сайт Onion. Открыть этот сайт через Tor.",
+    "badge": "Вы на сайте Onion",
+    "title": "Откройте Leprechaun Swap через Tor",
+    "body": "Тот же сайт доступен как Onion-сервис Tor.",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "copyFailed": "Не удалось скопировать",
+    "open": "Открыть в Tor Browser",
+    "note": "Откройте этот адрес в Tor Browser. Обычный браузер не открывает сайт .onion."
+  },
   "announcement": {
     "dismiss": "Закрыть"
   },

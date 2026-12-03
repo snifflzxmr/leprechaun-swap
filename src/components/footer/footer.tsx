@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { OnionSiteButton } from '@/components/onion-site'
 import { AppConfig } from '@/config'
 
 function FooterCredit() {
@@ -18,8 +19,9 @@ function FooterCredit() {
 
 function MinimalFooterBar() {
   return (
-    <div className="container mx-auto flex items-center px-4 py-2.5 pr-16 text-xs md:pr-4">
+    <div className="container mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 pr-16 text-xs md:pr-4">
       <FooterCredit />
+      <OnionSiteButton tone="footer" />
     </div>
   )
 }
@@ -105,6 +107,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 pr-16 text-xs sm:flex-row sm:items-center sm:justify-between md:pr-4">
         <span>© Leprechaun Swap</span>
         <div className="flex flex-wrap items-center gap-3">
+          <OnionSiteButton tone="footer" />
           <a href={AppConfig.xUrl} rel="noopener noreferrer" target="_blank" className="underline-offset-2 hover:underline">
             {AppConfig.xHandle}
           </a>

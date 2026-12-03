@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
+import { onionUrl } from '@/lib/onion'
 import { documentSecurityHeaders } from '@/lib/security-headers'
 import { agentModeJson, agentModeMarkdown } from '@/lib/agent/agent-mode'
 import { discoveryFiles } from '@/lib/agent/discovery-files'
@@ -29,6 +30,8 @@ function prefersMarkdown(req: NextRequest) {
 function withSecurityHeaders(response: NextResponse, pathname: string) {
   const allowFraming = pathname === '/widget'
   for (const header of documentSecurityHeaders(allowFraming)) response.headers.set(header.key, header.value)
+  // next.config headers are not applied to a response this proxy returns itself.
+  response.headers.set('Onion-Location', onionUrl(pathname))
   return response
 }
 

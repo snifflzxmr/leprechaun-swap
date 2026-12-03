@@ -26,6 +26,18 @@
     "switchToDark": "Zum dunklen Design wechseln",
     "switchToLight": "Zum hellen Design wechseln"
   },
+  "onion": {
+    "button": "Onion-Seite",
+    "buttonLabel": "Onion-Seite. Diese Seite über Tor öffnen.",
+    "badge": "Sie sind auf der Onion-Seite",
+    "title": "Leprechaun Swap über Tor öffnen",
+    "body": "Dieselbe Seite gibt es als Tor-Onion-Dienst.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "open": "In Tor Browser öffnen",
+    "note": "Öffnen Sie diese Adresse in Tor Browser. Ein normaler Browser kann eine .onion-Seite nicht laden."
+  },
   "announcement": {
     "dismiss": "Ausblenden"
   },

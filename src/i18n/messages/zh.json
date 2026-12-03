@@ -26,6 +26,18 @@
     "switchToDark": "切换到深色主题",
     "switchToLight": "切换到浅色主题"
   },
+  "onion": {
+    "button": "Onion 站点",
+    "buttonLabel": "Onion 站点。通过 Tor 浏览本站。",
+    "badge": "你正在 Onion 站点上",
+    "title": "通过 Tor 浏览 Leprechaun Swap",
+    "body": "同一站点也可作为 Tor Onion 服务访问。",
+    "copy": "复制",
+    "copied": "已复制",
+    "copyFailed": "无法复制",
+    "open": "在 Tor Browser 中打开",
+    "note": "请在 Tor Browser 中打开此地址。普通浏览器无法打开 .onion 站点。"
+  },
   "announcement": {
     "dismiss": "关闭"
   },

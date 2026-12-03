@@ -26,6 +26,18 @@
     "switchToDark": "Beralih ke tema gelap",
     "switchToLight": "Beralih ke tema terang"
   },
+  "onion": {
+    "button": "Situs Onion",
+    "buttonLabel": "Situs Onion. Buka situs ini lewat Tor.",
+    "badge": "Anda berada di situs Onion",
+    "title": "Buka Leprechaun Swap lewat Tor",
+    "body": "Situs yang sama tersedia sebagai layanan Onion Tor.",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "copyFailed": "Tidak dapat menyalin",
+    "open": "Buka di Tor Browser",
+    "note": "Buka alamat ini di Tor Browser. Peramban biasa tidak bisa membuka situs .onion."
+  },
   "announcement": {
     "dismiss": "Tutup"
   },

@@ -26,6 +26,18 @@
     "switchToDark": "التبديل إلى السمة الداكنة",
     "switchToLight": "التبديل إلى السمة الفاتحة"
   },
+  "onion": {
+    "button": "موقع Onion",
+    "buttonLabel": "موقع Onion. تصفح هذا الموقع عبر Tor.",
+    "badge": "أنت على موقع Onion",
+    "title": "تصفح Leprechaun Swap عبر Tor",
+    "body": "الموقع نفسه متاح كخدمة Onion على Tor.",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "copyFailed": "تعذر النسخ",
+    "open": "فتح في Tor Browser",
+    "note": "افتح هذا العنوان في Tor Browser. المتصفح العادي لا يفتح موقع .onion."
+  },
   "announcement": {
     "dismiss": "إخفاء"
   },
