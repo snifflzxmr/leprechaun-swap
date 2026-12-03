@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import { Dialog, DialogPortal } from '@/components/ui/dialog'
 import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
+import { OnionSiteButton } from '@/components/onion-site'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
 
 const SOCIAL_LINKS = [
@@ -219,6 +220,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
               </nav>
 
               <div className="flex w-full flex-col gap-7.5 md:w-auto md:max-w-xs md:shrink-0 md:gap-16 md:pt-1">
+                <OnionSiteButton tone="menu" beforeOpen={closeMenu} />
                 <a href="/faq" onClick={closeMenu} className="w-fit text-base font-medium text-white/80 transition-colors hover:text-white">
                   {t('faq')}
                 </a>

@@ -1287,7 +1287,342 @@ html.reveal-ready .reveal.is-in {
   .swap-field.is-quoting,
   .swap-field.is-landed,
   .quote-shimmer,
-  button.swap-cta.swap-cta-loading {
+  button.swap-cta.swap-cta-loading,
+  .onion-pill,
+  .onion-open,
+  .onion-copy {
     animation: none;
+    transition: none;
   }
+}
+
+/* Onion mirror. Both the offer and the "already there" badge are in the HTML.
+   The head script sets data-onion before paint when the host is a .onion. */
+.onion-offer,
+.onion-here {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+html[data-onion] .onion-offer {
+  display: none !important;
+}
+
+html:not([data-onion]) .onion-here {
+  display: none !important;
+}
+
+.onion-offer:has(.onion-pill-header),
+.onion-here:has(.onion-badge-header) {
+  flex: none;
+}
+
+.onion-offer:has(.onion-pill-menu),
+.onion-here:has(.onion-badge-menu) {
+  width: 100%;
+}
+
+.onion-pill,
+.onion-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--gold-line) 68%, transparent);
+  background-color: color-mix(in oklab, var(--body) 78%, transparent);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--lp-gold-bright) 24%, transparent),
+    color-mix(in oklab, #7c3aed 20%, transparent)
+  );
+  color: var(--txt-high-contrast);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, #c4b5fd 30%, transparent),
+    0 8px 22px -14px color-mix(in oklab, #7c3aed 85%, transparent);
+}
+
+.onion-pill {
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    border-color 150ms ease;
+}
+
+.onion-pill svg,
+.onion-badge svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.onion-badge {
+  cursor: default;
+}
+
+@media (max-width: 767px) {
+  .onion-pill-header,
+  .onion-badge-header {
+    width: 40px;
+    padding: 0;
+  }
+
+  .onion-pill-header .onion-pill-label,
+  .onion-badge-header .onion-pill-label {
+    display: none;
+  }
+}
+
+.onion-pill-footer,
+.onion-badge-footer {
+  height: 32px;
+  padding: 0 0.7rem;
+  font-size: 0.75rem;
+}
+
+.onion-pill-menu,
+.onion-badge-menu {
+  width: 100%;
+  height: 44px;
+  padding: 0 1rem;
+  color: #f4fbf6;
+  background-color: #0e2820;
+  background-image: linear-gradient(180deg, color-mix(in oklab, #f0c85a 30%, transparent), color-mix(in oklab, #7c3aed 36%, #0e2820));
+  border-color: #e0b03a;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, #c4b5fd 28%, transparent),
+    0 0 22px -10px color-mix(in oklab, #a78bfa 80%, transparent);
+}
+
+@media (hover: hover) {
+  .onion-pill:hover {
+    border-color: var(--gold-line);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--gold-line) 75%, transparent),
+      0 0 22px -4px color-mix(in oklab, #a78bfa 80%, transparent),
+      0 10px 24px -12px color-mix(in oklab, var(--gold-line) 75%, transparent);
+  }
+
+  .onion-pill-menu:hover {
+    color: #f4fbf6;
+    border-color: #f0c85a;
+  }
+}
+
+.onion-pill:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.onion-pill:focus-visible,
+.onion-copy:focus-visible,
+.onion-open:focus-visible,
+.onion-close:focus-visible {
+  outline: 2px solid var(--gold-line);
+  outline-offset: 3px;
+}
+
+.onion-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: color-mix(in oklab, #071610 68%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.onion-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  width: min(440px, calc(100vw - 2rem));
+  height: fit-content;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  flex-direction: column;
+  gap: 0.85rem;
+  overflow: auto;
+  border-radius: 24px;
+  border: 1px solid var(--surface-border);
+  background-color: var(--surface-bot);
+  background-image:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in oklab, #8b5cf6 26%, transparent), transparent 56%),
+    radial-gradient(90% 70% at 100% 0%, color-mix(in oklab, var(--lp-gold) 28%, transparent), transparent 52%),
+    linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+  padding: 1.5rem 1.35rem 1.25rem;
+  color: var(--txt-high-contrast);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--gold-line) 48%, transparent),
+    0 24px 60px -28px color-mix(in oklab, #6d28d9 70%, transparent),
+    var(--surface-shadow);
+  outline: none;
+}
+
+.onion-modal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-edge), transparent);
+  pointer-events: none;
+}
+
+.onion-modal-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-right: 2rem;
+}
+
+.onion-modal-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: color-mix(in oklab, #7c3aed 18%, var(--inset));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, #c4b5fd 45%, transparent),
+    0 0 18px -6px color-mix(in oklab, #8b5cf6 80%, transparent);
+}
+
+.onion-modal-mark svg {
+  width: 26px;
+  height: 26px;
+}
+
+.onion-modal-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.onion-modal-body,
+.onion-note {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.onion-note {
+  font-size: 0.75rem;
+}
+
+.onion-address-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (min-width: 30rem) {
+  .onion-address-row {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
+
+.onion-address {
+  flex: 1;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border-radius: 16px;
+  border: 1px solid var(--surface-border);
+  background: var(--inset);
+  color: var(--txt-high-contrast);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.onion-copy {
+  flex: none;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 16px;
+  border: 1px solid color-mix(in oklab, var(--gold-line) 70%, transparent);
+  background: color-mix(in oklab, var(--lp-gold) 18%, var(--inset));
+  color: var(--txt-high-contrast);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.onion-copy[data-state='copied'] {
+  border-color: transparent;
+  background: #0b7a45;
+  color: #ffffff;
+}
+
+.onion-copy[data-state='failed'] {
+  border-color: transparent;
+  background: #9f1239;
+  color: #ffffff;
+}
+
+.onion-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  width: 100%;
+  border-radius: 14px;
+  background-color: #c9a227;
+  background-image: linear-gradient(135deg, #f0c85a, #c9a227);
+  color: #042016;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(201, 162, 39, 0.28);
+  transition:
+    transform 150ms ease,
+    filter 150ms ease;
+}
+
+@media (hover: hover) {
+  .onion-open:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+}
+
+.onion-open:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.onion-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.onion-close svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.onion-close:hover {
+  color: var(--txt-high-contrast);
+  background: color-mix(in oklab, var(--inset) 80%, transparent);
 }

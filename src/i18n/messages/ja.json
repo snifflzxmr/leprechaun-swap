@@ -26,6 +26,18 @@
     "switchToDark": "ダークテーマに切り替え",
     "switchToLight": "ライトテーマに切り替え"
   },
+  "onion": {
+    "button": "Onionサイト",
+    "buttonLabel": "Onionサイト。Torでこのサイトを開く。",
+    "badge": "Onionサイトを表示中です",
+    "title": "TorでLeprechaun Swapを開く",
+    "body": "同じサイトをTorのOnionサービスとしても開けます。",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "copyFailed": "コピーできませんでした",
+    "open": "Tor Browserで開く",
+    "note": "このアドレスはTor Browserで開いてください。通常のブラウザでは.onionサイトを開けません。"
+  },
   "announcement": {
     "dismiss": "閉じる"
   },

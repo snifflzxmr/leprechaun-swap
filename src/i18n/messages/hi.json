@@ -26,6 +26,18 @@
     "switchToDark": "डार्क थीम पर जाएँ",
     "switchToLight": "लाइट थीम पर जाएँ"
   },
+  "onion": {
+    "button": "Onion साइट",
+    "buttonLabel": "Onion साइट. इस साइट को Tor से खोलें.",
+    "badge": "आप Onion साइट पर हैं",
+    "title": "Leprechaun Swap को Tor से खोलें",
+    "body": "यही साइट Tor Onion सेवा के रूप में भी उपलब्ध है।",
+    "copy": "कॉपी करें",
+    "copied": "कॉपी हो गया",
+    "copyFailed": "कॉपी नहीं हो सका",
+    "open": "Tor Browser में खोलें",
+    "note": "यह पता Tor Browser में खोलें। सामान्य ब्राउज़र .onion साइट नहीं खोल सकता।"
+  },
   "announcement": {
     "dismiss": "बंद करें"
   },

@@ -1,9 +1,11 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
 import { SUBDOMAIN_ROUTES } from '@/config'
+import { onionOrigin } from '@/lib/onion'
 import { baselineSecurityHeaders, documentSecurityHeaders } from '@/lib/security-headers'
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
+const onion = onionOrigin()
 const discoveryLinks = [
   '</.well-known/ard.json>; rel="ard"; type="application/json"',
   '</.well-known/mcp/server-card.json>; rel="mcp-server-card"; type="application/json"',
@@ -48,6 +50,27 @@ const nextConfig: NextConfig = {
       {
         source: '/widget',
         headers: documentSecurityHeaders(true).filter(header => header.key === 'Content-Security-Policy')
+      },
+      // Tor Browser reads Onion-Location and offers its own onion prompt.
+      // :path* is filled from the request, so /faq points at the onion /faq.
+      // The homepage rule is last: an empty match would otherwise leave ":path*" in the value.
+      {
+        source: '/:path*',
+        headers: [
+          {
+            key: 'Onion-Location',
+            value: `${onion}/:path*`
+          }
+        ]
+      },
+      {
+        source: '/',
+        headers: [
+          {
+            key: 'Onion-Location',
+            value: `${onion}/`
+          }
+        ]
       }
     ]
   },

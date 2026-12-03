@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { AnnouncementBanner } from '@/components/announcement-banner'
+import { OnionSiteButton } from '@/components/onion-site'
 import { GlobalMenuButton } from '@/components/global-menu/global-menu-button'
 import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
 import { LanguageSwitchButton } from '@/components/header/language-switch-button'
@@ -45,6 +46,7 @@ export function Header() {
           </a>
 
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:gap-3">
+            <OnionSiteButton tone="header" />
             <ThemeSwitchButton />
             <LanguageSwitchButton />
             <TransactionHistoryButton />

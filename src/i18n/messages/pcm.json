@@ -26,6 +26,18 @@
     "switchToDark": "Change to dark theme",
     "switchToLight": "Change to light theme"
   },
+  "onion": {
+    "button": "Onion site",
+    "buttonLabel": "Onion site. Open dis site with Tor.",
+    "badge": "You dey for the Onion site",
+    "title": "Open Leprechaun Swap with Tor",
+    "body": "Na the same site. E dey as Tor Onion service.",
+    "copy": "Copy",
+    "copied": "E don copy",
+    "copyFailed": "E no copy",
+    "open": "Open for Tor Browser",
+    "note": "Open dis address for Tor Browser. Normal browser no fit open .onion site."
+  },
   "announcement": {
     "dismiss": "Close am"
   },

@@ -26,6 +26,18 @@
     "switchToDark": "Chuyển sang chủ đề tối",
     "switchToLight": "Chuyển sang chủ đề sáng"
   },
+  "onion": {
+    "button": "Trang Onion",
+    "buttonLabel": "Trang Onion. Mở trang này bằng Tor.",
+    "badge": "Bạn đang ở trang Onion",
+    "title": "Mở Leprechaun Swap bằng Tor",
+    "body": "Cùng một trang cũng có dưới dạng dịch vụ Onion của Tor.",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "copyFailed": "Không sao chép được",
+    "open": "Mở trong Tor Browser",
+    "note": "Hãy mở địa chỉ này trong Tor Browser. Trình duyệt thường không mở được trang .onion."
+  },
   "announcement": {
     "dismiss": "Đóng"
   },

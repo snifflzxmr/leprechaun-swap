@@ -26,6 +26,18 @@
     "switchToDark": "ڈارک تھیم تے جاؤ",
     "switchToLight": "لائٹ تھیم تے جاؤ"
   },
+  "onion": {
+    "button": "Onion سائٹ",
+    "buttonLabel": "Onion سائٹ. ایہ سائٹ Tor نال کھولو.",
+    "badge": "تسی Onion سائٹ تے او",
+    "title": "Leprechaun Swap نوں Tor نال کھولو",
+    "body": "ایہی سائٹ Tor Onion سروس وج وی اے۔",
+    "copy": "کاپی",
+    "copied": "کاپی ہو گیا",
+    "copyFailed": "کاپی نہیں ہویا",
+    "open": "Tor Browser وچ کھولو",
+    "note": "ایہ پتہ Tor Browser وچ کھولو. عام براؤزر .onion سائٹ نہیں کھول سکدا."
+  },
   "announcement": {
     "dismiss": "بند کرو"
   },

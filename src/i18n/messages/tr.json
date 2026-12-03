@@ -26,6 +26,18 @@
     "switchToDark": "Koyu temaya geç",
     "switchToLight": "Açık temaya geç"
   },
+  "onion": {
+    "button": "Onion sitesi",
+    "buttonLabel": "Onion sitesi. Bu siteyi Tor ile aç.",
+    "badge": "Onion sitesindesiniz",
+    "title": "Leprechaun Swap’i Tor ile açın",
+    "body": "Aynı site bir Tor Onion hizmeti olarak da açık.",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "copyFailed": "Kopyalanamadı",
+    "open": "Tor Browser’da aç",
+    "note": "Bu adresi Tor Browser’da açın. Normal bir tarayıcı .onion sitesini açamaz."
+  },
   "announcement": {
     "dismiss": "Kapat"
   },

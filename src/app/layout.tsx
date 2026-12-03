@@ -11,6 +11,8 @@ import { ReactQueryProvider } from '@/components/react-query/react-query-provide
 import { WalletStoreHydration } from '@/components/wallet-store-hydration'
 import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig } from '@/config'
+import { OnionDialogHost } from '@/components/onion-site'
+import { onionHostInitScript } from '@/lib/onion'
 import { themeInitScript } from '@/lib/theme-init'
 import { getLangDir, type Locale } from '@/i18n/config'
 import './globals.css'
@@ -137,6 +139,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={locale} dir={getLangDir(locale)} data-brand={AppConfig.id} suppressHydrationWarning>
       <head>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script id="onion-host" dangerouslySetInnerHTML={{ __html: onionHostInitScript }} />
         <script id="reveal-ready" dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('reveal-ready')` }} />
       </head>
       {AppConfig.gtag && (
@@ -171,6 +174,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <NextIntlClientProvider locale={locale} messages={messages}>
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="theme">
               {children}
+              <OnionDialogHost />
               <ChatwootWidget />
             </ThemeProvider>
           </NextIntlClientProvider>

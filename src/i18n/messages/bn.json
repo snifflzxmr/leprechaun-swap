@@ -26,6 +26,18 @@
     "switchToDark": "ডার্ক থিমে যান",
     "switchToLight": "লাইট থিমে যান"
   },
+  "onion": {
+    "button": "Onion সাইট",
+    "buttonLabel": "Onion সাইট। Tor দিয়ে এই সাইট খুলুন।",
+    "badge": "আপনি Onion সাইটে আছেন",
+    "title": "Tor দিয়ে Leprechaun Swap খুলুন",
+    "body": "একই সাইট Tor Onion সেবা হিসেবেও আছে।",
+    "copy": "কপি",
+    "copied": "কপি হয়েছে",
+    "copyFailed": "কপি হয়নি",
+    "open": "Tor Browser-এ খুলুন",
+    "note": "এই ঠিকানা Tor Browser-এ খুলুন। সাধারণ ব্রাউজার .onion সাইট খুলতে পারে না।"
+  },
   "announcement": {
     "dismiss": "বন্ধ করুন"
   },
