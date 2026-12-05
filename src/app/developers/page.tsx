@@ -13,6 +13,7 @@ import {
   mcpResponseExample
 } from '@/lib/agent/developer-portal'
 import { SDK_PACKAGES } from '@/lib/agent/sdks'
+import { jsonForInlineScript } from '@/lib/json-script'
 
 export const metadata: Metadata = {
   title: 'Leprechaun Swap Developer Resources | Swap API Docs, MCP Server & Agent Tools',
@@ -94,7 +95,7 @@ export default function DevelopersPage() {
         </div>
       </header>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(developersJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForInlineScript(developersJsonLd) }} />
       <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">Leprechaun Swap Developer Resources</h1>
         <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">

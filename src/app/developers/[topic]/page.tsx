@@ -5,6 +5,7 @@ import { Footer } from '@/components/footer/footer'
 import { AppConfig } from '@/config'
 import { MarkdownArticle } from '@/components/markdown-article'
 import { DEVELOPER_DOCS, developerDocBySlug } from '@/lib/agent/developer-docs'
+import { jsonForInlineScript } from '@/lib/json-script'
 
 // Named developer resources at /developers/<topic>, each with a markdown twin
 // at /developers/<topic>.md (served by src/proxy.ts). Content comes from
@@ -78,7 +79,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
         </div>
       </header>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForInlineScript(jsonLd) }} />
       <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28" lang="en">
         <nav className="text-txt-med-contrast text-xs">
           <Link className="underline" href="/developers">

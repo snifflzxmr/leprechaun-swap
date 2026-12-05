@@ -1,4 +1,3 @@
-import Script from 'next/script'
 import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { Footer } from '@/components/footer/footer'
@@ -7,7 +6,6 @@ import { Header } from '@/components/header/header'
 import { CoinMarquee } from '@/components/home/coin-marquee'
 import { HomePitch, NetworkStat } from '@/components/home/home-pitch'
 import { Swap } from '@/components/swap/swap'
-import { AppConfig } from '@/config'
 
 export async function SwapPage() {
   const t = await getTranslations('home')
@@ -90,9 +88,6 @@ export async function SwapPage() {
       </section>
       <GlobalDialog />
       <Footer />
-      {AppConfig.pixelEvent && (
-        <Script id="twitter-events" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: `twq('event', '${AppConfig.pixelEvent}', {})` }} />
-      )}
     </main>
   )
 }

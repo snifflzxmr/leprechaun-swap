@@ -98,7 +98,7 @@ export function getUSwap() {
     config: {
       apiKeys: {
         // Only an embedder's key, already public in their widget snippet.
-        // The site key stays in USWAP_API_KEY on the server.
+        // The site key stays on the server.
         ...(apiKeyOverride ? { uSwap: apiKeyOverride } : {}),
         // blockchair: 'sto', // fake key to just avoid logs like: No Blockchair API key found
         walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID

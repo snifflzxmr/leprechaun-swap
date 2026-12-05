@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Footer } from '@/components/footer/footer'
 import { AppConfig } from '@/config'
+import { jsonForInlineScript } from '@/lib/json-script'
 
 export const metadata: Metadata = {
   title: 'About Leprechaun Swap',
@@ -39,7 +40,7 @@ export default function AboutPage() {
           </Link>
         </div>
       </header>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForInlineScript(aboutJsonLd) }} />
       <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">About Leprechaun Swap</h1>
         <div className="text-txt-med-contrast mt-6 space-y-8 text-sm leading-relaxed">

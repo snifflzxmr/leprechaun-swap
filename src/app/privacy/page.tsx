@@ -6,29 +6,23 @@ export default function PrivacyPage() {
     <>
       <div className="max-w-2xl mx-auto px-6 pt-6 pb-28 prose">
         <h1>Privacy Policy – Leprechaun Swap</h1>
-        <p>Last updated: December 2, 2026</p>
+        <p>Last updated: December 5, 2026</p>
         <p>
           Leprechaun Swap is a website for native cross-chain swaps. It does not hold your funds or your private keys, and it does not ask you to create
           an account.
         </p>
 
         <h2>What loads in your browser</h2>
-        <p>The pages load these third-party tools:</p>
+        <p>The pages do not load an analytics tag or an advertising pixel. Page views are not sent to a measurement service.</p>
         <ul>
-          <li>
-            <strong>Google Analytics</strong>, measurement ID {AppConfig.gtag}. Google&apos;s tag loads from Google and sends page views and how the site
-            is used. The tag is configured with IP anonymization, and without Google signals or ad personalization. This site does not send Google a
-            user id, a wallet address, or a transaction id. Google may set its own cookies.
-          </li>
-          <li>
-            <strong>An X (Twitter) pixel</strong>. It loads from X and records that you visited, including a swap-page event with no wallet address and
-            no transaction id, so advertising on X can be measured. X may set its own cookies. X&apos;s own servers still see the connection that loads
-            the pixel.
-          </li>
           <li>
             <strong>Live chat</strong>, if support chat is turned on for this deployment. The chat window is not loaded with the page. It loads only
             after you open support. The chat is provided by Chatwoot. What you type, and the email the chat asks for before a conversation starts, is
             sent to that chat service.
+          </li>
+          <li>
+            <strong>Newsletter</strong>, only if you submit an email to the newsletter endpoint. That address is sent to the mail provider that sends
+            the updates. It does not create an account, and it is not attached to a wallet.
           </li>
         </ul>
         <p>The site does not load a session-replay tool. It does not record your screen, and it does not read a seed phrase out of the page.</p>
@@ -38,8 +32,8 @@ export default function PrivacyPage() {
           A language cookie (<code>tc-next-locale</code>) remembers the language you picked. The browser also stores, on this device, the wallet you
           connected, recent swaps, the theme (including the plasma palette), whether Stealth is on, a clover collection, a dismissed
           announcement, and a referral code if you opened a referral link. Fortune cards are drawn in the browser from amounts and chain
-          names only. That information is not copied into an account database of ours, and it is not sent to the analytics tools above.
-          On the onion site, or when the page detects Tor Browser, those analytics tags, live chat, and WalletConnect are not loaded
+          names only. That information is not copied into an account database of ours.
+          On the onion site, or when the page detects Tor Browser, live chat and WalletConnect are not loaded
           unless you explicitly continue.
         </p>
         <p>

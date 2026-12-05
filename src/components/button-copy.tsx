@@ -17,8 +17,7 @@ export const CopyButton = ({ text, delay = 1000 }: CopyButtonProps) => {
       setIsCopied(true)
 
       setTimeout(() => setIsCopied(false), delay)
-    } catch (err) {
-      console.log('Failed to copy text: ', err)
+    } catch {
       setIsCopied(false)
     }
   }

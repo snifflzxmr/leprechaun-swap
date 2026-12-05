@@ -18,7 +18,8 @@ Two-component architecture:
 ## Commands
 
 - `npm run dev` — dev server (Turbopack). Check whether one is already running before starting another.
-- `npx tsc --noEmit -p tsconfig.json` — typecheck; this is the CI-relevant check (`next lint` is currently broken).
+- `npm run lint` — ESLint (`eslint .`). Next.js 16 removed `next lint`.
+- `npx tsc --noEmit -p tsconfig.json` — typecheck; this is the CI-relevant check.
 - `npm run build` — production build (standalone output, single instance — in-memory rate limiting and idempotency stores rely on this).
 
 ## Key areas

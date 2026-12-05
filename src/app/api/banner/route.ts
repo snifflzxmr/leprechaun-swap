@@ -1,5 +1,8 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { apiError } from '@/lib/api-error'
 import { BANNER_API_URL, FALLBACK_BANNER, normalizeBanner, type Banner } from '@/lib/banner'
+import { rateLimit } from '@/lib/rate-limit'
+import { upstreamFetch } from '@/lib/upstream'
 
 // Proxies the affiliate admin's published banner. Serving it from our own origin
 // keeps every visitor's poll on this app — the admin sees a couple of requests a
@@ -12,12 +15,19 @@ export const dynamic = 'force-dynamic'
 // same in dev, in a standalone build and behind any cache configuration.
 let cached: { at: number; banner: Banner } | null = null
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const retryAfter = rateLimit(req, 'banner', 120)
+  if (retryAfter !== null) {
+    return apiError(429, 'rate_limited', 'Too many requests', `Retry after ${retryAfter} seconds (see the Retry-After header).`, {
+      'Retry-After': String(retryAfter)
+    })
+  }
+
   if (cached && Date.now() - cached.at < TTL_MS) return json(cached.banner)
 
   try {
-    const res = await fetch(BANNER_API_URL, { cache: 'no-store', signal: AbortSignal.timeout(5000) })
-    if (!res.ok) throw new Error(`banner api ${res.status}`)
+    const res = await upstreamFetch(BANNER_API_URL, { signal: AbortSignal.timeout(5000) })
+    if (!res.ok) throw new Error('banner api unavailable')
 
     const banner = normalizeBanner(await res.json())
     cached = { at: Date.now(), banner }

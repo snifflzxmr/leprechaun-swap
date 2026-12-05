@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { X } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useBanner } from '@/hooks/use-banner'
-import { bannerCopy, bannerIcon } from '@/lib/banner'
+import { bannerCopy, bannerIcon, safeBannerHref } from '@/lib/banner'
 
 // Published from the affiliate admin and polled at runtime — see docs/banner.md.
 const STORAGE_KEY = 'announcement-dismissed'
@@ -24,7 +24,9 @@ function internalHref(href: string): string | null {
 }
 
 function BannerLink({ href, className, children }: { href: string; className: string; children: React.ReactNode }) {
-  const internal = internalHref(href)
+  const safe = safeBannerHref(href)
+  if (!safe) return <>{children}</>
+  const internal = internalHref(safe)
   if (internal) {
     return (
       <Link href={internal} className={className}>
@@ -34,7 +36,7 @@ function BannerLink({ href, className, children }: { href: string; className: st
   }
 
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+    <a href={safe} target="_blank" rel="noopener noreferrer" className={className}>
       {children}
     </a>
   )
