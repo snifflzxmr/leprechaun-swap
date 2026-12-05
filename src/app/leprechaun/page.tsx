@@ -80,12 +80,12 @@ export default function LeprechaunPage() {
         <section className="flex flex-col items-center text-center">
           <Image
             src="/logo.png"
-            alt="Leprechaun Swap"
-            width={792}
-            height={1177}
-            sizes="(min-width: 768px) 220px, 140px"
+            alt=""
+            width={1152}
+            height={1712}
+            sizes="(min-width: 768px) 168px, 120px"
             priority
-            className="aspect-[72/107] h-auto w-[140px] max-w-full md:w-[220px]"
+            className="size-[120px] object-cover object-top md:size-[168px]"
           />
           <h1 className="text-txt-high-contrast mt-6 text-4xl font-bold tracking-tight sm:text-5xl">Leprechaun Swap</h1>
           <p className="text-txt-med-contrast mx-auto mt-4 max-w-xl text-base leading-relaxed sm:text-lg">

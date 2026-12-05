@@ -31,18 +31,22 @@ export function Header() {
             rel="noopener noreferrer"
             target={AppConfig.logoLink ? '_blank' : '_self'}
           >
-            {/* public/logo.png is 1152×1712 (72:107). Displayed height is 56px, 80px from 768px. */}
+            {/* The file is the full poster (mascot plus wordmark, 1152×1712).
+                The bar shows the top square — the mascot — so the face matches
+                the control size. The name sits beside it as text. */}
             <Image
               src={AppConfig.logo}
               alt="Leprechaun Swap"
               width={1152}
               height={1712}
-              sizes="(min-width: 768px) 54px, 38px"
+              sizes="(min-width: 768px) 72px, 48px"
               quality={90}
               priority
-              className="aspect-[72/107] h-[56px] w-auto shrink-0 md:h-[80px]"
+              className="size-12 shrink-0 object-cover object-top md:size-[72px]"
             />
-            <span className="text-txt-high-contrast hidden text-[15px] leading-none font-semibold tracking-[0.04em] sm:inline">Leprechaun Swap</span>
+            <span className="text-txt-high-contrast hidden text-base leading-none font-semibold tracking-[0.04em] sm:inline md:text-lg">
+              Leprechaun Swap
+            </span>
           </a>
 
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:gap-3">

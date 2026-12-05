@@ -606,22 +606,18 @@
   padding-inline: clamp(30px, calc(8.8732px + 5.6338vw), 90px);
 }
 
-/* Offsets clear the fixed header, which overlays the content. The logo is a
-   72×107 portrait (108px wide from 992px), so the bar is taller than the
-   content. The row wraps and stays centered — nowrap pushed FAQ and Socials
-   off the right edge once the nav shrank to two tiles. */
+/* Offsets clear the fixed menu header. The mark is a square crop of the
+   mascot (56px, 88px from 992px), so the bar is one control-row tall. The
+   row wraps and stays centered. */
 @utility menu-content {
   flex-wrap: wrap;
   justify-content: center;
-  padding-top: 168px;
+  padding-top: 96px;
   padding-bottom: 30px;
 
   @media (min-width: 62rem) {
-    padding-top: 240px;
-  }
-  @media (min-width: 75rem) {
-    padding-top: clamp(256px, calc(58.82px + 16.4319vw), 300px);
-    padding-bottom: 60px;
+    padding-top: 148px;
+    padding-bottom: 48px;
   }
 }
 
@@ -649,12 +645,14 @@
 }
 
 @utility w-menu-logo {
-  width: 72px;
-  height: auto;
-  aspect-ratio: 72 / 107;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  object-position: top center;
 
   @media (min-width: 62rem) {
-    width: 108px;
+    width: 88px;
+    height: 88px;
   }
 }
 
