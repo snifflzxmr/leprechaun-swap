@@ -32,9 +32,17 @@ export function hostnameIsOnion(hostname: string): boolean {
   return hostname.trim().toLowerCase().replace(/\.$/, '').endsWith('.onion')
 }
 
-// Runs in the document head before paint. It only sets an attribute on <html>,
-// which already opts out of hydration warnings (the theme script changes that
-// same element). The button and the "already on the onion site" badge are both
-// in the server HTML; CSS shows one of them from this attribute, so the first
-// client render matches the server.
-export const onionHostInitScript = `(function(){try{if(location.hostname.endsWith('.onion'))document.documentElement.setAttribute('data-onion','')}catch(e){}})();`
+// Same script as src/lib/tor-context.ts. Kept as a copy so this module stays
+// free of a sibling import (the test runner and the typechecker disagree on
+// the .ts suffix). The Tor test asserts the two strings match.
+export const onionHostInitScript = `(function(){try{
+var host=(location.hostname||'').replace(/\\.$/,'').toLowerCase();
+var onion=host.endsWith('.onion');
+if(onion)document.documentElement.setAttribute('data-onion','');
+var ua=navigator.userAgent||'';
+var announced=ua.indexOf('TorBrowser')!==-1||ua.indexOf('Tor Browser')!==-1;
+var firefox=ua.indexOf('Firefox/')!==-1&&ua.indexOf('Seamonkey')===-1;
+var w=window;
+var noRtc=!w.RTCPeerConnection&&!w.webkitRTCPeerConnection&&!w.mozRTCPeerConnection;
+if(onion||announced||(firefox&&noRtc))document.documentElement.setAttribute('data-tor','');
+}catch(e){}})();`

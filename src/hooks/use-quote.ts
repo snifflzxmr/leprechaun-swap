@@ -1,13 +1,15 @@
+import { useEffect, useMemo } from 'react'
 import { RefetchOptions, useQuery } from '@tanstack/react-query'
-import { USwapNumber } from '@tcswap/core'
-import { ProviderName, USwapError } from '@tcswap/helpers'
+import { USwapError } from '@tcswap/helpers'
 import { QuoteResponseRoute } from '@tcswap/helpers/api'
 import { AppConfig } from '@/config'
 import { useAssetFrom, useAssetTo, useCustomInterval, useCustomQuantity, useSlippage, useSwap } from '@/hooks/use-swap'
 import { getQuotes } from '@/lib/api'
 import { resolveQuoteError } from '@/lib/errors'
+import { rankRoutes, type RankedRoutes } from '@/lib/privacy-score'
 import { isHoudiniProvider } from '@/lib/swap-helpers'
 import { useIsPrivateSend, useIsPrivateSwap } from '@/store/private-swap-store'
+import { useStealthStore } from '@/store/stealth-store'
 
 type UseQuote = {
   isLoading: boolean
@@ -15,6 +17,9 @@ type UseQuote = {
   quote?: QuoteResponseRoute
   // The quote to price the pair by: `quote`, or while it refetches, the previous one for the same pair.
   pricingQuote?: QuoteResponseRoute
+  ranked?: RankedRoutes<QuoteResponseRoute>
+  stealth: boolean
+  setStealth: (on: boolean) => void
   error: Error | null
 }
 
@@ -27,6 +32,14 @@ export const useQuote = (): UseQuote => {
   const customQuantity = useCustomQuantity()
   const isPrivateSwap = useIsPrivateSwap()
   const isPrivateSend = useIsPrivateSend()
+  const stealthOn = useStealthStore(state => state.on)
+  const stealthReady = useStealthStore(state => state.ready)
+  const hydrateStealth = useStealthStore(state => state.hydrate)
+  const setStealth = useStealthStore(state => state.setOn)
+
+  useEffect(() => {
+    hydrateStealth()
+  }, [hydrateStealth])
   // Right after a tab/mode switch the pair lags a render behind (Swap fixes it in an effect); don't quote it.
   const pairMatchesMode = isPrivateSend === (!!assetFrom && assetFrom.identifier === assetTo?.identifier)
 
@@ -44,7 +57,7 @@ export const useQuote = (): UseQuote => {
   ]
 
   const {
-    data: quote,
+    data: routes,
     refetch,
     isLoading,
     isRefetching,
@@ -67,37 +80,38 @@ export const useQuote = (): UseQuote => {
           ...(!isPrivateSwap && { streamingInterval: customInterval, streamingQuantity: customQuantity })
         },
         createAbortController(signal)
-      ).then(quotes => {
-        if (AppConfig.id === 'thorchain' && !isPrivateSwap) {
-          const thorchainQuote =
-            quotes.find(q => q.providers[0] === ProviderName.THORCHAIN_STREAMING) || quotes.find(q => q.providers[0] === ProviderName.THORCHAIN)
-
-          if (thorchainQuote) {
-            return thorchainQuote
-          }
-        }
-
-        return quotes.reduce((best, current) =>
-          new USwapNumber(current.expectedBuyAmount).gt(new USwapNumber(best.expectedBuyAmount)) ? current : best
-        )
-      })
+      ).then(quotes => quotes)
     },
-    placeholderData: previous =>
-      previous && isQuoteFor(previous, assetFrom?.identifier, assetTo?.identifier) && isHoudiniProvider(previous.providers[0]) === isPrivateSwap
-        ? previous
-        : undefined,
-    enabled: !!(!valueFrom.eqValue(0) && assetFrom?.identifier && assetTo?.identifier && pairMatchesMode),
+    placeholderData: previous => {
+      const first = previous?.[0]
+      if (!first || !isQuoteFor(first, assetFrom?.identifier, assetTo?.identifier)) return undefined
+      if (isHoudiniProvider(first.providers[0]) !== isPrivateSwap) return undefined
+      return previous
+    },
+    enabled: !!(stealthReady && !valueFrom.eqValue(0) && assetFrom?.identifier && assetTo?.identifier && pairMatchesMode),
     retry: false,
     refetchOnMount: false
   })
 
   const newError = error instanceof USwapError ? resolveQuoteError(error) : error
+  const ranked = useMemo(
+    () =>
+      routes?.length
+        ? rankRoutes(routes, { mode: stealthOn ? 'stealth' : 'rate', preferNative: AppConfig.id === 'thorchain' && !isPrivateSwap })
+        : undefined,
+    [routes, stealthOn, isPrivateSwap]
+  )
+  const hide = !stealthReady || isLoading || isRefetching || isPlaceholderData || !!error
+  const selected = hide ? undefined : ranked?.selected?.route
 
   return {
-    isLoading: isLoading || isRefetching,
+    isLoading: !stealthReady || isLoading || isRefetching,
     refetch,
-    quote: isLoading || isRefetching || isPlaceholderData || error ? undefined : quote,
-    pricingQuote: error ? undefined : quote,
+    quote: selected,
+    pricingQuote: error ? undefined : ranked?.selected?.route,
+    ranked: hide ? undefined : ranked,
+    stealth: stealthOn,
+    setStealth,
     error: newError
   }
 }

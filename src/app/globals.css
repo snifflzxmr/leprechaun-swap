@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, .plasma *));
+@custom-variant plasma (&:is(.plasma *));
 
 @theme inline {
   --font-sans: var(--font-dm), var(--font-runic), ui-sans-serif, system-ui, sans-serif;
@@ -691,8 +692,49 @@ html {
   color-scheme: light;
 }
 
-html.dark {
+html.dark,
+html.plasma {
   color-scheme: dark;
+}
+
+.theme-icon {
+  display: none;
+}
+
+html.light .theme-icon-light,
+html:not(.light):not(.dark):not(.plasma) .theme-icon-light {
+  display: block;
+}
+
+html.dark .theme-icon-dark {
+  display: block;
+}
+
+html.plasma .theme-icon-plasma {
+  display: block;
+}
+
+.tor-badge {
+  display: none;
+}
+
+html[data-tor] .tor-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid #c4b5fd;
+  background: rgba(91, 33, 182, 0.85);
+  color: #f5f3ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 6px 8px;
+}
+
+html[data-tor] .clearnet-tip,
+html[data-onion] .clearnet-tip {
+  display: none;
 }
 
 /* theme-transition: background and text ease between light and dark. */
@@ -1623,4 +1665,210 @@ html:not([data-onion]) .onion-here {
 .onion-close:hover {
   color: var(--txt-high-contrast);
   background: color-mix(in oklab, var(--inset) 80%, transparent);
+}
+
+/* Monero plasma. Unlayered so these tokens win over the light and forest sets.
+   Text on #100c09 is #fff6ee / #f0d2c0 (well above AA). Text on #ff6600 is #1a0d00. */
+html.plasma {
+  --body: #100c09;
+  --background: #100c09;
+  --foreground: #fff6ee;
+  --lp-night: #100c09;
+  --lp-night-card: #1c130e;
+  --lp-night-inset: #2a1b14;
+  --lp-ink: #fff6ee;
+  --lp-gold: #ff6600;
+  --lp-gold-deep: #c2410c;
+  --lp-gold-bright: #ffb067;
+  --lp-emerald: #ff6600;
+  --lp-emerald-deep: #c2410c;
+  --lp-emerald-bright: #ff7a1a;
+  --lp-emerald-sheen: #ffb067;
+  --lp-on-emerald: #1a0d00;
+  --lp-on-bright: #1a0d00;
+  --surface-top: rgba(255, 122, 40, 0.16);
+  --surface-bot: rgba(18, 11, 8, 0.9);
+  --surface-border: rgba(255, 150, 80, 0.4);
+  --surface-border-hover: rgba(255, 176, 110, 0.72);
+  --surface-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --surface-shadow-hover: 0 0 32px rgba(255, 102, 0, 0.28);
+  --inset: #24160f;
+  --hairline: rgba(255, 150, 80, 0.28);
+  --ink-muted: #f0d2c0;
+  --eyebrow: #ffb067;
+  --footer: #0c0907;
+  --glow-a: rgba(255, 102, 0, 0.28);
+  --glow-b: rgba(255, 60, 0, 0.18);
+  --grid-line: rgba(255, 120, 40, 0.06);
+  --cta-disabled-bg: #3a2418;
+  --cta-disabled-fg: #f0d2c0;
+  --toggle-bg: #24160f;
+  --gold-edge: rgba(255, 176, 110, 0.9);
+  --gold-line: #ffb067;
+  --tab-active: #ffb067;
+  --card-border-strong: #ff8a3d;
+  --card-border-soft: #6a3a22;
+  --btn-emerald-start: #ffb067;
+  --btn-emerald-end: #ff5500;
+  --glow-emerald: rgba(255, 102, 0, 0.45);
+  --glow-gold: rgba(255, 140, 40, 0.35);
+  --glow-emerald-solid: rgba(255, 102, 0, 0.7);
+  --menu-gold: #ffb067;
+  --menu-canvas: #120c09;
+  --menu-tile: #24160f;
+  --menu-tile-hover: #3a2216;
+  --menu-tile-border: #6a3a22;
+  --menu-glow: rgba(255, 102, 0, 0.55);
+  --tyler: #100c09;
+  --lawrence: #1c130e;
+  --blade: #6a3a22;
+  --abraham: #1c130e;
+  --andy: #f0d2c0;
+  --leah: #fff6ee;
+  --jacob: #ffb067;
+  --lucian: #ff8a80;
+  --modal: #1c130e;
+  --swap-bloc: #24160f;
+  --swap-global: #100c09;
+  --sub-container-modal: #2a1b14;
+  --green-contrast: #ffd7bf;
+  --green-default: #ff6600;
+  --green-hover: #ff8533;
+  --txt-green-default: #1a0d00;
+  --txt-green-hover: #1a0d00;
+  --txt-high-contrast: #fff6ee;
+  --txt-med-contrast: #ffe6d6;
+  --txt-label-small: #f0d2c0;
+  --txt-text-modal: #f0d2c0;
+  --txt-title-modal: #fff6ee;
+  --txt-amount: #fff6ee;
+  --txt-contrast-1-default: #fff6ee;
+  --txt-contrast-2: #f0d2c0;
+  --txt-contrast-modal: #fff6ee;
+  --txt-dropdown-default: #fff6ee;
+  --txt-dropdown-hover: #ffd7bf;
+  --txt-btn-small-default: #fff6ee;
+  --txt-btn-small-hover: #1a0d00;
+  --txt-btn-small-focus: #1a0d00;
+  --txt-btn-small-inactive: #c9a08a;
+  --txt-btn-animated-default: #fff6ee;
+  --txt-btn-animated-hover: #1a0d00;
+  --txt-btn-animated-inactive: #f0d2c0;
+  --btn-small-default: #2a1b14;
+  --btn-small-hover: #ff7a1a;
+  --btn-small-focus: #ffb067;
+  --btn-small-inactive: #3a2418;
+  --btn-small-darker: #1a100c;
+  --btn-animated-default: #2a1b14;
+  --btn-animated-dots: #f0d2c0;
+  --btn-animated-hover: #fff6ee;
+  --btn-animated-inactive: #3a2418;
+  --border: rgba(255, 150, 80, 0.35);
+  --input: rgba(255, 150, 80, 0.35);
+  --ring: #ffb067;
+  --card: #1c130e;
+  --card-foreground: #fff6ee;
+  --popover: #1c130e;
+  --popover-foreground: #fff6ee;
+  --primary: #ff6600;
+  --primary-foreground: #1a0d00;
+  --secondary: #2a1b14;
+  --secondary-foreground: #fff6ee;
+  --muted: #2a1b14;
+  --muted-foreground: #f0d2c0;
+  --accent: #3a2218;
+  --accent-foreground: #fff6ee;
+  --dropdown-default: #2a1b14;
+  --dropdown-hover: #3a2218;
+  --input-modal-bg: #24160f;
+  --input-modal-bg-active: #3a2218;
+  --input-modal-border-active: #ff8a3d;
+  --input-modal-text-high: #fff6ee;
+  --stroke-swap-bloc: #6a3a22;
+  --stroke-low-contrast: #6a3a22;
+  --border-sub-container-modal: #6a3a22;
+  --border-sub-container-modal-hover: #ff8a3d;
+  --contrast-1-default: #100c09;
+  --contrast-1-hover: #fff6ee;
+  --contrast-2: #3a2218;
+}
+
+html.plasma body.bg-body,
+html.plasma main.bg-body {
+  background-color: #100c09;
+  background-image:
+    radial-gradient(ellipse 70% 48% at 12% -8%, rgba(255, 102, 0, 0.38), transparent 58%),
+    radial-gradient(ellipse 46% 40% at 100% 8%, rgba(255, 48, 0, 0.28), transparent 52%),
+    radial-gradient(ellipse 50% 36% at 50% 110%, rgba(255, 170, 60, 0.16), transparent 50%),
+    linear-gradient(#100c09, #100c09);
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.plasma body.bg-body,
+  html.plasma main.bg-body {
+    background-size: 140% 140%, 120% 120%, 130% 130%, auto;
+    animation: plasma-drift 22s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes plasma-drift {
+  from {
+    background-position: 0% 0%, 100% 0%, 50% 100%, 0 0;
+  }
+  to {
+    background-position: 18% 12%, 70% 20%, 40% 80%, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.plasma body.bg-body,
+  html.plasma main.bg-body,
+  html.plasma button.swap-cta:not(:disabled):hover {
+    animation: none;
+    transform: none;
+  }
+}
+
+html.plasma .swap-card,
+html.plasma .bg-modal.rounded-20,
+html.plasma .bg-modal.rounded-2xl {
+  background-color: rgba(22, 12, 8, 0.72);
+  background-image: linear-gradient(180deg, rgba(255, 122, 40, 0.18), rgba(16, 10, 8, 0.84));
+  border-color: rgba(255, 150, 80, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(255, 190, 140, 0.2),
+    0 24px 50px -28px rgba(255, 102, 0, 0.85),
+    inset 0 1px 0 rgba(255, 220, 190, 0.28);
+  backdrop-filter: blur(16px);
+}
+
+html.plasma .text-gold-emerald {
+  background-image: linear-gradient(100deg, #ffb067, #ff6600);
+}
+
+html.plasma button.swap-cta:not(:disabled),
+html.plasma button.swap-cta.swap-cta-loading {
+  background-image: linear-gradient(135deg, #ffb067, #ff6600 46%, #ff3d00);
+  background-color: #ff6600;
+  color: #1a0d00;
+  box-shadow:
+    0 0 28px rgba(255, 102, 0, 0.45),
+    0 8px 24px rgba(255, 69, 0, 0.35);
+}
+
+html.plasma button.bg-green-default:not(.swap-cta),
+html.plasma a.bg-green-default:not(.menu-launch) {
+  background-image: linear-gradient(105deg, #ff3d00 0%, #ffb067 42%, #ff5500 100%);
+  color: #1a0d00;
+  box-shadow:
+    0 0 0 1px rgba(255, 176, 103, 0.8),
+    0 0 24px rgba(255, 102, 0, 0.45);
+}
+
+html.plasma .bg-menu-canvas {
+  background-color: #120c09;
+  background-image:
+    radial-gradient(34rem 26rem at 10% -4rem, rgba(255, 102, 0, 0.35), transparent 70%),
+    radial-gradient(26rem 20rem at 100% 0, rgba(255, 176, 103, 0.22), transparent 68%);
 }

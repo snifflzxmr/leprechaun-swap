@@ -24,7 +24,11 @@
     "history": "履歴",
     "colorTheme": "色テーマを切り替える",
     "switchToDark": "ダークテーマに切り替え",
-    "switchToLight": "ライトテーマに切り替え"
+    "switchToLight": "ライトテーマに切り替え",
+    "themeMenu": "色のテーマ",
+    "themeLight": "ライト",
+    "themeForest": "フォレスト",
+    "themePlasma": "プラズマ"
   },
   "onion": {
     "button": "Onionサイト",
@@ -811,5 +815,90 @@
       "privateRoute": "{ticker} をプライベートにルーティング",
       "swap": "{from} を {to} にスワップ"
     }
+  },
+  "privacy": {
+    "title": "経路",
+    "stealth": "ステルス",
+    "stealthHint": "プライバシー優先。高くても遅くても、経路はプライバシー順に並びます。",
+    "using": "この経路を使用",
+    "grade": "プライバシー {grade}",
+    "clovers": "{count} / 5",
+    "tradeoff": "最良レートより約 {percent}% 少ない代わりに、プライバシーの点数は高くなります。",
+    "bestRate": "これは最良レートでもあります。",
+    "onlyRoute": "経路は1つだけなので、ステルスは別の経路を選べません。",
+    "xmrWaiting": "まだ Monero を含む経路はありません。含まれたら、ステルスが自動で優先します。",
+    "kind": {
+      "native": "プール経路",
+      "streamed": "分割経路",
+      "maya": "Maya 経路",
+      "private": "プライベート経路",
+      "multi": "複合経路"
+    },
+    "factor": {
+      "bothPublic": "両方の資産は公開台帳上にあり、金額を読めます。",
+      "onePublic": "片方は公開台帳です。",
+      "neitherPublic": "どちらも公開台帳ではありません。",
+      "xmr": "経路に Monero があります。2つのウォレットのオンチェーンの結び付きが切れます。",
+      "zecShielded": "経路にシールドされた Zcash があり、その区間の金額は隠されます。",
+      "zecTransparent": "経路に Zcash はありますが、見積もりにシールドアドレスがないため、この区間は公開チェーンとして点数を付けます。",
+      "oneProtocol": "1つのプロトコルがスワップを扱います。",
+      "manyProtocols": "{count} 個のプロトコルがこの経路を見ます。",
+      "privateProvider": "プライベート提供者は2つのウォレットをオンチェーンで結び付けません。その提供者は注文自体は見ます。",
+      "memo": "スワップのメモは送付元のチェーン上で公開され、受取アドレスを含むことがあります。",
+      "memoless": "メモがないため、送付トランザクションは受取アドレスを公開しません。",
+      "streaming": "取引は多くのオンチェーン記録に分割されます。",
+      "extraHops": "経路は {count} ホップあり、より多くの場所がその一部を見ます。"
+    }
+  },
+  "tor": {
+    "badge": "Tor を検出",
+    "badgeHint": "オニオンサイトで開いているか、このブラウザは Tor Browser に見えます。ステルスはオンから始まります。許可するまで分析、チャット、WalletConnect は読み込まれません。",
+    "tip": "より強い使い方は、Tor Browser でオニオンサイトを開くことです。",
+    "tipAction": "オニオンアドレスを表示",
+    "thirdPartyTitle": "このウォレットは別のサービスに接続します",
+    "thirdPartyBody": "WalletConnect と Trezor はページの外のサーバーに届きます。Tor では、そのサーバーにこのサイトを使っていることが伝わることがあります。",
+    "thirdPartyAllow": "それでも続ける",
+    "thirdPartyCancel": "戻る",
+    "chatBlocked": "ライブチャットは第三者のスクリプトを読むため、Tor を検出している間はオフです。"
+  },
+  "achievements": {
+    "open": "クローバー",
+    "openLabel": "クローバー集め。この端末だけに保存されます。",
+    "title": "クローバー",
+    "note": "このブラウザに残ります。サーバーには送られず、アカウントでもありません。",
+    "clear": "進捗を消す",
+    "progress": "{done} / {total}",
+    "locked": "未達成",
+    "earned": "達成",
+    "firstSwap": "初めてのスワップ",
+    "firstSwapBody": "この端末でスワップを送信する。",
+    "tenSwaps": "10回のスワップ",
+    "tenSwapsBody": "この端末でスワップを10回送信する。",
+    "crossChain": "クロスチェーン",
+    "crossChainBody": "別々のチェーンを交換する。",
+    "stealthSwap": "ステルススワップ",
+    "stealthSwapBody": "ステルスをオンにしてスワップを送信する。",
+    "onion": "オニオンサイト",
+    "onionBody": "このサイトを .onion アドレスで開く。",
+    "fortune": "おみくじ",
+    "fortuneBody": "フォーチュンカードを作る。",
+    "plasma": "プラズマ",
+    "plasmaBody": "Monero のプラズマテーマを試す。",
+    "memoless": "メモなし",
+    "memolessBody": "公開メモのない経路でスワップを送信する。"
+  },
+  "fortune": {
+    "button": "フォーチュンカード",
+    "title": "小さな運勢",
+    "download": "ダウンロード",
+    "share": "共有",
+    "hint": "金額とチェーンだけです。カードにアドレスも取引IDもありません。",
+    "brand": "Leprechaun Swap",
+    "line1": "金は壺の中にはなかった。あなたが持っていたウォレットの中にあった。",
+    "line2": "静かな交換は、派手な交換より足跡が小さい。",
+    "line3": "次のホップが平凡で、私的で、時間どおりでありますように。",
+    "line4": "見物人ではなく、コインを数えなさい。",
+    "line5": "虹の端は、鍵を持っている場所です。",
+    "line6": "運はマントです。道はそれでも自分で選びます。"
   }
 }

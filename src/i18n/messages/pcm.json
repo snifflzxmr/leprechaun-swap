@@ -24,7 +24,11 @@
     "history": "History",
     "colorTheme": "Change color theme",
     "switchToDark": "Change to dark theme",
-    "switchToLight": "Change to light theme"
+    "switchToLight": "Change to light theme",
+    "themeMenu": "Color theme",
+    "themeLight": "Light",
+    "themeForest": "Forest",
+    "themePlasma": "Plasma"
   },
   "onion": {
     "button": "Onion site",
@@ -811,5 +815,90 @@
       "privateRoute": "Carry {ticker} pass private road",
       "swap": "Swap {from} to {to}"
     }
+  },
+  "privacy": {
+    "title": "Routes",
+    "stealth": "Stealth",
+    "stealthHint": "Max privacy. Routes go privacy first, even if e cost more or e slow.",
+    "using": "Na dis route we dey use",
+    "grade": "Privacy {grade}",
+    "clovers": "{count} of 5",
+    "tradeoff": "About {percent}% less pass the best rate, for higher privacy score.",
+    "bestRate": "Dis one na the best rate too.",
+    "onlyRoute": "Only one route come back, so Stealth no fit pick another.",
+    "xmrWaiting": "No route get Monero yet. When one get am, Stealth go prefer am by itself.",
+    "kind": {
+      "native": "Pool route",
+      "streamed": "Split route",
+      "maya": "Maya route",
+      "private": "Private route",
+      "multi": "Joined route"
+    },
+    "factor": {
+      "bothPublic": "The two assets dey for public chains, so people fit read the amounts there.",
+      "onePublic": "One side na public chain.",
+      "neitherPublic": "No side na public chain.",
+      "xmr": "Monero dey for the path. E break the on-chain link between the two wallets.",
+      "zecShielded": "Shielded Zcash dey for the path, so the amount for that hop dey hide.",
+      "zecTransparent": "Zcash dey for the path, but the quote no show shielded address, so this hop count like public chain.",
+      "oneProtocol": "One protocol dey do the swap.",
+      "manyProtocols": "{count} protocols fit see this route.",
+      "privateProvider": "Private provider no let the two wallets link on-chain. That provider still see the order.",
+      "memo": "The swap memo dey public for the chain wey you send from, and e fit name the receiving address.",
+      "memoless": "No memo dey, so the sending transaction no publish receiving address.",
+      "streaming": "The trade break into plenty on-chain observations.",
+      "extraHops": "The path get {count} hops, so more places see small part."
+    }
+  },
+  "tor": {
+    "badge": "Tor don show",
+    "badgeHint": "You open the onion site, or this browser look like Tor Browser. Stealth start on. Analytics, live chat, and WalletConnect no go load unless you allow am.",
+    "tip": "Stronger setup na the onion site inside Tor Browser.",
+    "tipAction": "Show the onion address",
+    "thirdPartyTitle": "This wallet dey contact another service",
+    "thirdPartyBody": "WalletConnect and Trezor reach servers wey no be this page. For Tor, that fit tell those servers say one browser dey use this site.",
+    "thirdPartyAllow": "Continue still",
+    "thirdPartyCancel": "Go back",
+    "chatBlocked": "Live chat dey load third-party script, so e stay off while Tor dey show."
+  },
+  "achievements": {
+    "open": "Clovers",
+    "openLabel": "Clover collection. E dey only for this device.",
+    "title": "Clovers",
+    "note": "Dem stay for this browser. Dem no go server, and dem no be account.",
+    "clear": "Clear my progress",
+    "progress": "{done} of {total}",
+    "locked": "Not yet",
+    "earned": "You don get am",
+    "firstSwap": "First swap",
+    "firstSwapBody": "Submit one swap for this device.",
+    "tenSwaps": "Ten swaps",
+    "tenSwapsBody": "Submit ten swaps for this device.",
+    "crossChain": "Cross-chain",
+    "crossChainBody": "Swap two different chains.",
+    "stealthSwap": "Stealth swap",
+    "stealthSwapBody": "Submit swap when Stealth dey on.",
+    "onion": "Onion site",
+    "onionBody": "Open this site for the .onion address.",
+    "fortune": "Fortune don show",
+    "fortuneBody": "Make one fortune card.",
+    "plasma": "Plasma",
+    "plasmaBody": "Try the Monero plasma theme.",
+    "memoless": "No memo",
+    "memolessBody": "Submit swap wey the route no get public memo."
+  },
+  "fortune": {
+    "button": "Fortune card",
+    "title": "Small fortune",
+    "download": "Download",
+    "share": "Share",
+    "hint": "Na amounts and chains only. The card no get address and no get transaction id.",
+    "brand": "Leprechaun Swap",
+    "line1": "The gold never dey inside the pot. E dey inside the wallet wey you keep.",
+    "line2": "Quiet swap leave smaller footprint pass loud one.",
+    "line3": "Make the next hop dull, private, and on time.",
+    "line4": "Count the coins, no be the people wey dey watch.",
+    "line5": "The rainbow end where you hold the keys.",
+    "line6": "Luck na cloak. You still choose the road."
   }
 }

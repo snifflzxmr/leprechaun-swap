@@ -24,7 +24,11 @@
     "history": "历史记录",
     "colorTheme": "切换颜色主题",
     "switchToDark": "切换到深色主题",
-    "switchToLight": "切换到浅色主题"
+    "switchToLight": "切换到浅色主题",
+    "themeMenu": "颜色主题",
+    "themeLight": "浅色",
+    "themeForest": "森林",
+    "themePlasma": "等离子"
   },
   "onion": {
     "button": "Onion 站点",
@@ -811,5 +815,90 @@
       "privateRoute": "私密路由 {ticker}",
       "swap": "将{from}兑换为{to}"
     }
+  },
+  "privacy": {
+    "title": "路线",
+    "stealth": "隐匿",
+    "stealthHint": "最高隐私。路线优先按隐私排序，即使更贵或更慢。",
+    "using": "正在使用此路线",
+    "grade": "隐私 {grade}",
+    "clovers": "{count} / 5",
+    "tradeoff": "比最优汇率大约少 {percent}%，换来更高的隐私分数。",
+    "bestRate": "这也是最优汇率。",
+    "onlyRoute": "只返回了一条路线，隐匿无法另选。",
+    "xmrWaiting": "还没有路线包含门罗币。一旦有，隐匿会自动优先选择它。",
+    "kind": {
+      "native": "池子路线",
+      "streamed": "拆分路线",
+      "maya": "Maya 路线",
+      "private": "隐私路线",
+      "multi": "组合路线"
+    },
+    "factor": {
+      "bothPublic": "两种资产都在公开账本上，金额可以被读到。",
+      "onePublic": "其中一侧是公开账本。",
+      "neitherPublic": "两侧都不是公开账本。",
+      "xmr": "路径中有门罗币。这会切断两个钱包在链上的关联。",
+      "zecShielded": "路径中有屏蔽的 Zcash，这一跳的金额是隐藏的。",
+      "zecTransparent": "路径中有 Zcash，但报价没有显示屏蔽地址，因此这一跳按公开链计分。",
+      "oneProtocol": "由一个协议完成兑换。",
+      "manyProtocols": "{count} 个协议能看到这条路线。",
+      "privateProvider": "隐私服务商让两个钱包在链上无法关联。该服务商仍然能看到这笔订单。",
+      "memo": "兑换备注写在你发送的那条链上，并且可能写明收款地址。",
+      "memoless": "没有备注，因此发送交易不会公开收款地址。",
+      "streaming": "这笔兑换被拆成许多次链上记录。",
+      "extraHops": "路径有 {count} 跳，更多场所会看到其中一段。"
+    }
+  },
+  "tor": {
+    "badge": "已检测到 Tor",
+    "badgeHint": "当前在洋葱站点，或此浏览器像 Tor Browser。隐匿默认开启。分析、在线聊天和 WalletConnect 在你允许之前不会加载。",
+    "tip": "更稳妥的用法是在 Tor Browser 中打开洋葱站点。",
+    "tipAction": "显示洋葱地址",
+    "thirdPartyTitle": "此钱包会联系其他服务",
+    "thirdPartyBody": "WalletConnect 和 Trezor 会访问本页以外的服务器。在 Tor 中，这可能让那些服务器知道有浏览器正在使用本站。",
+    "thirdPartyAllow": "仍然继续",
+    "thirdPartyCancel": "返回",
+    "chatBlocked": "在线聊天会加载第三方脚本，因此在检测到 Tor 时保持关闭。"
+  },
+  "achievements": {
+    "open": "三叶草",
+    "openLabel": "三叶草收藏。只保存在这台设备上。",
+    "title": "三叶草",
+    "note": "这些只留在此浏览器中。不会发送到服务器，也不是账户。",
+    "clear": "清除我的进度",
+    "progress": "{done} / {total}",
+    "locked": "尚未获得",
+    "earned": "已获得",
+    "firstSwap": "第一次兑换",
+    "firstSwapBody": "在此设备上提交一笔兑换。",
+    "tenSwaps": "十次兑换",
+    "tenSwapsBody": "在此设备上提交十笔兑换。",
+    "crossChain": "跨链",
+    "crossChainBody": "在两条不同的链之间兑换。",
+    "stealthSwap": "隐匿兑换",
+    "stealthSwapBody": "在开启隐匿时提交一笔兑换。",
+    "onion": "洋葱站点",
+    "onionBody": "通过 .onion 地址打开本站。",
+    "fortune": "抽过签",
+    "fortuneBody": "生成一张签语卡。",
+    "plasma": "等离子",
+    "plasmaBody": "试试门罗币等离子主题。",
+    "memoless": "无备注",
+    "memolessBody": "提交一条没有公开备注的兑换路线。"
+  },
+  "fortune": {
+    "button": "签语卡",
+    "title": "一张小签",
+    "download": "下载",
+    "share": "分享",
+    "hint": "只有金额和链。卡片上没有地址，也没有交易编号。",
+    "brand": "Leprechaun Swap",
+    "line1": "金子从来不在罐子里。它在你自己保管的钱包里。",
+    "line2": "安静的兑换比喧闹的留下更少痕迹。",
+    "line3": "愿下一跳平淡、私密并且准时。",
+    "line4": "数硬币，别数看客。",
+    "line5": "彩虹的尽头是你拿着钥匙的地方。",
+    "line6": "运气是一件斗篷。路仍然由你选。"
   }
 }

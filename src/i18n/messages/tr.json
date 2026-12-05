@@ -24,7 +24,11 @@
     "history": "Geçmiş",
     "colorTheme": "Renk temasını değiştir",
     "switchToDark": "Koyu temaya geç",
-    "switchToLight": "Açık temaya geç"
+    "switchToLight": "Açık temaya geç",
+    "themeMenu": "Renk teması",
+    "themeLight": "Açık",
+    "themeForest": "Orman",
+    "themePlasma": "Plazma"
   },
   "onion": {
     "button": "Onion sitesi",
@@ -811,5 +815,90 @@
       "privateRoute": "{ticker} gizli olarak yönlendir",
       "swap": "{from} → {to} Takas"
     }
+  },
+  "privacy": {
+    "title": "Rotalar",
+    "stealth": "Gizlilik",
+    "stealthHint": "En yüksek gizlilik. Rotalar önce gizliliğe göre sıralanır, bu daha pahalı ya da yavaş olsa bile.",
+    "using": "Bu rota kullanılıyor",
+    "grade": "Gizlilik {grade}",
+    "clovers": "{count} / 5",
+    "tradeoff": "Daha yüksek gizlilik puanı için en iyi kurdan yaklaşık %{percent} daha az.",
+    "bestRate": "Bu aynı zamanda en iyi kur.",
+    "onlyRoute": "Yalnızca bir rota geldi, bu yüzden Gizlilik başka bir rota seçemez.",
+    "xmrWaiting": "Henüz hiçbir rota Monero içermiyor. İçerdiğinde Gizlilik onu kendiliğinden yeğler.",
+    "kind": {
+      "native": "Havuz rotası",
+      "streamed": "Parçalı rota",
+      "maya": "Maya rotası",
+      "private": "Özel rota",
+      "multi": "Birleşik rota"
+    },
+    "factor": {
+      "bothPublic": "İki varlık da herkese açık zincirlerde, tutarlar orada okunabilir.",
+      "onePublic": "Bir taraf herkese açık bir zincir.",
+      "neitherPublic": "İki taraf da herkese açık zincir değil.",
+      "xmr": "Yolda Monero var. Bu, iki cüzdanın zincir üzerindeki bağını keser.",
+      "zecShielded": "Yolda korumalı Zcash var, bu adımda tutar gizlidir.",
+      "zecTransparent": "Yolda Zcash var ama teklif korumalı bir adres göstermiyor, bu yüzden bu adım herkese açık zincir gibi puanlanır.",
+      "oneProtocol": "Takası bir protokol yürütür.",
+      "manyProtocols": "Bu rotayı {count} protokol görür.",
+      "privateProvider": "Özel bir sağlayıcı iki cüzdanın zincirde bağlanmasını engeller. O sağlayıcı siparişi yine görür.",
+      "memo": "Takas notu gönderdiğiniz zincirde herkese açıktır ve alıcı adresi yazabilir.",
+      "memoless": "Not yok, bu yüzden gönderim işlemi bir alıcı adresi yayımlamaz.",
+      "streaming": "Takas birçok zincir gözlemine bölünür.",
+      "extraHops": "Yolda {count} adım var, daha çok yer bir parçasını görür."
+    }
+  },
+  "tor": {
+    "badge": "Tor algılandı",
+    "badgeHint": "Soğan sitesinde açıldı ya da bu tarayıcı Tor Browser gibi görünüyor. Gizlilik açık başlar. İzin verene kadar analiz, sohbet ve WalletConnect yüklenmez.",
+    "tip": "Daha güçlü kurulum, Tor Browser içinde soğan sitesidir.",
+    "tipAction": "Soğan adresini göster",
+    "thirdPartyTitle": "Bu cüzdan başka bir hizmete bağlanır",
+    "thirdPartyBody": "WalletConnect ve Trezor bu sayfanın dışındaki sunuculara ulaşır. Tor üzerinde bu, o sunuculara bir tarayıcının bu siteyi kullandığını söyleyebilir.",
+    "thirdPartyAllow": "Yine de devam et",
+    "thirdPartyCancel": "Geri",
+    "chatBlocked": "Canlı sohbet üçüncü taraf bir betik yükler, bu yüzden Tor algılanırken kapalı kalır."
+  },
+  "achievements": {
+    "open": "Yoncalar",
+    "openLabel": "Yonca koleksiyonu. Yalnızca bu cihazda durur.",
+    "title": "Yoncalar",
+    "note": "Bunlar bu tarayıcıda kalır. Bir sunucuya gönderilmez ve hesap değildir.",
+    "clear": "İlerlememi sil",
+    "progress": "{done} / {total}",
+    "locked": "Henüz değil",
+    "earned": "Kazanıldı",
+    "firstSwap": "İlk takas",
+    "firstSwapBody": "Bu cihazda bir takas gönderin.",
+    "tenSwaps": "On takas",
+    "tenSwapsBody": "Bu cihazda on takas gönderin.",
+    "crossChain": "Zincirler arası",
+    "crossChainBody": "İki farklı zinciri takas edin.",
+    "stealthSwap": "Gizli takas",
+    "stealthSwapBody": "Gizlilik açıkken bir takas gönderin.",
+    "onion": "Soğan sitesi",
+    "onionBody": "Bu siteyi .onion adresinden açın.",
+    "fortune": "Fal bakıldı",
+    "fortuneBody": "Bir fal kartı oluşturun.",
+    "plasma": "Plazma",
+    "plasmaBody": "Monero plazma temasını deneyin.",
+    "memoless": "Notsuz",
+    "memolessBody": "Herkese açık notu olmayan bir rotayla takas gönderin."
+  },
+  "fortune": {
+    "button": "Fal kartı",
+    "title": "Küçük bir fal",
+    "download": "İndir",
+    "share": "Paylaş",
+    "hint": "Yalnızca tutarlar ve zincirler. Kartta adres ya da işlem kimliği yok.",
+    "brand": "Leprechaun Swap",
+    "line1": "Altın hiç kazanda değildi. Sakladığın cüzdandaydı.",
+    "line2": "Sessiz bir takas, gürültülü olandan daha küçük iz bırakır.",
+    "line3": "Sonraki adım sıkıcı, özel ve zamanında olsun.",
+    "line4": "Seyircileri değil, paraları say.",
+    "line5": "Gökkuşağı, anahtarları tuttuğun yerde biter.",
+    "line6": "Şans bir pelerindir. Yolu yine sen seçersin."
   }
 }

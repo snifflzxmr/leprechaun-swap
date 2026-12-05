@@ -24,7 +24,11 @@
     "history": "Riwayat",
     "colorTheme": "Ganti tema warna",
     "switchToDark": "Beralih ke tema gelap",
-    "switchToLight": "Beralih ke tema terang"
+    "switchToLight": "Beralih ke tema terang",
+    "themeMenu": "Tema warna",
+    "themeLight": "Terang",
+    "themeForest": "Hutan",
+    "themePlasma": "Plasma"
   },
   "onion": {
     "button": "Situs Onion",
@@ -811,5 +815,90 @@
       "privateRoute": "Rutekan {ticker} secara privat",
       "swap": "Tukar {from} ke {to}"
     }
+  },
+  "privacy": {
+    "title": "Rute",
+    "stealth": "Sembunyi",
+    "stealthHint": "Privasi maksimal. Rute diurutkan menurut privasi lebih dulu, meski lebih mahal atau lebih lama.",
+    "using": "Memakai rute ini",
+    "grade": "Privasi {grade}",
+    "clovers": "{count} dari 5",
+    "tradeoff": "Sekitar {percent}% lebih kecil dari kurs terbaik, untuk skor privasi yang lebih tinggi.",
+    "bestRate": "Ini juga kurs terbaik.",
+    "onlyRoute": "Hanya satu rute yang kembali, jadi Sembunyi tidak bisa memilih yang lain.",
+    "xmrWaiting": "Belum ada rute yang memuat Monero. Saat ada, Sembunyi akan mengutamakannya sendiri.",
+    "kind": {
+      "native": "Rute pool",
+      "streamed": "Rute terpecah",
+      "maya": "Rute Maya",
+      "private": "Rute pribadi",
+      "multi": "Rute gabungan"
+    },
+    "factor": {
+      "bothPublic": "Kedua aset ada di buku publik, jumlahnya bisa dibaca di sana.",
+      "onePublic": "Satu sisi adalah buku publik.",
+      "neitherPublic": "Tidak ada sisi yang buku publik.",
+      "xmr": "Monero ada di jalur. Itu memutus kaitan on-chain antara dua dompet.",
+      "zecShielded": "Zcash terlindung ada di jalur, jumlah pada lompatan itu tersembunyi.",
+      "zecTransparent": "Zcash ada di jalur, tetapi penawaran tidak menunjukkan alamat terlindung, jadi lompatan ini dinilai seperti rantai publik.",
+      "oneProtocol": "Satu protokol yang menukar.",
+      "manyProtocols": "{count} protokol melihat rute ini.",
+      "privateProvider": "Penyedia pribadi mencegah dua dompet tertaut di rantai. Penyedia itu tetap melihat pesanan.",
+      "memo": "Memo penukaran bersifat publik di rantai tempat Anda mengirim, dan bisa menyebut alamat penerima.",
+      "memoless": "Tidak ada memo, jadi transaksi pengiriman tidak menerbitkan alamat penerima.",
+      "streaming": "Penukaran dipecah menjadi banyak catatan di rantai.",
+      "extraHops": "Jalur punya {count} lompatan, jadi lebih banyak tempat melihat sebagiannya."
+    }
+  },
+  "tor": {
+    "badge": "Tor terdeteksi",
+    "badgeHint": "Dibuka di situs onion, atau peramban ini tampak seperti Tor Browser. Sembunyi mulai menyala. Analitik, obrolan, dan WalletConnect tetap mati sampai Anda mengizinkan.",
+    "tip": "Pengaturan yang lebih kuat adalah situs onion di Tor Browser.",
+    "tipAction": "Tampilkan alamat onion",
+    "thirdPartyTitle": "Dompet ini menghubungi layanan lain",
+    "thirdPartyBody": "WalletConnect dan Trezor menjangkau server di luar halaman ini. Di Tor, itu bisa memberitahu server tersebut bahwa sebuah peramban memakai situs ini.",
+    "thirdPartyAllow": "Tetap lanjut",
+    "thirdPartyCancel": "Kembali",
+    "chatBlocked": "Obrolan langsung memuat skrip pihak ketiga, jadi tetap mati selama Tor terdeteksi."
+  },
+  "achievements": {
+    "open": "Semanggi",
+    "openLabel": "Koleksi semanggi. Hanya tersimpan di perangkat ini.",
+    "title": "Semanggi",
+    "note": "Ini tinggal di peramban ini. Tidak dikirim ke server dan bukan akun.",
+    "clear": "Hapus progres saya",
+    "progress": "{done} dari {total}",
+    "locked": "Belum",
+    "earned": "Didapat",
+    "firstSwap": "Penukaran pertama",
+    "firstSwapBody": "Kirim satu penukaran di perangkat ini.",
+    "tenSwaps": "Sepuluh penukaran",
+    "tenSwapsBody": "Kirim sepuluh penukaran di perangkat ini.",
+    "crossChain": "Lintas rantai",
+    "crossChainBody": "Tukar dua rantai yang berbeda.",
+    "stealthSwap": "Penukaran tersembunyi",
+    "stealthSwapBody": "Kirim penukaran dengan Sembunyi menyala.",
+    "onion": "Situs onion",
+    "onionBody": "Buka situs ini di alamat .onion-nya.",
+    "fortune": "Ramalan dibuat",
+    "fortuneBody": "Buat kartu ramalan.",
+    "plasma": "Plasma",
+    "plasmaBody": "Coba tema plasma Monero.",
+    "memoless": "Tanpa memo",
+    "memolessBody": "Kirim penukaran yang rutenya tidak punya memo publik."
+  },
+  "fortune": {
+    "button": "Kartu ramalan",
+    "title": "Ramalan kecil",
+    "download": "Unduh",
+    "share": "Bagikan",
+    "hint": "Hanya jumlah dan rantai. Kartu tidak memuat alamat atau identitas transaksi.",
+    "brand": "Leprechaun Swap",
+    "line1": "Emas tidak pernah ada di kuali. Emas ada di dompet yang Anda simpan.",
+    "line2": "Penukaran yang sunyi meninggalkan jejak lebih kecil daripada yang ramai.",
+    "line3": "Semoga lompatan berikutnya biasa, pribadi, dan tepat waktu.",
+    "line4": "Hitung koin, bukan penonton.",
+    "line5": "Pelangi berakhir di tempat Anda memegang kunci.",
+    "line6": "Untung adalah jubah. Jalan tetap Anda pilih."
   }
 }

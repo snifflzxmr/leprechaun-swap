@@ -155,6 +155,7 @@ test('security headers frame the widget only and do not preload HSTS subdomains'
 
 test('hotjar is gone and the privacy page names the trackers that remain', () => {
   const layout = read('../src/app/layout.tsx')
+  const tags = read('../src/components/optional-analytics.tsx')
   const privacy = read('../src/app/privacy/page.tsx')
   const widget = read('../public/widget.js')
   const ignore = read('../.gitignore')
@@ -162,9 +163,14 @@ test('hotjar is gone and the privacy page names the trackers that remain', () =>
 
   assert.equal(/hotjar|6592863/i.test(layout), false)
   assert.equal(layout.includes('GoogleTagManager'), false)
-  assert.match(layout, /googletagmanager\.com\/gtag\/js/)
-  assert.match(layout, /anonymize_ip:true/)
-  assert.match(layout, /allow_google_signals:false/)
+  // The tags load from a client component after mount, and only when the page
+  // is not the onion site or Tor Browser, so the server HTML does not embed them.
+  assert.match(layout, /OptionalAnalytics/)
+  assert.equal(layout.includes('googletagmanager.com/gtag'), false)
+  assert.match(tags, /googletagmanager\.com\/gtag\/js/)
+  assert.match(tags, /anonymize_ip:true/)
+  assert.match(tags, /allow_google_signals:false/)
+  assert.equal(tags.includes('user_id'), false)
   assert.equal(layout.includes('user_id'), false)
   assert.match(privacy, /Google Analytics/)
   assert.match(privacy, /IP anonymization/)

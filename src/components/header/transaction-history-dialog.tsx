@@ -19,6 +19,7 @@ import { Icon } from '@/components/icons'
 import { InstantSwapChannelDialog } from '@/components/swap/instant-swap-channel-dialog'
 import { DepositChannel } from '@/components/swap/instant-swap-dialog'
 import { SwapLimitCancel } from '@/components/swap/swap-limit-cancel'
+import { FortuneButton } from '@/components/fortune-card'
 import { GenericButton } from '@/components/generic-button'
 import { preferRate, useRates } from '@/hooks/use-rates'
 import { useSyncTransactions } from '@/hooks/use-sync-transactions'
@@ -337,6 +338,20 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                         {details.legs.map((legTx: any, i: number) => {
                           return <div key={i}>{renderLeg(tx, legTx, i, t)}</div>
                         })}
+                      </div>
+                    )}
+                    {lucky && (
+                      <div className="mt-2 flex justify-end">
+                        <FortuneButton
+                          fields={{
+                            amountFrom: amountFrom.toSignificant(),
+                            tickerFrom: tx.assetFrom.ticker,
+                            chainFrom: chainLabel(tx.assetFrom.chain),
+                            amountTo: amountTo.toSignificant(),
+                            tickerTo: tx.assetTo.ticker,
+                            chainTo: chainLabel(tx.assetTo.chain)
+                          }}
+                        />
                       </div>
                     )}
                     {isExpanded && explorerLinks.length > 0 && (
