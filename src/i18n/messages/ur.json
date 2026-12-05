@@ -28,7 +28,8 @@
     "themeMenu": "رنگ کی تھیم",
     "themeLight": "ہلکی",
     "themeForest": "جنگل",
-    "themePlasma": "پلازما"
+    "themePlasma": "پلازما",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onion سائٹ",
@@ -55,7 +56,8 @@
     "forAgents": "اے آئی ایجنٹس کے لیے",
     "developers": "ڈیولپرز",
     "liveChat": "لائیو چیٹ",
-    "support": "سپورٹ"
+    "support": "سپورٹ",
+    "torTrademark": "Tor اور Tor پیاز کا لوگو The Tor Project, Inc. کے ٹریڈ مارک ہیں۔ Leprechaun Swap کا The Tor Project سے تعلق نہیں۔"
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "پھر بھی جاری رکھیں",
     "thirdPartyCancel": "واپس",
     "chatBlocked": "لائیو چیٹ تیسرے فریق کی اسکرپٹ لاتی ہے، اس لیے Tor ملنے پر بند رہتی ہے۔"
-  },
-  "achievements": {
-    "open": "شفلیں",
-    "openLabel": "شفل کا مجموعہ۔ صرف اس آلے پر رہتا ہے۔",
-    "title": "شفلیں",
-    "note": "یہ اسی براؤزر میں رہتی ہیں۔ سرور کو نہیں جاتی اور اکاؤنٹ نہیں ہیں۔",
-    "clear": "میری پیش رفت مٹائیں",
-    "progress": "{done} میں سے {total}",
-    "locked": "ابھی نہیں",
-    "earned": "ملا",
-    "firstSwap": "پہلا تبادلہ",
-    "firstSwapBody": "اس آلے پر ایک تبادلہ بھیجیں۔",
-    "tenSwaps": "دس تبادلے",
-    "tenSwapsBody": "اس آلے پر دس تبادلے بھیجیں۔",
-    "crossChain": "زنجیروں کے درمیان",
-    "crossChainBody": "دو مختلف زنجیریں بدلیں۔",
-    "stealthSwap": "پوشیدہ تبادلہ",
-    "stealthSwapBody": "پوشیدگی آن رکھ کر تبادلہ بھیجیں۔",
-    "onion": "پیاز سائٹ",
-    "onionBody": "یہ سائٹ اس کے .onion پتے پر کھولیں۔",
-    "fortune": "قسمت پڑھی",
-    "fortuneBody": "قسمت کا کارڈ بنائیں۔",
-    "plasma": "پلازما",
-    "plasmaBody": "مونرو پلازما تھیم آزمائیں۔",
-    "memoless": "بغیر میمو",
-    "memolessBody": "ایسا تبادلہ بھیجیں جس کے راستے پر عوامی میمو نہ ہو۔"
   },
   "fortune": {
     "button": "قسمت کا کارڈ",

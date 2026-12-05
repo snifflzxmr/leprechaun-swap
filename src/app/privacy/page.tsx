@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         <h2>What stays on your device</h2>
         <p>
           A language cookie (<code>tc-next-locale</code>) remembers the language you picked. The browser also stores, on this device, the wallet you
-          connected, recent swaps, the theme (including the plasma palette), whether Stealth is on, a clover collection, a dismissed
+          connected, recent swaps, the theme (including the plasma palette), whether Stealth is on, a dismissed
           announcement, and a referral code if you opened a referral link. Fortune cards are drawn in the browser from amounts and chain
           names only. That information is not copied into an account database of ours.
           On the onion site, or when the page detects Tor Browser, live chat and WalletConnect are not loaded

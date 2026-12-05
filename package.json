@@ -10,7 +10,7 @@
     "test:agent-contracts": "node test/agent-contracts.test.mjs",
     "test:i18n": "node test/i18n-protocol.test.mjs",
     "test:security": "node --experimental-strip-types --test test/security-fixes.test.ts",
-    "test:privacy": "node --experimental-strip-types --test test/privacy-score.test.ts test/achievements.test.ts test/tor-context.test.ts",
+    "test:privacy": "node --experimental-strip-types --test test/privacy-score.test.ts test/stealth-choice.test.ts test/fortune.test.ts test/tor-context.test.ts",
     "i18n:translate": "node tools/i18n-translate.mjs",
     "i18n:check": "node tools/i18n-translate.mjs --check"
   },

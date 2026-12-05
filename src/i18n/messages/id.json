@@ -28,7 +28,8 @@
     "themeMenu": "Tema warna",
     "themeLight": "Terang",
     "themeForest": "Hutan",
-    "themePlasma": "Plasma"
+    "themePlasma": "Plasma",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Situs Onion",
@@ -55,7 +56,8 @@
     "forAgents": "Untuk Agen AI",
     "developers": "Pengembang",
     "liveChat": "Obrolan Langsung",
-    "support": "Dukungan"
+    "support": "Dukungan",
+    "torTrademark": "Tor dan logo bawang Tor adalah merek dagang The Tor Project, Inc. Leprechaun Swap tidak berafiliasi dengan The Tor Project."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "Tetap lanjut",
     "thirdPartyCancel": "Kembali",
     "chatBlocked": "Obrolan langsung memuat skrip pihak ketiga, jadi tetap mati selama Tor terdeteksi."
-  },
-  "achievements": {
-    "open": "Semanggi",
-    "openLabel": "Koleksi semanggi. Hanya tersimpan di perangkat ini.",
-    "title": "Semanggi",
-    "note": "Ini tinggal di peramban ini. Tidak dikirim ke server dan bukan akun.",
-    "clear": "Hapus progres saya",
-    "progress": "{done} dari {total}",
-    "locked": "Belum",
-    "earned": "Didapat",
-    "firstSwap": "Penukaran pertama",
-    "firstSwapBody": "Kirim satu penukaran di perangkat ini.",
-    "tenSwaps": "Sepuluh penukaran",
-    "tenSwapsBody": "Kirim sepuluh penukaran di perangkat ini.",
-    "crossChain": "Lintas rantai",
-    "crossChainBody": "Tukar dua rantai yang berbeda.",
-    "stealthSwap": "Penukaran tersembunyi",
-    "stealthSwapBody": "Kirim penukaran dengan Sembunyi menyala.",
-    "onion": "Situs onion",
-    "onionBody": "Buka situs ini di alamat .onion-nya.",
-    "fortune": "Ramalan dibuat",
-    "fortuneBody": "Buat kartu ramalan.",
-    "plasma": "Plasma",
-    "plasmaBody": "Coba tema plasma Monero.",
-    "memoless": "Tanpa memo",
-    "memolessBody": "Kirim penukaran yang rutenya tidak punya memo publik."
   },
   "fortune": {
     "button": "Kartu ramalan",

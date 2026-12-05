@@ -28,7 +28,8 @@
     "themeMenu": "রঙের থিম",
     "themeLight": "হালকা",
     "themeForest": "বন",
-    "themePlasma": "প্লাজমা"
+    "themePlasma": "প্লাজমা",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onion সাইট",
@@ -55,7 +56,8 @@
     "forAgents": "এআই এজেন্টদের জন্য",
     "developers": "ডেভেলপার",
     "liveChat": "লাইভ চ্যাট",
-    "support": "সহায়তা"
+    "support": "সহায়তা",
+    "torTrademark": "Tor এবং Tor পেঁয়াজ লোগো The Tor Project, Inc.-এর ট্রেডমার্ক। Leprechaun Swap, The Tor Project-এর সঙ্গে যুক্ত নয়।"
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "তবু চালিয়ে যান",
     "thirdPartyCancel": "ফিরে যান",
     "chatBlocked": "লাইভ চ্যাট তৃতীয় পক্ষের স্ক্রিপ্ট লোড করে, তাই Tor থাকলে এটি বন্ধ থাকে।"
-  },
-  "achievements": {
-    "open": "ক্লোভার",
-    "openLabel": "ক্লোভার সংগ্রহ। শুধু এই ডিভাইসে থাকে।",
-    "title": "ক্লোভার",
-    "note": "এগুলো এই ব্রাউজারে থাকে। সার্ভারে যায় না এবং অ্যাকাউন্ট নয়।",
-    "clear": "আমার অগ্রগতি মুছুন",
-    "progress": "{done} / {total}",
-    "locked": "এখনো না",
-    "earned": "পেয়েছেন",
-    "firstSwap": "প্রথম বদল",
-    "firstSwapBody": "এই ডিভাইসে একটি বদল পাঠান।",
-    "tenSwaps": "দশটি বদল",
-    "tenSwapsBody": "এই ডিভাইসে দশটি বদল পাঠান।",
-    "crossChain": "চেইন জুড়ে",
-    "crossChainBody": "দুটি আলাদা চেইন বদলান।",
-    "stealthSwap": "গোপন বদল",
-    "stealthSwapBody": "গোপন চালু রেখে একটি বদল পাঠান।",
-    "onion": "পেঁয়াজ সাইট",
-    "onionBody": "এই সাইট .onion ঠিকানায় খুলুন।",
-    "fortune": "ভাগ্য পড়া",
-    "fortuneBody": "একটি ভাগ্য কার্ড বানান।",
-    "plasma": "প্লাজমা",
-    "plasmaBody": "মোনেরো প্লাজমা থিম চেষ্টা করুন।",
-    "memoless": "মেমো ছাড়া",
-    "memolessBody": "যে পথে প্রকাশ্য মেমো নেই এমন বদল পাঠান।"
   },
   "fortune": {
     "button": "ভাগ্য কার্ড",

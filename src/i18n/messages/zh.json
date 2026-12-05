@@ -28,7 +28,8 @@
     "themeMenu": "颜色主题",
     "themeLight": "浅色",
     "themeForest": "森林",
-    "themePlasma": "等离子"
+    "themePlasma": "等离子",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onion 站点",
@@ -55,7 +56,8 @@
     "forAgents": "面向 AI 智能体",
     "developers": "开发者",
     "liveChat": "在线客服",
-    "support": "支持"
+    "support": "支持",
+    "torTrademark": "Tor 和 Tor 洋葱标志是 The Tor Project, Inc. 的商标。Leprechaun Swap 与 The Tor Project 没有隶属关系。"
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "仍然继续",
     "thirdPartyCancel": "返回",
     "chatBlocked": "在线聊天会加载第三方脚本，因此在检测到 Tor 时保持关闭。"
-  },
-  "achievements": {
-    "open": "三叶草",
-    "openLabel": "三叶草收藏。只保存在这台设备上。",
-    "title": "三叶草",
-    "note": "这些只留在此浏览器中。不会发送到服务器，也不是账户。",
-    "clear": "清除我的进度",
-    "progress": "{done} / {total}",
-    "locked": "尚未获得",
-    "earned": "已获得",
-    "firstSwap": "第一次兑换",
-    "firstSwapBody": "在此设备上提交一笔兑换。",
-    "tenSwaps": "十次兑换",
-    "tenSwapsBody": "在此设备上提交十笔兑换。",
-    "crossChain": "跨链",
-    "crossChainBody": "在两条不同的链之间兑换。",
-    "stealthSwap": "隐匿兑换",
-    "stealthSwapBody": "在开启隐匿时提交一笔兑换。",
-    "onion": "洋葱站点",
-    "onionBody": "通过 .onion 地址打开本站。",
-    "fortune": "抽过签",
-    "fortuneBody": "生成一张签语卡。",
-    "plasma": "等离子",
-    "plasmaBody": "试试门罗币等离子主题。",
-    "memoless": "无备注",
-    "memolessBody": "提交一条没有公开备注的兑换路线。"
   },
   "fortune": {
     "button": "签语卡",

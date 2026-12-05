@@ -1,8 +1,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *, .plasma *));
+@custom-variant dark (&:is(.dark *, .plasma *, .tor *));
 @custom-variant plasma (&:is(.plasma *));
+@custom-variant tor (&:is(.tor *));
 
 @theme inline {
   --font-sans: var(--font-dm), var(--font-runic), ui-sans-serif, system-ui, sans-serif;
@@ -693,7 +694,8 @@ html {
 }
 
 html.dark,
-html.plasma {
+html.plasma,
+html.tor {
   color-scheme: dark;
 }
 
@@ -702,7 +704,7 @@ html.plasma {
 }
 
 html.light .theme-icon-light,
-html:not(.light):not(.dark):not(.plasma) .theme-icon-light {
+html:not(.light):not(.dark):not(.plasma):not(.tor) .theme-icon-light {
   display: block;
 }
 
@@ -711,6 +713,10 @@ html.dark .theme-icon-dark {
 }
 
 html.plasma .theme-icon-plasma {
+  display: block;
+}
+
+html.tor .theme-icon-tor {
   display: block;
 }
 
@@ -753,14 +759,11 @@ main.bg-body {
   background-color: var(--body);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E"),
-    linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
     radial-gradient(ellipse 80% 50% at 50% -10%, var(--glow-a), transparent 60%),
     radial-gradient(ellipse 50% 40% at 90% 10%, var(--glow-b), transparent);
-  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat;
+  background-repeat: repeat, no-repeat, no-repeat;
   background-size:
     160px 160px,
-    56px 56px,
-    56px 56px,
     auto,
     auto;
   background-attachment: scroll;
@@ -1763,6 +1766,12 @@ html.plasma {
   --btn-animated-dots: #f0d2c0;
   --btn-animated-hover: #fff6ee;
   --btn-animated-inactive: #3a2418;
+  --btn-style-1-bg: #2a1b14;
+  --btn-style-1-bg-hover: #3a2218;
+  --btn-style-1-bg-pressed: #ff7a1a;
+  --btn-style-1-border: #6a3a22;
+  --btn-style-1-text: #fff6ee;
+  --btn-style-1-text-pressed: #1a0d00;
   --border: rgba(255, 150, 80, 0.35);
   --input: rgba(255, 150, 80, 0.35);
   --ring: #ffb067;
@@ -1871,4 +1880,217 @@ html.plasma .bg-menu-canvas {
   background-image:
     radial-gradient(34rem 26rem at 10% -4rem, rgba(255, 102, 0, 0.35), transparent 70%),
     radial-gradient(26rem 20rem at 100% 0, rgba(255, 176, 103, 0.22), transparent 68%);
+}
+
+/* Tor. Onion-purple on near-black. Rings are a few radial gradients, not a
+   grid and not a filter. Text on #140c1c is #f7f2fb / #d4c2e4 (above AA).
+   White on #7D4698 is about 6.6:1. */
+html.tor {
+  --body: #140c1c;
+  --background: #140c1c;
+  --foreground: #f7f2fb;
+  --lp-night: #140c1c;
+  --lp-night-card: #1e122c;
+  --lp-night-inset: #2a1840;
+  --lp-ink: #f7f2fb;
+  --lp-gold: #7d4698;
+  --lp-gold-deep: #59316b;
+  --lp-gold-bright: #c9a6de;
+  --lp-emerald: #7d4698;
+  --lp-emerald-deep: #59316b;
+  --lp-emerald-bright: #9360ad;
+  --lp-emerald-sheen: #c9a6de;
+  --lp-on-emerald: #ffffff;
+  --lp-on-bright: #ffffff;
+  --surface-top: rgba(125, 70, 152, 0.2);
+  --surface-bot: rgba(20, 12, 28, 0.9);
+  --surface-border: rgba(125, 70, 152, 0.45);
+  --surface-border-hover: rgba(201, 166, 222, 0.7);
+  --surface-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --surface-shadow-hover: 0 0 32px rgba(125, 70, 152, 0.35);
+  --inset: #241432;
+  --hairline: rgba(125, 70, 152, 0.32);
+  --ink-muted: #d4c2e4;
+  --eyebrow: #c9a6de;
+  --footer: #100818;
+  --glow-a: rgba(125, 70, 152, 0.35);
+  --glow-b: rgba(89, 49, 107, 0.28);
+  --grid-line: transparent;
+  --cta-disabled-bg: #3a2450;
+  --cta-disabled-fg: #d4c2e4;
+  --toggle-bg: #241432;
+  --gold-edge: rgba(201, 166, 222, 0.9);
+  --gold-line: #c9a6de;
+  --tab-active: #c9a6de;
+  --card-border-strong: #7d4698;
+  --card-border-soft: #59316b;
+  --btn-emerald-start: #c9a6de;
+  --btn-emerald-end: #59316b;
+  --glow-emerald: rgba(125, 70, 152, 0.45);
+  --glow-gold: rgba(89, 49, 107, 0.4);
+  --glow-emerald-solid: rgba(125, 70, 152, 0.7);
+  --menu-gold: #c9a6de;
+  --menu-canvas: #120a18;
+  --menu-tile: #241432;
+  --menu-tile-hover: #3a2450;
+  --menu-tile-border: #59316b;
+  --menu-glow: rgba(125, 70, 152, 0.55);
+  --tyler: #140c1c;
+  --lawrence: #1e122c;
+  --blade: #59316b;
+  --abraham: #1e122c;
+  --andy: #d4c2e4;
+  --leah: #f7f2fb;
+  --jacob: #c9a6de;
+  --lucian: #ffb4c8;
+  --modal: #1e122c;
+  --swap-bloc: #241432;
+  --swap-global: #140c1c;
+  --sub-container-modal: #2a1840;
+  --green-contrast: #f3e9f8;
+  --green-default: #7d4698;
+  --green-hover: #9360ad;
+  --txt-green-default: #ffffff;
+  --txt-green-hover: #ffffff;
+  --txt-high-contrast: #f7f2fb;
+  --txt-med-contrast: #efe4f8;
+  --txt-label-small: #d4c2e4;
+  --txt-text-modal: #d4c2e4;
+  --txt-title-modal: #f7f2fb;
+  --txt-amount: #f7f2fb;
+  --txt-contrast-1-default: #f7f2fb;
+  --txt-contrast-2: #d4c2e4;
+  --txt-contrast-modal: #f7f2fb;
+  --txt-dropdown-default: #f7f2fb;
+  --txt-dropdown-hover: #f3e9f8;
+  --txt-btn-small-default: #f7f2fb;
+  --txt-btn-small-hover: #ffffff;
+  --txt-btn-small-focus: #ffffff;
+  --txt-btn-small-inactive: #b9a3cc;
+  --txt-btn-animated-default: #f7f2fb;
+  --txt-btn-animated-hover: #ffffff;
+  --txt-btn-animated-inactive: #d4c2e4;
+  --btn-small-default: #2a1840;
+  --btn-small-hover: #7d4698;
+  --btn-small-focus: #c9a6de;
+  --btn-small-inactive: #3a2450;
+  --btn-small-darker: #1a1028;
+  --btn-animated-default: #2a1840;
+  --btn-animated-dots: #d4c2e4;
+  --btn-animated-hover: #f7f2fb;
+  --btn-animated-inactive: #3a2450;
+  --btn-style-1-bg: #2a1840;
+  --btn-style-1-bg-hover: #3a2450;
+  --btn-style-1-bg-pressed: #7d4698;
+  --btn-style-1-border: #59316b;
+  --btn-style-1-text: #f7f2fb;
+  --btn-style-1-text-pressed: #ffffff;
+  --border: rgba(125, 70, 152, 0.4);
+  --input: rgba(125, 70, 152, 0.4);
+  --ring: #c9a6de;
+  --card: #1e122c;
+  --card-foreground: #f7f2fb;
+  --popover: #1e122c;
+  --popover-foreground: #f7f2fb;
+  --primary: #7d4698;
+  --primary-foreground: #ffffff;
+  --secondary: #2a1840;
+  --secondary-foreground: #f7f2fb;
+  --muted: #2a1840;
+  --muted-foreground: #d4c2e4;
+  --accent: #3a2450;
+  --accent-foreground: #f7f2fb;
+  --dropdown-default: #2a1840;
+  --dropdown-hover: #3a2450;
+  --input-modal-bg: #241432;
+  --input-modal-bg-active: #3a2450;
+  --input-modal-border-active: #7d4698;
+  --input-modal-text-high: #f7f2fb;
+  --stroke-swap-bloc: #59316b;
+  --stroke-low-contrast: #59316b;
+  --border-sub-container-modal: #59316b;
+  --border-sub-container-modal-hover: #7d4698;
+  --contrast-1-default: #140c1c;
+  --contrast-1-hover: #f7f2fb;
+  --contrast-2: #3a2450;
+}
+
+html.tor body.bg-body,
+html.tor main.bg-body {
+  background-color: #140c1c;
+  background-image:
+    radial-gradient(circle at 50% -6%, rgba(125, 70, 152, 0.55) 0 7%, transparent 16%),
+    radial-gradient(circle at 50% -6%, transparent 14%, rgba(89, 49, 107, 0.5) 20%, transparent 28%),
+    radial-gradient(circle at 50% -6%, transparent 26%, rgba(125, 70, 152, 0.32) 34%, transparent 44%),
+    radial-gradient(circle at 50% -6%, transparent 42%, rgba(89, 49, 107, 0.22) 50%, transparent 62%),
+    linear-gradient(#140c1c, #140c1c);
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.tor body.bg-body,
+  html.tor main.bg-body {
+    background-size: 120% 120%, 130% 130%, 140% 140%, 150% 150%, auto;
+    animation: tor-rings 28s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes tor-rings {
+  from {
+    background-position: 50% 0%, 50% 0%, 50% 0%, 50% 0%, 0 0;
+  }
+  to {
+    background-position: 54% 6%, 46% 4%, 52% 8%, 48% 3%, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.tor body.bg-body,
+  html.tor main.bg-body,
+  html.tor button.swap-cta:not(:disabled):hover {
+    animation: none;
+    transform: none;
+  }
+}
+
+html.tor .swap-card,
+html.tor .bg-modal.rounded-20,
+html.tor .bg-modal.rounded-2xl {
+  background-color: rgba(30, 18, 44, 0.78);
+  background-image: linear-gradient(180deg, rgba(125, 70, 152, 0.22), rgba(20, 12, 28, 0.88));
+  border-color: rgba(125, 70, 152, 0.5);
+  box-shadow:
+    0 0 0 1px rgba(201, 166, 222, 0.18),
+    0 24px 50px -28px rgba(89, 49, 107, 0.85),
+    inset 0 1px 0 rgba(243, 233, 248, 0.2);
+}
+
+html.tor .text-gold-emerald {
+  background-image: linear-gradient(100deg, #c9a6de, #7d4698);
+}
+
+html.tor button.swap-cta:not(:disabled),
+html.tor button.swap-cta.swap-cta-loading {
+  background-image: linear-gradient(135deg, #c9a6de, #7d4698 48%, #59316b);
+  background-color: #7d4698;
+  color: #ffffff;
+  box-shadow:
+    0 0 28px rgba(125, 70, 152, 0.4),
+    0 8px 24px rgba(89, 49, 107, 0.45);
+}
+
+html.tor button.bg-green-default:not(.swap-cta),
+html.tor a.bg-green-default:not(.menu-launch) {
+  background-image: linear-gradient(105deg, #59316b 0%, #c9a6de 46%, #7d4698 100%);
+  color: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(201, 166, 222, 0.75),
+    0 0 24px rgba(125, 70, 152, 0.4);
+}
+
+html.tor .bg-menu-canvas {
+  background-color: #120a18;
+  background-image:
+    radial-gradient(34rem 26rem at 10% -4rem, rgba(125, 70, 152, 0.4), transparent 70%),
+    radial-gradient(26rem 20rem at 100% 0, rgba(89, 49, 107, 0.35), transparent 68%);
 }

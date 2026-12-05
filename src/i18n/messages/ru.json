@@ -28,7 +28,8 @@
     "themeMenu": "Цветовая тема",
     "themeLight": "Светлая",
     "themeForest": "Лес",
-    "themePlasma": "Плазма"
+    "themePlasma": "Плазма",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Сайт Onion",
@@ -55,7 +56,8 @@
     "forAgents": "Для ИИ-агентов",
     "developers": "Разработчикам",
     "liveChat": "Онлайн-чат",
-    "support": "Поддержка"
+    "support": "Поддержка",
+    "torTrademark": "Tor и логотип луковицы Tor — товарные знаки The Tor Project, Inc. Leprechaun Swap не связан с The Tor Project."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "Всё равно продолжить",
     "thirdPartyCancel": "Назад",
     "chatBlocked": "Живой чат загружает сторонний скрипт, поэтому он выключен, пока обнаружен Tor."
-  },
-  "achievements": {
-    "open": "Клеверы",
-    "openLabel": "Коллекция клеверов. Хранится только на этом устройстве.",
-    "title": "Клеверы",
-    "note": "Они остаются в этом браузере. На сервер не отправляются и учётной записью не являются.",
-    "clear": "Стереть мой прогресс",
-    "progress": "{done} из {total}",
-    "locked": "Ещё нет",
-    "earned": "Получено",
-    "firstSwap": "Первый обмен",
-    "firstSwapBody": "Отправьте обмен на этом устройстве.",
-    "tenSwaps": "Десять обменов",
-    "tenSwapsBody": "Отправьте десять обменов на этом устройстве.",
-    "crossChain": "Между сетями",
-    "crossChainBody": "Обменяйте две разные сети.",
-    "stealthSwap": "Скрытный обмен",
-    "stealthSwapBody": "Отправьте обмен со включённой Скрытностью.",
-    "onion": "Onion-сайт",
-    "onionBody": "Откройте этот сайт по его .onion-адресу.",
-    "fortune": "Предсказание",
-    "fortuneBody": "Сделайте карточку предсказания.",
-    "plasma": "Плазма",
-    "plasmaBody": "Попробуйте тему Monero plasma.",
-    "memoless": "Без мемо",
-    "memolessBody": "Отправьте обмен, у маршрута которого нет публичного мемо."
   },
   "fortune": {
     "button": "Карточка предсказания",

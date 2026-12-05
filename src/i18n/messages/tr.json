@@ -28,7 +28,8 @@
     "themeMenu": "Renk teması",
     "themeLight": "Açık",
     "themeForest": "Orman",
-    "themePlasma": "Plazma"
+    "themePlasma": "Plazma",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onion sitesi",
@@ -55,7 +56,8 @@
     "forAgents": "Yapay Zekâ Ajanları için",
     "developers": "Geliştiriciler",
     "liveChat": "Canlı Sohbet",
-    "support": "Destek"
+    "support": "Destek",
+    "torTrademark": "Tor ve Tor soğan logosu, The Tor Project, Inc. ticari markalarıdır. Leprechaun Swap, The Tor Project ile bağlantılı değildir."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "Yine de devam et",
     "thirdPartyCancel": "Geri",
     "chatBlocked": "Canlı sohbet üçüncü taraf bir betik yükler, bu yüzden Tor algılanırken kapalı kalır."
-  },
-  "achievements": {
-    "open": "Yoncalar",
-    "openLabel": "Yonca koleksiyonu. Yalnızca bu cihazda durur.",
-    "title": "Yoncalar",
-    "note": "Bunlar bu tarayıcıda kalır. Bir sunucuya gönderilmez ve hesap değildir.",
-    "clear": "İlerlememi sil",
-    "progress": "{done} / {total}",
-    "locked": "Henüz değil",
-    "earned": "Kazanıldı",
-    "firstSwap": "İlk takas",
-    "firstSwapBody": "Bu cihazda bir takas gönderin.",
-    "tenSwaps": "On takas",
-    "tenSwapsBody": "Bu cihazda on takas gönderin.",
-    "crossChain": "Zincirler arası",
-    "crossChainBody": "İki farklı zinciri takas edin.",
-    "stealthSwap": "Gizli takas",
-    "stealthSwapBody": "Gizlilik açıkken bir takas gönderin.",
-    "onion": "Soğan sitesi",
-    "onionBody": "Bu siteyi .onion adresinden açın.",
-    "fortune": "Fal bakıldı",
-    "fortuneBody": "Bir fal kartı oluşturun.",
-    "plasma": "Plazma",
-    "plasmaBody": "Monero plazma temasını deneyin.",
-    "memoless": "Notsuz",
-    "memolessBody": "Herkese açık notu olmayan bir rotayla takas gönderin."
   },
   "fortune": {
     "button": "Fal kartı",

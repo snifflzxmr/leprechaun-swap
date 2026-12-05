@@ -28,7 +28,8 @@
     "themeMenu": "रंग थीम",
     "themeLight": "हल्का",
     "themeForest": "वन",
-    "themePlasma": "प्लाज़्मा"
+    "themePlasma": "प्लाज़्मा",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onion साइट",
@@ -55,7 +56,8 @@
     "forAgents": "एआई एजेंट के लिए",
     "developers": "डेवलपर",
     "liveChat": "लाइव चैट",
-    "support": "सहायता"
+    "support": "सहायता",
+    "torTrademark": "Tor और Tor प्याज लोगो The Tor Project, Inc. के ट्रेडमार्क हैं। Leprechaun Swap का The Tor Project से कोई संबंध नहीं है।"
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "फिर भी जारी रखें",
     "thirdPartyCancel": "वापस",
     "chatBlocked": "लाइव चैट तीसरे पक्ष की स्क्रिप्ट लोड करती है, इसलिए Tor मिलने पर यह बंद रहती है।"
-  },
-  "achievements": {
-    "open": "तिपतिया",
-    "openLabel": "तिपतिया संग्रह। केवल इस उपकरण पर रहता है।",
-    "title": "तिपतिया",
-    "note": "ये इसी ब्राउज़र में रहते हैं। सर्वर को नहीं भेजे जाते और खाता नहीं हैं।",
-    "clear": "मेरी प्रगति मिटाएँ",
-    "progress": "{done} / {total}",
-    "locked": "अभी नहीं",
-    "earned": "मिला",
-    "firstSwap": "पहली अदला-बदली",
-    "firstSwapBody": "इस उपकरण पर एक अदला-बदली भेजें।",
-    "tenSwaps": "दस अदला-बदलियाँ",
-    "tenSwapsBody": "इस उपकरण पर दस अदला-बदलियाँ भेजें।",
-    "crossChain": "श्रृंखलाओं के बीच",
-    "crossChainBody": "दो अलग श्रृंखलाएँ बदलें।",
-    "stealthSwap": "गुप्त अदला-बदली",
-    "stealthSwapBody": "गुप्त चालू रखकर एक अदला-बदली भेजें।",
-    "onion": "प्याज साइट",
-    "onionBody": "इस साइट को उसके .onion पते पर खोलें।",
-    "fortune": "किस्मत पढ़ी",
-    "fortuneBody": "एक किस्मत कार्ड बनाएँ।",
-    "plasma": "प्लाज़्मा",
-    "plasmaBody": "मोनेरो प्लाज़्मा थीम आज़माएँ।",
-    "memoless": "बिना मेमो",
-    "memolessBody": "ऐसा मार्ग भेजें जिसमें सार्वजनिक मेमो न हो।"
   },
   "fortune": {
     "button": "किस्मत कार्ड",

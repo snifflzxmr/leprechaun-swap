@@ -28,7 +28,8 @@
     "themeMenu": "پوسته رنگ",
     "themeLight": "روشن",
     "themeForest": "جنگل",
-    "themePlasma": "پلاسما"
+    "themePlasma": "پلاسما",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "سایت Onion",
@@ -55,7 +56,8 @@
     "forAgents": "برای عامل‌های هوش مصنوعی",
     "developers": "توسعه‌دهندگان",
     "liveChat": "گفتگوی زنده",
-    "support": "پشتیبانی"
+    "support": "پشتیبانی",
+    "torTrademark": "Tor و نشان پیاز Tor علائم تجاری The Tor Project, Inc. هستند. Leprechaun Swap وابسته به The Tor Project نیست."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "ادامه بده",
     "thirdPartyCancel": "بازگشت",
     "chatBlocked": "گفتگوی زنده اسکریپت شخص ثالث بار می‌کند، پس تا وقتی Tor شناسایی شده خاموش می‌ماند."
-  },
-  "achievements": {
-    "open": "شبدرها",
-    "openLabel": "مجموعه شبدر. فقط روی این دستگاه ذخیره می‌شود.",
-    "title": "شبدرها",
-    "note": "در همین مرورگر می‌ماند. به سرور فرستاده نمی‌شود و حساب کاربری نیست.",
-    "clear": "پاک کردن پیشرفتم",
-    "progress": "{done} از {total}",
-    "locked": "هنوز نه",
-    "earned": "به‌دست‌آمده",
-    "firstSwap": "اولین تعویض",
-    "firstSwapBody": "روی این دستگاه یک تعویض بفرستید.",
-    "tenSwaps": "ده تعویض",
-    "tenSwapsBody": "روی این دستگاه ده تعویض بفرستید.",
-    "crossChain": "میان‌زنجیره‌ای",
-    "crossChainBody": "دو زنجیره متفاوت را عوض کنید.",
-    "stealthSwap": "تعویض پنهان",
-    "stealthSwapBody": "با پنهان روشن یک تعویض بفرستید.",
-    "onion": "سایت پیازی",
-    "onionBody": "این سایت را با نشانی ‎.onion باز کنید.",
-    "fortune": "فال خوانده شد",
-    "fortuneBody": "یک کارت فال بسازید.",
-    "plasma": "پلاسما",
-    "plasmaBody": "پوسته پلاسمای مونرو را امتحان کنید.",
-    "memoless": "بدون یادداشت",
-    "memolessBody": "تعویضی بفرستید که مسیرش یادداشت عمومی ندارد."
   },
   "fortune": {
     "button": "کارت فال",

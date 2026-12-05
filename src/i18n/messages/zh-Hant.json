@@ -28,7 +28,8 @@
     "themeMenu": "色彩主題",
     "themeLight": "淺色",
     "themeForest": "森林",
-    "themePlasma": "電漿"
+    "themePlasma": "電漿",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onion 站點",
@@ -55,7 +56,8 @@
     "forAgents": "面向 AI 代理",
     "developers": "開發者",
     "liveChat": "線上客服",
-    "support": "支援"
+    "support": "支援",
+    "torTrademark": "Tor 與 Tor 洋蔥標誌是 The Tor Project, Inc. 的商標。Leprechaun Swap 與 The Tor Project 沒有從屬關係。"
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "仍然繼續",
     "thirdPartyCancel": "返回",
     "chatBlocked": "線上聊天會載入第三方指令碼，因此在偵測到 Tor 時保持關閉。"
-  },
-  "achievements": {
-    "open": "三葉草",
-    "openLabel": "三葉草收藏。只保存在這台裝置上。",
-    "title": "三葉草",
-    "note": "這些只留在此瀏覽器中。不會送到伺服器，也不是帳戶。",
-    "clear": "清除我的進度",
-    "progress": "{done} / {total}",
-    "locked": "尚未獲得",
-    "earned": "已獲得",
-    "firstSwap": "第一次兌換",
-    "firstSwapBody": "在此裝置上提交一筆兌換。",
-    "tenSwaps": "十次兌換",
-    "tenSwapsBody": "在此裝置上提交十筆兌換。",
-    "crossChain": "跨鏈",
-    "crossChainBody": "在兩條不同的鏈之間兌換。",
-    "stealthSwap": "隱匿兌換",
-    "stealthSwapBody": "在開啟隱匿時提交一筆兌換。",
-    "onion": "洋蔥站點",
-    "onionBody": "透過 .onion 位址開啟本站。",
-    "fortune": "抽過籤",
-    "fortuneBody": "產生一張籤語卡。",
-    "plasma": "電漿",
-    "plasmaBody": "試試門羅幣電漿主題。",
-    "memoless": "無備註",
-    "memolessBody": "提交一條沒有公開備註的兌換路線。"
   },
   "fortune": {
     "button": "籤語卡",

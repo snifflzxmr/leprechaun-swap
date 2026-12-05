@@ -28,7 +28,8 @@
     "themeMenu": "Thème de couleur",
     "themeLight": "Clair",
     "themeForest": "Forêt",
-    "themePlasma": "Plasma"
+    "themePlasma": "Plasma",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Site Onion",
@@ -55,7 +56,8 @@
     "forAgents": "Pour les agents IA",
     "developers": "Développeurs",
     "liveChat": "Chat en direct",
-    "support": "Assistance"
+    "support": "Assistance",
+    "torTrademark": "Tor et le logo oignon de Tor sont des marques de The Tor Project, Inc. Leprechaun Swap n’est pas affilié à The Tor Project."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "Continuer quand même",
     "thirdPartyCancel": "Retour",
     "chatBlocked": "Le chat charge un script tiers, il reste donc coupé tant que Tor est détecté."
-  },
-  "achievements": {
-    "open": "Trèfles",
-    "openLabel": "Collection de trèfles. Stockée seulement sur cet appareil.",
-    "title": "Trèfles",
-    "note": "Cela reste dans ce navigateur. Ce n’est pas envoyé à un serveur et ce n’est pas un compte.",
-    "clear": "Effacer ma progression",
-    "progress": "{done} sur {total}",
-    "locked": "Pas encore",
-    "earned": "Obtenu",
-    "firstSwap": "Premier échange",
-    "firstSwapBody": "Envoyez un échange sur cet appareil.",
-    "tenSwaps": "Dix échanges",
-    "tenSwapsBody": "Envoyez dix échanges sur cet appareil.",
-    "crossChain": "Entre chaînes",
-    "crossChainBody": "Échangez deux chaînes différentes.",
-    "stealthSwap": "Échange discret",
-    "stealthSwapBody": "Envoyez un échange avec Discrétion activée.",
-    "onion": "Site onion",
-    "onionBody": "Ouvrez ce site sur son adresse .onion.",
-    "fortune": "Fortune tirée",
-    "fortuneBody": "Créez une carte de fortune.",
-    "plasma": "Plasma",
-    "plasmaBody": "Essayez le thème plasma Monero.",
-    "memoless": "Sans mémo",
-    "memolessBody": "Envoyez un échange dont l’itinéraire n’a pas de mémo public."
   },
   "fortune": {
     "button": "Carte de fortune",
