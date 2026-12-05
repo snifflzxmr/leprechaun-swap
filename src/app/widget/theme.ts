@@ -10,7 +10,8 @@ export const parseWidgetTheme = (value: string | string[] | undefined): WidgetTh
 export const widgetThemeScript = (theme: WidgetTheme) => `(function(t){try{
 var m=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t
 var e=document.documentElement
-e.classList.toggle('dark',m==='dark')
-e.style.colorScheme=m
+e.classList.remove('light','dark','plasma')
+if(m==='dark'||m==='light')e.classList.add(m)
+e.style.colorScheme=m==='dark'?'dark':'light'
 localStorage.setItem('theme',t)
 }catch(e){}})(${JSON.stringify(theme)})`

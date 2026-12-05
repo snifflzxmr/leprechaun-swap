@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { AnnouncementBanner } from '@/components/announcement-banner'
 import { OnionSiteButton } from '@/components/onion-site'
 import { GlobalMenuButton } from '@/components/global-menu/global-menu-button'
+import { AchievementsButton } from '@/components/achievements-dialog'
 import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
 import { LanguageSwitchButton } from '@/components/header/language-switch-button'
 import { TransactionHistoryButton } from '@/components/header/transaction-history-button'
@@ -17,6 +18,7 @@ import { AppConfig } from '@/config'
 
 export function Header() {
   const t = useTranslations('header')
+  const tor = useTranslations('tor')
   const { openDialog } = useDialog()
 
   return (
@@ -51,6 +53,10 @@ export function Header() {
 
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:gap-3">
             <OnionSiteButton tone="header" />
+            <span className="tor-badge" role="status" title={tor('badgeHint')}>
+              {tor('badge')}
+            </span>
+            <AchievementsButton />
             <ThemeSwitchButton />
             <LanguageSwitchButton />
             <TransactionHistoryButton />

@@ -24,7 +24,11 @@
     "history": "Verlauf",
     "colorTheme": "Farbschema wechseln",
     "switchToDark": "Zum dunklen Design wechseln",
-    "switchToLight": "Zum hellen Design wechseln"
+    "switchToLight": "Zum hellen Design wechseln",
+    "themeMenu": "Farbschema",
+    "themeLight": "Hell",
+    "themeForest": "Wald",
+    "themePlasma": "Plasma"
   },
   "onion": {
     "button": "Onion-Seite",
@@ -811,5 +815,90 @@
       "privateRoute": "{ticker} privat routen",
       "swap": "{from} zu {to} swappen"
     }
+  },
+  "privacy": {
+    "title": "Routen",
+    "stealth": "Tarnung",
+    "stealthHint": "Maximale Privatsphäre. Routen werden zuerst nach Privatsphäre sortiert, auch wenn das teurer oder langsamer ist.",
+    "using": "Diese Route wird genutzt",
+    "grade": "Privatsphäre {grade}",
+    "clovers": "{count} von 5",
+    "tradeoff": "Etwa {percent}% weniger als der beste Kurs, für eine höhere Privatsphäre.",
+    "bestRate": "Das ist auch der beste Kurs.",
+    "onlyRoute": "Es kam nur eine Route zurück, deshalb kann Tarnung keine andere wählen.",
+    "xmrWaiting": "Noch keine Route enthält Monero. Sobald eine das tut, bevorzugt Tarnung sie automatisch.",
+    "kind": {
+      "native": "Pool-Route",
+      "streamed": "Gestückelte Route",
+      "maya": "Maya-Route",
+      "private": "Private Route",
+      "multi": "Kombinierte Route"
+    },
+    "factor": {
+      "bothPublic": "Beide Werte liegen auf öffentlichen Ketten, dort sind Beträge lesbar.",
+      "onePublic": "Eine Seite ist eine öffentliche Kette.",
+      "neitherPublic": "Keine Seite ist eine öffentliche Kette.",
+      "xmr": "Monero liegt auf dem Weg. Das trennt die beiden Wallets auf der Kette.",
+      "zecShielded": "Geschütztes Zcash liegt auf dem Weg, der Betrag ist auf diesem Abschnitt verborgen.",
+      "zecTransparent": "Zcash liegt auf dem Weg, aber das Angebot zeigt keine geschützte Adresse, deshalb zählt dieser Abschnitt wie eine öffentliche Kette.",
+      "oneProtocol": "Ein Protokoll führt den Tausch aus.",
+      "manyProtocols": "{count} Protokolle sehen diese Route.",
+      "privateProvider": "Ein privater Anbieter verhindert die Verknüpfung der beiden Wallets auf der Kette. Dieser Anbieter sieht den Auftrag trotzdem.",
+      "memo": "Das Tausch-Memo steht öffentlich auf der Kette, von der du sendest, und kann die Empfangsadresse nennen.",
+      "memoless": "Es hängt kein Memo an, die sendende Transaktion veröffentlicht also keine Empfangsadresse.",
+      "streaming": "Der Tausch wird in viele Beobachtungen auf der Kette aufgeteilt.",
+      "extraHops": "Der Weg hat {count} Abschnitte, deshalb sehen mehr Stellen einen Teil davon."
+    }
+  },
+  "tor": {
+    "badge": "Tor erkannt",
+    "badgeHint": "Auf der Onion-Seite geöffnet, oder dieser Browser sieht aus wie der Tor Browser. Tarnung startet an. Analyse, Live-Chat und WalletConnect bleiben aus, bis du sie erlaubst.",
+    "tip": "Eine stärkere Einrichtung ist die Onion-Seite im Tor Browser.",
+    "tipAction": "Onion-Adresse zeigen",
+    "thirdPartyTitle": "Dieses Wallet kontaktiert einen anderen Dienst",
+    "thirdPartyBody": "WalletConnect und Trezor erreichen Server außerhalb dieser Seite. Über Tor kann das diesen Servern zeigen, dass ein Browser diese Seite nutzt.",
+    "thirdPartyAllow": "Trotzdem fortfahren",
+    "thirdPartyCancel": "Zurück",
+    "chatBlocked": "Der Live-Chat lädt ein Skript von einem Dritten, deshalb bleibt er aus, solange Tor erkannt ist."
+  },
+  "achievements": {
+    "open": "Kleeblätter",
+    "openLabel": "Kleeblatt-Sammlung. Nur auf diesem Gerät gespeichert.",
+    "title": "Kleeblätter",
+    "note": "Das bleibt in diesem Browser. Es wird nicht an einen Server gesendet und ist kein Konto.",
+    "clear": "Meinen Fortschritt löschen",
+    "progress": "{done} von {total}",
+    "locked": "Noch nicht",
+    "earned": "Erreicht",
+    "firstSwap": "Erster Tausch",
+    "firstSwapBody": "Einen Tausch auf diesem Gerät absenden.",
+    "tenSwaps": "Zehn Tausche",
+    "tenSwapsBody": "Zehn Tausche auf diesem Gerät absenden.",
+    "crossChain": "Kettenübergreifend",
+    "crossChainBody": "Zwei verschiedene Ketten tauschen.",
+    "stealthSwap": "Tarn-Tausch",
+    "stealthSwapBody": "Einen Tausch mit eingeschalteter Tarnung absenden.",
+    "onion": "Onion-Seite",
+    "onionBody": "Diese Seite über ihre .onion-Adresse öffnen.",
+    "fortune": "Spruch geholt",
+    "fortuneBody": "Eine Spruchkarte erstellen.",
+    "plasma": "Plasma",
+    "plasmaBody": "Das Monero-Plasma-Farbschema ausprobieren.",
+    "memoless": "Ohne Memo",
+    "memolessBody": "Einen Tausch absenden, dessen Route kein öffentliches Memo hat."
+  },
+  "fortune": {
+    "button": "Spruchkarte",
+    "title": "Ein kleiner Spruch",
+    "download": "Herunterladen",
+    "share": "Teilen",
+    "hint": "Nur Beträge und Ketten. Die Karte enthält keine Adresse und keine Transaktionskennung.",
+    "brand": "Leprechaun Swap",
+    "line1": "Das Gold war nie im Topf. Es lag in der Wallet, die du behalten hast.",
+    "line2": "Ein leiser Tausch hinterlässt eine kleinere Spur als ein lauter.",
+    "line3": "Der nächste Abschnitt sei langweilig, privat und pünktlich.",
+    "line4": "Zähle die Münzen, nicht die Zuschauer.",
+    "line5": "Der Regenbogen endet dort, wo du die Schlüssel hältst.",
+    "line6": "Glück ist ein Mantel. Den Weg wählst du trotzdem."
   }
 }

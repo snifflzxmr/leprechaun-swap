@@ -24,7 +24,11 @@
     "history": "Lịch sử",
     "colorTheme": "Đổi chủ đề màu",
     "switchToDark": "Chuyển sang chủ đề tối",
-    "switchToLight": "Chuyển sang chủ đề sáng"
+    "switchToLight": "Chuyển sang chủ đề sáng",
+    "themeMenu": "Chủ đề màu",
+    "themeLight": "Sáng",
+    "themeForest": "Rừng",
+    "themePlasma": "Plasma"
   },
   "onion": {
     "button": "Trang Onion",
@@ -811,5 +815,90 @@
       "privateRoute": "Định tuyến {ticker} riêng tư",
       "swap": "Hoán đổi {from} sang {to}"
     }
+  },
+  "privacy": {
+    "title": "Lộ trình",
+    "stealth": "Ẩn",
+    "stealthHint": "Riêng tư tối đa. Lộ trình được xếp theo riêng tư trước, dù đắt hơn hoặc chậm hơn.",
+    "using": "Đang dùng lộ trình này",
+    "grade": "Riêng tư {grade}",
+    "clovers": "{count} / 5",
+    "tradeoff": "Khoảng {percent}% ít hơn tỷ giá tốt nhất, để đổi lấy điểm riêng tư cao hơn.",
+    "bestRate": "Đây cũng là tỷ giá tốt nhất.",
+    "onlyRoute": "Chỉ có một lộ trình, nên Ẩn không thể chọn lộ trình khác.",
+    "xmrWaiting": "Chưa có lộ trình nào gồm Monero. Khi có, Ẩn sẽ tự ưu tiên nó.",
+    "kind": {
+      "native": "Lộ trình pool",
+      "streamed": "Lộ trình chia nhỏ",
+      "maya": "Lộ trình Maya",
+      "private": "Lộ trình riêng",
+      "multi": "Lộ trình kết hợp"
+    },
+    "factor": {
+      "bothPublic": "Cả hai tài sản nằm trên sổ công khai, số tiền có thể bị đọc ở đó.",
+      "onePublic": "Một phía là sổ công khai.",
+      "neitherPublic": "Không phía nào là sổ công khai.",
+      "xmr": "Monero nằm trên đường đi. Điều đó cắt liên kết on-chain giữa hai ví.",
+      "zecShielded": "Zcash được che nằm trên đường đi, số tiền ở chặng đó bị giấu.",
+      "zecTransparent": "Zcash nằm trên đường đi, nhưng báo giá không hiện địa chỉ được che, nên chặng này được tính như chuỗi công khai.",
+      "oneProtocol": "Một giao thức thực hiện hoán đổi.",
+      "manyProtocols": "{count} giao thức thấy lộ trình này.",
+      "privateProvider": "Nhà cung cấp riêng ngăn hai ví bị nối trên chuỗi. Nhà cung cấp đó vẫn thấy lệnh.",
+      "memo": "Ghi chú hoán đổi là công khai trên chuỗi bạn gửi, và có thể ghi địa chỉ nhận.",
+      "memoless": "Không có ghi chú, nên giao dịch gửi không công bố địa chỉ nhận.",
+      "streaming": "Giao dịch bị chia thành nhiều lần ghi trên chuỗi.",
+      "extraHops": "Đường đi có {count} chặng, nên nhiều nơi thấy một phần."
+    }
+  },
+  "tor": {
+    "badge": "Đã thấy Tor",
+    "badgeHint": "Mở trên trang onion, hoặc trình duyệt này trông như Tor Browser. Ẩn bắt đầu ở trạng thái bật. Phân tích, trò chuyện và WalletConnect không tải cho đến khi bạn cho phép.",
+    "tip": "Cách kín hơn là trang onion trong Tor Browser.",
+    "tipAction": "Hiện địa chỉ onion",
+    "thirdPartyTitle": "Ví này liên hệ dịch vụ khác",
+    "thirdPartyBody": "WalletConnect và Trezor chạm tới máy chủ ngoài trang này. Trên Tor, điều đó có thể cho các máy chủ ấy biết một trình duyệt đang dùng trang này.",
+    "thirdPartyAllow": "Vẫn tiếp tục",
+    "thirdPartyCancel": "Quay lại",
+    "chatBlocked": "Trò chuyện trực tiếp tải tập lệnh của bên thứ ba, nên tắt khi phát hiện Tor."
+  },
+  "achievements": {
+    "open": "Cỏ ba lá",
+    "openLabel": "Bộ sưu tập cỏ ba lá. Chỉ lưu trên thiết bị này.",
+    "title": "Cỏ ba lá",
+    "note": "Chúng ở lại trình duyệt này. Không gửi tới máy chủ và không phải tài khoản.",
+    "clear": "Xóa tiến trình của tôi",
+    "progress": "{done} / {total}",
+    "locked": "Chưa có",
+    "earned": "Đã có",
+    "firstSwap": "Hoán đổi đầu tiên",
+    "firstSwapBody": "Gửi một hoán đổi trên thiết bị này.",
+    "tenSwaps": "Mười hoán đổi",
+    "tenSwapsBody": "Gửi mười hoán đổi trên thiết bị này.",
+    "crossChain": "Xuyên chuỗi",
+    "crossChainBody": "Đổi hai chuỗi khác nhau.",
+    "stealthSwap": "Hoán đổi ẩn",
+    "stealthSwapBody": "Gửi hoán đổi khi Ẩn đang bật.",
+    "onion": "Trang onion",
+    "onionBody": "Mở trang này bằng địa chỉ .onion.",
+    "fortune": "Đã rút quẻ",
+    "fortuneBody": "Tạo một thẻ vận.",
+    "plasma": "Plasma",
+    "plasmaBody": "Thử chủ đề plasma Monero.",
+    "memoless": "Không ghi chú",
+    "memolessBody": "Gửi hoán đổi có lộ trình không ghi chú công khai."
+  },
+  "fortune": {
+    "button": "Thẻ vận",
+    "title": "Một quẻ nhỏ",
+    "download": "Tải xuống",
+    "share": "Chia sẻ",
+    "hint": "Chỉ số tiền và chuỗi. Thẻ không có địa chỉ hay mã giao dịch.",
+    "brand": "Leprechaun Swap",
+    "line1": "Vàng chưa từng ở trong vạc. Nó ở trong ví bạn giữ.",
+    "line2": "Một đổi yên lặng để lại dấu nhỏ hơn một đổi ồn ào.",
+    "line3": "Chặng sau hãy nhàm, riêng và đúng giờ.",
+    "line4": "Đếm đồng xu, đừng đếm người xem.",
+    "line5": "Cầu vồng kết thúc nơi bạn giữ chìa khóa.",
+    "line6": "May là một chiếc áo choàng. Đường vẫn do bạn chọn."
   }
 }

@@ -17,7 +17,9 @@ import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
 import { readableError } from '@/lib/errors'
 import { quoteAddressMismatch } from '@/lib/quote-address'
 import { isHoudiniProvider, resolvePriceImpact } from '@/lib/swap-helpers'
+import { rememberSwapContext } from '@/lib/achievements'
 import { generateId } from '@/lib/utils'
+import { useStealthStore } from '@/store/stealth-store'
 import { getUSwap } from '@/lib/wallets'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 import { useReplacementOrderStore, useSetReplacementOrder } from '@/store/replacement-order-store'
@@ -77,8 +79,10 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
         feeOptionKey: FeeOption.Fast
       })
       .then((hash: string) => {
+        const uid = generateId()
+        rememberSwapContext(uid, { stealth: useStealthStore.getState().on, memoless: !quote.memo?.trim() })
         setTransaction({
-          uid: generateId(),
+          uid,
           provider: provider,
           chainId: getChainConfig(assetFrom.chain).chainId,
           hash: hash,

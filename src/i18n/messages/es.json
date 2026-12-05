@@ -24,7 +24,11 @@
     "history": "Historial",
     "colorTheme": "Cambiar el tema de color",
     "switchToDark": "Cambiar al tema oscuro",
-    "switchToLight": "Cambiar al tema claro"
+    "switchToLight": "Cambiar al tema claro",
+    "themeMenu": "Tema de color",
+    "themeLight": "Claro",
+    "themeForest": "Bosque",
+    "themePlasma": "Plasma"
   },
   "onion": {
     "button": "Sitio Onion",
@@ -811,5 +815,90 @@
       "privateRoute": "Enrutar {ticker} de forma privada",
       "swap": "Intercambiar {from} por {to}"
     }
+  },
+  "privacy": {
+    "title": "Rutas",
+    "stealth": "Sigilo",
+    "stealthHint": "Máxima privacidad. Las rutas se ordenan primero por privacidad, aunque cuesten más o tarden más.",
+    "using": "Usando esta ruta",
+    "grade": "Privacidad {grade}",
+    "clovers": "{count} de 5",
+    "tradeoff": "Cerca de un {percent}% menos que la mejor tasa, a cambio de más privacidad.",
+    "bestRate": "Esta también es la mejor tasa.",
+    "onlyRoute": "Solo llegó una ruta, así que Sigilo no puede elegir otra.",
+    "xmrWaiting": "Ninguna ruta incluye Monero todavía. Cuando una lo haga, Sigilo la preferirá automáticamente.",
+    "kind": {
+      "native": "Ruta de pool",
+      "streamed": "Ruta en partes",
+      "maya": "Ruta Maya",
+      "private": "Ruta privada",
+      "multi": "Ruta combinada"
+    },
+    "factor": {
+      "bothPublic": "Los dos activos están en cadenas públicas, así que allí se pueden leer los importes.",
+      "onePublic": "Un lado es una cadena pública.",
+      "neitherPublic": "Ningún lado es una cadena pública.",
+      "xmr": "Monero está en el camino. Eso rompe el vínculo en cadena entre las dos carteras.",
+      "zecShielded": "Zcash protegido está en el camino, así que el importe queda oculto en ese tramo.",
+      "zecTransparent": "Zcash está en el camino, pero la cotización no muestra una dirección protegida, así que ese tramo se puntúa como una cadena pública.",
+      "oneProtocol": "Un protocolo hace el intercambio.",
+      "manyProtocols": "{count} protocolos ven esta ruta.",
+      "privateProvider": "Un proveedor privado evita que las dos carteras queden vinculadas en cadena. Ese proveedor sigue viendo la orden.",
+      "memo": "El memo del intercambio es público en la cadena desde la que envías, y puede nombrar la dirección de destino.",
+      "memoless": "No hay memo, así que la transacción de envío no publica una dirección de destino.",
+      "streaming": "El intercambio se divide en muchas observaciones en cadena.",
+      "extraHops": "El camino tiene {count} tramos, así que más sitios ven una parte."
+    }
+  },
+  "tor": {
+    "badge": "Tor detectado",
+    "badgeHint": "Abierto en el sitio onion, o este navegador parece Tor Browser. Sigilo empieza activado. Analítica, chat y WalletConnect siguen apagados hasta que lo permitas.",
+    "tip": "Una configuración más fuerte es el sitio onion en Tor Browser.",
+    "tipAction": "Mostrar la dirección onion",
+    "thirdPartyTitle": "Esta cartera contacta otro servicio",
+    "thirdPartyBody": "WalletConnect y Trezor llegan a servidores fuera de esta página. En Tor, eso puede decirles que un navegador usa este sitio.",
+    "thirdPartyAllow": "Continuar de todos modos",
+    "thirdPartyCancel": "Volver",
+    "chatBlocked": "El chat en vivo carga un script de un tercero, así que permanece apagado mientras se detecta Tor."
+  },
+  "achievements": {
+    "open": "Tréboles",
+    "openLabel": "Colección de tréboles. Solo se guarda en este dispositivo.",
+    "title": "Tréboles",
+    "note": "Esto se queda en este navegador. No se envía a un servidor y no es una cuenta.",
+    "clear": "Borrar mi progreso",
+    "progress": "{done} de {total}",
+    "locked": "Aún no",
+    "earned": "Conseguido",
+    "firstSwap": "Primer intercambio",
+    "firstSwapBody": "Envía un intercambio en este dispositivo.",
+    "tenSwaps": "Diez intercambios",
+    "tenSwapsBody": "Envía diez intercambios en este dispositivo.",
+    "crossChain": "Entre cadenas",
+    "crossChainBody": "Intercambia dos cadenas distintas.",
+    "stealthSwap": "Intercambio en sigilo",
+    "stealthSwapBody": "Envía un intercambio con Sigilo activado.",
+    "onion": "Sitio onion",
+    "onionBody": "Abre este sitio en su dirección .onion.",
+    "fortune": "Fortuna leída",
+    "fortuneBody": "Crea una tarjeta de fortuna.",
+    "plasma": "Plasma",
+    "plasmaBody": "Prueba el tema plasma de Monero.",
+    "memoless": "Sin memo",
+    "memolessBody": "Envía un intercambio cuya ruta no tiene un memo público."
+  },
+  "fortune": {
+    "button": "Tarjeta de fortuna",
+    "title": "Una pequeña fortuna",
+    "download": "Descargar",
+    "share": "Compartir",
+    "hint": "Solo importes y cadenas. La tarjeta no tiene dirección ni identificador de transacción.",
+    "brand": "Leprechaun Swap",
+    "line1": "El oro nunca estuvo en la olla. Estaba en la cartera que conservaste.",
+    "line2": "Un intercambio callado deja menos rastro que uno ruidoso.",
+    "line3": "Que el próximo tramo sea aburrido, privado y puntual.",
+    "line4": "Cuenta las monedas, no a los espectadores.",
+    "line5": "El arcoíris termina donde guardas las llaves.",
+    "line6": "La suerte es una capa. El camino lo eliges tú."
   }
 }

@@ -24,7 +24,11 @@
     "history": "Historique",
     "colorTheme": "Changer le thème de couleur",
     "switchToDark": "Passer au thème sombre",
-    "switchToLight": "Passer au thème clair"
+    "switchToLight": "Passer au thème clair",
+    "themeMenu": "Thème de couleur",
+    "themeLight": "Clair",
+    "themeForest": "Forêt",
+    "themePlasma": "Plasma"
   },
   "onion": {
     "button": "Site Onion",
@@ -811,5 +815,90 @@
       "privateRoute": "Router {ticker} en privé",
       "swap": "Échanger {from} en {to}"
     }
+  },
+  "privacy": {
+    "title": "Itinéraires",
+    "stealth": "Discrétion",
+    "stealthHint": "Confidentialité maximale. Les itinéraires sont classés d’abord par confidentialité, même si cela coûte plus ou prend plus de temps.",
+    "using": "Itinéraire utilisé",
+    "grade": "Confidentialité {grade}",
+    "clovers": "{count} sur 5",
+    "tradeoff": "Environ {percent} % de moins que le meilleur taux, pour une meilleure confidentialité.",
+    "bestRate": "C’est aussi le meilleur taux.",
+    "onlyRoute": "Un seul itinéraire est revenu, donc Discrétion ne peut pas en choisir un autre.",
+    "xmrWaiting": "Aucun itinéraire n’inclut encore Monero. Dès qu’un l’inclura, Discrétion le préférera automatiquement.",
+    "kind": {
+      "native": "Itinéraire de pool",
+      "streamed": "Itinéraire fractionné",
+      "maya": "Itinéraire Maya",
+      "private": "Itinéraire privé",
+      "multi": "Itinéraire combiné"
+    },
+    "factor": {
+      "bothPublic": "Les deux actifs sont sur des chaînes publiques, les montants y sont lisibles.",
+      "onePublic": "Un côté est une chaîne publique.",
+      "neitherPublic": "Aucun côté n’est une chaîne publique.",
+      "xmr": "Monero est sur le chemin. Cela coupe le lien on-chain entre les deux portefeuilles.",
+      "zecShielded": "Du Zcash protégé est sur le chemin, le montant est caché sur cette étape.",
+      "zecTransparent": "Zcash est sur le chemin, mais le devis ne montre pas d’adresse protégée, donc cette étape est notée comme une chaîne publique.",
+      "oneProtocol": "Un protocole effectue l’échange.",
+      "manyProtocols": "{count} protocoles voient cet itinéraire.",
+      "privateProvider": "Un prestataire privé empêche de relier les deux portefeuilles on-chain. Ce prestataire voit quand même l’ordre.",
+      "memo": "Le mémo de l’échange est public sur la chaîne d’envoi, et il peut nommer l’adresse de réception.",
+      "memoless": "Aucun mémo n’est joint, la transaction d’envoi ne publie donc pas d’adresse de réception.",
+      "streaming": "L’échange est découpé en de nombreuses observations on-chain.",
+      "extraHops": "Le chemin compte {count} étapes, davantage d’endroits en voient un morceau."
+    }
+  },
+  "tor": {
+    "badge": "Tor détecté",
+    "badgeHint": "Ouvert sur le site onion, ou ce navigateur ressemble à Tor Browser. Discrétion démarre activée. Mesures, chat et WalletConnect restent coupés tant que vous ne les autorisez pas.",
+    "tip": "Une configuration plus forte est le site onion dans Tor Browser.",
+    "tipAction": "Afficher l’adresse onion",
+    "thirdPartyTitle": "Ce portefeuille contacte un autre service",
+    "thirdPartyBody": "WalletConnect et Trezor joignent des serveurs hors de cette page. Sous Tor, cela peut leur indiquer qu’un navigateur utilise ce site.",
+    "thirdPartyAllow": "Continuer quand même",
+    "thirdPartyCancel": "Retour",
+    "chatBlocked": "Le chat charge un script tiers, il reste donc coupé tant que Tor est détecté."
+  },
+  "achievements": {
+    "open": "Trèfles",
+    "openLabel": "Collection de trèfles. Stockée seulement sur cet appareil.",
+    "title": "Trèfles",
+    "note": "Cela reste dans ce navigateur. Ce n’est pas envoyé à un serveur et ce n’est pas un compte.",
+    "clear": "Effacer ma progression",
+    "progress": "{done} sur {total}",
+    "locked": "Pas encore",
+    "earned": "Obtenu",
+    "firstSwap": "Premier échange",
+    "firstSwapBody": "Envoyez un échange sur cet appareil.",
+    "tenSwaps": "Dix échanges",
+    "tenSwapsBody": "Envoyez dix échanges sur cet appareil.",
+    "crossChain": "Entre chaînes",
+    "crossChainBody": "Échangez deux chaînes différentes.",
+    "stealthSwap": "Échange discret",
+    "stealthSwapBody": "Envoyez un échange avec Discrétion activée.",
+    "onion": "Site onion",
+    "onionBody": "Ouvrez ce site sur son adresse .onion.",
+    "fortune": "Fortune tirée",
+    "fortuneBody": "Créez une carte de fortune.",
+    "plasma": "Plasma",
+    "plasmaBody": "Essayez le thème plasma Monero.",
+    "memoless": "Sans mémo",
+    "memolessBody": "Envoyez un échange dont l’itinéraire n’a pas de mémo public."
+  },
+  "fortune": {
+    "button": "Carte de fortune",
+    "title": "Une petite fortune",
+    "download": "Télécharger",
+    "share": "Partager",
+    "hint": "Montants et chaînes seulement. La carte n’a ni adresse ni identifiant de transaction.",
+    "brand": "Leprechaun Swap",
+    "line1": "L’or n’était jamais dans le pot. Il était dans le portefeuille que vous avez gardé.",
+    "line2": "Un échange discret laisse moins de traces qu’un échange bruyant.",
+    "line3": "Que la prochaine étape soit banale, privée et à l’heure.",
+    "line4": "Comptez les pièces, pas les spectateurs.",
+    "line5": "L’arc-en-ciel s’arrête là où vous gardez les clés.",
+    "line6": "La chance est un manteau. La route, vous la choisissez."
   }
 }

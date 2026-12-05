@@ -24,7 +24,11 @@
     "history": "내역",
     "colorTheme": "색상 테마 전환",
     "switchToDark": "어두운 테마로 전환",
-    "switchToLight": "밝은 테마로 전환"
+    "switchToLight": "밝은 테마로 전환",
+    "themeMenu": "색 테마",
+    "themeLight": "라이트",
+    "themeForest": "포레스트",
+    "themePlasma": "플라즈마"
   },
   "onion": {
     "button": "Onion 사이트",
@@ -811,5 +815,90 @@
       "privateRoute": "{ticker} 비공개 라우팅",
       "swap": "{from}을(를) {to}(으)로 스왑"
     }
+  },
+  "privacy": {
+    "title": "경로",
+    "stealth": "스텔스",
+    "stealthHint": "최대 프라이버시. 더 비싸거나 느려도 경로는 프라이버시 순으로 정렬됩니다.",
+    "using": "이 경로 사용 중",
+    "grade": "프라이버시 {grade}",
+    "clovers": "{count} / 5",
+    "tradeoff": "최고 환율보다 약 {percent}% 적은 대신 프라이버시 점수가 더 높습니다.",
+    "bestRate": "이것도 최고 환율입니다.",
+    "onlyRoute": "경로가 하나뿐이라 스텔스가 다른 경로를 고를 수 없습니다.",
+    "xmrWaiting": "아직 모네로가 포함된 경로는 없습니다. 생기면 스텔스가 자동으로 우선합니다.",
+    "kind": {
+      "native": "풀 경로",
+      "streamed": "분할 경로",
+      "maya": "Maya 경로",
+      "private": "비공개 경로",
+      "multi": "결합 경로"
+    },
+    "factor": {
+      "bothPublic": "두 자산 모두 공개 원장에 있어 금액을 읽을 수 있습니다.",
+      "onePublic": "한쪽은 공개 원장입니다.",
+      "neitherPublic": "어느 쪽도 공개 원장이 아닙니다.",
+      "xmr": "경로에 모네로가 있습니다. 두 지갑의 온체인 연결이 끊깁니다.",
+      "zecShielded": "경로에 차폐된 Zcash가 있어 그 구간의 금액은 숨겨집니다.",
+      "zecTransparent": "경로에 Zcash가 있지만 견적에 차폐 주소가 없어 이 구간은 공개 체인으로 점수를 매깁니다.",
+      "oneProtocol": "프로토콜 하나가 스왑을 처리합니다.",
+      "manyProtocols": "{count}개 프로토콜이 이 경로를 봅니다.",
+      "privateProvider": "비공개 제공자는 두 지갑이 온체인에서 연결되지 않게 합니다. 그 제공자는 주문 자체는 봅니다.",
+      "memo": "스왑 메모는 보내는 체인에 공개되며 받는 주소를 적을 수 있습니다.",
+      "memoless": "메모가 없어 보내는 거래가 받는 주소를 공개하지 않습니다.",
+      "streaming": "거래가 여러 온체인 기록으로 나뉩니다.",
+      "extraHops": "경로에 {count}개 홉이 있어 더 많은 곳이 일부를 봅니다."
+    }
+  },
+  "tor": {
+    "badge": "Tor 감지됨",
+    "badgeHint": "어니언 사이트에서 열렸거나 이 브라우저가 Tor Browser로 보입니다. 스텔스는 켜진 상태로 시작합니다. 허용하기 전에는 분석, 채팅, WalletConnect가 로드되지 않습니다.",
+    "tip": "더 강한 설정은 Tor Browser에서 어니언 사이트를 여는 것입니다.",
+    "tipAction": "어니언 주소 보기",
+    "thirdPartyTitle": "이 지갑은 다른 서비스에 연결합니다",
+    "thirdPartyBody": "WalletConnect와 Trezor는 이 페이지 밖의 서버에 닿습니다. Tor에서는 그 서버에 브라우저가 이 사이트를 쓴다는 사실이 알려질 수 있습니다.",
+    "thirdPartyAllow": "그래도 계속",
+    "thirdPartyCancel": "돌아가기",
+    "chatBlocked": "실시간 채팅은 제3자 스크립트를 불러오므로 Tor가 감지된 동안에는 꺼져 있습니다."
+  },
+  "achievements": {
+    "open": "클로버",
+    "openLabel": "클로버 모음. 이 기기에만 저장됩니다.",
+    "title": "클로버",
+    "note": "이 브라우저에만 남습니다. 서버로 보내지 않으며 계정이 아닙니다.",
+    "clear": "내 진행 지우기",
+    "progress": "{done} / {total}",
+    "locked": "아직 아님",
+    "earned": "획득",
+    "firstSwap": "첫 스왑",
+    "firstSwapBody": "이 기기에서 스왑을 제출하세요.",
+    "tenSwaps": "스왑 열 번",
+    "tenSwapsBody": "이 기기에서 스왑을 열 번 제출하세요.",
+    "crossChain": "크로스체인",
+    "crossChainBody": "서로 다른 두 체인을 교환하세요.",
+    "stealthSwap": "스텔스 스왑",
+    "stealthSwapBody": "스텔스를 켠 채로 스왑을 제출하세요.",
+    "onion": "어니언 사이트",
+    "onionBody": "이 사이트를 .onion 주소로 여세요.",
+    "fortune": "운세 카드",
+    "fortuneBody": "운세 카드를 만드세요.",
+    "plasma": "플라즈마",
+    "plasmaBody": "모네로 플라즈마 테마를 써 보세요.",
+    "memoless": "메모 없음",
+    "memolessBody": "공개 메모가 없는 경로로 스왑을 제출하세요."
+  },
+  "fortune": {
+    "button": "운세 카드",
+    "title": "작은 운세",
+    "download": "다운로드",
+    "share": "공유",
+    "hint": "금액과 체인만 있습니다. 카드에는 주소도 거래 번호도 없습니다.",
+    "brand": "Leprechaun Swap",
+    "line1": "금은 항아리에 있지 않았습니다. 당신이 지킨 지갑에 있었습니다.",
+    "line2": "조용한 교환은 시끄러운 교환보다 발자국이 작습니다.",
+    "line3": "다음 홉이 평범하고, 사적이고, 제시간에 이루어지기를.",
+    "line4": "구경꾼이 아니라 동전을 세세요.",
+    "line5": "무지개의 끝은 열쇠를 쥔 곳입니다.",
+    "line6": "운은 망토입니다. 길은 그래도 당신이 고릅니다."
   }
 }

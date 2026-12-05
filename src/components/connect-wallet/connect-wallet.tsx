@@ -25,10 +25,19 @@ export const ConnectWallet = ({ isOpen, onOpenChange, chain }: ConnectWalletProp
   const t = useTranslations('wallet')
   const [selectedWallet, setSelectedWallet] = useState<WalletParams | undefined>(undefined)
   const [selectedChain, setSelectedChain] = useState<Chain | undefined>(chain)
+  const [tor, setTor] = useState(false)
+  const [allowRelay, setAllowRelay] = useState(false)
   const { connectedWallets } = useWallets()
+  const torCopy = useTranslations('tor')
 
   useEffect(() => {
-    if (isOpen && walletConnectEnabled()) preloadWalletConnect()
+    if (!isOpen) {
+      setAllowRelay(false)
+      return
+    }
+    const onTor = document.documentElement.hasAttribute('data-tor')
+    setTor(onTor)
+    if (!onTor && walletConnectEnabled()) preloadWalletConnect()
   }, [isOpen])
 
   const chains = useMemo(
@@ -129,6 +138,26 @@ export const ConnectWallet = ({ isOpen, onOpenChange, chain }: ConnectWalletProp
   const renderSelectedWallet = (wallet: WalletParams) => {
     const onConnect = () => {
       onOpenChange(false)
+    }
+    const reachesOut = wallet.option === WalletOption.WALLETCONNECT || wallet.key === 'trezor'
+    if (tor && reachesOut && !allowRelay) {
+      return (
+        <div className="space-y-3 px-4 pb-6 md:px-8">
+          <h3 className="text-txt-high-contrast text-base font-semibold">{torCopy('thirdPartyTitle')}</h3>
+          <p className="text-txt-med-contrast text-sm leading-relaxed">{torCopy('thirdPartyBody')}</p>
+          <div className="flex gap-2">
+            <button type="button" className="bg-green-default text-txt-green-default rounded-full px-4 py-2 text-sm font-semibold" onClick={() => {
+              setAllowRelay(true)
+              if (wallet.option === WalletOption.WALLETCONNECT && walletConnectEnabled()) preloadWalletConnect()
+            }}>
+              {torCopy('thirdPartyAllow')}
+            </button>
+            <button type="button" className="rounded-full border px-4 py-2 text-sm font-semibold" onClick={() => setSelectedWallet(undefined)}>
+              {torCopy('thirdPartyCancel')}
+            </button>
+          </div>
+        </div>
+      )
     }
 
     if (wallet.type === WalletType.browser || wallet.type === WalletType.mobile) {

@@ -10,7 +10,8 @@ const csp = readFileSync(new URL('../src/lib/security-headers.ts', import.meta.u
 test('theme script follows the system unless a choice is saved', () => {
   assert.match(themeInitScript, /localStorage\.getItem\('theme'\)/)
   assert.match(themeInitScript, /prefers-color-scheme: dark/)
-  assert.match(themeInitScript, /classList\.remove\('light','dark'\)/)
+  assert.match(themeInitScript, /classList\.remove\('light','dark','plasma'\)/)
+  assert.match(themeInitScript, /'plasma'/)
   assert.match(themeInitScript, /colorScheme/)
   assert.equal(themeInitScript.includes('nonce'), false)
 })

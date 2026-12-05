@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
 import { MessageCircle } from 'lucide-react'
 import type { Locale } from '@/i18n/config'
@@ -150,6 +150,10 @@ function markSdkReady() {
  * the SDK flips its own `isOpen` whenever it is already running.
  */
 export function toggleChatwoot() {
+  if (typeof document !== 'undefined' && document.documentElement.hasAttribute('data-tor')) {
+    window.dispatchEvent(new Event('leprechaun-tor-chat'))
+    return
+  }
   if (window.$chatwoot) {
     window.$chatwoot.toggle()
     return
@@ -208,11 +212,19 @@ export function useChatwootReady() {
 
 export function ChatwootWidget() {
   const locale = useLocale() as Locale
+  const t = useTranslations('tor')
   const { resolvedTheme } = useTheme()
   const isOpen = useChatwootOpen()
+  const [blocked, setBlocked] = useState(false)
+
+  useEffect(() => {
+    const onBlocked = () => setBlocked(true)
+    window.addEventListener('leprechaun-tor-chat', onBlocked)
+    return () => window.removeEventListener('leprechaun-tor-chat', onBlocked)
+  }, [])
 
   const widgetLocale = WIDGET_LOCALES[locale] ?? 'en'
-  const colorScheme = resolvedTheme === 'dark' ? 'dark' : 'light'
+  const colorScheme = resolvedTheme === 'light' ? 'light' : 'dark'
 
   // Keep the live locale available to the loader (which runs on user action,
   // possibly after locale switches) and push locale/theme into the iframe
@@ -246,6 +258,7 @@ export function ChatwootWidget() {
       {/* Mobile launcher: below md there is no footer, and Chatwoot's own
           bubble does not exist until the SDK loads — which now happens only
           after this button is clicked. */}
+      {blocked && <p className="bg-modal text-txt-high-contrast fixed right-4 bottom-20 z-40 max-w-xs rounded-2xl border p-3 text-sm shadow-lg md:bottom-6">{t('chatBlocked')}</p>}
       {!isOpen && (
         <button
           type="button"

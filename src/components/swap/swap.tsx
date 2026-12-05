@@ -10,6 +10,8 @@ import { Asset } from '@/components/swap/asset'
 import { SwapAddressFrom } from '@/components/swap/swap-address-from'
 import { SwapButton } from '@/components/swap/swap-button'
 import { SwapDetails } from '@/components/swap/swap-details'
+import { SwapRoutes } from '@/components/swap/swap-routes'
+import { ClearnetTip } from '@/components/clearnet-tip'
 import { SwapError } from '@/components/swap/swap-error'
 import { SwapHaltBanner } from '@/components/swap/swap-halt-banner'
 import { SwapInputFrom } from '@/components/swap/swap-input-from'
@@ -182,6 +184,8 @@ export const Swap = () => {
           </div>
         )}
 
+        <SwapRoutes />
+        <ClearnetTip />
         <SwapDetails />
 
         {memolessError && (
