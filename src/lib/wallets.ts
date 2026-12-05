@@ -18,7 +18,7 @@ import { tronlinkWallet } from '@/lib/tronlink'
 import { vultisigWallet } from '@tcswap/wallets/vultisig'
 import { preloadWalletconnect, walletconnectWallet } from '@tcswap/wallets/walletconnect'
 import { AppConfig } from '@/config'
-import { aggregatorBaseUrl, ensureAggregatorClient } from '@/lib/aggregator'
+import { aggregatorBaseUrl, ensureAggregatorClient, memolessBaseUrl } from '@/lib/aggregator'
 import { useWalletStore } from '@/store/wallets-store'
 import { BTC_PURPOSE_ADDRESS_TYPE, btcAddressType } from '@/lib/swap-helpers'
 
@@ -113,7 +113,7 @@ export function getUSwap() {
       envs: {
         apiUrl: aggregatorBaseUrl(),
         // blockchairApiUrl: blockchairProxyUrl(),
-        memolessApiUrl: process.env.NEXT_PUBLIC_MEMOLESS_API
+        memolessApiUrl: memolessBaseUrl()
       }
     }
   })

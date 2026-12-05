@@ -1760,6 +1760,12 @@ html.plasma {
   --btn-animated-dots: #f0d2c0;
   --btn-animated-hover: #fff6ee;
   --btn-animated-inactive: #3a2418;
+  --btn-style-1-bg: #2a1b14;
+  --btn-style-1-bg-hover: #3a2218;
+  --btn-style-1-bg-pressed: #ff7a1a;
+  --btn-style-1-border: #6a3a22;
+  --btn-style-1-text: #fff6ee;
+  --btn-style-1-text-pressed: #1a0d00;
   --border: rgba(255, 150, 80, 0.35);
   --input: rgba(255, 150, 80, 0.35);
   --ring: #ffb067;

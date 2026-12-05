@@ -57,13 +57,28 @@ export function FortuneButton({ fields, className }: { fields: FortuneFields; cl
     window.setTimeout(() => URL.revokeObjectURL(url), 1500)
   }
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
   const onShare = async () => {
     const file = await blob()
     if (!file) return
     const image = new File([file], 'leprechaun-fortune.png', { type: 'image/png' })
-    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [image] }))) {
-      await navigator.share({ files: [image], title: t('brand') }).catch(() => undefined)
-      return
+    const canShare = typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare({ files: [image] }))
+    if (canShare) {
+      try {
+        await navigator.share({ files: [image], title: t('brand') })
+        return
+      } catch (error) {
+        // A cancelled share sheet is the visitor choosing not to send the card.
+        if (error instanceof DOMException && error.name === 'AbortError') return
+      }
     }
     await onDownload()
   }
