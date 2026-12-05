@@ -20,6 +20,22 @@ export type Banner = {
 
 const str = (value: unknown): string => (typeof value === 'string' ? value : '')
 
+// The banner href is published by another service and rendered as a link.
+// Only a same-origin path or an http(s) URL is kept. javascript:, data:, and
+// protocol-relative URLs are dropped.
+export function safeBannerHref(value: string): string {
+  const href = value.trim()
+  if (!href || /[\u0000-\u001f\\]/.test(href)) return ''
+  if (href.startsWith('/') && !href.startsWith('//')) return href
+  try {
+    const url = new URL(href)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return ''
+    return url.href
+  } catch {
+    return ''
+  }
+}
+
 const copy = (value: unknown): Partial<BannerCopy> | undefined => {
   if (!value || typeof value !== 'object') return undefined
   const { title, text, link } = value as Record<string, unknown>
@@ -47,7 +63,7 @@ export function normalizeBanner(value: unknown): Banner {
     enabled: raw.enabled === true,
     id: str(raw.id),
     icon: str(raw.icon),
-    href: str(raw.href),
+    href: safeBannerHref(str(raw.href)),
     linkText: raw.linkText === true,
     locales
   }

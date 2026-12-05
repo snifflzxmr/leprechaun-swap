@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { mergeQuoteResponses, splitQuoteBodies } from '@/lib/affiliate'
+import { mergeQuoteResponses, splitQuoteBodies, stripSiteAffiliateQuery } from '@/lib/affiliate'
 import { apiError } from '@/lib/api-error'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { upstreamFetch } from '@/lib/upstream'
 
-// Browser stand-in for https://api.thorchain.org/v1. The aggregator key stays
-// in USWAP_API_KEY on the server. A widget embed may send its own x-api-key;
+// Browser stand-in for the swap aggregator. The aggregator key stays on the
+// server. A widget embed may send its own x-api-key;
 // that key is the embedder's and is already in their page, so it is forwarded
 // and the site's affiliate fields are not added to it.
 
@@ -31,6 +31,15 @@ function callerKey(req: NextRequest) {
 function siteKey() {
   const key = process.env.USWAP_API_KEY?.trim()
   return key || undefined
+}
+
+// Same shape the browser stores. Anything else is dropped rather than forwarded.
+const REFERRAL_CODE = /^[a-z0-9][a-z0-9_-]{1,31}$/
+
+function referralCode(req: NextRequest) {
+  const code = req.headers.get('x-referral-code')?.trim().toLowerCase()
+  if (!code || !REFERRAL_CODE.test(code)) return null
+  return code
 }
 
 function targetUrl(req: NextRequest, path: string[]) {
@@ -62,7 +71,8 @@ async function forward(req: NextRequest, path: string[]) {
   const incoming = callerKey(req)
   const key = incoming || siteKey()
   const usingSiteKey = !incoming && !!key
-  const referral = req.headers.get('x-referral-code')
+  stripSiteAffiliateQuery(target, usingSiteKey)
+  const referral = referralCode(req)
 
   let bodies: string[] | undefined
   if (req.method !== 'GET' && req.method !== 'HEAD') {

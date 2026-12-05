@@ -5,6 +5,9 @@ import { withIdempotency } from '@/lib/agent/idempotency'
 import { rateLimit } from '@/lib/rate-limit'
 import { upstreamFetch } from '@/lib/upstream'
 
+const MAX_BODY_BYTES = 4_096
+const MAX_EMAIL_LENGTH = 254
+
 async function handlePost(req: NextRequest) {
   const retryAfter = rateLimit(req, 'newsletter', 5)
   if (retryAfter !== null) {
@@ -13,14 +16,25 @@ async function handlePost(req: NextRequest) {
     })
   }
 
-  const body = await req.json().catch(() => null)
-  if (body === null) {
+  const tooLarge = () => apiError(413, 'payload_too_large', 'Request body is too large', `Newsletter requests are limited to ${MAX_BODY_BYTES} bytes.`)
+  if (Number(req.headers.get('content-length')) > MAX_BODY_BYTES) return tooLarge()
+
+  const raw = await req.text()
+  if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return tooLarge()
+
+  let body: unknown
+  try {
+    body = JSON.parse(raw)
+  } catch {
+    body = null
+  }
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) {
     return apiError(400, 'invalid_json', 'Invalid JSON body', 'Send a JSON object like {"email": "user@example.com"} with Content-Type: application/json.')
   }
 
-  const { email } = body
+  const { email } = body as { email?: unknown }
 
-  if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!email || typeof email !== 'string' || email.length > MAX_EMAIL_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return apiError(400, 'invalid_email', 'Invalid email', 'Provide a valid email address in the "email" field.')
   }
 

@@ -76,7 +76,7 @@ ${developerEndpoints.map(endpoint => `- \`${endpoint.method} ${endpoint.path}\` 
 \`\`\`bash
 curl -s ${base}/api/v1/newsletter \\
   -H 'Content-Type: application/json' \\
-  -H 'Idempotency-Key: 5f1c1a2e-subscribe-1' \\
+  -H 'Idempotency-Key: example-subscribe-1' \\
   -d '{"email":"you@example.com"}'
 \`\`\`
 

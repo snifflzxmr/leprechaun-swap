@@ -10,8 +10,8 @@ import { ReactQueryProvider } from '@/components/react-query/react-query-provide
 import { WalletStoreHydration } from '@/components/wallet-store-hydration'
 import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig } from '@/config'
-import { OptionalAnalytics } from '@/components/optional-analytics'
 import { OnionDialogHost } from '@/components/onion-site'
+import { jsonForInlineScript } from '@/lib/json-script'
 import { themeInitScript } from '@/lib/theme-init'
 import { torInitScript } from '@/lib/tor-context'
 import { getLangDir, type Locale } from '@/i18n/config'
@@ -142,14 +142,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script id="onion-host" dangerouslySetInnerHTML={{ __html: torInitScript }} />
         <script id="reveal-ready" dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('reveal-ready')` }} />
       </head>
-      <OptionalAnalytics />
       <body className={`${dmSans.variable} ${notoRunic.variable} bg-body font-sans antialiased`}>
         {/* Agent discovery links; React hoists them into <head>. */}
         <link rel="mcp-server-card" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json" />
         <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
         <link rel="ard" type="application/json" href="/.well-known/ard.json" />
         <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForInlineScript(structuredData) }} />
         <WebMcpTools />
         <WalletStoreHydration />
         <ReferralCapture />

@@ -1,20 +1,19 @@
 // Response headers for the swap UI. The policy is static (no per-request nonce):
-// Next injects inline bootstrap scripts, JSON-LD, and the analytics snippets,
-// so script-src allows 'unsafe-inline'. External scripts are limited to the
-// hosts the page actually loads. Chain RPCs are chosen by the wallet SDK and
-// are not a fixed host list, so connect-src allows https and wss.
+// Next injects inline bootstrap scripts and JSON-LD, so script-src allows
+// 'unsafe-inline'. script-src-attr is none, so those scripts cannot be event
+// handler attributes. External scripts are limited to the hosts the page
+// actually loads. Chain RPCs are chosen by the wallet SDK and are not a fixed
+// host list, so connect-src allows https and wss.
+//
+// The clearnet host sends this CSP. The onion mirror's proxy strips CSP before
+// the response reaches Tor Browser, so upgrade-insecure-requests here does not
+// apply to http://*.onion. Onion-Location is set in next.config, not here.
 //
 // HSTS does not set includeSubDomains. That flag would force HTTPS on every
 // name under leprechaunswap.io, and this repo cannot see whether each of those
 // names already serves HTTPS.
 
-const SCRIPT_HOSTS = [
-  'https://www.googletagmanager.com',
-  'https://www.google-analytics.com',
-  'https://ssl.google-analytics.com',
-  'https://static.ads-twitter.com',
-  'https://connect.trezor.io'
-]
+const SCRIPT_HOSTS = ['https://connect.trezor.io']
 
 const FRAME_HOSTS = [
   'https://verify.walletconnect.com',
@@ -52,6 +51,7 @@ export function contentSecurityPolicy(allowFraming: boolean): string {
   const directives = [
     "default-src 'self'",
     `script-src ${script.join(' ')}`,
+    "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
@@ -77,8 +77,32 @@ export function baselineSecurityHeaders(): SecurityHeader[] {
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     {
       key: 'Permissions-Policy',
-      value: 'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(self), hid=(self), serial=(), bluetooth=(), clipboard-write=(self)'
+      value: [
+        'accelerometer=()',
+        'camera=()',
+        'geolocation=()',
+        'gyroscope=()',
+        'magnetometer=()',
+        'microphone=()',
+        'payment=()',
+        'usb=(self)',
+        'hid=(self)',
+        'serial=()',
+        'bluetooth=()',
+        'clipboard-write=(self)',
+        'display-capture=()',
+        'interest-cohort=()',
+        'browsing-topics=()',
+        'join-ad-interest-group=()',
+        'run-ad-auction=()',
+        'attribution-reporting=()'
+      ].join(', ')
     },
+    // Popups (WalletConnect, hardware wallets) keep window.opener. A stricter
+    // same-origin policy would drop that and break the connect flow.
+    { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+    { key: 'X-DNS-Prefetch-Control', value: 'off' },
+    { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
     { key: 'Strict-Transport-Security', value: 'max-age=63072000' }
   ]
 }

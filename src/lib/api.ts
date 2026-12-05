@@ -5,7 +5,7 @@ import { ensureAggregatorClient, aggregatorBaseUrl } from '@/lib/aggregator'
 import { normalizeThorBankDenom } from '@/lib/swap-helpers'
 import { referralHeaders } from '@/lib/referral'
 
-// No API key here. /api/aggregator attaches USWAP_API_KEY on the server.
+// No API key here. The aggregator route attaches the server-side key.
 const uSwap = axios.create()
 uSwap.interceptors.request.use(config => {
   config.baseURL = aggregatorBaseUrl()

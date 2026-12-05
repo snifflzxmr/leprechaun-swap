@@ -55,6 +55,17 @@ function withoutClientAffiliate(record: Record<string, unknown>): Record<string,
 // A client-supplied affiliate is never forwarded with the site key. The fields
 // are removed and, when the provider family is known, replaced with that
 // family's server pair.
+const AFFILIATE_QUERY = new Set(['affiliate', 'affiliatefee', 'affiliate_fee'])
+
+// A GET quote can carry the fee in the query string. With the site key, drop it
+// the same way the POST body does, so a caller cannot name the fee.
+export function stripSiteAffiliateQuery(url: URL, usingSiteKey: boolean) {
+  if (!usingSiteKey) return
+  for (const key of [...url.searchParams.keys()]) {
+    if (AFFILIATE_QUERY.has(key.toLowerCase())) url.searchParams.delete(key)
+  }
+}
+
 export function splitQuoteBodies(body: unknown, usingSiteKey: boolean): unknown[] {
   if (!usingSiteKey || !body || typeof body !== 'object' || Array.isArray(body)) return [body]
 

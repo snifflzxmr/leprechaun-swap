@@ -1,5 +1,8 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { apiError } from '@/lib/api-error'
 import { BANNER_API_URL } from '@/lib/banner'
+import { rateLimit } from '@/lib/rate-limit'
+import { upstreamFetch } from '@/lib/upstream'
 
 // The banner icon uploaded in the affiliate admin, served from our own origin so
 // a visitor's browser never reaches another host to draw the header.
@@ -11,12 +14,21 @@ const ICON_URL = new URL('icon', BANNER_API_URL.endsWith('/') ? BANNER_API_URL :
 // cannot turn this endpoint into a way to serve arbitrary content from our origin.
 const ALLOWED = ['image/svg+xml', 'image/png', 'image/jpeg', 'image/webp', 'image/gif']
 
-export async function GET(request: Request) {
-  const version = new URL(request.url).searchParams.get('v') ?? ''
+const VERSION = /^[A-Za-z0-9._-]{1,128}$/
+
+export async function GET(request: NextRequest) {
+  const retryAfter = rateLimit(request, 'banner-icon', 120)
+  if (retryAfter !== null) {
+    return apiError(429, 'rate_limited', 'Too many requests', `Retry after ${retryAfter} seconds (see the Retry-After header).`, {
+      'Retry-After': String(retryAfter)
+    })
+  }
+
+  const version = request.nextUrl.searchParams.get('v') ?? ''
+  if (version && !VERSION.test(version)) return new NextResponse(null, { status: 404 })
 
   try {
-    const res = await fetch(`${ICON_URL}?v=${encodeURIComponent(version)}`, {
-      cache: 'no-store',
+    const res = await upstreamFetch(`${ICON_URL}?v=${encodeURIComponent(version)}`, {
       signal: AbortSignal.timeout(5000)
     })
     if (!res.ok) return new NextResponse(null, { status: 404 })

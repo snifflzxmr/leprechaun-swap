@@ -18,6 +18,9 @@ const DISABLED = true
 // A stalled upstream would otherwise hold the handler open indefinitely.
 const UPSTREAM_TIMEOUT_MS = 15_000
 
+// A push body is one transaction. A larger body is not the toolbox.
+const MAX_BODY_BYTES = 100_000
+
 const CHAINS = new Set(Object.values(BLOCKCHAIR_CHAINS))
 
 // Only the endpoints the toolbox and history's send lookup
@@ -85,7 +88,7 @@ async function forward(req: NextRequest, path: string[], endpoints: string[], bo
 
   const apiKey = process.env.BLOCKCHAIR_API_KEY
   if (!apiKey) {
-    return apiError(500, 'server_misconfigured', 'Server misconfiguration', 'BLOCKCHAIR_API_KEY is not set on the server.')
+    return apiError(500, 'server_misconfigured', 'Server misconfiguration', 'The block explorer proxy is not configured.')
   }
 
   const url = new URL(target)
@@ -121,8 +124,20 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+  if (DISABLED) {
+    return apiError(503, 'proxy_disabled', 'disabled', 'Switched off')
+  }
+
+  const tooLarge = () =>
+    apiError(413, 'payload_too_large', 'Request body is too large', `Blockchair requests are limited to ${MAX_BODY_BYTES} bytes.`)
+
+  if (Number(req.headers.get('content-length')) > MAX_BODY_BYTES) return tooLarge()
+
+  const body = await req.text()
+  if (Buffer.byteLength(body) > MAX_BODY_BYTES) return tooLarge()
+
   const { path } = await params
-  return forward(req, path, POST_ENDPOINTS, await req.text())
+  return forward(req, path, POST_ENDPOINTS, body)
 }
 
 export const PUT = methodNotAllowed(['GET', 'POST'])

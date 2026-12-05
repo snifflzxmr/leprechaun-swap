@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { splitQuoteBodies } from '../src/lib/affiliate.ts'
+import { splitQuoteBodies, stripSiteAffiliateQuery } from '../src/lib/affiliate.ts'
+import { safeBannerHref } from '../src/lib/banner.ts'
 import { clientIp, hashRateLimitKey } from '../src/lib/client-ip.ts'
+import { jsonForInlineScript } from '../src/lib/json-script.ts'
 import { addressesMatch, quoteAddressMismatch } from '../src/lib/quote-address.ts'
 import { contentSecurityPolicy, documentSecurityHeaders } from '../src/lib/security-headers.ts'
 import { isAllowedSolanaRpc } from '../src/lib/solana-rpc.ts'
+import { isForbiddenUpstream } from '../src/lib/upstream.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
@@ -137,8 +140,10 @@ test('security headers frame the widget only and do not preload HSTS subdomains'
     assert.match(app, /frame-ancestors 'none'/)
     assert.equal(widget.includes('frame-ancestors'), false)
     assert.equal(app.includes('hotjar'), false)
-    assert.match(app, /https:\/\/www\.googletagmanager\.com/)
-    assert.match(app, /https:\/\/static\.ads-twitter\.com/)
+    assert.equal(app.includes('googletagmanager'), false)
+    assert.equal(app.includes('ads-twitter'), false)
+    assert.equal(app.includes('google-analytics'), false)
+    assert.match(app, /script-src-attr 'none'/)
     assert.match(app, /connect-src 'self' https: wss:/)
 
     const appHeaders = Object.fromEntries(documentSecurityHeaders(false).map(header => [header.key, header.value]))
@@ -147,36 +152,32 @@ test('security headers frame the widget only and do not preload HSTS subdomains'
     assert.equal(appHeaders['Referrer-Policy'], 'strict-origin-when-cross-origin')
     assert.equal(appHeaders['X-Frame-Options'], 'DENY')
     assert.equal(widgetHeaders['X-Frame-Options'], undefined)
+    assert.equal(appHeaders['Cross-Origin-Opener-Policy'], 'same-origin-allow-popups')
+    assert.equal(appHeaders['X-DNS-Prefetch-Control'], 'off')
+    assert.match(appHeaders['Permissions-Policy'], /browsing-topics=\(\)/)
+    assert.match(appHeaders['Permissions-Policy'], /interest-cohort=\(\)/)
     assert.equal(appHeaders['Strict-Transport-Security'].includes('includeSubDomains'), false)
   } finally {
     process.env.NODE_ENV = previous
   }
 })
 
-test('hotjar is gone and the privacy page names the trackers that remain', () => {
+test('visit trackers are gone and the privacy page says so', () => {
   const layout = read('../src/app/layout.tsx')
-  const tags = read('../src/components/optional-analytics.tsx')
+  const swap = read('../src/app/components/swap-page.tsx')
   const privacy = read('../src/app/privacy/page.tsx')
   const widget = read('../public/widget.js')
   const ignore = read('../.gitignore')
   const security = read('../public/.well-known/security.txt')
+  const config = read('../src/config.ts')
 
-  assert.equal(/hotjar|6592863/i.test(layout), false)
-  assert.equal(layout.includes('GoogleTagManager'), false)
-  // The tags load from a client component after mount, and only when the page
-  // is not the onion site or Tor Browser, so the server HTML does not embed them.
-  assert.match(layout, /OptionalAnalytics/)
-  assert.equal(layout.includes('googletagmanager.com/gtag'), false)
-  assert.match(tags, /googletagmanager\.com\/gtag\/js/)
-  assert.match(tags, /anonymize_ip:true/)
-  assert.match(tags, /allow_google_signals:false/)
-  assert.equal(tags.includes('user_id'), false)
+  assert.equal(/hotjar|6592863|googletagmanager|ads-twitter|gtag|pixelId/i.test(layout + swap + config), false)
+  assert.equal(layout.includes('OptionalAnalytics'), false)
   assert.equal(layout.includes('user_id'), false)
-  assert.match(privacy, /Google Analytics/)
-  assert.match(privacy, /IP anonymization/)
+  assert.match(privacy, /do not load an analytics tag or an advertising pixel/)
   assert.match(privacy, /salted hash/)
-  assert.match(privacy, /X \(Twitter\) pixel/)
-  assert.equal(/no analytics/i.test(privacy), false)
+  assert.match(privacy, /Newsletter/)
+  assert.equal(/Google Analytics|Twitter pixel|IP anonymization/i.test(privacy), false)
   assert.equal(/hotjar/i.test(privacy), false)
   assert.equal(widget.includes("params.set('apiKey'"), false)
   assert.match(widget, /type: 'apiKey'/)
@@ -184,4 +185,42 @@ test('hotjar is gone and the privacy page names the trackers that remain', () =>
   assert.match(ignore, /^\.env\*\.local$/m)
   assert.match(ignore, /^\.env\.production$/m)
   assert.match(security, /mailto:snifflz@leprechaunswap\.io/)
+})
+
+test('inline JSON cannot close a script tag', () => {
+  const html = jsonForInlineScript({ name: '</script><script>alert(1)</script>' })
+  assert.equal(html.includes('<'), false)
+  assert.match(html, /\\u003c/)
+})
+
+test('banner links reject script URLs and keep http links', () => {
+  assert.equal(safeBannerHref('javascript:alert(1)'), '')
+  assert.equal(safeBannerHref('data:text/html,hi'), '')
+  assert.equal(safeBannerHref('//evil.example/phish'), '')
+  assert.equal(safeBannerHref('/\\evil.example'), '')
+  assert.equal(safeBannerHref('/faq'), '/faq')
+  assert.equal(safeBannerHref('https://example.com/post'), 'https://example.com/post')
+})
+
+test('site-key quotes drop affiliate query params', () => {
+  const url = new URL('https://example.com/quote?affiliate=attacker&affiliateFee=1000&sellAsset=BTC.BTC')
+  stripSiteAffiliateQuery(url, true)
+  assert.equal(url.searchParams.get('affiliate'), null)
+  assert.equal(url.searchParams.get('affiliateFee'), null)
+  assert.equal(url.searchParams.get('sellAsset'), 'BTC.BTC')
+
+  const embedder = new URL('https://example.com/quote?affiliate=embedder')
+  stripSiteAffiliateQuery(embedder, false)
+  assert.equal(embedder.searchParams.get('affiliate'), 'embedder')
+})
+
+test('upstream fetches refuse metadata hosts and redirects are not a client concern', () => {
+  assert.equal(isForbiddenUpstream(new URL('https://api.thorchain.org/v1/quote')), false)
+  assert.equal(isForbiddenUpstream(new URL('http://localhost:3002/api/banner')), false)
+  assert.equal(isForbiddenUpstream(new URL('http://169.254.169.254/latest/meta-data/')), true)
+  assert.equal(isForbiddenUpstream(new URL('http://2852039166/')), true)
+  assert.equal(isForbiddenUpstream(new URL('http://metadata.google.internal/')), true)
+  assert.equal(isForbiddenUpstream(new URL('file:///etc/passwd')), true)
+  const source = read('../src/lib/upstream.ts')
+  assert.match(source, /redirect: 'manual'/)
 })
