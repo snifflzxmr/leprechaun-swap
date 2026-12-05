@@ -1,2940 +1,736 @@
 {
-  "menu.swap": [
-    "Swap",
-    "Takas"
-  ],
-  "menu.bond": [
-    "Bond",
-    "Bond"
-  ],
-  "menu.memo": [
-    "Memo",
-    "Memo"
-  ],
-  "menu.pool": [
-    "Pool",
-    "Pool"
-  ],
-  "menu.thorname": [
-    "THORName",
-    "THORName"
-  ],
-  "menu.affiliate": [
-    "Affiliate",
-    "Ortaklık"
-  ],
-  "menu.faq": [
-    "FAQ",
-    "SSS"
-  ],
-  "menu.track": [
-    "Track a swap",
-    "Takası izle"
-  ],
-  "menu.pairs": [
-    "Pairs",
-    "Çiftler"
-  ],
-  "menu.launchApp": [
-    "Launch App",
-    "Uygulamayı Aç"
-  ],
-  "menu.socials": [
-    "Socials",
-    "Sosyal Medya"
-  ],
-  "menu.language": [
-    "Language",
-    "Dil"
-  ],
-  "menu.newsletterPitch": [
-    "Subscribe to the weekly newsletter",
-    "THORChain'in haftalık bültenine abone olun",
-    "Haftalık bültene abone olun"
-  ],
-  "menu.emailPlaceholder": [
-    "Enter your email",
-    "E-postanı gir"
-  ],
-  "menu.signUp": [
-    "Sign Up",
-    "Abone Ol"
-  ],
-  "menu.signingUp": [
-    "Signing up…",
-    "Abone olunuyor…"
-  ],
-  "menu.subscribed": [
-    "Thanks for subscribing!",
-    "Abone olduğun için teşekkürler!"
-  ],
-  "menu.genericError": [
-    "Something went wrong",
-    "Bir şeyler ters gitti"
-  ],
-  "header.wallet": [
-    "Wallet",
-    "Cüzdan"
-  ],
-  "header.history": [
-    "History",
-    "Geçmiş"
-  ],
-  "header.colorTheme": [
-    "Switch color theme",
-    "Renk temasını değiştir"
-  ],
-  "header.switchToDark": [
-    "Switch to dark theme",
-    "Koyu temaya geç"
-  ],
-  "header.switchToLight": [
-    "Switch to light theme",
-    "Açık temaya geç"
-  ],
-  "header.themeMenu": [
-    "Color theme",
-    "Renk teması"
-  ],
-  "header.themeLight": [
-    "Light",
-    "Açık"
-  ],
-  "header.themeForest": [
-    "Forest",
-    "Orman"
-  ],
-  "header.themePlasma": [
-    "Plasma",
-    "Plazma"
-  ],
-  "header.themeTor": [
-    "Tor",
-    "Tor"
-  ],
-  "onion.button": [
-    "Onion site",
-    "Onion sitesi"
-  ],
-  "onion.buttonLabel": [
-    "Onion site. Browse this site over Tor.",
-    "Onion sitesi. Bu siteyi Tor ile aç."
-  ],
-  "onion.badge": [
-    "You are on the onion site",
-    "Onion sitesindesiniz"
-  ],
-  "onion.title": [
-    "Browse Leprechaun Swap over Tor",
-    "Leprechaun Swap’i Tor ile açın"
-  ],
-  "onion.body": [
-    "The same site is available as a Tor onion service.",
-    "Aynı site bir Tor Onion hizmeti olarak da açık."
-  ],
-  "onion.copy": [
-    "Copy",
-    "Kopyala"
-  ],
-  "onion.copied": [
-    "Copied",
-    "Kopyalandı"
-  ],
-  "onion.copyFailed": [
-    "Could not copy",
-    "Kopyalanamadı"
-  ],
-  "onion.open": [
-    "Open in Tor Browser",
-    "Tor Browser’da aç"
-  ],
-  "onion.note": [
-    "Open this address in Tor Browser. A normal browser cannot load a .onion site.",
-    "Bu adresi Tor Browser’da açın. Normal bir tarayıcı .onion sitesini açamaz."
-  ],
-  "announcement.dismiss": [
-    "Dismiss",
-    "Kapat"
-  ],
-  "footer.faq": [
-    "FAQ",
-    "SSS"
-  ],
-  "footer.privacyPolicy": [
-    "Privacy Policy",
-    "Gizlilik Politikası"
-  ],
-  "footer.termsOfUse": [
-    "Terms of Use",
-    "Kullanım Koşulları"
-  ],
-  "footer.riskPolicy": [
-    "Risk Policy",
-    "Risk Politikası"
-  ],
-  "footer.riskTooltip": [
-    "While this website is built with care it may have unintended bugs which may lead to site malfunctioning and even loss of funds. Proceed only if you understand and accept these risks.",
-    "Bu web sitesi özenle oluşturulmuş olsa da, sitenin hatalı çalışmasına ve hatta fon kaybına yol açabilecek istenmeyen hatalar içerebilir. Yalnızca bu riskleri anlıyor ve kabul ediyorsan devam et."
-  ],
-  "footer.builtBy": [
-    "Built by",
-    "Geliştiren"
-  ],
-  "footer.forAgents": [
-    "For AI Agents",
-    "Yapay Zekâ Ajanları için"
-  ],
-  "footer.developers": [
-    "Developers",
-    "Geliştiriciler"
-  ],
-  "footer.liveChat": [
-    "Live Chat",
-    "Canlı Sohbet"
-  ],
-  "footer.support": [
-    "Support",
-    "Destek"
-  ],
-  "footer.torTrademark": [
-    "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.",
-    "Tor ve Tor soğan logosu, The Tor Project, Inc. ticari markalarıdır. Leprechaun Swap, The Tor Project ile bağlantılı değildir."
-  ],
-  "swap.tab.swap": [
-    "Swap",
-    "Takas"
-  ],
-  "swap.tab.limit": [
-    "Limit",
-    "Limit"
-  ],
-  "swap.tab.private": [
-    "Private",
-    "Özel"
-  ],
-  "swap.input.sell": [
-    "Sell",
-    "Sat"
-  ],
-  "swap.input.buy": [
-    "Buy",
-    "Al"
-  ],
-  "swap.input.send": [
-    "Send",
-    "Gönder"
-  ],
-  "swap.input.recipientGets": [
-    "Recipient Gets",
-    "Alıcının Alacağı"
-  ],
-  "swap.input.clear": [
-    "Clear",
-    "Temizle"
-  ],
-  "swap.balance.label": [
-    "Balance:",
-    "Bakiye:"
-  ],
-  "swap.button.limitNotSupported": [
-    "Limit Order Not Supported",
-    "Limit Emri Desteklenmiyor"
-  ],
-  "swap.button.taprootNotSupported": [
-    "Taproot Not Supported",
-    "Taproot Desteklenmiyor"
-  ],
-  "swap.button.temporarilyUnavailable": [
-    "Temporarily Not Available",
-    "Geçici Olarak Kullanılamıyor"
-  ],
-  "swap.button.enterAmount": [
-    "Enter Amount",
-    "Tutar Gir"
-  ],
-  "swap.button.quoting": [
-    "Quoting",
-    "Fiyat alınıyor"
-  ],
-  "swap.button.noValidQuotes": [
-    "No Valid Quotes",
-    "Geçerli Teklif Yok"
-  ],
-  "swap.button.enterLimitPrice": [
-    "Enter limit price",
-    "Limit fiyatı gir"
-  ],
-  "swap.button.enterLimitOrder": [
-    "Enter Limit Order",
-    "Limit Emri Gir"
-  ],
-  "swap.button.swap": [
-    "Swap",
-    "Takas Et"
-  ],
-  "swap.button.send": [
-    "Send",
-    "Gönder"
-  ],
-  "swap.button.connectWallet": [
-    "Connect {chain} Wallet",
-    "{chain} Cüzdanı Bağla"
-  ],
-  "swap.button.insufficientBalance": [
-    "Insufficient Balance",
-    "Yetersiz Bakiye"
-  ],
-  "swap.button.approve": [
-    "Approve {ticker}",
-    "{ticker} Onayla"
-  ],
-  "swap.halted.title": [
-    "Trading is Halted",
-    "İşlemler Durduruldu"
-  ],
-  "swap.halted.description": [
-    "The network has temporarily halted trading for this pair. Swaps will resume automatically once trading is restored.",
-    "Ağ, bu çift için işlemleri geçici olarak durdurdu. İşlemler yeniden başladığında takaslar otomatik olarak devam edecek."
-  ],
-  "swap.halted.descriptionChains": [
-    "The network has temporarily halted trading on {chains}. Swaps will resume automatically once trading is restored.",
-    "Ağ, {chains} üzerindeki işlemleri geçici olarak durdurdu. İşlemler yeniden başladığında takaslar otomatik olarak devam edecek."
-  ],
-  "swap.luckyTagline": [
-    "a little luck in every swap",
-    "her takasta biraz şans"
-  ],
-  "swap.switchDirection": [
-    "Switch send and receive",
-    "Gönderim ve alımı yer değiştir"
-  ],
-  "swap.toast.approvalTransaction": [
-    "Approval Transaction",
-    "Onay İşlemi"
-  ],
-  "swap.toast.resettingApproval": [
-    "Resetting Approval",
-    "Onay Sıfırlanıyor"
-  ],
-  "swap.toast.approvalNotConfirmed": [
-    "Approval was not confirmed on-chain",
-    "Onay zincir üzerinde doğrulanmadı"
-  ],
-  "swap.toast.success": [
-    "Success",
-    "Başarılı"
-  ],
-  "swap.toast.errorSubmitting": [
-    "Error Submitting Transaction",
-    "İşlem Gönderilirken Hata Oluştu"
-  ],
-  "swap.toast.submittingTransaction": [
-    "Submitting Transaction",
-    "İşlem Gönderiliyor"
-  ],
-  "swap.toast.transactionSubmitted": [
-    "Transaction submitted",
-    "İşlem gönderildi"
-  ],
-  "swap.toast.luckySwap": [
-    "lucky swap",
-    "şanslı takas"
-  ],
-  "swap.confirm.titleLimit": [
-    "Confirm Limit Order",
-    "Limit Emrini Onayla"
-  ],
-  "swap.confirm.titleSwap": [
-    "Confirm Swap",
-    "Takası Onayla"
-  ],
-  "swap.confirm.titlePrivateSend": [
-    "Confirm Private Send",
-    "Gizli Gönderimi Onayla"
-  ],
-  "swap.confirm.notAvailable": [
-    "n/a",
-    "n/a"
-  ],
-  "swap.confirm.swapArrowLabel": [
-    "swap",
-    "takas"
-  ],
-  "swap.confirm.sendArrowLabel": [
-    "send",
-    "gönder"
-  ],
-  "swap.confirm.chainAddress": [
-    "{chain} Address",
-    "{chain} Adresi"
-  ],
-  "swap.confirm.sourceAddressTooltip": [
-    "The wallet address sending the funds for this swap.",
-    "Bu takas için fonları gönderen cüzdan adresi."
-  ],
-  "swap.confirm.sourceAddressTooltipSend": [
-    "The wallet address sending the funds.",
-    "Fonları gönderen cüzdan adresi."
-  ],
-  "swap.confirm.destinationAddressTooltip": [
-    "The wallet address that will receive the swapped funds.",
-    "Takas edilen fonları alacak cüzdan adresi."
-  ],
-  "swap.confirm.destinationAddressTooltipSend": [
-    "The wallet address that will receive the funds, with no on-chain link to the sending wallet.",
-    "Fonları alacak olan ve gönderen cüzdanla zincir üzerinde hiçbir bağlantısı bulunmayan cüzdan adresi."
-  ],
-  "swap.confirm.refundAddress": [
-    "Refund Address",
-    "İade Adresi"
-  ],
-  "swap.confirm.destinationMemo": [
-    "Memo/Tag/Comment",
-    "Memo/Etiket/Yorum"
-  ],
-  "swap.confirm.refundAddressTooltip": [
-    "The address where funds will be returned if the swap cannot be completed.",
-    "Takas tamamlanamazsa fonların iade edileceği adres."
-  ],
-  "swap.confirm.refundAddressTooltipSend": [
-    "The address where funds will be returned if the send cannot be completed.",
-    "Gönderim tamamlanamazsa fonların geri gönderileceği adres."
-  ],
-  "swap.confirm.limitPrice": [
-    "Limit Price",
-    "Limit Fiyatı"
-  ],
-  "swap.confirm.limitPriceTooltip": [
-    "The price per unit at which your limit order will execute. The order will only fill when the market reaches this price.",
-    "Limit emrinin gerçekleşeceği birim başına fiyat. Emir yalnızca piyasa bu fiyata ulaştığında gerçekleşir."
-  ],
-  "swap.confirm.targetAmount": [
-    "Target Amount",
-    "Hedef Tutar"
-  ],
-  "swap.confirm.targetAmountTooltip": [
-    "The exact amount you will receive when your limit order executes at your specified price.",
-    "Limit emrin belirlediğin fiyattan gerçekleştiğinde alacağın tam tutar."
-  ],
-  "swap.confirm.minimumPayout": [
-    "Minimum Payout",
-    "Minimum Ödeme"
-  ],
-  "swap.confirm.minimumPayoutTooltip": [
-    "This is the minimum you're guaranteed to receive at your {protection} price protection setting. If the market moves enough that you'd receive less, the swap is cancelled and refunded.",
-    "Bu, {protection} fiyat koruma ayarınla almanın garanti edildiği minimum tutardır. Piyasa, daha azını alacağın kadar hareket ederse takas iptal edilir ve iade yapılır."
-  ],
-  "swap.confirm.notProtected": [
-    "Not Protected",
-    "Korumasız"
-  ],
-  "swap.confirm.priceImpact": [
-    "Price Impact",
-    "Fiyat Etkisi"
-  ],
-  "swap.confirm.priceImpactTooltip": [
-    "How much your swap moves the pool's price. The larger your swap relative to available liquidity, the higher the price impact.",
-    "Takasının Pool fiyatını ne kadar hareket ettirdiği. Takasın, mevcut Liquidity'ye kıyasla ne kadar büyükse fiyat etkisi o kadar yüksektir."
-  ],
-  "swap.confirm.slippageTolerance": [
-    "Slippage Tolerance",
-    "Slippage Toleransı"
-  ],
-  "swap.confirm.slippageToleranceTooltip1": [
-    "The difference between your {protection} price protection and the price impact.",
-    "{protection} fiyat koruman ile fiyat etkisi arasındaki fark."
-  ],
-  "swap.confirm.slippageToleranceTooltip2": [
-    "During the time between seeing a quote and your swap completing, prices can change. Slippage tolerance is the maximum price change you'll accept before the swap is cancelled.",
-    "Bir teklif görmen ile takasının tamamlanması arasındaki sürede fiyatlar değişebilir. Slippage toleransı, takas iptal edilmeden önce kabul edeceğin maksimum fiyat değişimidir."
-  ],
-  "swap.confirm.includedFees": [
-    "Included Fees",
-    "Dahil Edilen Ücretler"
-  ],
-  "swap.confirm.includedFeesTooltip": [
-    "These fees are already included in the rate — you don't pay them separately.",
-    "Bu ücretler kura zaten dahildir — bunları ayrıca ödemezsin."
-  ],
-  "swap.confirm.estimatedTime": [
-    "Estimated Time",
-    "Tahmini Süre"
-  ],
-  "swap.confirm.gasFee": [
-    "{chain} Gas Fee",
-    "{chain} Gas Ücreti"
-  ],
-  "swap.confirm.exchange": [
-    "Exchange",
-    "Borsa"
-  ],
-  "swap.confirm.button": [
-    "Confirm",
-    "Onayla"
-  ],
-  "swap.confirm.buttonLimit": [
-    "Confirm Limit Order",
-    "Limit Emrini Onayla"
-  ],
-  "swap.confirm.addressMismatch": [
-    "This quote's destination does not match the address you entered. The swap was stopped.",
-    "Bu teklifin hedefi, girdiğiniz adresle eşleşmiyor. Takas durduruldu."
-  ],
-  "swap.confirm.refundMismatch": [
-    "This quote's refund address does not match the address you entered. The swap was stopped.",
-    "Bu teklifin iade adresi, girdiğiniz adresle eşleşmiyor. Takas durduruldu."
-  ],
-  "swap.confirm.confirming": [
-    "Confirming",
-    "Onaylanıyor"
-  ],
-  "swap.confirm.rate": [
-    "Rate",
-    "Kur"
-  ],
-  "swap.confirm.floatingRate": [
-    "Floating",
-    "Değişken"
-  ],
-  "swap.confirm.floatingRateTooltip": [
-    "A private swap is priced when your deposit is confirmed by the exchange, so the amount you receive can differ from the quote.",
-    "Özel takasın fiyatı, yatırdığınız tutar borsa tarafından onaylandığında belirlenir; bu nedenle alacağınız miktar teklif edilenden farklı olabilir."
-  ],
-  "swap.confirm.route": [
-    "Route",
-    "Rota"
-  ],
-  "swap.confirm.routeTooltip": [
-    "The exchanges your swap is routed through. A private swap passes through two, so neither can link where the funds came from to where they go.",
-    "Takasınızın yönlendirildiği borsalar. Özel takas iki borsadan geçer; böylece hiçbiri paranın nereden geldiğini nereye gittiğiyle ilişkilendiremez."
-  ],
-  "swap.warning.highPriceImpact": [
-    "I understand the price impact is in addition to the slippage tolerance. I accept the high price impact on this swap",
-    "Fiyat etkisinin Slippage toleransına ek olduğunu anlıyorum. Bu takastaki yüksek fiyat etkisini kabul ediyorum."
-  ],
-  "swap.warning.highPriceImpactPrivate": [
-    "I understand the amount received is well below the value of the amount sent, and I accept that cost for this private swap",
-    "Alınan miktarın, gönderilen miktarın değerinin çok altında olduğunu anlıyorum ve bu özel takas için söz konusu maliyeti kabul ediyorum"
-  ],
-  "swap.warning.sendExact": [
-    "I understand that I must send exactly the specified amount from a self-custody wallet. I understand that sending from a smart contract wallet, exchange address, delegated address, or an EIP 7702 wallet, will result in",
-    "Belirtilen tutarı bir öz saklamalı cüzdandan tam olarak göndermem gerektiğini anlıyorum. Bir Smart Contract cüzdanından, borsa adresinden, yetkilendirilmiş adresten veya EIP 7702 cüzdanından göndermek"
-  ],
-  "swap.warning.depositTag": [
-    "I confirm that I will include the Memo / Tag / Comment shown below in my transaction. Sending without it will result in",
-    "İşlemime aşağıda gösterilen Memo / Tag / Comment bilgisini ekleyeceğimi onaylıyorum. Bu bilgi olmadan gönderim yapmak şu sonuca yol açar:"
-  ],
-  "swap.warning.lossOfFunds": [
-    "loss of funds.",
-    "fon kaybına yol açar."
-  ],
-  "swap.warning.ltcMweb": [
-    "I understand that using an LTC MWEB address will result in",
-    "LTC MWEB adresi kullanmak"
-  ],
-  "swap.warning.selfCustody": [
-    "I understand that I must use a self-custody wallet. I understand that using a smart contract wallet, exchange address, delegated address, or an EIP 7702 wallet, will result in",
-    "Bir öz saklamalı cüzdan kullanmam gerektiğini anlıyorum. Bir Smart Contract cüzdanı, borsa adresi, yetkilendirilmiş adres veya EIP 7702 cüzdanı kullanmak"
-  ],
-  "swap.instant.sendTitle": [
-    "Send {asset}",
-    "{asset} Gönder"
-  ],
-  "swap.instant.sendDescription": [
-    "Send exactly <b>{amount} {ticker}</b> to the address below from a self custody wallet.",
-    "Aşağıdaki adrese öz saklamalı bir cüzdandan tam olarak <b>{amount} {ticker}</b> gönder."
-  ],
-  "swap.instant.sendDescriptionHoudini": [
-    "Send <b>{amount} {ticker}</b> to the address below.",
-    "Aşağıdaki adrese <b>{amount} {ticker}</b> gönderin."
-  ],
-  "swap.instant.qrCodeAlt": [
-    "QR Code",
-    "QR Kodu"
-  ],
-  "swap.instant.expiresIn": [
-    "Expires in",
-    "Sona erme"
-  ],
-  "swap.instant.memoRequired": [
-    "Memo (required)",
-    "Memo (zorunlu)"
-  ],
-  "swap.instant.tagRequired": [
-    "Memo / Tag / Comment (required)",
-    "Memo / Tag / Comment (zorunlu)"
-  ],
-  "swap.instant.xAddressLabel": [
-    "Wallet has no tag field? Send to this address instead - the tag is built in",
-    "Cüzdanınızda tag alanı yok mu? Bunun yerine bu adrese gönderin - tag adresin içinde yer alır"
-  ],
-  "swap.instant.waitingForDeposit": [
-    "Waiting for your deposit…",
-    "Yatırmanız bekleniyor…"
-  ],
-  "swap.instant.openHistory": [
-    "Open History",
-    "Geçmişi Aç"
-  ],
-  "swap.instant.status.depositReceived.title": [
-    "Deposit received",
-    "Yatırma alındı"
-  ],
-  "swap.instant.status.depositReceived.description": [
-    "Your {ticker} has arrived - do not send it again. Follow the swap's status in History.",
-    "{ticker} varlığınız ulaştı - tekrar göndermeyin. Takas durumunu Geçmiş bölümünden takip edin."
-  ],
-  "swap.instant.status.closed.title": [
-    "Deposit window closed",
-    "Yatırma penceresi kapandı"
-  ],
-  "swap.instant.status.closed.description": [
-    "Do not send funds to this address. If you already sent your {ticker}, it can still arrive - follow it in History.",
-    "Bu adrese fon göndermeyin. {ticker} varlığınızı zaten gönderdiyseniz yine de ulaşabilir - Geçmiş bölümünden takip edin."
-  ],
-  "swap.instant.status.expired.title": [
-    "Deposit window expired",
-    "Yatırma süresi doldu"
-  ],
-  "swap.instant.status.expired.description": [
-    "Do not send funds to this address. Start a new swap to get fresh deposit details.",
-    "Bu adrese para göndermeyin. Yeni yatırma bilgileri için yeni bir takas başlatın."
-  ],
-  "swap.error.memoMissing": [
-    "Memo is missing",
-    "Memo eksik"
-  ],
-  "swap.error.calculateSuggestedAmount": [
-    "Failed to calculate suggested amount",
-    "Önerilen tutar hesaplanamadı"
-  ],
-  "swap.error.preflightRequest": [
-    "Failed to preflight request",
-    "Ön kontrol isteği başarısız oldu"
-  ],
-  "swap.error.preflightMemoless": [
-    "Failed to preflight External Wallet Mode request",
-    "Harici Cüzdan Modu isteğinin ön kontrolü başarısız oldu"
-  ],
-  "swap.error.minAmountNoWallet": [
-    "Minimum swap amount without a connected wallet is {amount} {ticker}",
-    "Bağlı cüzdan olmadan minimum takas tutarı {amount} {ticker}'dir"
-  ],
-  "swap.error.unknown": [
-    "Unknown Error",
-    "Bilinmeyen Hata"
-  ],
-  "swap.error.memolessHalted": [
-    "Swapping in External Wallet Mode is paused right now. Connect a {chain} wallet to swap.",
-    "Harici Cüzdan Modu ile takas şu anda duraklatıldı. Takas yapmak için bir {chain} cüzdanı bağlayın."
-  ],
-  "swap.feeDialog.title": [
-    "Fees Included in the Rate",
-    "Kura Dahil Ücretler"
-  ],
-  "swap.feeDialog.description": [
-    "These fees are already included in the rate — you don't pay them separately.",
-    "Bu ücretler kura zaten dahildir — bunları ayrıca ödemezsin."
-  ],
-  "swap.feeDialog.liquidityFee": [
-    "Liquidity Fee",
-    "Liquidity Ücreti"
-  ],
-  "swap.feeDialog.liquidityFeeInfo": [
-    "Fee for liquidity providers on the route",
-    "Rotadaki Liquidity sağlayıcıları için ücret"
-  ],
-  "swap.feeDialog.outboundFee": [
-    "Outbound Fee",
-    "Giden İşlem Ücreti"
-  ],
-  "swap.feeDialog.outboundFeeInfo": [
-    "Fee for sending outbound transaction",
-    "Giden işlemi gönderme ücreti"
-  ],
-  "swap.feeDialog.platformFee": [
-    "Platform Fee",
-    "Platform Ücreti"
-  ],
-  "swap.feeDialog.platformFeeInfo": [
-    "Fee charged by {app}",
-    "{app} tarafından alınan ücret"
-  ],
-  "swap.expiry.title": [
-    "Set Up Expiration Time",
-    "Sona Erme Süresini Ayarla"
-  ],
-  "swap.expiry.days": [
-    "Days",
-    "Gün"
-  ],
-  "swap.expiry.hours": [
-    "Hours",
-    "Saat"
-  ],
-  "swap.expiry.minutes": [
-    "Minutes",
-    "Dakika"
-  ],
-  "swap.expiry.maxExpiryDuration": [
-    "Maximum expiry is {duration}",
-    "Maksimum geçerlilik süresi {duration}"
-  ],
-  "swap.expiry.minExpiryDuration": [
-    "Expiry must be longer than {duration}",
-    "Geçerlilik süresi {duration} değerinden uzun olmalıdır"
-  ],
-  "swap.expiry.apply": [
-    "Apply",
-    "Uygula"
-  ],
-  "swap.limit.whenWorth": [
-    "When 1 {ticker} is worth",
-    "1 {ticker} şu değere ulaştığında"
-  ],
-  "swap.limit.expiresIn": [
-    "Expires in",
-    "Sona erme"
-  ],
-  "swap.limit.oneHour": [
-    "1 hour",
-    "1 saat"
-  ],
-  "swap.limit.oneDay": [
-    "1 day",
-    "1 gün"
-  ],
-  "swap.limit.threeDays": [
-    "3 days",
-    "3 gün"
-  ],
-  "swap.limit.custom": [
-    "Custom",
-    "Özel"
-  ],
-  "swap.limit.market": [
-    "Market",
-    "Piyasa"
-  ],
-  "swap.limitCancel.titleModify": [
-    "Modify Limit Order",
-    "Limit Emrini Değiştir"
-  ],
-  "swap.limitCancel.titleCancel": [
-    "Cancel Limit Order",
-    "Limit Emrini İptal Et"
-  ],
-  "swap.limitCancel.descriptionModify": [
-    "Modifying this limit order will update the target price. A small network fee will be charged to process the modification.",
-    "Bu limit emrini değiştirmek hedef fiyatı güncelleyecek. Değişikliği işlemek için küçük bir ağ ücreti alınır."
-  ],
-  "swap.limitCancel.descriptionCancel": [
-    "Cancelling this limit order will return your deposited funds to your wallet. A small network fee will be charged to process the cancellation.",
-    "Bu limit emrini iptal etmek yatırdığın fonları cüzdanına geri gönderir. İptali işlemek için küçük bir ağ ücreti alınır."
-  ],
-  "swap.limitCancel.descriptionReplace": [
-    "THORChain cannot change an open order's expiration in place, so this cancels the order and returns your deposit to your wallet. As soon as the deposit is back, the replacement order opens for you to sign - same pair and price, with the new expiration.",
-    "THORChain, açık bir emrin geçerlilik süresini yerinde değiştiremez; bu nedenle emir iptal edilir ve yatırdığınız tutar cüzdanınıza geri döner. Tutar geri geldiği anda, aynı parite ve fiyatla, yeni sona erme süresine sahip yeni emir imzanız için açılır."
-  ],
-  "swap.limitCancel.fromCurrent": [
-    "{percent}% from current",
-    "Mevcuda göre %{percent}"
-  ],
-  "swap.limitCancel.youWillGet": [
-    "You will get",
-    "Alacağın miktar"
-  ],
-  "swap.limitCancel.expiration": [
-    "Expires",
-    "Sona erme"
-  ],
-  "swap.limitCancel.changeExpiration": [
-    "Change",
-    "Değiştir"
-  ],
-  "swap.limitCancel.expiryUnchanged": [
-    "Same as this order's expiration - nothing to re-place",
-    "Bu emrin sona erme süresiyle aynı - yeniden oluşturmaya gerek yok"
-  ],
-  "swap.limitCancel.awaitingRefund": [
-    "Order cancelled. Waiting for your deposit to come back - the replacement is placed automatically as soon as it arrives, so keep this window open.",
-    "Emir iptal edildi. Yatırdığınız tutarın geri gelmesi bekleniyor - tutar ulaşır ulaşmaz yeni emir otomatik olarak oluşturulur, bu yüzden bu pencereyi açık tutun."
-  ],
-  "swap.limitCancel.placingReplacement": [
-    "Your deposit is back. Placing the replacement order - confirm it in your wallet.",
-    "Yatırdığınız tutar geri geldi. Yeni emir oluşturuluyor - cüzdanınızdan onaylayın."
-  ],
-  "swap.limitCancel.button.modifying": [
-    "Modifying...",
-    "Değiştiriliyor…"
-  ],
-  "swap.limitCancel.button.cancelling": [
-    "Cancelling...",
-    "İptal ediliyor…"
-  ],
-  "swap.limitCancel.button.loading": [
-    "Loading...",
-    "Yükleniyor…"
-  ],
-  "swap.limitCancel.button.modifyOrder": [
-    "Modify Order",
-    "Emri Değiştir"
-  ],
-  "swap.limitCancel.button.cancelOrder": [
-    "Cancel Order",
-    "Emri İptal Et"
-  ],
-  "swap.limitCancel.button.replaceOrder": [
-    "Cancel & Re-place Order",
-    "Emri İptal Et ve Yeniden Oluştur"
-  ],
-  "swap.limitCancel.button.awaitingRefund": [
-    "Waiting for your deposit",
-    "Yatırdığınız tutar bekleniyor"
-  ],
-  "swap.limitCancel.button.placing": [
-    "Placing replacement order...",
-    "Yeni emir oluşturuluyor..."
-  ],
-  "swap.limitCancel.button.confirmReplace": [
-    "Confirm - cancel and refund my deposit",
-    "Onayla - emri iptal et ve tutarımı iade et"
-  ],
-  "swap.limitCancel.error.loadInboundAddresses": [
-    "Failed to load inbound addresses",
-    "Gelen adresler yüklenemedi"
-  ],
-  "swap.limitCancel.error.cancelFailed": [
-    "Failed to cancel limit swap",
-    "Limit takası iptal edilemedi"
-  ],
-  "swap.limitCancel.error.modifyFailed": [
-    "Failed to modify limit swap",
-    "Limit takası değiştirilemedi"
-  ],
-  "swap.limitCancel.error.replaceFailed": [
-    "Failed to place the replacement order",
-    "Yeni emir oluşturulamadı"
-  ],
-  "swap.limitCancel.error.walletNotConnected": [
-    "Wallet not connected",
-    "Cüzdan bağlı değil"
-  ],
-  "swap.limitCancel.toast.sendToCancel": [
-    "Send {amount} {ticker} from the original wallet to cancel",
-    "İptal etmek için orijinal cüzdandan {amount} {ticker} gönder"
-  ],
-  "swap.limitCancel.toast.sendToModify": [
-    "Send {amount} {ticker} from the original wallet to modify",
-    "Değiştirmek için orijinal cüzdandan {amount} {ticker} gönder"
-  ],
-  "swap.limitCancel.toast.cancelSubmitted": [
-    "Cancel transaction submitted",
-    "İptal işlemi gönderildi"
-  ],
-  "swap.limitCancel.toast.modifySubmitted": [
-    "Modify transaction submitted",
-    "Değişiklik işlemi gönderildi"
-  ],
-  "swap.limitCancel.toast.replaceSubmitted": [
-    "Order cancelled - keep this window open, the replacement is placed once your deposit is back",
-    "Emir iptal edildi - bu pencereyi açık tutun, yatırdığınız tutar geri geldiğinde yeni emir oluşturulacak"
-  ],
-  "swap.limitCancel.toast.replacePlaced": [
-    "Replacement limit order placed",
-    "Yeni limit emri oluşturuldu"
-  ],
-  "swap.limitCancel.warning.memolessDeposit": [
-    "To {mode} this order, send the deposit from the original {chain} wallet that placed it",
-    "Bu emri {mode} için, emri oluşturan orijinal {chain} cüzdanından yatırma gönder"
-  ],
-  "swap.limitCancel.warning.connectOrMemoless": [
-    "Connect a {chain} wallet or use External Wallet Mode to {mode} this order",
-    "Bu emri {mode} etmek için bir {chain} cüzdanı bağlayın veya Harici Cüzdan Modu'nu kullanın"
-  ],
-  "swap.limitCancel.warning.memolessHalted": [
-    "External Wallet Mode is paused right now - connect the original {chain} wallet to {mode} this order",
-    "Harici Cüzdan Modu şu anda duraklatıldı - bu emri {mode} etmek için orijinal {chain} cüzdanını bağlayın"
-  ],
-  "swap.limitCancel.warning.connect": [
-    "Connect a {chain} wallet to {mode} this order",
-    "Bu emri {mode} için bir {chain} cüzdanı bağla"
-  ],
-  "swap.limitCancel.warning.switch": [
-    "Switch to a {chain} wallet to {mode} this order",
-    "Bu emri {mode} için bir {chain} cüzdanına geç"
-  ],
-  "swap.limitCancel.warning.addressMismatch": [
-    "Connected wallet does not match the address that placed this order",
-    "Bağlı cüzdan, bu emri oluşturan adresle eşleşmiyor"
-  ],
-  "swap.limitCancel.warning.tradingPaused": [
-    "{chain} trading is currently paused",
-    "{chain} işlemleri şu anda duraklatıldı"
-  ],
-  "swap.limitCancel.warning.orderNotFound": [
-    "This order is no longer open on THORChain - it may have already been filled or expired",
-    "Bu emir artık THORChain üzerinde açık değil - önceden gerçekleşmiş veya süresi dolmuş olabilir"
-  ],
-  "swap.limitCancel.warning.orderConfirming": [
-    "This order is still waiting on its {chain} deposit to confirm - it can be modified once THORChain has queued it",
-    "Bu emir hâlâ {chain} yatırma işleminin onaylanmasını bekliyor - THORChain sıraya aldıktan sonra değiştirilebilir"
-  ],
-  "swap.limitCancel.warning.expiryNeedsReplace": [
-    "A new expiration cannot be applied to an open order, so this cancels it and sends your {chain} deposit back - the replacement opens for signing once it arrives",
-    "Açık bir emre yeni bir sona erme süresi uygulanamaz; bu nedenle emir iptal edilir ve {chain} yatırma tutarınız geri gönderilir - tutar ulaştığında yeni emir imzanız için açılır"
-  ],
-  "swap.quoteTimer.refresh": [
-    "Refresh",
-    "Yenile"
-  ],
-  "swap.recipient.addressPlaceholder": [
-    "{chain} address or THORName",
-    "{chain} adresi veya THORName"
-  ],
-  "swap.recipient.paste": [
-    "Paste",
-    "Yapıştır"
-  ],
-  "swap.recipient.invalidAddress": [
-    "Invalid {chain} address",
-    "Geçersiz {chain} adresi"
-  ],
-  "swap.recipient.taprootNotSupported": [
-    "Maya Protocol does not support Taproot addresses",
-    "Maya Protocol, Taproot adreslerini desteklemiyor"
-  ],
-  "swap.recipient.delegatedNotSupported": [
-    "This address uses EIP-7702 delegation and cannot receive the outbound. Revoke the delegation, or use a standard self-custody address",
-    "Bu adres EIP-7702 yetki devri kullanıyor ve giden transferi alamaz. Yetki devrini iptal edin veya standart bir kendi kendine saklama adresi kullanın"
-  ],
-  "swap.recipient.contractNotSupported": [
-    "This is a smart contract address and cannot receive the outbound. Use a self-custody wallet address",
-    "Bu bir akıllı sözleşme adresidir ve giden transferi alamaz. Kendi kendine saklama cüzdan adresi kullanın"
-  ],
-  "swap.recipient.memoPlaceholder": [
-    "Memo/Tag/Comment (optional)",
-    "Memo/Etiket/Yorum (isteğe bağlı)"
-  ],
-  "swap.recipient.destinationTagInvalid": [
-    "XRP needs a numeric destination tag - a whole number up to 4294967295",
-    "XRP için sayısal bir hedef tag gerekir - 4294967295'e kadar tam sayı"
-  ],
-  "swap.recipient.memoInvalid": [
-    "The memo can be at most 64 characters",
-    "Memo en fazla 64 karakter olabilir"
-  ],
-  "swap.recipient.titleAddresses": [
-    "Enter Addresses",
-    "Adresleri Gir"
-  ],
-  "swap.recipient.titleReceiving": [
-    "Enter Receiving Address",
-    "Alıcı Adresi Gir"
-  ],
-  "swap.recipient.enterRefundAddress": [
-    "Enter refund address:",
-    "İade adresini gir:"
-  ],
-  "swap.recipient.enterReceivingAddress": [
-    "Enter receiving address:",
-    "Alıcı adresini gir:"
-  ],
-  "swap.recipient.preparingSwap": [
-    "Preparing Swap",
-    "Takas Hazırlanıyor"
-  ],
-  "swap.recipient.next": [
-    "Next",
-    "İleri"
-  ],
-  "swap.selectAsset.title": [
-    "Select coin",
-    "Coin seç"
-  ],
-  "swap.selectAsset.allChains": [
-    "All Chains",
-    "Tüm Ağlar"
-  ],
-  "swap.selectAsset.search": [
-    "Search",
-    "Ara"
-  ],
-  "swap.selectAsset.secured": [
-    "Secured",
-    "Güvenli Varlıklar"
-  ],
-  "swap.selectAsset.showSecuredAssets": [
-    "Show Secured Assets",
-    "Güvenli Varlıkları Göster"
-  ],
-  "swap.selectAsset.trade": [
-    "Trade",
-    "İşlem Varlıkları"
-  ],
-  "swap.selectAsset.currentlyUnavailable": [
-    "Currently unavailable",
-    "Şu anda kullanılamıyor"
-  ],
-  "swap.selectAsset.selected": [
-    "Selected",
-    "Seçildi"
-  ],
-  "swap.settings.noProtection": [
-    "No Protection",
-    "Koruma Yok"
-  ],
-  "swap.settings.priceProtection": [
-    "Price Protection",
-    "Fiyat Koruması"
-  ],
-  "swap.settings.priceProtectionTooltip1": [
-    "Price impact is how much your swap moves the pool's price. The larger your swap relative to available liquidity, the higher the impact.",
-    "Fiyat etkisi, takasının Pool fiyatını ne kadar hareket ettirdiğidir. Takasın, mevcut Liquidity'ye kıyasla ne kadar büyükse etki o kadar yüksektir."
-  ],
-  "swap.settings.priceProtectionTooltip2": [
-    "During the time between seeing a quote and your swap completing, prices can change. Slippage tolerance is the maximum price change you'll accept before the swap is cancelled.",
-    "Bir teklif görmen ile takasının tamamlanması arasındaki sürede fiyatlar değişebilir. Slippage toleransı, takas iptal edilmeden önce kabul edeceğin maksimum fiyat değişimidir."
-  ],
-  "swap.settings.priceProtectionDescription": [
-    "The most you are willing to spend on a swap. This includes the price impact of your swap and any slippage on the token prices before the swap is executed.",
-    "Bir takasa harcamaya razı olduğun maksimum tutar. Buna takasının fiyat etkisi ve takas gerçekleşmeden önce token fiyatlarındaki Slippage dahildir."
-  ],
-  "swap.settings.twapTitle": [
-    "Time Weighted Average Price (TWAP)",
-    "Zaman Ağırlıklı Ortalama Fiyat (TWAP)"
-  ],
-  "swap.settings.twapTooltip1": [
-    "TWAP trades on THORChain are called \"streaming swaps\" in the documents and code.",
-    "THORChain'deki TWAP işlemleri, belgelerde ve kodda \"streaming swaps\" olarak adlandırılır."
-  ],
-  "swap.settings.twapTooltip2": [
-    "To place an instant sell order, which will result in the worst price execution, enter 1 for the number of sub-swaps and 1 block for the time between sub-swaps.",
-    "En kötü fiyat gerçekleşmesiyle sonuçlanacak anında bir satış emri vermek için, alt takas sayısına 1 ve alt takaslar arası süreye 1 blok gir."
-  ],
-  "swap.settings.twapDescription": [
-    "The vast majority of users should use the default settings. Only expert traders should change these settings",
-    "Kullanıcıların büyük çoğunluğu varsayılan ayarları kullanmalı. Bu ayarları yalnızca uzman yatırımcılar değiştirmeli."
-  ],
-  "swap.settings.numberOfSubSwaps": [
-    "Number of sub-swaps",
-    "Alt takas sayısı"
-  ],
-  "swap.settings.numberOfSubSwapsTooltip": [
-    "Break up your order into smaller trades called sub-swaps. The more sub-swaps, the better price execution. When set to zero, the protocol will calculate the number of sub-swaps for you so that each one will have a slippage of 5 bps. The default value is zero.",
-    "Emrini alt takas adı verilen daha küçük işlemlere böl. Ne kadar çok alt takas olursa fiyat gerçekleşmesi o kadar iyi olur. Sıfır olarak ayarlandığında protokol, her birinin Slippage'i 5 bps olacak şekilde alt takas sayısını senin için hesaplar. Varsayılan değer sıfırdır."
-  ],
-  "swap.settings.timeBetweenSubSwaps": [
-    "Time between sub-swaps",
-    "Alt takaslar arası süre"
-  ],
-  "swap.settings.timeBetweenSubSwapsTooltip": [
-    "Time between each sub-swap measured in blocks. The more blocks between each sub-swap, the better the price execution. Choosing zero blocks will do multiple sub-swaps every block for faster execution. The default value is zero blocks.",
-    "Her alt takas arasındaki, blok cinsinden ölçülen süre. Her alt takas arasında ne kadar çok blok olursa fiyat gerçekleşmesi o kadar iyi olur. Sıfır blok seçmek, daha hızlı gerçekleşme için her blokta birden çok alt takas yapar. Varsayılan değer sıfır bloktur."
-  ],
-  "swap.settings.blocksCount": [
-    "{count, plural, one {# block} other {# blocks}}",
-    "{count, plural, one {# blok} other {# blok}}"
-  ],
-  "swap.settings.rapidSwap": [
-    "Rapid Swap",
-    "Hızlı Takas"
-  ],
-  "swap.settings.seconds": [
-    "~{count, plural, one {# second} other {# seconds}}",
-    "~{count, plural, one {# saniye} other {# saniye}}"
-  ],
-  "swap.settings.reset": [
-    "Reset",
-    "Sıfırla"
-  ],
-  "swap.settings.save": [
-    "Save",
-    "Kaydet"
-  ],
-  "swap.private.modeSwap": [
-    "Swap",
-    "Swap"
-  ],
-  "swap.private.modeSend": [
-    "Send",
-    "Gönder"
-  ],
-  "swap.private.modeSwapHint": [
-    "Into another asset, privately",
-    "Gizli olarak başka bir varlığa"
-  ],
-  "swap.private.modeSendHint": [
-    "To another wallet, privately",
-    "Gizli olarak başka bir cüzdana"
-  ],
-  "swap.private.disclaimer": [
-    "Private Swap is powered by <link>Houdini</link>",
-    "Private Swap, <link>Houdini</link> tarafından desteklenmektedir"
-  ],
-  "swap.private.disclaimerSend": [
-    "Private Send is powered by <link>Houdini</link>",
-    "Private Send, <link>Houdini</link> tarafından desteklenmektedir"
-  ],
-  "swap.private.acknowledge": [
-    "I accept the <link>Terms of Service</link>",
-    "<link>Hizmet Şartları</link>'nı kabul ediyorum"
-  ],
-  "send.title": [
-    "Send",
-    "Gönder"
-  ],
-  "send.send": [
-    "Send",
-    "Gönder"
-  ],
-  "send.sendPrivately": [
-    "Send Privately",
-    "Gizli Gönder"
-  ],
-  "send.tab.privateSend": [
-    "PrivateSend",
-    "GizliGönderim"
-  ],
-  "send.amount": [
-    "Amount",
-    "Tutar"
-  ],
-  "send.clear": [
-    "Clear",
-    "Temizle"
-  ],
-  "send.balanceLabel": [
-    "Balance:",
-    "Bakiye:"
-  ],
-  "send.to": [
-    "To",
-    "Alıcı"
-  ],
-  "send.addressPlaceholder": [
-    "{chain} address",
-    "{chain} adresi"
-  ],
-  "send.paste": [
-    "Paste",
-    "Yapıştır"
-  ],
-  "send.transactionFee": [
-    "Transaction Fee",
-    "İşlem Ücreti"
-  ],
-  "send.selectCoin": [
-    "Select coin",
-    "Coin seç"
-  ],
-  "send.connectThorchainWallet": [
-    "Connect THORChain Wallet",
-    "THORChain Cüzdanı Bağla"
-  ],
-  "send.enterMemo": [
-    "Enter memo",
-    "Memo gir"
-  ],
-  "send.enterAmount": [
-    "Enter amount",
-    "Tutar gir"
-  ],
-  "send.toast.submitting": [
-    "Submitting transaction...",
-    "İşlem gönderiliyor…"
-  ],
-  "send.toast.submitted": [
-    "Transaction submitted",
-    "İşlem gönderildi"
-  ],
-  "send.toast.submitError": [
-    "Error submitting transaction",
-    "İşlem gönderilirken hata oluştu"
-  ],
-  "send.error.walletNotConnectedReconnect": [
-    "Wallet not connected. Please reconnect.",
-    "Cüzdan bağlı değil. Lütfen yeniden bağlan."
-  ],
-  "send.error.walletNotConnected": [
-    "Wallet not connected.",
-    "Cüzdan bağlı değil."
-  ],
-  "send.error.invalidAddress": [
-    "Invalid {chain} address",
-    "Geçersiz {chain} adresi"
-  ],
-  "send.error.noRuneBalance": [
-    "No RUNE balance found.",
-    "RUNE bakiyesi bulunamadı."
-  ],
-  "send.error.noTcyBalance": [
-    "No TCY balance found.",
-    "TCY bakiyesi bulunamadı."
-  ],
-  "send.error.noBalance": [
-    "No {asset} balance found.",
-    "{asset} bakiyesi bulunamadı."
-  ],
-  "send.error.privateUnsupported": [
-    "{ticker} on {chain} can't be sent privately. Pick another coin.",
-    "{chain} ağındaki {ticker} gizli olarak gönderilemez. Lütfen başka bir coin seçin."
-  ],
-  "send.error.privateOrderFailed": [
-    "The private send order could not be created. Please try again.",
-    "Gizli gönderim emri oluşturulamadı. Lütfen tekrar deneyin."
-  ],
-  "send.beta.title": [
-    "This is a beta feature",
-    "Bu bir beta özelliğidir"
-  ],
-  "send.beta.description": [
-    "There may be undiscovered bugs. Use at your own risk!",
-    "Henüz keşfedilmemiş hatalar olabilir. Kendi sorumluluğunda kullan!"
-  ],
-  "send.memo.title": [
-    "Memo",
-    "Memo"
-  ],
-  "send.memo.examplesButton": [
-    "Memo Examples",
-    "Memo Örnekleri"
-  ],
-  "send.memo.placeholder": [
-    "Enter memo",
-    "Memo gir"
-  ],
-  "send.memo.noPayloadInfo": [
-    "This operation requires no payload. Only the 0.02 RUNE network fee applies.",
-    "Bu işlem herhangi bir veri yükü gerektirmez. Yalnızca 0.02 RUNE ağ ücreti uygulanır."
-  ],
-  "send.bond.bondAmount": [
-    "Bond Amount",
-    "Bond Tutarı"
-  ],
-  "send.bond.rebondAmount": [
-    "Rebond Amount",
-    "Rebond Tutarı"
-  ],
-  "send.bond.nodeAddress": [
-    "Node Address",
-    "Node Adresi"
-  ],
-  "send.bond.bondAddress": [
-    "Bond Address",
-    "Bond Adresi"
-  ],
-  "send.bond.currentBondAddress": [
-    "Current Bond Address",
-    "Mevcut Bond Adresi"
-  ],
-  "send.bond.newBondAddress": [
-    "New Bond Address",
-    "Yeni Bond Adresi"
-  ],
-  "send.bond.rebondZeroHint": [
-    "Entering 0 will move 100% of your bond",
-    "0 girmek bondunuzun %100'ünü taşır"
-  ],
-  "send.bond.exceedsBond": [
-    "Exceeds bonded amount",
-    "Bağlanan (bond) miktarı aşıyor"
-  ],
-  "send.bond.newAddress": [
-    "New Wallet Address",
-    "Yeni Cüzdan Adresi"
-  ],
-  "send.bond.enterNodeAddress": [
-    "Enter Node Address",
-    "Node Adresi Gir"
-  ],
-  "send.bond.invalidNodeAddress": [
-    "Invalid Node Address",
-    "Geçersiz Node Adresi"
-  ],
-  "send.bond.validatingNode": [
-    "Validating node...",
-    "Node doğrulanıyor…"
-  ],
-  "send.bond.nodeNotFound": [
-    "Node not found",
-    "Node bulunamadı"
-  ],
-  "send.bond.enterNewAddress": [
-    "Enter New Address",
-    "Yeni Adres Gir"
-  ],
-  "send.bond.invalidNewAddress": [
-    "Invalid New Address",
-    "Geçersiz Yeni Adres"
-  ],
-  "send.bond.newAddressNotWhitelisted": [
-    "New address is not whitelisted on this node",
-    "Yeni adres bu düğümde beyaz listede değil"
-  ],
-  "send.bond.bond": [
-    "Bond",
-    "Bond"
-  ],
-  "send.bond.unbond": [
-    "Unbond",
-    "Unbond"
-  ],
-  "send.bond.rebond": [
-    "Rebond",
-    "Rebond"
-  ],
-  "send.bond.tab.bond": [
-    "Bond",
-    "Bond"
-  ],
-  "send.bond.tab.unbond": [
-    "Unbond",
-    "Unbond"
-  ],
-  "send.bond.tab.rebond": [
-    "Rebond",
-    "Rebond"
-  ],
-  "send.bond.tab.yield": [
-    "Yield",
-    "Getiri"
-  ],
-  "send.bond.tab.track": [
-    "Track",
-    "Takip Et"
-  ],
-  "send.bond.yield.payout": [
-    "Payout",
-    "Ödeme"
-  ],
-  "send.bond.yield.disableHint": [
-    "0% will disable bond yield and clear the payout address",
-    "%0 bond getirisini devre dışı bırakır ve ödeme adresini temizler"
-  ],
-  "send.bond.yield.compoundHint": [
-    "{percent}% of your rewards will be rebonded to compound",
-    "Ödüllerinizin %{percent}'i bileşik getiri için yeniden bond edilecek"
-  ],
-  "send.bond.yield.payoutAddress": [
-    "Payout Address",
-    "Ödeme Adresi"
-  ],
-  "send.bond.yield.payoutAddressPlaceholder": [
-    "Enter a RUNE address or THORName",
-    "Bir RUNE adresi veya THORName girin"
-  ],
-  "send.bond.yield.payoutTooltip": [
-    "If you want to be paid out in the token of your choice, such as Bitcoin or a stablecoin, you need to use a THORName. You can purchase a THORName on <link>this link</link>. Then click the manage button on your THORName and enter your preferred asset and address.",
-    "Ödemenizi Bitcoin veya bir stablecoin gibi istediğiniz tokenla almak istiyorsanız bir THORName kullanmanız gerekir. <link>Bu bağlantıdan</link> bir THORName satın alabilirsiniz. Ardından THORName'inizin yönet düğmesine tıklayın ve tercih ettiğiniz varlık ile adresi girin."
-  ],
-  "send.bond.yield.noPayoutAddress": [
-    "There is no payout address set up",
-    "Tanımlı bir ödeme adresi yok"
-  ],
-  "send.bond.yield.effectiveApr": [
-    "Effective APR",
-    "Efektif APR"
-  ],
-  "send.bond.yield.notProvider": [
-    "No bond on this node",
-    "Bu düğümde bond yok"
-  ],
-  "send.bond.yield.enterPercent": [
-    "Enter Payout %",
-    "Ödeme %'si girin"
-  ],
-  "send.bond.yield.invalidPayoutAddress": [
-    "Invalid payout address",
-    "Geçersiz ödeme adresi"
-  ],
-  "send.bond.yield.checkingName": [
-    "Checking THORName...",
-    "THORName kontrol ediliyor..."
-  ],
-  "send.bond.yield.nameLookupFailed": [
-    "THORName lookup failed. Please try again.",
-    "THORName sorgulaması başarısız oldu. Lütfen tekrar deneyin."
-  ],
-  "send.bond.yield.nameNotFound": [
-    "THORName not found",
-    "THORName bulunamadı"
-  ],
-  "send.bond.yield.nameNotOwned": [
-    "THORName not owned by your address",
-    "THORName adresinize ait değil"
-  ],
-  "send.bond.yield.set": [
-    "Set Bond Yield",
-    "Bond Getirisini Ayarla"
-  ],
-  "send.bond.yield.disable": [
-    "Disable Bond Yield",
-    "Bond Getirisini Devre Dışı Bırak"
-  ],
-  "send.bond.track.bond": [
-    "Bond",
-    "Bond"
-  ],
-  "send.bond.track.nextReward": [
-    "Next Reward",
-    "Sonraki Ödül"
-  ],
-  "send.bond.track.effectiveApr": [
-    "Effective APR",
-    "Efektif APR"
-  ],
-  "send.bond.track.effectiveYield": [
-    "Effective Yield",
-    "Efektif Getiri"
-  ],
-  "send.bond.track.perYear": [
-    "{amount}/year",
-    "{amount}/yıl"
-  ],
-  "send.bond.track.node": [
-    "Node",
-    "Node"
-  ],
-  "send.bond.track.apr": [
-    "APR",
-    "APR"
-  ],
-  "send.bond.track.fee": [
-    "Fee",
-    "Ücret"
-  ],
-  "send.bond.track.yield": [
-    "Yield",
-    "Getiri"
-  ],
-  "send.bond.track.netApr": [
-    "Net APR",
-    "Net APR"
-  ],
-  "send.bond.track.noBonds": [
-    "This address has no RUNE bonded to any node.",
-    "Bu adresin hiçbir node'a bond edilmiş RUNE'u yok."
-  ],
-  "send.bond.track.nodeAddress": [
-    "This is a node address. Enter the bond address that bonded RUNE to it to see your position.",
-    "Bu bir node adresi. Pozisyonunuzu görmek için buna RUNE bond eden bond adresini girin."
-  ],
-  "send.bond.track.trackOperator": [
-    "Track the node operator's bond",
-    "Node operatörünün bond'unu takip et"
-  ],
-  "send.bond.track.unavailable": [
-    "Bond position unavailable. Please try again.",
-    "Bond pozisyonu alınamadı. Lütfen tekrar deneyin."
-  ],
-  "send.stake.stakeAmount": [
-    "Stake Amount",
-    "Stake Tutarı"
-  ],
-  "send.stake.unstakeAmount": [
-    "Unstake Amount",
-    "Unstake Tutarı"
-  ],
-  "send.stake.compound": [
-    "Compound",
-    "Yeniden Yatır"
-  ],
-  "send.stake.checking": [
-    "Checking...",
-    "Kontrol ediliyor…"
-  ],
-  "send.stake.claim": [
-    "Claim",
-    "Talep Et"
-  ],
-  "send.stake.nothingToClaim": [
-    "Nothing to claim",
-    "Talep edilecek bir şey yok"
-  ],
-  "send.stake.stake": [
-    "Stake",
-    "Stake Et"
-  ],
-  "send.stake.unstake": [
-    "Unstake",
-    "Unstake Et"
-  ],
-  "send.stake.stakedLabel": [
-    "Staked:",
-    "Stake edilen:"
-  ],
-  "send.stake.wallet": [
-    "Wallet",
-    "Cüzdan"
-  ],
-  "send.stake.availableToClaim": [
-    "Available to Claim",
-    "Talep Edilebilir"
-  ],
-  "send.stake.staked": [
-    "Staked",
-    "Stake edildi"
-  ],
-  "send.stake.claimAmount": [
-    "Claim Amount",
-    "Talep Tutarı"
-  ],
-  "send.stake.compoundInfo": [
-    "Compound your pending TCY staking rewards back into your stake position.",
-    "Bekleyen TCY stake ödüllerini stake pozisyonuna yeniden yatır."
-  ],
-  "send.stake.tab.stake": [
-    "Stake",
-    "Stake Et"
-  ],
-  "send.stake.tab.unstake": [
-    "Unstake",
-    "Unstake Et"
-  ],
-  "send.stake.tab.compound": [
-    "Compound",
-    "Yeniden Yatır"
-  ],
-  "send.stake.tab.claim": [
-    "Claim",
-    "Talep Et"
-  ],
-  "send.examples.back": [
-    "Back",
-    "Geri"
-  ],
-  "send.examples.copied": [
-    "Copied to clipboard",
-    "Panoya kopyalandı"
-  ],
-  "send.examples.copyMemo": [
-    "Copy {label} memo",
-    "{label} Memo'sunu kopyala"
-  ],
-  "send.examples.fillInValues": [
-    "fill in values →",
-    "değerleri doldur →"
-  ],
-  "send.examples.learnMore": [
-    "Learn More",
-    "Daha Fazla Bilgi"
-  ],
-  "send.examples.optional": [
-    "optional",
-    "isteğe bağlı"
-  ],
-  "send.examples.optionalPlaceholder": [
-    "{hint} (leave blank to omit)",
-    "{hint} (atlamak için boş bırak)"
-  ],
-  "send.examples.preview": [
-    "Preview",
-    "Önizleme"
-  ],
-  "send.examples.useMemo": [
-    "Use Memo",
-    "Memo Kullan"
-  ],
-  "send.examples.badgeNoPayload": [
-    "no payload",
-    "veri yükü yok"
-  ],
-  "send.examples.badgeDust": [
-    "dust",
-    "dust"
-  ],
-  "send.examples.items.stakeTcy": [
-    "Stake TCY",
-    "TCY Stake Et"
-  ],
-  "send.examples.items.unstakeTcy": [
-    "Unstake TCY",
-    "TCY Unstake Et"
-  ],
-  "send.examples.items.claimTcy": [
-    "Claim TCY",
-    "TCY Talep Et"
-  ],
-  "send.examples.items.depositRunepool": [
-    "Deposit RUNEPool",
-    "RUNEPool'a Yatır"
-  ],
-  "send.examples.items.withdrawRunepool": [
-    "Withdraw RUNEPool",
-    "RUNEPool'dan Çek"
-  ],
-  "send.examples.items.bond": [
-    "Bond",
-    "Bond"
-  ],
-  "send.examples.items.unbond": [
-    "Unbond",
-    "Unbond"
-  ],
-  "send.examples.items.rebond": [
-    "Rebond",
-    "Rebond"
-  ],
-  "send.examples.items.leave": [
-    "Leave",
-    "Leave"
-  ],
-  "send.examples.items.whitelistBondProvider": [
-    "Whitelist Bond Provider",
-    "Bond Sağlayıcısını Beyaz Listeye Ekle"
-  ],
-  "send.examples.items.unwhitelistBondProvider": [
-    "Unwhitelist Bond Provider",
-    "Bond Sağlayıcısını Beyaz Listeden Çıkar"
-  ],
-  "send.examples.items.addLpSingle": [
-    "Add LP (single-sided)",
-    "LP Ekle (tek taraflı)"
-  ],
-  "send.examples.items.addLpDual": [
-    "Add LP (dual-sided)",
-    "LP Ekle (çift taraflı)"
-  ],
-  "send.examples.items.withdrawLp": [
-    "Withdraw LP",
-    "LP Çek"
-  ],
-  "send.examples.items.donateToPool": [
-    "Donate to Pool",
-    "Pool'a Bağışla"
-  ],
-  "send.examples.placeholder.nodeAddress": [
-    "Node Address",
-    "Node Adresi"
-  ],
-  "send.examples.placeholder.providerAddress": [
-    "Provider Address",
-    "Sağlayıcı Adresi"
-  ],
-  "send.examples.placeholder.newAddress": [
-    "New Address",
-    "Yeni Adres"
-  ],
-  "send.examples.placeholder.thorAddress": [
-    "THORChain Address",
-    "THORChain Adresi"
-  ],
-  "send.examples.placeholder.pairedAddress": [
-    "Paired Address",
-    "Eşleştirilmiş Adres"
-  ],
-  "send.examples.placeholder.affiliate": [
-    "Affiliate",
-    "Affiliate"
-  ],
-  "send.examples.placeholder.pool": [
-    "Pool",
-    "Pool"
-  ],
-  "send.examples.placeholder.asset": [
-    "Asset",
-    "Varlık"
-  ],
-  "send.examples.placeholder.amount": [
-    "Amount",
-    "Tutar"
-  ],
-  "send.examples.placeholder.basisPoints": [
-    "Basis Points",
-    "Baz Puan"
-  ],
-  "send.examples.placeholder.fee": [
-    "Fee (basis points)",
-    "Ücret (baz puan)"
-  ],
-  "send.examples.placeholder.thorPrefix": [
-    "thor1…",
-    "thor1…"
-  ],
-  "send.examples.placeholder.pairedAddressHint": [
-    "External chain address",
-    "Harici zincir adresi"
-  ],
-  "send.examples.placeholder.affiliateHint": [
-    "THORName or thor1… address",
-    "THORName veya thor1… adresi"
-  ],
-  "send.examples.placeholder.poolHint": [
-    "e.g. BTC.BTC or ETH/ETH",
-    "örn. BTC.BTC veya ETH/ETH"
-  ],
-  "send.examples.placeholder.assetHint": [
-    "e.g. BTC.BTC or RUNE (single-sided)",
-    "örn. BTC.BTC veya RUNE (tek taraflı)"
-  ],
-  "send.examples.placeholder.amountHint": [
-    "1e8 format — e.g. 100000000 = 1 RUNE",
-    "1e8 formatı — örn. 100000000 = 1 RUNE"
-  ],
-  "send.examples.placeholder.basisPointsHint": [
-    "0 – 10000 (10000 = 100%)",
-    "0 – 10000 (10000 = %100)"
-  ],
-  "send.examples.placeholder.feeHint": [
-    "0 – 10000",
-    "0 – 10000"
-  ],
-  "send.pool.tab.add": [
-    "Add",
-    "Ekle"
-  ],
-  "send.pool.tab.withdraw": [
-    "Withdraw",
-    "Çek"
-  ],
-  "send.pool.tab.runepool": [
-    "RUNEPool",
-    "RUNEPool"
-  ],
-  "send.pool.addLiquidity": [
-    "Add Liquidity",
-    "Likidite Ekle"
-  ],
-  "send.pool.withdrawLiquidity": [
-    "Withdraw Liquidity",
-    "Likidite Çek"
-  ],
-  "send.pool.withdrawRunepool": [
-    "Withdraw RUNEPool",
-    "RUNEPool Çek"
-  ],
-  "send.pool.selectAsset": [
-    "Select Asset",
-    "Varlık Seç"
-  ],
-  "send.pool.selectPool": [
-    "Select Pool",
-    "Havuz Seç"
-  ],
-  "send.pool.searchPool": [
-    "Search pools",
-    "Havuz ara"
-  ],
-  "send.pool.noPools": [
-    "No pools found",
-    "Havuz bulunamadı"
-  ],
-  "send.pool.targetPool": [
-    "Target Pool",
-    "Hedef Havuz"
-  ],
-  "send.pool.pool": [
-    "Pool",
-    "Havuz"
-  ],
-  "send.pool.depositAmount": [
-    "Deposit Amount",
-    "Yatırma Tutarı"
-  ],
-  "send.pool.withdrawPercent": [
-    "Withdraw Amount",
-    "Çekme Tutarı"
-  ],
-  "send.pool.basisPoints": [
-    "Basis points",
-    "Baz puan"
-  ],
-  "send.pool.enterPercent": [
-    "Enter percentage",
-    "Yüzde girin"
-  ],
-  "send.pool.advanced": [
-    "Advanced options",
-    "Gelişmiş seçenekler"
-  ],
-  "send.pool.pairedAddress": [
-    "Paired Address",
-    "Eşleştirilmiş Adres"
-  ],
-  "send.pool.pairedAddressHint": [
-    "External chain address for dual-sided add",
-    "Çift taraflı ekleme için harici chain adresi"
-  ],
-  "send.pool.affiliate": [
-    "Affiliate",
-    "Ortak"
-  ],
-  "send.pool.affiliateHint": [
-    "THORName or thor1… address",
-    "THORName veya thor1… adresi"
-  ],
-  "send.pool.fee": [
-    "Affiliate Fee",
-    "Ortaklık Ücreti"
-  ],
-  "send.pool.feeHint": [
-    "0 – 10000 basis points",
-    "0 – 10000 bps"
-  ],
-  "send.pool.feeRange": [
-    "Affiliate fee must be a whole number between 0 and 10000 bps.",
-    "Ortaklık ücreti 0 ile 10000 bps arasında tam sayı olmalıdır."
-  ],
-  "send.pool.affiliatePair": [
-    "Set both an affiliate and a fee, or leave both empty.",
-    "Hem bir ortak hem de bir ücret belirleyin ya da ikisini de boş bırakın."
-  ],
-  "send.pool.withdrawAs": [
-    "Withdraw as",
-    "Şu şekilde çek"
-  ],
-  "send.pool.bothSides": [
-    "Both",
-    "Her ikisi"
-  ],
-  "send.pool.inboundUnavailable": [
-    "Inbound address unavailable for this chain.",
-    "Bu chain için gelen adres mevcut değil."
-  ],
-  "send.pool.chainHalted": [
-    "This chain is currently halted for liquidity actions.",
-    "Bu chain şu anda likidite işlemleri için durdurulmuştur."
-  ],
-  "send.pool.connectWallet": [
-    "Connect Wallet",
-    "Cüzdan Bağla"
-  ],
-  "send.pool.yourPosition": [
-    "Your Position",
-    "Your Position"
-  ],
-  "send.pool.poolShare": [
-    "Pool Share",
-    "Pool Share"
-  ],
-  "send.pool.youReceive": [
-    "You receive",
-    "You receive"
-  ],
-  "send.pool.estValue": [
-    "Est. Value",
-    "Est. Value"
-  ],
-  "send.pool.noPosition": [
-    "No liquidity position found for this pool.",
-    "No liquidity position found for this pool."
-  ],
-  "send.pool.singleSidedNote": [
-    "Single-sided withdrawals are swapped to one asset on-chain; final amounts may differ due to slip and fees.",
-    "Single-sided withdrawals are swapped to one asset on-chain; final amounts may differ due to slip and fees."
-  ],
-  "send.pool.deposited": [
-    "Deposited",
-    "Deposited"
-  ],
-  "send.pool.currentValue": [
-    "Current Value",
-    "Current Value"
-  ],
-  "send.pool.pnl": [
-    "PnL",
-    "PnL"
-  ],
-  "send.pool.noRunepoolPosition": [
-    "No RUNEPool position found for this wallet.",
-    "No RUNEPool position found for this wallet."
-  ],
-  "send.thorname.searchPlaceholder": [
-    "Search a {name}",
-    "{name} ara"
-  ],
-  "send.thorname.intro": [
-    "{protocol} has a feature similar to .eth names, called {name}.",
-    "{protocol}, .eth isimlerine benzer şekilde {name} adı verilen bir özelliğe sahiptir."
-  ],
-  "send.thorname.description": [
-    "{name}’s can be used to receive any token that is tradeable on {protocol}. You can assign any address you want to your {name}.",
-    "Bir {name}, {protocol} üzerinde işlem görebilen herhangi bir tokenı almak için kullanılabilir. {name} kaydınıza istediğiniz herhangi bir adresi atayabilirsiniz."
-  ],
-  "send.thorname.affiliatesThorname": [
-    "Affiliate partners using the API key and bond providers can use a THORName to have their fees paid out to them in any token that is supported by THORChain.",
-    "API anahtarı kullanan iş ortakları ve bond sağlayıcıları, ücretlerini THORChain tarafından desteklenen herhangi bir token olarak tahsil etmek için bir THORName kullanabilir."
-  ],
-  "send.thorname.affiliatesMayaname": [
-    "Affiliate partners using the API key can use a MAYAName to have their fees paid out in any token that is supported by Maya Protocol.",
-    "API anahtarı kullanan iş ortakları, ücretlerini Maya Protocol tarafından desteklenen herhangi bir token olarak tahsil etmek için bir MAYAName kullanabilir."
-  ],
-  "send.thorname.requirement": [
-    "You need to have a wallet that supports {protocol} and own {ticker} to buy a {name}.",
-    "Bir {name} satın almak için {protocol} destekleyen bir cüzdana sahip olmanız ve {ticker} bulundurmanız gerekir."
-  ],
-  "send.thorname.register": [
-    "Register",
-    "Kaydet"
-  ],
-  "send.thorname.yours": [
-    "is yours",
-    "size ait"
-  ],
-  "send.thorname.availableLabel": [
-    "Available",
-    "Müsait"
-  ],
-  "send.thorname.takenLabel": [
-    "Taken",
-    "Alınmış"
-  ],
-  "send.thorname.lookupError": [
-    "Couldn't check availability. Please try again.",
-    "Uygunluk kontrol edilemedi. Lütfen tekrar deneyin."
-  ],
-  "send.thorname.registerTitle": [
-    "Register {name}",
-    "{name} kaydet"
-  ],
-  "send.thorname.renewTitle": [
-    "Renew {name}",
-    "{name} yenile"
-  ],
-  "send.thorname.transferTitle": [
-    "Transfer {name}",
-    "{name} aktar"
-  ],
-  "send.thorname.amount": [
-    "Amount",
-    "Tutar"
-  ],
-  "send.thorname.recipientPlaceholder": [
-    "Recipient address",
-    "Alıcı adresi"
-  ],
-  "send.thorname.extendsLabel": [
-    "Extend registration to",
-    "Kaydı şu tarihe uzat"
-  ],
-  "send.thorname.name": [
-    "Name",
-    "İsim"
-  ],
-  "send.thorname.invalidName": [
-    "Invalid name",
-    "Geçersiz isim"
-  ],
-  "send.thorname.enterName": [
-    "Enter a name",
-    "Bir isim girin"
-  ],
-  "send.thorname.duration": [
-    "Duration",
-    "Süre"
-  ],
-  "send.thorname.years": [
-    "{count, plural, one {# year} other {# years}}",
-    "{count, plural, other {# yıl}}"
-  ],
-  "send.thorname.enterAmount": [
-    "Enter amount",
-    "Tutar girin"
-  ],
-  "send.thorname.enterNewOwner": [
-    "Enter new owner address",
-    "Yeni sahip adresini girin"
-  ],
-  "send.thorname.renew": [
-    "Renew",
-    "Yenile"
-  ],
-  "send.thorname.transfer": [
-    "Transfer",
-    "Aktar"
-  ],
-  "send.thorname.cost": [
-    "Cost",
-    "Maliyet"
-  ],
-  "send.thorname.expires": [
-    "Expires",
-    "Sona eriyor"
-  ],
-  "send.thorname.preferredAsset": [
-    "Preferred Asset",
-    "Tercih Edilen Varlık"
-  ],
-  "send.thorname.preferredAssetInfo": [
-    "Fees earned by {name} are automatically swapped to the preferred asset token and sent to the preferred asset address on that chain.",
-    "{name} tarafından kazanılan ücretler otomatik olarak tercih edilen varlık tokenına takas edilir ve o zincirdeki tercih edilen varlık adresine gönderilir."
-  ],
-  "send.thorname.selectAsset": [
-    "Select asset",
-    "Varlık seç"
-  ],
-  "send.thorname.chainAddress": [
-    "{chain} Address",
-    "{chain} Adresi"
-  ],
-  "send.thorname.chainAddressPlaceholder": [
-    "{chain} address",
-    "{chain} adresi"
-  ],
-  "send.thorname.manageTitle": [
-    "Manage Preferred Asset",
-    "Tercih Edilen Varlığı Yönet"
-  ],
-  "send.thorname.preferredAssetAddress": [
-    "Preferred Asset Address",
-    "Tercih Edilen Varlık Adresi"
-  ],
-  "send.thorname.enterAliasAddress": [
-    "Enter a valid address",
-    "Geçerli bir adres girin"
-  ],
-  "send.thorname.assetDefault": [
-    "{ticker} (default)",
-    "{ticker} (varsayılan)"
-  ],
-  "send.thorname.saveAddress": [
-    "Save address",
-    "Adresi kaydet"
-  ],
-  "send.thorname.manage": [
-    "Manage",
-    "Yönet"
-  ],
-  "wallet.chains": [
-    "Chains",
-    "Ağlar"
-  ],
-  "wallet.browser": [
-    "Browser",
-    "Tarayıcı"
-  ],
-  "wallet.hardware": [
-    "Hardware",
-    "Donanım"
-  ],
-  "wallet.mobile": [
-    "Mobile",
-    "Mobil"
-  ],
-  "wallet.deselectAll": [
-    "Deselect All",
-    "Tüm Seçimi Kaldır"
-  ],
-  "wallet.selectAll": [
-    "Select All",
-    "Tümünü Seç"
-  ],
-  "wallet.soon": [
-    "Soon",
-    "Yakında"
-  ],
-  "wallet.connectNamed": [
-    "Connect {name}",
-    "{name} Bağla"
-  ],
-  "wallet.chainsNotConnected": [
-    "{name} didn't connect {chains}. Your wallet may not support them.",
-    "{name} şu zincirlere bağlanmadı: {chains}. Cüzdanınız bunları desteklemiyor olabilir."
-  ],
-  "wallet.walletconnectNoChains": [
-    "Your wallet didn't approve any of the selected chains.",
-    "Cüzdanınız seçilen zincirlerin hiçbirini onaylamadı."
-  ],
-  "wallet.walletconnectNotLoaded": [
-    "WalletConnect didn't load. Reload the page and try again.",
-    "WalletConnect yüklenmedi. Sayfayı yenileyip tekrar deneyin."
-  ],
-  "wallet.walletconnectNotConnected": [
-    "WalletConnect didn't connect. Try again.",
-    "WalletConnect bağlanmadı. Tekrar deneyin."
-  ],
-  "wallet.unavailable": [
-    "Unavailable",
-    "Kullanılamıyor"
-  ],
-  "wallet.connected": [
-    "Connected",
-    "Bağlandı"
-  ],
-  "wallet.disconnected": [
-    "Disconnected",
-    "Bağlantı Kesildi"
-  ],
-  "wallet.install": [
-    "Install",
-    "Yükle"
-  ],
-  "wallet.connectWallet": [
-    "Connect Wallet",
-    "Cüzdan Bağla"
-  ],
-  "wallet.derivationPath": [
-    "Derivation Path",
-    "Türetme Yolu"
-  ],
-  "wallet.selectAccountType": [
-    "Select account type",
-    "Hesap türünü seç"
-  ],
-  "wallet.index": [
-    "Index",
-    "İndeks"
-  ],
-  "wallet.ledgerUnlockHint": [
-    "Make sure your Ledger is unlocked and the {app} app is open before connecting.",
-    "Bağlamadan önce Ledger'ının kilidinin açık ve {app} uygulamasının açık olduğundan emin ol."
-  ],
-  "wallet.trezorUnlockHint": [
-    "Make sure your Trezor is connected and unlocked, then confirm in the Trezor Connect popup and on your device.",
-    "Trezor cihazınızın bağlı ve kilidinin açık olduğundan emin olun, ardından Trezor Connect penceresinde ve cihazınızda onaylayın."
-  ],
-  "wallet.correspondingApp": [
-    "corresponding",
-    "ilgili ağ"
-  ],
-  "wallet.createNewWallet": [
-    "Create New Wallet",
-    "Yeni Cüzdan Oluştur"
-  ],
-  "wallet.createWalletInstructions": [
-    "Write these 12 words down and store them securely offline. This 12 word phrase is used to recover your wallet private keys.",
-    "Bu 12 kelimeyi yaz ve çevrimdışı olarak güvenle sakla. Bu 12 kelimelik ifade, cüzdanının özel anahtarlarını kurtarmak için kullanılır."
-  ],
-  "wallet.copyPhrase": [
-    "Copy Phrase",
-    "İfadeyi Kopyala"
-  ],
-  "wallet.confirmSavedPassphrase": [
-    "I confirm I have securely saved the passphrase to recover my account in the future.",
-    "Hesabımı gelecekte kurtarmak için kurtarma ifadesini güvenle kaydettiğimi onaylıyorum."
-  ],
-  "wallet.back": [
-    "Back",
-    "Geri"
-  ],
-  "wallet.next": [
-    "Next",
-    "İleri"
-  ],
-  "wallet.setupDecryptionPassword": [
-    "Setup Decryption Password",
-    "Şifre Çözme Parolası Ayarla"
-  ],
-  "wallet.setupPasswordInstructions": [
-    "Enter a strong password to encrypt your created wallet. This is how you will access your wallet.",
-    "Oluşturduğun cüzdanı şifrelemek için güçlü bir parola gir. Cüzdanına bu şekilde erişeceksin."
-  ],
-  "wallet.enterPassword": [
-    "Enter Password",
-    "Parola Gir"
-  ],
-  "wallet.confirmPassword": [
-    "Confirm Password",
-    "Parolayı Onayla"
-  ],
-  "wallet.passwordMustMatch": [
-    "Password must match",
-    "Parolalar eşleşmeli"
-  ],
-  "wallet.create": [
-    "Create",
-    "Oluştur"
-  ],
-  "wallet.error.invalidFileType": [
-    "Invalid file type. Please upload a JSON or TXT file.",
-    "Geçersiz dosya türü. Lütfen bir JSON veya TXT dosyası yükle."
-  ],
-  "wallet.importKeystore": [
-    "Import Keystore",
-    "Keystore İçe Aktar"
-  ],
-  "wallet.selectOrDragKeystore": [
-    "Select or drag your keystore file to upload it",
-    "Yüklemek için Keystore dosyanı seç veya sürükle"
-  ],
-  "wallet.decryptionPassword": [
-    "Decryption Password",
-    "Şifre Çözme Parolası"
-  ],
-  "wallet.password": [
-    "Password",
-    "Parola"
-  ],
-  "wallet.import": [
-    "Import",
-    "İçe Aktar"
-  ],
-  "wallet.importSeedPhrase": [
-    "Import Seed Phrase",
-    "Tohum İfadesini İçe Aktar"
-  ],
-  "wallet.typeSeedPhrase": [
-    "Type your seed phrase",
-    "Tohum ifadeni yaz"
-  ],
-  "wallet.openKeystore": [
-    "Open Keystore",
-    "Keystore Aç"
-  ],
-  "wallet.noTokensFound": [
-    "No tokens found",
-    "Token bulunamadı"
-  ],
-  "wallet.btcAddressType.taproot": [
-    "Taproot",
-    "Taproot"
-  ],
-  "wallet.btcAddressType.nativeSegwit": [
-    "Native SegWit",
-    "Native SegWit"
-  ],
-  "wallet.btcAddressType.nestedSegwit": [
-    "Nested SegWit",
-    "Nested SegWit"
-  ],
-  "wallet.btcAddressType.legacy": [
-    "Legacy",
-    "Legacy"
-  ],
-  "wallet.btcAddressTypeHint": [
-    "This account is {type}. Bitcoin keeps a separate balance for each address type, so coins held on another type will not show up here — switch the address type in your wallet, or reconnect on a different derivation path.",
-    "Bu hesap {type} türündedir. Bitcoin her adres türü için ayrı bir bakiye tutar; bu nedenle başka bir türde tutulan coinler burada görünmez — cüzdanınızdan adres türünü değiştirin veya farklı bir türetme yolu (derivation path) ile yeniden bağlanın."
-  ],
-  "wallet.addressCopied": [
-    "Address copied",
-    "Adres kopyalandı"
-  ],
-  "wallet.copyAddress": [
-    "Copy Address",
-    "Adresi Kopyala"
-  ],
-  "wallet.disconnectWallet": [
-    "Disconnect {name}",
-    "{name} Bağlantısını Kes"
-  ],
-  "wallet.noCoins": [
-    "No coins",
-    "Coin yok"
-  ],
-  "wallet.sidebar.title": [
-    "Wallets",
-    "Cüzdanlar"
-  ],
-  "wallet.sortWallets": [
-    "Sort wallets",
-    "Cüzdanları sırala"
-  ],
-  "wallet.sortBy": [
-    "Sort by",
-    "Sıralama ölçütü"
-  ],
-  "wallet.sortByName": [
-    "Name (A-Z)",
-    "Ad (A-Z)"
-  ],
-  "wallet.sortByBalance": [
-    "Balance (High → Low)",
-    "Bakiye (Yüksek → Düşük)"
-  ],
-  "wallet.externalWalletMode": [
-    "External Wallet Mode",
-    "Harici Cüzdan Modu"
-  ],
-  "wallet.externalWalletModeDescription": [
-    "Use a self custody wallet without connecting it to the website",
-    "Öz saklamalı bir cüzdanı web sitesine bağlamadan kullan"
-  ],
-  "wallet.externalWalletModeUnavailable": [
-    "Currently Unavailable",
-    "Şu Anda Kullanılamıyor"
-  ],
-  "wallet.externalWalletModeHalted": [
-    "Connect a wallet to keep swapping.",
-    "Memosuz takaslar şu anda duraklatıldı. Takas yapmaya devam etmek için bir cüzdan bağlayın.",
-    "Takas işlemlerine devam etmek için bir cüzdan bağlayın."
-  ],
-  "wallet.externalWalletAssetUnsupported": [
-    "External Wallet Mode is only available for Layer 1 assets. ERC20 tokens require wallet approval and cannot be used with this option.",
-    "Harici Cüzdan Modu yalnızca Layer 1 varlıkları için kullanılabilir. ERC20 tokenleri cüzdan onayı gerektirir ve bu seçenekle kullanılamaz."
-  ],
-  "wallet.close": [
-    "Close",
-    "Kapat"
-  ],
-  "wallet.send": [
-    "Send",
-    "Gönder"
-  ],
-  "wallet.sendToken": [
-    "Send {ticker}",
-    "{ticker} Gönder"
-  ],
-  "home.heroEyebrow": [
-    "No account · No KYC · Your keys",
-    "Hesap yok · KYC yok · Anahtarlar sizde"
-  ],
-  "home.heroLead": [
-    "Native",
-    "Yerel"
-  ],
-  "home.heroAccent": [
-    "cross-chain",
-    "zincirler arası"
-  ],
-  "home.heroTail": [
-    "swaps",
-    "takaslar"
-  ],
-  "home.heroSub": [
-    "Trade Bitcoin, Ethereum, and other native assets. You keep the keys.",
-    "Bitcoin, Ethereum ve diğer yerel varlıkları takas edin. Anahtarlar sizde kalır."
-  ],
-  "home.whyLabel": [
-    "Why Leprechaun Swap",
-    "Neden Leprechaun Swap"
-  ],
-  "home.trustEyebrow": [
-    "Why here",
-    "Neden burada"
-  ],
-  "home.why.account": [
-    "no account",
-    "hesap yok"
-  ],
-  "home.why.accountDetail": [
-    "nothing to sign up for",
-    "kaydolacak bir şey yok"
-  ],
-  "home.why.kyc": [
-    "no kyc",
-    "KYC yok"
-  ],
-  "home.why.kycDetail": [
-    "no identity check",
-    "kimlik kontrolü yok"
-  ],
-  "home.why.keys": [
-    "your keys",
-    "anahtarlar sizde"
-  ],
-  "home.why.keysDetail": [
-    "non-custodial. you sign",
-    "emanet yok. imzayı siz atarsınız"
-  ],
-  "home.why.native": [
-    "native swaps",
-    "yerel takaslar"
-  ],
-  "home.why.nativeDetail": [
-    "assets stay on their own chains",
-    "varlıklar kendi zincirlerinde kalır"
-  ],
-  "home.howEyebrow": [
-    "Three steps",
-    "Üç adım"
-  ],
-  "home.how.title": [
-    "how it works",
-    "nasıl çalışır"
-  ],
-  "home.how.step1": [
-    "pick a pair",
-    "bir çift seçin"
-  ],
-  "home.how.step1Detail": [
-    "choose what you send and what you receive, then read the quote",
-    "ne göndereceğinizi ve ne alacağınızı seçin, sonra teklifi okuyun"
-  ],
-  "home.how.step2": [
-    "send it",
-    "gönderin"
-  ],
-  "home.how.step2Detail": [
-    "connect a wallet and sign, or send to the deposit address",
-    "bir cüzdan bağlayıp imzalayın veya yatırma adresine gönderin"
-  ],
-  "home.how.step3": [
-    "receive it",
-    "alın"
-  ],
-  "home.how.step3Detail": [
-    "the other asset arrives on its own chain",
-    "diğer varlık kendi zincirine gelir"
-  ],
-  "home.how.more": [
-    "more in the faq",
-    "devamı SSS'de"
-  ],
-  "home.pairsEyebrow": [
-    "Start from a pair",
-    "Bir çiftten başlayın"
-  ],
-  "home.pairsTitle": [
-    "Popular pairs",
-    "Popüler çiftler"
-  ],
-  "home.pairsAll": [
-    "All pairs",
-    "Tüm çiftler"
-  ],
-  "home.faqEyebrow": [
-    "Questions",
-    "Sorular"
-  ],
-  "home.faqTitle": [
-    "FAQ",
-    "SSS"
-  ],
-  "home.factsEyebrow": [
-    "At a glance",
-    "Kısaca"
-  ],
-  "home.factsTitle": [
-    "Key facts",
-    "Önemli bilgiler"
-  ],
-  "home.facts.account": [
-    "Account",
-    "Hesap"
-  ],
-  "home.facts.accountDetail": [
-    "None. There is nothing to sign up for.",
-    "Yok. Kaydolacak bir şey yok."
-  ],
-  "home.facts.kyc": [
-    "Identity check",
-    "Kimlik kontrolü"
-  ],
-  "home.facts.kycDetail": [
-    "None. No KYC.",
-    "Yok. KYC yok."
-  ],
-  "home.facts.keys": [
-    "Keys",
-    "Anahtarlar"
-  ],
-  "home.facts.keysDetail": [
-    "You sign in a wallet you control. This site does not hold your keys.",
-    "Kontrol ettiğiniz bir cüzdanda imzalarsınız. Bu site anahtarlarınızı tutmaz."
-  ],
-  "home.facts.native": [
-    "Assets",
-    "Varlıklar"
-  ],
-  "home.facts.nativeDetail": [
-    "Native coins stay on their own chains.",
-    "Yerel coin'ler kendi zincirlerinde kalır."
-  ],
-  "home.facts.quote": [
-    "Quote",
-    "Teklif"
-  ],
-  "home.facts.quoteDetail": [
-    "The form shows the expected output, fees, and an estimate before you send.",
-    "Form, göndermeden önce beklenen miktarı, ücretleri ve bir tahmini gösterir."
-  ],
-  "home.facts.wallet": [
-    "Wallet",
-    "Cüzdan"
-  ],
-  "home.facts.walletDetail": [
-    "Connect one you already use, or send the deposit from any wallet you control.",
-    "Zaten kullandığınız birini bağlayın veya yatırmayı kontrol ettiğiniz herhangi bir cüzdandan gönderin."
-  ],
-  "home.aboutEyebrow": [
-    "About",
-    "Hakkında"
-  ],
-  "home.stat": [
-    "{count} swaps reported by the public network",
-    "Herkese açık ağın bildirdiği {count} takas"
-  ],
-  "common.close": [
-    "Close",
-    "Kapat"
-  ],
-  "status.title": [
-    "Track a swap",
-    "Takası izle"
-  ],
-  "status.intro": [
-    "Paste the transaction hash from your wallet or a block explorer. This page reads the public record and shows whether the swap is still pending, waiting on confirmations, complete, refunded, or failed. For a private order, choose Private order and paste the order id.",
-    "Cüzdanınızdaki veya bir blok gezginindeki işlem hash'ini yapıştırın. Bu sayfa herkese açık kaydı okur ve takasın hâlâ beklemede mi, onay bekliyor mu, tamamlandı mı, iade edildi mi yoksa başarısız mı olduğunu gösterir. Özel bir emir için Özel emir'i seçin ve emir kimliğini yapıştırın."
-  ],
-  "status.emptyHint": [
-    "A shareable link looks like /status/ followed by the hash. Very new transactions can take until the first confirmation to appear.",
-    "Paylaşılabilir bir bağlantı /status/ ve ardından hash biçimindedir. Çok yeni işlemler ilk onaya kadar görünmeyebilir."
-  ],
-  "status.metaTitle": [
-    "Track a swap",
-    "Takası izle"
-  ],
-  "status.metaDescription": [
-    "Look up a swap by transaction hash. See whether it is pending, confirming, completed, refunded, or failed.",
-    "Bir takası işlem hash'iyle arayın. Beklemede mi, onaylanıyor mu, tamamlandı mı, iade edildi mi yoksa başarısız mı görün."
-  ],
-  "status.hashLabel": [
-    "Transaction hash",
-    "İşlem hash'i"
-  ],
-  "status.hashPlaceholder": [
-    "Paste a transaction hash or order id",
-    "Bir işlem hash'i veya emir kimliği yapıştırın"
-  ],
-  "status.networkLabel": [
-    "Where to look",
-    "Nerede aransın"
-  ],
-  "status.network.auto": [
-    "Auto",
-    "Otomatik"
-  ],
-  "status.network.maya": [
-    "Maya",
-    "Maya"
-  ],
-  "status.network.private": [
-    "Private order",
-    "Özel emir"
-  ],
-  "status.submit": [
-    "Check status",
-    "Durumu kontrol et"
-  ],
-  "status.looking": [
-    "Looking up this swap…",
-    "Bu takas aranıyor…"
-  ],
-  "status.invalidTitle": [
-    "That does not look like a transaction hash",
-    "Bu bir işlem hash'ine benzemiyor"
-  ],
-  "status.invalidBody": [
-    "Paste the 64-character hash from the wallet or the block explorer. A full explorer link is fine. For a private order, choose Private order and paste the order id.",
-    "Cüzdan veya blok gezginindeki 64 karakterlik hash'i yapıştırın. Tam bir gezgin bağlantısı da olur. Özel bir emir için Özel emir'i seçin ve emir kimliğini yapıştırın."
-  ],
-  "status.notFoundTitle": [
-    "No swap found",
-    "Takas bulunamadı"
-  ],
-  "status.notFoundBody": [
-    "Nothing indexed matches this hash yet. A transaction that was just sent can take until the first confirmation to show up. Check the hash, or try the other network if you know which one handled it.",
-    "Bu hash ile eşleşen dizine alınmış bir kayıt henüz yok. Yeni gönderilen bir işlem ilk onaya kadar görünmeyebilir. Hash'i kontrol edin veya hangi ağın işlediğini biliyorsanız diğer ağı deneyin."
-  ],
-  "status.unavailableTitle": [
-    "Status could not be loaded",
-    "Durum yüklenemedi"
-  ],
-  "status.unavailableBody": [
-    "The status service did not answer. Try again in a moment.",
-    "Durum hizmeti yanıt vermedi. Biraz sonra yeniden deneyin."
-  ],
-  "status.privateUnavailableTitle": [
-    "Private orders cannot be checked from here",
-    "Özel emirler buradan kontrol edilemez"
-  ],
-  "status.privateUnavailableBody": [
-    "A private order is looked up through the swap service. This server is not set up to reach it. The public record of a native swap can still be checked with Auto.",
-    "Özel bir emir takas hizmeti üzerinden sorgulanır. Bu sunucu ona ulaşacak şekilde ayarlı değil. Yerel bir takasın herkese açık kaydı hâlâ Otomatik ile kontrol edilebilir."
-  ],
-  "status.sent": [
-    "Sent",
-    "Gönderildi"
-  ],
-  "status.received": [
-    "Received",
-    "Alındı"
-  ],
-  "status.estimated": [
-    "expected, not yet sent",
-    "bekleniyor, henüz gönderilmedi"
-  ],
-  "status.fromAddress": [
-    "From",
-    "Kimden"
-  ],
-  "status.toAddress": [
-    "To",
-    "Kime"
-  ],
-  "status.inbound": [
-    "Inbound transaction",
-    "Gelen işlem"
-  ],
-  "status.outbound": [
-    "Outbound transaction",
-    "Giden işlem"
-  ],
-  "status.shareHint": [
-    "This page is the shareable link for the hash. Anyone with it can see the same public record.",
-    "Bu sayfa, hash için paylaşılabilir bağlantıdır. Ona sahip olan herkes aynı herkese açık kaydı görür."
-  ],
-  "status.viaMaya": [
-    "Record from Maya",
-    "Maya kaydı"
-  ],
-  "status.viaPrivate": [
-    "Private order",
-    "Özel emir"
-  ],
-  "status.state.pending": [
-    "Pending",
-    "Beklemede"
-  ],
-  "status.state.confirming": [
-    "Confirming",
-    "Onaylanıyor"
-  ],
-  "status.state.completed": [
-    "Completed",
-    "Tamamlandı"
-  ],
-  "status.state.refunded": [
-    "Refunded",
-    "İade edildi"
-  ],
-  "status.state.failed": [
-    "Failed",
-    "Başarısız"
-  ],
-  "status.detail.pending": [
-    "The swap is in progress.",
-    "Takas sürüyor."
-  ],
-  "status.detail.confirming": [
-    "The inbound transaction has been seen and is waiting for confirmations.",
-    "Gelen işlem görüldü ve onay bekliyor."
-  ],
-  "status.detail.outbound": [
-    "The swap is done on the way in. The outbound has not been sent yet.",
-    "Takasın giriş tarafı bitti. Çıkış henüz gönderilmedi."
-  ],
-  "status.detail.completed": [
-    "The swap finished and the outbound is recorded.",
-    "Takas bitti ve çıkış kayda geçti."
-  ],
-  "status.detail.refunded": [
-    "The swap was refunded.",
-    "Takas iade edildi."
-  ],
-  "status.detail.refunding": [
-    "A refund is in progress.",
-    "Bir iade sürüyor."
-  ],
-  "status.detail.failed": [
-    "The swap did not complete.",
-    "Takas tamamlanmadı."
-  ],
-  "tx.title": [
-    "History",
-    "Geçmiş"
-  ],
-  "tx.today": [
-    "Today",
-    "Bugün"
-  ],
-  "tx.yesterday": [
-    "Yesterday",
-    "Dün"
-  ],
-  "tx.onlyCreatorModify": [
-    "Only the original swap creator can modify",
-    "Yalnızca takası oluşturan kişi değiştirebilir"
-  ],
-  "tx.limitPrice": [
-    "Limit price",
-    "Limit fiyatı"
-  ],
-  "tx.expiresIn": [
-    "Expires in",
-    "Sona erme"
-  ],
-  "tx.depositWindowClosed": [
-    "Deposit window closed",
-    "Yatırma penceresi kapandı"
-  ],
-  "tx.showQr": [
-    "Show QR",
-    "QR Göster"
-  ],
-  "tx.modify": [
-    "Modify",
-    "Değiştir"
-  ],
-  "tx.cancelOrder": [
-    "Cancel Order",
-    "Emri İptal Et"
-  ],
-  "tx.sourceAddress": [
-    "Source Address",
-    "Kaynak Adres"
-  ],
-  "tx.destinationAddress": [
-    "Destination Address",
-    "Hedef Adres"
-  ],
-  "tx.remaining": [
-    "{time} remaining",
-    "{time} kaldı"
-  ],
-  "tx.sentTo": [
-    "To {address}",
-    "Alıcı: {address}"
-  ],
-  "tx.status.not_started": [
-    "Deposit Pending",
-    "Yatırma Bekleniyor"
-  ],
-  "tx.status.pending": [
-    "Pending",
-    "Beklemede"
-  ],
-  "tx.status.swapping": [
-    "Swapping",
-    "Takas ediliyor"
-  ],
-  "tx.status.open": [
-    "Open",
-    "Açık"
-  ],
-  "tx.status.completed": [
-    "Completed",
-    "Tamamlandı"
-  ],
-  "tx.status.lucky": [
-    "lucky swap",
-    "şanslı takas"
-  ],
-  "tx.status.failed": [
-    "Failed",
-    "Başarısız"
-  ],
-  "tx.status.expired": [
-    "Expired",
-    "Süresi doldu"
-  ],
-  "tx.status.refunded": [
-    "Refunded",
-    "İade edildi"
-  ],
-  "tx.status.unknown": [
-    "Unknown",
-    "Bilinmiyor"
-  ],
-  "tx.status.sent": [
-    "Sent",
-    "Gönderildi"
-  ],
-  "tx.status.broadcast": [
-    "Submitted",
-    "İletildi"
-  ],
-  "tx.leg.deposit": [
-    "Deposit {ticker}",
-    "{ticker} Yatır"
-  ],
-  "tx.leg.send": [
-    "Send {ticker}",
-    "{ticker} Gönder"
-  ],
-  "tx.leg.privateRoute": [
-    "Route {ticker} privately",
-    "{ticker} gizli olarak yönlendir"
-  ],
-  "tx.leg.swap": [
-    "Swap {from} to {to}",
-    "{from} → {to} Takas"
-  ],
-  "privacy.title": [
-    "Routes",
-    "Rotalar"
-  ],
-  "privacy.stealth": [
-    "Stealth",
-    "Gizlilik"
-  ],
-  "privacy.stealthHint": [
-    "Max privacy. Routes are ordered by privacy first, even when that costs more or takes longer.",
-    "En yüksek gizlilik. Rotalar önce gizliliğe göre sıralanır, bu daha pahalı ya da yavaş olsa bile."
-  ],
-  "privacy.using": [
-    "Using this route",
-    "Bu rota kullanılıyor"
-  ],
-  "privacy.grade": [
-    "Privacy {grade}",
-    "Gizlilik {grade}"
-  ],
-  "privacy.clovers": [
-    "{count} of 5",
-    "{count} / 5"
-  ],
-  "privacy.tradeoff": [
-    "About {percent}% less than the best rate, for a higher privacy score.",
-    "Daha yüksek gizlilik puanı için en iyi kurdan yaklaşık %{percent} daha az."
-  ],
-  "privacy.bestRate": [
-    "This is also the best rate.",
-    "Bu aynı zamanda en iyi kur."
-  ],
-  "privacy.onlyRoute": [
-    "Only one route came back, so Stealth cannot pick a different one.",
-    "Yalnızca bir rota geldi, bu yüzden Gizlilik başka bir rota seçemez."
-  ],
-  "privacy.xmrWaiting": [
-    "No route includes Monero yet. When one does, Stealth prefers it automatically.",
-    "Henüz hiçbir rota Monero içermiyor. İçerdiğinde Gizlilik onu kendiliğinden yeğler."
-  ],
-  "privacy.kind.native": [
-    "Pool route",
-    "Havuz rotası"
-  ],
-  "privacy.kind.streamed": [
-    "Streamed route",
-    "Parçalı rota"
-  ],
-  "privacy.kind.maya": [
-    "Maya route",
-    "Maya rotası"
-  ],
-  "privacy.kind.private": [
-    "Private route",
-    "Özel rota"
-  ],
-  "privacy.kind.multi": [
-    "Combined route",
-    "Birleşik rota"
-  ],
-  "privacy.factor.bothPublic": [
-    "Both assets are on public ledgers, so amounts can be read there.",
-    "İki varlık da herkese açık zincirlerde, tutarlar orada okunabilir."
-  ],
-  "privacy.factor.onePublic": [
-    "One side is a public ledger.",
-    "Bir taraf herkese açık bir zincir."
-  ],
-  "privacy.factor.neitherPublic": [
-    "Neither side is a public ledger.",
-    "İki taraf da herkese açık zincir değil."
-  ],
-  "privacy.factor.xmr": [
-    "Monero is in the path. That breaks the on-chain link between the two wallets.",
-    "Yolda Monero var. Bu, iki cüzdanın zincir üzerindeki bağını keser."
-  ],
-  "privacy.factor.zecShielded": [
-    "Shielded Zcash is in the path, so the amount is hidden on that hop.",
-    "Yolda korumalı Zcash var, bu adımda tutar gizlidir."
-  ],
-  "privacy.factor.zecTransparent": [
-    "Zcash is in the path, but the quote does not show a shielded address, so this hop is scored like a public chain.",
-    "Yolda Zcash var ama teklif korumalı bir adres göstermiyor, bu yüzden bu adım herkese açık zincir gibi puanlanır."
-  ],
-  "privacy.factor.oneProtocol": [
-    "One protocol handles the swap.",
-    "Takası bir protokol yürütür."
-  ],
-  "privacy.factor.manyProtocols": [
-    "{count} protocols see this route.",
-    "Bu rotayı {count} protokol görür."
-  ],
-  "privacy.factor.privateProvider": [
-    "A private provider keeps the two wallets from being linked on-chain. That provider still sees the order.",
-    "Özel bir sağlayıcı iki cüzdanın zincirde bağlanmasını engeller. O sağlayıcı siparişi yine görür."
-  ],
-  "privacy.factor.memo": [
-    "The swap memo is public on the chain you send from, and it can name the receiving address.",
-    "Takas notu gönderdiğiniz zincirde herkese açıktır ve alıcı adresi yazabilir."
-  ],
-  "privacy.factor.memoless": [
-    "No memo is attached, so the sending transaction does not publish a receiving address.",
-    "Not yok, bu yüzden gönderim işlemi bir alıcı adresi yayımlamaz."
-  ],
-  "privacy.factor.streaming": [
-    "The trade is split into many on-chain observations.",
-    "Takas birçok zincir gözlemine bölünür."
-  ],
-  "privacy.factor.extraHops": [
-    "The path has {count} hops, so more venues see a piece of it.",
-    "Yolda {count} adım var, daha çok yer bir parçasını görür."
-  ],
-  "tor.badge": [
-    "Tor detected",
-    "Tor algılandı"
-  ],
-  "tor.badgeHint": [
-    "Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.",
-    "Soğan sitesinde açıldı ya da bu tarayıcı Tor Browser gibi görünüyor. Gizlilik açık başlar. İzin verene kadar analiz, sohbet ve WalletConnect yüklenmez."
-  ],
-  "tor.tip": [
-    "A stronger setup is the onion site in Tor Browser.",
-    "Daha güçlü kurulum, Tor Browser içinde soğan sitesidir."
-  ],
-  "tor.tipAction": [
-    "Show the onion address",
-    "Soğan adresini göster"
-  ],
-  "tor.thirdPartyTitle": [
-    "This wallet contacts another service",
-    "Bu cüzdan başka bir hizmete bağlanır"
-  ],
-  "tor.thirdPartyBody": [
-    "WalletConnect and Trezor reach servers outside this page. On Tor, that can tell those servers a browser is using this site.",
-    "WalletConnect ve Trezor bu sayfanın dışındaki sunuculara ulaşır. Tor üzerinde bu, o sunuculara bir tarayıcının bu siteyi kullandığını söyleyebilir."
-  ],
-  "tor.thirdPartyAllow": [
-    "Continue anyway",
-    "Yine de devam et"
-  ],
-  "tor.thirdPartyCancel": [
-    "Go back",
-    "Geri"
-  ],
-  "tor.chatBlocked": [
-    "Live chat loads a third-party script, so it stays off while Tor is detected.",
-    "Canlı sohbet üçüncü taraf bir betik yükler, bu yüzden Tor algılanırken kapalı kalır."
-  ],
-  "fortune.button": [
-    "Fortune card",
-    "Fal kartı"
-  ],
-  "fortune.title": [
-    "A little fortune",
-    "Küçük bir fal"
-  ],
-  "fortune.download": [
-    "Download",
-    "İndir"
-  ],
-  "fortune.share": [
-    "Share",
-    "Paylaş"
-  ],
-  "fortune.hint": [
-    "Amounts and chains only. The card has no address and no transaction id.",
-    "Yalnızca tutarlar ve zincirler. Kartta adres ya da işlem kimliği yok."
-  ],
-  "fortune.brand": [
-    "Leprechaun Swap",
-    "Leprechaun Swap"
-  ],
-  "fortune.line1": [
-    "The gold was never in the pot. It was in the wallet you kept.",
-    "Altın hiç kazanda değildi. Sakladığın cüzdandaydı."
-  ],
-  "fortune.line2": [
-    "A quiet trade leaves a smaller footprint than a loud one.",
-    "Sessiz bir takas, gürültülü olandan daha küçük iz bırakır."
-  ],
-  "fortune.line3": [
-    "May your next hop be dull, private, and on time.",
-    "Sonraki adım sıkıcı, özel ve zamanında olsun."
-  ],
-  "fortune.line4": [
-    "Count the coins, not the spectators.",
-    "Seyircileri değil, paraları say."
-  ],
-  "fortune.line5": [
-    "The rainbow ends where you hold the keys.",
-    "Gökkuşağı, anahtarları tuttuğun yerde biter."
-  ],
-  "fortune.line6": [
-    "Luck is a cloak. You still choose the road.",
-    "Şans bir pelerindir. Yolu yine sen seçersin."
-  ]
+  "menu.swap": ["Swap", "Takas"],
+  "menu.bond": ["Bond", "Bond"],
+  "menu.memo": ["Memo", "Memo"],
+  "menu.pool": ["Pool", "Pool"],
+  "menu.thorname": ["THORName", "THORName"],
+  "menu.affiliate": ["Affiliate", "Ortaklık"],
+  "menu.faq": ["FAQ", "SSS"],
+  "menu.track": ["Track a swap", "Takası izle"],
+  "menu.pairs": ["Pairs", "Çiftler"],
+  "menu.launchApp": ["Launch App", "Uygulamayı Aç"],
+  "menu.socials": ["Socials", "Sosyal Medya"],
+  "menu.language": ["Language", "Dil"],
+  "menu.newsletterPitch": ["Subscribe to the weekly newsletter", "THORChain'in haftalık bültenine abone olun", "Haftalık bültene abone olun"],
+  "menu.emailPlaceholder": ["Enter your email", "E-postanı gir"],
+  "menu.signUp": ["Sign Up", "Abone Ol"],
+  "menu.signingUp": ["Signing up…", "Abone olunuyor…"],
+  "menu.subscribed": ["Thanks for subscribing!", "Abone olduğun için teşekkürler!"],
+  "menu.genericError": ["Something went wrong", "Bir şeyler ters gitti"],
+  "header.wallet": ["Wallet", "Cüzdan"],
+  "header.history": ["History", "Geçmiş"],
+  "header.colorTheme": ["Switch color theme", "Renk temasını değiştir"],
+  "header.switchToDark": ["Switch to dark theme", "Koyu temaya geç"],
+  "header.switchToLight": ["Switch to light theme", "Açık temaya geç"],
+  "header.themeMenu": ["Color theme", "Renk teması"],
+  "header.themeLight": ["Light", "Açık"],
+  "header.themeForest": ["Forest", "Orman"],
+  "header.themePlasma": ["Plasma", "Plazma"],
+  "header.themeTor": ["Tor", "Tor"],
+  "onion.button": ["Onion site", "Onion sitesi"],
+  "onion.buttonLabel": ["Onion site. Browse this site over Tor.", "Onion sitesi. Bu siteyi Tor ile aç."],
+  "onion.badge": ["You are on the onion site", "Onion sitesindesiniz"],
+  "onion.title": ["Browse Leprechaun Swap over Tor", "Leprechaun Swap’i Tor ile açın"],
+  "onion.body": ["The same site is available as a Tor onion service.", "Aynı site bir Tor Onion hizmeti olarak da açık."],
+  "onion.copy": ["Copy", "Kopyala"],
+  "onion.copied": ["Copied", "Kopyalandı"],
+  "onion.copyFailed": ["Could not copy", "Kopyalanamadı"],
+  "onion.open": ["Open in Tor Browser", "Tor Browser’da aç"],
+  "onion.note": ["Open this address in Tor Browser. A normal browser cannot load a .onion site.", "Bu adresi Tor Browser’da açın. Normal bir tarayıcı .onion sitesini açamaz."],
+  "announcement.dismiss": ["Dismiss", "Kapat"],
+  "footer.faq": ["FAQ", "SSS"],
+  "footer.privacyPolicy": ["Privacy Policy", "Gizlilik Politikası"],
+  "footer.termsOfUse": ["Terms of Use", "Kullanım Koşulları"],
+  "footer.riskPolicy": ["Risk Policy", "Risk Politikası"],
+  "footer.riskTooltip": ["While this website is built with care it may have unintended bugs which may lead to site malfunctioning and even loss of funds. Proceed only if you understand and accept these risks.", "Bu web sitesi özenle oluşturulmuş olsa da, sitenin hatalı çalışmasına ve hatta fon kaybına yol açabilecek istenmeyen hatalar içerebilir. Yalnızca bu riskleri anlıyor ve kabul ediyorsan devam et."],
+  "footer.builtBy": ["Built by", "Geliştiren"],
+  "footer.forAgents": ["For AI Agents", "Yapay Zekâ Ajanları için"],
+  "footer.developers": ["Developers", "Geliştiriciler"],
+  "footer.liveChat": ["Live Chat", "Canlı Sohbet"],
+  "footer.support": ["Support", "Destek"],
+  "footer.torTrademark": ["Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.", "Tor ve Tor soğan logosu, The Tor Project, Inc. ticari markalarıdır. Leprechaun Swap, The Tor Project ile bağlantılı değildir."],
+  "swap.tab.swap": ["Swap", "Takas"],
+  "swap.tab.limit": ["Limit", "Limit"],
+  "swap.tab.private": ["Private", "Özel"],
+  "swap.input.sell": ["Sell", "Sat"],
+  "swap.input.buy": ["Buy", "Al"],
+  "swap.input.send": ["Send", "Gönder"],
+  "swap.input.recipientGets": ["Recipient Gets", "Alıcının Alacağı"],
+  "swap.input.clear": ["Clear", "Temizle"],
+  "swap.balance.label": ["Balance:", "Bakiye:"],
+  "swap.button.limitNotSupported": ["Limit Order Not Supported", "Limit Emri Desteklenmiyor"],
+  "swap.button.taprootNotSupported": ["Taproot Not Supported", "Taproot Desteklenmiyor"],
+  "swap.button.temporarilyUnavailable": ["Temporarily Not Available", "Geçici Olarak Kullanılamıyor"],
+  "swap.button.enterAmount": ["Enter Amount", "Tutar Gir"],
+  "swap.button.quoting": ["Quoting", "Fiyat alınıyor"],
+  "swap.button.noValidQuotes": ["No Valid Quotes", "Geçerli Teklif Yok"],
+  "swap.button.enterLimitPrice": ["Enter limit price", "Limit fiyatı gir"],
+  "swap.button.enterLimitOrder": ["Enter Limit Order", "Limit Emri Gir"],
+  "swap.button.swap": ["Swap", "Takas Et"],
+  "swap.button.send": ["Send", "Gönder"],
+  "swap.button.connectWallet": ["Connect {chain} Wallet", "{chain} Cüzdanı Bağla"],
+  "swap.button.insufficientBalance": ["Insufficient Balance", "Yetersiz Bakiye"],
+  "swap.button.approve": ["Approve {ticker}", "{ticker} Onayla"],
+  "swap.halted.title": ["Trading is Halted", "İşlemler Durduruldu"],
+  "swap.halted.description": ["The network has temporarily halted trading for this pair. Swaps will resume automatically once trading is restored.", "Ağ, bu çift için işlemleri geçici olarak durdurdu. İşlemler yeniden başladığında takaslar otomatik olarak devam edecek."],
+  "swap.halted.descriptionChains": ["The network has temporarily halted trading on {chains}. Swaps will resume automatically once trading is restored.", "Ağ, {chains} üzerindeki işlemleri geçici olarak durdurdu. İşlemler yeniden başladığında takaslar otomatik olarak devam edecek."],
+  "swap.luckyTagline": ["a little luck in every swap", "her takasta biraz şans"],
+  "swap.switchDirection": ["Switch send and receive", "Gönderim ve alımı yer değiştir"],
+  "swap.toast.approvalTransaction": ["Approval Transaction", "Onay İşlemi"],
+  "swap.toast.resettingApproval": ["Resetting Approval", "Onay Sıfırlanıyor"],
+  "swap.toast.approvalNotConfirmed": ["Approval was not confirmed on-chain", "Onay zincir üzerinde doğrulanmadı"],
+  "swap.toast.success": ["Success", "Başarılı"],
+  "swap.toast.errorSubmitting": ["Error Submitting Transaction", "İşlem Gönderilirken Hata Oluştu"],
+  "swap.toast.submittingTransaction": ["Submitting Transaction", "İşlem Gönderiliyor"],
+  "swap.toast.transactionSubmitted": ["Transaction submitted", "İşlem gönderildi"],
+  "swap.toast.luckySwap": ["lucky swap", "şanslı takas"],
+  "swap.confirm.titleLimit": ["Confirm Limit Order", "Limit Emrini Onayla"],
+  "swap.confirm.titleSwap": ["Confirm Swap", "Takası Onayla"],
+  "swap.confirm.titlePrivateSend": ["Confirm Private Send", "Gizli Gönderimi Onayla"],
+  "swap.confirm.notAvailable": ["n/a", "n/a"],
+  "swap.confirm.swapArrowLabel": ["swap", "takas"],
+  "swap.confirm.sendArrowLabel": ["send", "gönder"],
+  "swap.confirm.chainAddress": ["{chain} Address", "{chain} Adresi"],
+  "swap.confirm.sourceAddressTooltip": ["The wallet address sending the funds for this swap.", "Bu takas için fonları gönderen cüzdan adresi."],
+  "swap.confirm.sourceAddressTooltipSend": ["The wallet address sending the funds.", "Fonları gönderen cüzdan adresi."],
+  "swap.confirm.destinationAddressTooltip": ["The wallet address that will receive the swapped funds.", "Takas edilen fonları alacak cüzdan adresi."],
+  "swap.confirm.destinationAddressTooltipSend": ["The wallet address that will receive the funds, with no on-chain link to the sending wallet.", "Fonları alacak olan ve gönderen cüzdanla zincir üzerinde hiçbir bağlantısı bulunmayan cüzdan adresi."],
+  "swap.confirm.refundAddress": ["Refund Address", "İade Adresi"],
+  "swap.confirm.destinationMemo": ["Memo/Tag/Comment", "Memo/Etiket/Yorum"],
+  "swap.confirm.refundAddressTooltip": ["The address where funds will be returned if the swap cannot be completed.", "Takas tamamlanamazsa fonların iade edileceği adres."],
+  "swap.confirm.refundAddressTooltipSend": ["The address where funds will be returned if the send cannot be completed.", "Gönderim tamamlanamazsa fonların geri gönderileceği adres."],
+  "swap.confirm.limitPrice": ["Limit Price", "Limit Fiyatı"],
+  "swap.confirm.limitPriceTooltip": ["The price per unit at which your limit order will execute. The order will only fill when the market reaches this price.", "Limit emrinin gerçekleşeceği birim başına fiyat. Emir yalnızca piyasa bu fiyata ulaştığında gerçekleşir."],
+  "swap.confirm.targetAmount": ["Target Amount", "Hedef Tutar"],
+  "swap.confirm.targetAmountTooltip": ["The exact amount you will receive when your limit order executes at your specified price.", "Limit emrin belirlediğin fiyattan gerçekleştiğinde alacağın tam tutar."],
+  "swap.confirm.minimumPayout": ["Minimum Payout", "Minimum Ödeme"],
+  "swap.confirm.minimumPayoutTooltip": ["This is the minimum you're guaranteed to receive at your {protection} price protection setting. If the market moves enough that you'd receive less, the swap is cancelled and refunded.", "Bu, {protection} fiyat koruma ayarınla almanın garanti edildiği minimum tutardır. Piyasa, daha azını alacağın kadar hareket ederse takas iptal edilir ve iade yapılır."],
+  "swap.confirm.notProtected": ["Not Protected", "Korumasız"],
+  "swap.confirm.priceImpact": ["Price Impact", "Fiyat Etkisi"],
+  "swap.confirm.priceImpactTooltip": ["How much your swap moves the pool's price. The larger your swap relative to available liquidity, the higher the price impact.", "Takasının Pool fiyatını ne kadar hareket ettirdiği. Takasın, mevcut Liquidity'ye kıyasla ne kadar büyükse fiyat etkisi o kadar yüksektir."],
+  "swap.confirm.slippageTolerance": ["Slippage Tolerance", "Slippage Toleransı"],
+  "swap.confirm.slippageToleranceTooltip1": ["The difference between your {protection} price protection and the price impact.", "{protection} fiyat koruman ile fiyat etkisi arasındaki fark."],
+  "swap.confirm.slippageToleranceTooltip2": ["During the time between seeing a quote and your swap completing, prices can change. Slippage tolerance is the maximum price change you'll accept before the swap is cancelled.", "Bir teklif görmen ile takasının tamamlanması arasındaki sürede fiyatlar değişebilir. Slippage toleransı, takas iptal edilmeden önce kabul edeceğin maksimum fiyat değişimidir."],
+  "swap.confirm.includedFees": ["Included Fees", "Dahil Edilen Ücretler"],
+  "swap.confirm.includedFeesTooltip": ["These fees are already included in the rate — you don't pay them separately.", "Bu ücretler kura zaten dahildir — bunları ayrıca ödemezsin."],
+  "swap.confirm.estimatedTime": ["Estimated Time", "Tahmini Süre"],
+  "swap.confirm.gasFee": ["{chain} Gas Fee", "{chain} Gas Ücreti"],
+  "swap.confirm.exchange": ["Exchange", "Borsa"],
+  "swap.confirm.button": ["Confirm", "Onayla"],
+  "swap.confirm.buttonLimit": ["Confirm Limit Order", "Limit Emrini Onayla"],
+  "swap.confirm.addressMismatch": ["This quote's destination does not match the address you entered. The swap was stopped.", "Bu teklifin hedefi, girdiğiniz adresle eşleşmiyor. Takas durduruldu."],
+  "swap.confirm.refundMismatch": ["This quote's refund address does not match the address you entered. The swap was stopped.", "Bu teklifin iade adresi, girdiğiniz adresle eşleşmiyor. Takas durduruldu."],
+  "swap.confirm.confirming": ["Confirming", "Onaylanıyor"],
+  "swap.confirm.rate": ["Rate", "Kur"],
+  "swap.confirm.floatingRate": ["Floating", "Değişken"],
+  "swap.confirm.floatingRateTooltip": ["A private swap is priced when your deposit is confirmed by the exchange, so the amount you receive can differ from the quote.", "Özel takasın fiyatı, yatırdığınız tutar borsa tarafından onaylandığında belirlenir; bu nedenle alacağınız miktar teklif edilenden farklı olabilir."],
+  "swap.confirm.route": ["Route", "Rota"],
+  "swap.confirm.routeTooltip": ["The exchanges your swap is routed through. A private swap passes through two, so neither can link where the funds came from to where they go.", "Takasınızın yönlendirildiği borsalar. Özel takas iki borsadan geçer; böylece hiçbiri paranın nereden geldiğini nereye gittiğiyle ilişkilendiremez."],
+  "swap.warning.highPriceImpact": ["I understand the price impact is in addition to the slippage tolerance. I accept the high price impact on this swap", "Fiyat etkisinin Slippage toleransına ek olduğunu anlıyorum. Bu takastaki yüksek fiyat etkisini kabul ediyorum."],
+  "swap.warning.highPriceImpactPrivate": ["I understand the amount received is well below the value of the amount sent, and I accept that cost for this private swap", "Alınan miktarın, gönderilen miktarın değerinin çok altında olduğunu anlıyorum ve bu özel takas için söz konusu maliyeti kabul ediyorum"],
+  "swap.warning.sendExact": ["I understand that I must send exactly the specified amount from a self-custody wallet. I understand that sending from a smart contract wallet, exchange address, delegated address, or an EIP 7702 wallet, will result in", "Belirtilen tutarı bir öz saklamalı cüzdandan tam olarak göndermem gerektiğini anlıyorum. Bir Smart Contract cüzdanından, borsa adresinden, yetkilendirilmiş adresten veya EIP 7702 cüzdanından göndermek"],
+  "swap.warning.depositTag": ["I confirm that I will include the Memo / Tag / Comment shown below in my transaction. Sending without it will result in", "İşlemime aşağıda gösterilen Memo / Tag / Comment bilgisini ekleyeceğimi onaylıyorum. Bu bilgi olmadan gönderim yapmak şu sonuca yol açar:"],
+  "swap.warning.lossOfFunds": ["loss of funds.", "fon kaybına yol açar."],
+  "swap.warning.ltcMweb": ["I understand that using an LTC MWEB address will result in", "LTC MWEB adresi kullanmak"],
+  "swap.warning.selfCustody": ["I understand that I must use a self-custody wallet. I understand that using a smart contract wallet, exchange address, delegated address, or an EIP 7702 wallet, will result in", "Bir öz saklamalı cüzdan kullanmam gerektiğini anlıyorum. Bir Smart Contract cüzdanı, borsa adresi, yetkilendirilmiş adres veya EIP 7702 cüzdanı kullanmak"],
+  "swap.instant.sendTitle": ["Send {asset}", "{asset} Gönder"],
+  "swap.instant.sendDescription": ["Send exactly <b>{amount} {ticker}</b> to the address below from a self custody wallet.", "Aşağıdaki adrese öz saklamalı bir cüzdandan tam olarak <b>{amount} {ticker}</b> gönder."],
+  "swap.instant.sendDescriptionHoudini": ["Send <b>{amount} {ticker}</b> to the address below.", "Aşağıdaki adrese <b>{amount} {ticker}</b> gönderin."],
+  "swap.instant.qrCodeAlt": ["QR Code", "QR Kodu"],
+  "swap.instant.expiresIn": ["Expires in", "Sona erme"],
+  "swap.instant.memoRequired": ["Memo (required)", "Memo (zorunlu)"],
+  "swap.instant.tagRequired": ["Memo / Tag / Comment (required)", "Memo / Tag / Comment (zorunlu)"],
+  "swap.instant.xAddressLabel": ["Wallet has no tag field? Send to this address instead - the tag is built in", "Cüzdanınızda tag alanı yok mu? Bunun yerine bu adrese gönderin - tag adresin içinde yer alır"],
+  "swap.instant.waitingForDeposit": ["Waiting for your deposit…", "Yatırmanız bekleniyor…"],
+  "swap.instant.openHistory": ["Open History", "Geçmişi Aç"],
+  "swap.instant.status.depositReceived.title": ["Deposit received", "Yatırma alındı"],
+  "swap.instant.status.depositReceived.description": ["Your {ticker} has arrived - do not send it again. Follow the swap's status in History.", "{ticker} varlığınız ulaştı - tekrar göndermeyin. Takas durumunu Geçmiş bölümünden takip edin."],
+  "swap.instant.status.closed.title": ["Deposit window closed", "Yatırma penceresi kapandı"],
+  "swap.instant.status.closed.description": ["Do not send funds to this address. If you already sent your {ticker}, it can still arrive - follow it in History.", "Bu adrese fon göndermeyin. {ticker} varlığınızı zaten gönderdiyseniz yine de ulaşabilir - Geçmiş bölümünden takip edin."],
+  "swap.instant.status.expired.title": ["Deposit window expired", "Yatırma süresi doldu"],
+  "swap.instant.status.expired.description": ["Do not send funds to this address. Start a new swap to get fresh deposit details.", "Bu adrese para göndermeyin. Yeni yatırma bilgileri için yeni bir takas başlatın."],
+  "swap.error.memoMissing": ["Memo is missing", "Memo eksik"],
+  "swap.error.calculateSuggestedAmount": ["Failed to calculate suggested amount", "Önerilen tutar hesaplanamadı"],
+  "swap.error.preflightRequest": ["Failed to preflight request", "Ön kontrol isteği başarısız oldu"],
+  "swap.error.preflightMemoless": ["Failed to preflight External Wallet Mode request", "Harici Cüzdan Modu isteğinin ön kontrolü başarısız oldu"],
+  "swap.error.minAmountNoWallet": ["Minimum swap amount without a connected wallet is {amount} {ticker}", "Bağlı cüzdan olmadan minimum takas tutarı {amount} {ticker}'dir"],
+  "swap.error.unknown": ["Unknown Error", "Bilinmeyen Hata"],
+  "swap.error.memolessHalted": ["Swapping in External Wallet Mode is paused right now. Connect a {chain} wallet to swap.", "Harici Cüzdan Modu ile takas şu anda duraklatıldı. Takas yapmak için bir {chain} cüzdanı bağlayın."],
+  "swap.feeDialog.title": ["Fees Included in the Rate", "Kura Dahil Ücretler"],
+  "swap.feeDialog.description": ["These fees are already included in the rate — you don't pay them separately.", "Bu ücretler kura zaten dahildir — bunları ayrıca ödemezsin."],
+  "swap.feeDialog.liquidityFee": ["Liquidity Fee", "Liquidity Ücreti"],
+  "swap.feeDialog.liquidityFeeInfo": ["Fee for liquidity providers on the route", "Rotadaki Liquidity sağlayıcıları için ücret"],
+  "swap.feeDialog.outboundFee": ["Outbound Fee", "Giden İşlem Ücreti"],
+  "swap.feeDialog.outboundFeeInfo": ["Fee for sending outbound transaction", "Giden işlemi gönderme ücreti"],
+  "swap.feeDialog.platformFee": ["Platform Fee", "Platform Ücreti"],
+  "swap.feeDialog.platformFeeInfo": ["Fee charged by {app}", "{app} tarafından alınan ücret"],
+  "swap.expiry.title": ["Set Up Expiration Time", "Sona Erme Süresini Ayarla"],
+  "swap.expiry.days": ["Days", "Gün"],
+  "swap.expiry.hours": ["Hours", "Saat"],
+  "swap.expiry.minutes": ["Minutes", "Dakika"],
+  "swap.expiry.maxExpiryDuration": ["Maximum expiry is {duration}", "Maksimum geçerlilik süresi {duration}"],
+  "swap.expiry.minExpiryDuration": ["Expiry must be longer than {duration}", "Geçerlilik süresi {duration} değerinden uzun olmalıdır"],
+  "swap.expiry.apply": ["Apply", "Uygula"],
+  "swap.limit.whenWorth": ["When 1 {ticker} is worth", "1 {ticker} şu değere ulaştığında"],
+  "swap.limit.expiresIn": ["Expires in", "Sona erme"],
+  "swap.limit.oneHour": ["1 hour", "1 saat"],
+  "swap.limit.oneDay": ["1 day", "1 gün"],
+  "swap.limit.threeDays": ["3 days", "3 gün"],
+  "swap.limit.custom": ["Custom", "Özel"],
+  "swap.limit.market": ["Market", "Piyasa"],
+  "swap.limitCancel.titleModify": ["Modify Limit Order", "Limit Emrini Değiştir"],
+  "swap.limitCancel.titleCancel": ["Cancel Limit Order", "Limit Emrini İptal Et"],
+  "swap.limitCancel.descriptionModify": ["Modifying this limit order will update the target price. A small network fee will be charged to process the modification.", "Bu limit emrini değiştirmek hedef fiyatı güncelleyecek. Değişikliği işlemek için küçük bir ağ ücreti alınır."],
+  "swap.limitCancel.descriptionCancel": ["Cancelling this limit order will return your deposited funds to your wallet. A small network fee will be charged to process the cancellation.", "Bu limit emrini iptal etmek yatırdığın fonları cüzdanına geri gönderir. İptali işlemek için küçük bir ağ ücreti alınır."],
+  "swap.limitCancel.descriptionReplace": ["THORChain cannot change an open order's expiration in place, so this cancels the order and returns your deposit to your wallet. As soon as the deposit is back, the replacement order opens for you to sign - same pair and price, with the new expiration.", "THORChain, açık bir emrin geçerlilik süresini yerinde değiştiremez; bu nedenle emir iptal edilir ve yatırdığınız tutar cüzdanınıza geri döner. Tutar geri geldiği anda, aynı parite ve fiyatla, yeni sona erme süresine sahip yeni emir imzanız için açılır."],
+  "swap.limitCancel.fromCurrent": ["{percent}% from current", "Mevcuda göre %{percent}"],
+  "swap.limitCancel.youWillGet": ["You will get", "Alacağın miktar"],
+  "swap.limitCancel.expiration": ["Expires", "Sona erme"],
+  "swap.limitCancel.changeExpiration": ["Change", "Değiştir"],
+  "swap.limitCancel.expiryUnchanged": ["Same as this order's expiration - nothing to re-place", "Bu emrin sona erme süresiyle aynı - yeniden oluşturmaya gerek yok"],
+  "swap.limitCancel.awaitingRefund": ["Order cancelled. Waiting for your deposit to come back - the replacement is placed automatically as soon as it arrives, so keep this window open.", "Emir iptal edildi. Yatırdığınız tutarın geri gelmesi bekleniyor - tutar ulaşır ulaşmaz yeni emir otomatik olarak oluşturulur, bu yüzden bu pencereyi açık tutun."],
+  "swap.limitCancel.placingReplacement": ["Your deposit is back. Placing the replacement order - confirm it in your wallet.", "Yatırdığınız tutar geri geldi. Yeni emir oluşturuluyor - cüzdanınızdan onaylayın."],
+  "swap.limitCancel.button.modifying": ["Modifying...", "Değiştiriliyor…"],
+  "swap.limitCancel.button.cancelling": ["Cancelling...", "İptal ediliyor…"],
+  "swap.limitCancel.button.loading": ["Loading...", "Yükleniyor…"],
+  "swap.limitCancel.button.modifyOrder": ["Modify Order", "Emri Değiştir"],
+  "swap.limitCancel.button.cancelOrder": ["Cancel Order", "Emri İptal Et"],
+  "swap.limitCancel.button.replaceOrder": ["Cancel & Re-place Order", "Emri İptal Et ve Yeniden Oluştur"],
+  "swap.limitCancel.button.awaitingRefund": ["Waiting for your deposit", "Yatırdığınız tutar bekleniyor"],
+  "swap.limitCancel.button.placing": ["Placing replacement order...", "Yeni emir oluşturuluyor..."],
+  "swap.limitCancel.button.confirmReplace": ["Confirm - cancel and refund my deposit", "Onayla - emri iptal et ve tutarımı iade et"],
+  "swap.limitCancel.error.loadInboundAddresses": ["Failed to load inbound addresses", "Gelen adresler yüklenemedi"],
+  "swap.limitCancel.error.cancelFailed": ["Failed to cancel limit swap", "Limit takası iptal edilemedi"],
+  "swap.limitCancel.error.modifyFailed": ["Failed to modify limit swap", "Limit takası değiştirilemedi"],
+  "swap.limitCancel.error.replaceFailed": ["Failed to place the replacement order", "Yeni emir oluşturulamadı"],
+  "swap.limitCancel.error.walletNotConnected": ["Wallet not connected", "Cüzdan bağlı değil"],
+  "swap.limitCancel.toast.sendToCancel": ["Send {amount} {ticker} from the original wallet to cancel", "İptal etmek için orijinal cüzdandan {amount} {ticker} gönder"],
+  "swap.limitCancel.toast.sendToModify": ["Send {amount} {ticker} from the original wallet to modify", "Değiştirmek için orijinal cüzdandan {amount} {ticker} gönder"],
+  "swap.limitCancel.toast.cancelSubmitted": ["Cancel transaction submitted", "İptal işlemi gönderildi"],
+  "swap.limitCancel.toast.modifySubmitted": ["Modify transaction submitted", "Değişiklik işlemi gönderildi"],
+  "swap.limitCancel.toast.replaceSubmitted": ["Order cancelled - keep this window open, the replacement is placed once your deposit is back", "Emir iptal edildi - bu pencereyi açık tutun, yatırdığınız tutar geri geldiğinde yeni emir oluşturulacak"],
+  "swap.limitCancel.toast.replacePlaced": ["Replacement limit order placed", "Yeni limit emri oluşturuldu"],
+  "swap.limitCancel.warning.memolessDeposit": ["To {mode} this order, send the deposit from the original {chain} wallet that placed it", "Bu emri {mode} için, emri oluşturan orijinal {chain} cüzdanından yatırma gönder"],
+  "swap.limitCancel.warning.connectOrMemoless": ["Connect a {chain} wallet or use External Wallet Mode to {mode} this order", "Bu emri {mode} etmek için bir {chain} cüzdanı bağlayın veya Harici Cüzdan Modu'nu kullanın"],
+  "swap.limitCancel.warning.memolessHalted": ["External Wallet Mode is paused right now - connect the original {chain} wallet to {mode} this order", "Harici Cüzdan Modu şu anda duraklatıldı - bu emri {mode} etmek için orijinal {chain} cüzdanını bağlayın"],
+  "swap.limitCancel.warning.connect": ["Connect a {chain} wallet to {mode} this order", "Bu emri {mode} için bir {chain} cüzdanı bağla"],
+  "swap.limitCancel.warning.switch": ["Switch to a {chain} wallet to {mode} this order", "Bu emri {mode} için bir {chain} cüzdanına geç"],
+  "swap.limitCancel.warning.addressMismatch": ["Connected wallet does not match the address that placed this order", "Bağlı cüzdan, bu emri oluşturan adresle eşleşmiyor"],
+  "swap.limitCancel.warning.tradingPaused": ["{chain} trading is currently paused", "{chain} işlemleri şu anda duraklatıldı"],
+  "swap.limitCancel.warning.orderNotFound": ["This order is no longer open on THORChain - it may have already been filled or expired", "Bu emir artık THORChain üzerinde açık değil - önceden gerçekleşmiş veya süresi dolmuş olabilir"],
+  "swap.limitCancel.warning.orderConfirming": ["This order is still waiting on its {chain} deposit to confirm - it can be modified once THORChain has queued it", "Bu emir hâlâ {chain} yatırma işleminin onaylanmasını bekliyor - THORChain sıraya aldıktan sonra değiştirilebilir"],
+  "swap.limitCancel.warning.expiryNeedsReplace": ["A new expiration cannot be applied to an open order, so this cancels it and sends your {chain} deposit back - the replacement opens for signing once it arrives", "Açık bir emre yeni bir sona erme süresi uygulanamaz; bu nedenle emir iptal edilir ve {chain} yatırma tutarınız geri gönderilir - tutar ulaştığında yeni emir imzanız için açılır"],
+  "swap.quoteTimer.refresh": ["Refresh", "Yenile"],
+  "swap.recipient.addressPlaceholder": ["{chain} address or THORName", "{chain} adresi veya THORName"],
+  "swap.recipient.paste": ["Paste", "Yapıştır"],
+  "swap.recipient.invalidAddress": ["Invalid {chain} address", "Geçersiz {chain} adresi"],
+  "swap.recipient.taprootNotSupported": ["Maya Protocol does not support Taproot addresses", "Maya Protocol, Taproot adreslerini desteklemiyor"],
+  "swap.recipient.delegatedNotSupported": ["This address uses EIP-7702 delegation and cannot receive the outbound. Revoke the delegation, or use a standard self-custody address", "Bu adres EIP-7702 yetki devri kullanıyor ve giden transferi alamaz. Yetki devrini iptal edin veya standart bir kendi kendine saklama adresi kullanın"],
+  "swap.recipient.contractNotSupported": ["This is a smart contract address and cannot receive the outbound. Use a self-custody wallet address", "Bu bir akıllı sözleşme adresidir ve giden transferi alamaz. Kendi kendine saklama cüzdan adresi kullanın"],
+  "swap.recipient.memoPlaceholder": ["Memo/Tag/Comment (optional)", "Memo/Etiket/Yorum (isteğe bağlı)"],
+  "swap.recipient.destinationTagInvalid": ["XRP needs a numeric destination tag - a whole number up to 4294967295", "XRP için sayısal bir hedef tag gerekir - 4294967295'e kadar tam sayı"],
+  "swap.recipient.memoInvalid": ["The memo can be at most 64 characters", "Memo en fazla 64 karakter olabilir"],
+  "swap.recipient.titleAddresses": ["Enter Addresses", "Adresleri Gir"],
+  "swap.recipient.titleReceiving": ["Enter Receiving Address", "Alıcı Adresi Gir"],
+  "swap.recipient.enterRefundAddress": ["Enter refund address:", "İade adresini gir:"],
+  "swap.recipient.enterReceivingAddress": ["Enter receiving address:", "Alıcı adresini gir:"],
+  "swap.recipient.preparingSwap": ["Preparing Swap", "Takas Hazırlanıyor"],
+  "swap.recipient.next": ["Next", "İleri"],
+  "swap.selectAsset.title": ["Select coin", "Coin seç"],
+  "swap.selectAsset.allChains": ["All Chains", "Tüm Ağlar"],
+  "swap.selectAsset.search": ["Search", "Ara"],
+  "swap.selectAsset.secured": ["Secured", "Güvenli Varlıklar"],
+  "swap.selectAsset.showSecuredAssets": ["Show Secured Assets", "Güvenli Varlıkları Göster"],
+  "swap.selectAsset.trade": ["Trade", "İşlem Varlıkları"],
+  "swap.selectAsset.currentlyUnavailable": ["Currently unavailable", "Şu anda kullanılamıyor"],
+  "swap.selectAsset.selected": ["Selected", "Seçildi"],
+  "swap.settings.noProtection": ["No Protection", "Koruma Yok"],
+  "swap.settings.priceProtection": ["Price Protection", "Fiyat Koruması"],
+  "swap.settings.priceProtectionTooltip1": ["Price impact is how much your swap moves the pool's price. The larger your swap relative to available liquidity, the higher the impact.", "Fiyat etkisi, takasının Pool fiyatını ne kadar hareket ettirdiğidir. Takasın, mevcut Liquidity'ye kıyasla ne kadar büyükse etki o kadar yüksektir."],
+  "swap.settings.priceProtectionTooltip2": ["During the time between seeing a quote and your swap completing, prices can change. Slippage tolerance is the maximum price change you'll accept before the swap is cancelled.", "Bir teklif görmen ile takasının tamamlanması arasındaki sürede fiyatlar değişebilir. Slippage toleransı, takas iptal edilmeden önce kabul edeceğin maksimum fiyat değişimidir."],
+  "swap.settings.priceProtectionDescription": ["The most you are willing to spend on a swap. This includes the price impact of your swap and any slippage on the token prices before the swap is executed.", "Bir takasa harcamaya razı olduğun maksimum tutar. Buna takasının fiyat etkisi ve takas gerçekleşmeden önce token fiyatlarındaki Slippage dahildir."],
+  "swap.settings.twapTitle": ["Time Weighted Average Price (TWAP)", "Zaman Ağırlıklı Ortalama Fiyat (TWAP)"],
+  "swap.settings.twapTooltip1": ["TWAP trades on THORChain are called \"streaming swaps\" in the documents and code.", "THORChain'deki TWAP işlemleri, belgelerde ve kodda \"streaming swaps\" olarak adlandırılır."],
+  "swap.settings.twapTooltip2": ["To place an instant sell order, which will result in the worst price execution, enter 1 for the number of sub-swaps and 1 block for the time between sub-swaps.", "En kötü fiyat gerçekleşmesiyle sonuçlanacak anında bir satış emri vermek için, alt takas sayısına 1 ve alt takaslar arası süreye 1 blok gir."],
+  "swap.settings.twapDescription": ["The vast majority of users should use the default settings. Only expert traders should change these settings", "Kullanıcıların büyük çoğunluğu varsayılan ayarları kullanmalı. Bu ayarları yalnızca uzman yatırımcılar değiştirmeli."],
+  "swap.settings.numberOfSubSwaps": ["Number of sub-swaps", "Alt takas sayısı"],
+  "swap.settings.numberOfSubSwapsTooltip": ["Break up your order into smaller trades called sub-swaps. The more sub-swaps, the better price execution. When set to zero, the protocol will calculate the number of sub-swaps for you so that each one will have a slippage of 5 bps. The default value is zero.", "Emrini alt takas adı verilen daha küçük işlemlere böl. Ne kadar çok alt takas olursa fiyat gerçekleşmesi o kadar iyi olur. Sıfır olarak ayarlandığında protokol, her birinin Slippage'i 5 bps olacak şekilde alt takas sayısını senin için hesaplar. Varsayılan değer sıfırdır."],
+  "swap.settings.timeBetweenSubSwaps": ["Time between sub-swaps", "Alt takaslar arası süre"],
+  "swap.settings.timeBetweenSubSwapsTooltip": ["Time between each sub-swap measured in blocks. The more blocks between each sub-swap, the better the price execution. Choosing zero blocks will do multiple sub-swaps every block for faster execution. The default value is zero blocks.", "Her alt takas arasındaki, blok cinsinden ölçülen süre. Her alt takas arasında ne kadar çok blok olursa fiyat gerçekleşmesi o kadar iyi olur. Sıfır blok seçmek, daha hızlı gerçekleşme için her blokta birden çok alt takas yapar. Varsayılan değer sıfır bloktur."],
+  "swap.settings.blocksCount": ["{count, plural, one {# block} other {# blocks}}", "{count, plural, one {# blok} other {# blok}}"],
+  "swap.settings.rapidSwap": ["Rapid Swap", "Hızlı Takas"],
+  "swap.settings.seconds": ["~{count, plural, one {# second} other {# seconds}}", "~{count, plural, one {# saniye} other {# saniye}}"],
+  "swap.settings.reset": ["Reset", "Sıfırla"],
+  "swap.settings.save": ["Save", "Kaydet"],
+  "swap.private.modeSwap": ["Swap", "Swap"],
+  "swap.private.modeSend": ["Send", "Gönder"],
+  "swap.private.modeSwapHint": ["Into another asset, privately", "Gizli olarak başka bir varlığa"],
+  "swap.private.modeSendHint": ["To another wallet, privately", "Gizli olarak başka bir cüzdana"],
+  "swap.private.disclaimer": ["Private Swap is powered by <link>Houdini</link>", "Private Swap, <link>Houdini</link> tarafından desteklenmektedir"],
+  "swap.private.disclaimerSend": ["Private Send is powered by <link>Houdini</link>", "Private Send, <link>Houdini</link> tarafından desteklenmektedir"],
+  "swap.private.acknowledge": ["I accept the <link>Terms of Service</link>", "<link>Hizmet Şartları</link>'nı kabul ediyorum"],
+  "send.title": ["Send", "Gönder"],
+  "send.send": ["Send", "Gönder"],
+  "send.sendPrivately": ["Send Privately", "Gizli Gönder"],
+  "send.tab.privateSend": ["PrivateSend", "GizliGönderim"],
+  "send.amount": ["Amount", "Tutar"],
+  "send.clear": ["Clear", "Temizle"],
+  "send.balanceLabel": ["Balance:", "Bakiye:"],
+  "send.to": ["To", "Alıcı"],
+  "send.addressPlaceholder": ["{chain} address", "{chain} adresi"],
+  "send.paste": ["Paste", "Yapıştır"],
+  "send.transactionFee": ["Transaction Fee", "İşlem Ücreti"],
+  "send.selectCoin": ["Select coin", "Coin seç"],
+  "send.connectThorchainWallet": ["Connect THORChain Wallet", "THORChain Cüzdanı Bağla"],
+  "send.enterMemo": ["Enter memo", "Memo gir"],
+  "send.enterAmount": ["Enter amount", "Tutar gir"],
+  "send.toast.submitting": ["Submitting transaction...", "İşlem gönderiliyor…"],
+  "send.toast.submitted": ["Transaction submitted", "İşlem gönderildi"],
+  "send.toast.submitError": ["Error submitting transaction", "İşlem gönderilirken hata oluştu"],
+  "send.error.walletNotConnectedReconnect": ["Wallet not connected. Please reconnect.", "Cüzdan bağlı değil. Lütfen yeniden bağlan."],
+  "send.error.walletNotConnected": ["Wallet not connected.", "Cüzdan bağlı değil."],
+  "send.error.invalidAddress": ["Invalid {chain} address", "Geçersiz {chain} adresi"],
+  "send.error.noRuneBalance": ["No RUNE balance found.", "RUNE bakiyesi bulunamadı."],
+  "send.error.noTcyBalance": ["No TCY balance found.", "TCY bakiyesi bulunamadı."],
+  "send.error.noBalance": ["No {asset} balance found.", "{asset} bakiyesi bulunamadı."],
+  "send.error.privateUnsupported": ["{ticker} on {chain} can't be sent privately. Pick another coin.", "{chain} ağındaki {ticker} gizli olarak gönderilemez. Lütfen başka bir coin seçin."],
+  "send.error.privateOrderFailed": ["The private send order could not be created. Please try again.", "Gizli gönderim emri oluşturulamadı. Lütfen tekrar deneyin."],
+  "send.beta.title": ["This is a beta feature", "Bu bir beta özelliğidir"],
+  "send.beta.description": ["There may be undiscovered bugs. Use at your own risk!", "Henüz keşfedilmemiş hatalar olabilir. Kendi sorumluluğunda kullan!"],
+  "send.memo.title": ["Memo", "Memo"],
+  "send.memo.examplesButton": ["Memo Examples", "Memo Örnekleri"],
+  "send.memo.placeholder": ["Enter memo", "Memo gir"],
+  "send.memo.noPayloadInfo": ["This operation requires no payload. Only the 0.02 RUNE network fee applies.", "Bu işlem herhangi bir veri yükü gerektirmez. Yalnızca 0.02 RUNE ağ ücreti uygulanır."],
+  "send.bond.bondAmount": ["Bond Amount", "Bond Tutarı"],
+  "send.bond.rebondAmount": ["Rebond Amount", "Rebond Tutarı"],
+  "send.bond.nodeAddress": ["Node Address", "Node Adresi"],
+  "send.bond.bondAddress": ["Bond Address", "Bond Adresi"],
+  "send.bond.currentBondAddress": ["Current Bond Address", "Mevcut Bond Adresi"],
+  "send.bond.newBondAddress": ["New Bond Address", "Yeni Bond Adresi"],
+  "send.bond.rebondZeroHint": ["Entering 0 will move 100% of your bond", "0 girmek bondunuzun %100'ünü taşır"],
+  "send.bond.exceedsBond": ["Exceeds bonded amount", "Bağlanan (bond) miktarı aşıyor"],
+  "send.bond.newAddress": ["New Wallet Address", "Yeni Cüzdan Adresi"],
+  "send.bond.enterNodeAddress": ["Enter Node Address", "Node Adresi Gir"],
+  "send.bond.invalidNodeAddress": ["Invalid Node Address", "Geçersiz Node Adresi"],
+  "send.bond.validatingNode": ["Validating node...", "Node doğrulanıyor…"],
+  "send.bond.nodeNotFound": ["Node not found", "Node bulunamadı"],
+  "send.bond.enterNewAddress": ["Enter New Address", "Yeni Adres Gir"],
+  "send.bond.invalidNewAddress": ["Invalid New Address", "Geçersiz Yeni Adres"],
+  "send.bond.newAddressNotWhitelisted": ["New address is not whitelisted on this node", "Yeni adres bu düğümde beyaz listede değil"],
+  "send.bond.bond": ["Bond", "Bond"],
+  "send.bond.unbond": ["Unbond", "Unbond"],
+  "send.bond.rebond": ["Rebond", "Rebond"],
+  "send.bond.tab.bond": ["Bond", "Bond"],
+  "send.bond.tab.unbond": ["Unbond", "Unbond"],
+  "send.bond.tab.rebond": ["Rebond", "Rebond"],
+  "send.bond.tab.yield": ["Yield", "Getiri"],
+  "send.bond.tab.track": ["Track", "Takip Et"],
+  "send.bond.yield.payout": ["Payout", "Ödeme"],
+  "send.bond.yield.disableHint": ["0% will disable bond yield and clear the payout address", "%0 bond getirisini devre dışı bırakır ve ödeme adresini temizler"],
+  "send.bond.yield.compoundHint": ["{percent}% of your rewards will be rebonded to compound", "Ödüllerinizin %{percent}'i bileşik getiri için yeniden bond edilecek"],
+  "send.bond.yield.payoutAddress": ["Payout Address", "Ödeme Adresi"],
+  "send.bond.yield.payoutAddressPlaceholder": ["Enter a RUNE address or THORName", "Bir RUNE adresi veya THORName girin"],
+  "send.bond.yield.payoutTooltip": ["If you want to be paid out in the token of your choice, such as Bitcoin or a stablecoin, you need to use a THORName. You can purchase a THORName on <link>this link</link>. Then click the manage button on your THORName and enter your preferred asset and address.", "Ödemenizi Bitcoin veya bir stablecoin gibi istediğiniz tokenla almak istiyorsanız bir THORName kullanmanız gerekir. <link>Bu bağlantıdan</link> bir THORName satın alabilirsiniz. Ardından THORName'inizin yönet düğmesine tıklayın ve tercih ettiğiniz varlık ile adresi girin."],
+  "send.bond.yield.noPayoutAddress": ["There is no payout address set up", "Tanımlı bir ödeme adresi yok"],
+  "send.bond.yield.effectiveApr": ["Effective APR", "Efektif APR"],
+  "send.bond.yield.notProvider": ["No bond on this node", "Bu düğümde bond yok"],
+  "send.bond.yield.enterPercent": ["Enter Payout %", "Ödeme %'si girin"],
+  "send.bond.yield.invalidPayoutAddress": ["Invalid payout address", "Geçersiz ödeme adresi"],
+  "send.bond.yield.checkingName": ["Checking THORName...", "THORName kontrol ediliyor..."],
+  "send.bond.yield.nameLookupFailed": ["THORName lookup failed. Please try again.", "THORName sorgulaması başarısız oldu. Lütfen tekrar deneyin."],
+  "send.bond.yield.nameNotFound": ["THORName not found", "THORName bulunamadı"],
+  "send.bond.yield.nameNotOwned": ["THORName not owned by your address", "THORName adresinize ait değil"],
+  "send.bond.yield.set": ["Set Bond Yield", "Bond Getirisini Ayarla"],
+  "send.bond.yield.disable": ["Disable Bond Yield", "Bond Getirisini Devre Dışı Bırak"],
+  "send.bond.track.bond": ["Bond", "Bond"],
+  "send.bond.track.nextReward": ["Next Reward", "Sonraki Ödül"],
+  "send.bond.track.effectiveApr": ["Effective APR", "Efektif APR"],
+  "send.bond.track.effectiveYield": ["Effective Yield", "Efektif Getiri"],
+  "send.bond.track.perYear": ["{amount}/year", "{amount}/yıl"],
+  "send.bond.track.node": ["Node", "Node"],
+  "send.bond.track.apr": ["APR", "APR"],
+  "send.bond.track.fee": ["Fee", "Ücret"],
+  "send.bond.track.yield": ["Yield", "Getiri"],
+  "send.bond.track.netApr": ["Net APR", "Net APR"],
+  "send.bond.track.noBonds": ["This address has no RUNE bonded to any node.", "Bu adresin hiçbir node'a bond edilmiş RUNE'u yok."],
+  "send.bond.track.nodeAddress": ["This is a node address. Enter the bond address that bonded RUNE to it to see your position.", "Bu bir node adresi. Pozisyonunuzu görmek için buna RUNE bond eden bond adresini girin."],
+  "send.bond.track.trackOperator": ["Track the node operator's bond", "Node operatörünün bond'unu takip et"],
+  "send.bond.track.unavailable": ["Bond position unavailable. Please try again.", "Bond pozisyonu alınamadı. Lütfen tekrar deneyin."],
+  "send.stake.stakeAmount": ["Stake Amount", "Stake Tutarı"],
+  "send.stake.unstakeAmount": ["Unstake Amount", "Unstake Tutarı"],
+  "send.stake.compound": ["Compound", "Yeniden Yatır"],
+  "send.stake.checking": ["Checking...", "Kontrol ediliyor…"],
+  "send.stake.claim": ["Claim", "Talep Et"],
+  "send.stake.nothingToClaim": ["Nothing to claim", "Talep edilecek bir şey yok"],
+  "send.stake.stake": ["Stake", "Stake Et"],
+  "send.stake.unstake": ["Unstake", "Unstake Et"],
+  "send.stake.stakedLabel": ["Staked:", "Stake edilen:"],
+  "send.stake.wallet": ["Wallet", "Cüzdan"],
+  "send.stake.availableToClaim": ["Available to Claim", "Talep Edilebilir"],
+  "send.stake.staked": ["Staked", "Stake edildi"],
+  "send.stake.claimAmount": ["Claim Amount", "Talep Tutarı"],
+  "send.stake.compoundInfo": ["Compound your pending TCY staking rewards back into your stake position.", "Bekleyen TCY stake ödüllerini stake pozisyonuna yeniden yatır."],
+  "send.stake.tab.stake": ["Stake", "Stake Et"],
+  "send.stake.tab.unstake": ["Unstake", "Unstake Et"],
+  "send.stake.tab.compound": ["Compound", "Yeniden Yatır"],
+  "send.stake.tab.claim": ["Claim", "Talep Et"],
+  "send.examples.back": ["Back", "Geri"],
+  "send.examples.copied": ["Copied to clipboard", "Panoya kopyalandı"],
+  "send.examples.copyMemo": ["Copy {label} memo", "{label} Memo'sunu kopyala"],
+  "send.examples.fillInValues": ["fill in values →", "değerleri doldur →"],
+  "send.examples.learnMore": ["Learn More", "Daha Fazla Bilgi"],
+  "send.examples.optional": ["optional", "isteğe bağlı"],
+  "send.examples.optionalPlaceholder": ["{hint} (leave blank to omit)", "{hint} (atlamak için boş bırak)"],
+  "send.examples.preview": ["Preview", "Önizleme"],
+  "send.examples.useMemo": ["Use Memo", "Memo Kullan"],
+  "send.examples.badgeNoPayload": ["no payload", "veri yükü yok"],
+  "send.examples.badgeDust": ["dust", "dust"],
+  "send.examples.items.stakeTcy": ["Stake TCY", "TCY Stake Et"],
+  "send.examples.items.unstakeTcy": ["Unstake TCY", "TCY Unstake Et"],
+  "send.examples.items.claimTcy": ["Claim TCY", "TCY Talep Et"],
+  "send.examples.items.depositRunepool": ["Deposit RUNEPool", "RUNEPool'a Yatır"],
+  "send.examples.items.withdrawRunepool": ["Withdraw RUNEPool", "RUNEPool'dan Çek"],
+  "send.examples.items.bond": ["Bond", "Bond"],
+  "send.examples.items.unbond": ["Unbond", "Unbond"],
+  "send.examples.items.rebond": ["Rebond", "Rebond"],
+  "send.examples.items.leave": ["Leave", "Leave"],
+  "send.examples.items.whitelistBondProvider": ["Whitelist Bond Provider", "Bond Sağlayıcısını Beyaz Listeye Ekle"],
+  "send.examples.items.unwhitelistBondProvider": ["Unwhitelist Bond Provider", "Bond Sağlayıcısını Beyaz Listeden Çıkar"],
+  "send.examples.items.addLpSingle": ["Add LP (single-sided)", "LP Ekle (tek taraflı)"],
+  "send.examples.items.addLpDual": ["Add LP (dual-sided)", "LP Ekle (çift taraflı)"],
+  "send.examples.items.withdrawLp": ["Withdraw LP", "LP Çek"],
+  "send.examples.items.donateToPool": ["Donate to Pool", "Pool'a Bağışla"],
+  "send.examples.placeholder.nodeAddress": ["Node Address", "Node Adresi"],
+  "send.examples.placeholder.providerAddress": ["Provider Address", "Sağlayıcı Adresi"],
+  "send.examples.placeholder.newAddress": ["New Address", "Yeni Adres"],
+  "send.examples.placeholder.thorAddress": ["THORChain Address", "THORChain Adresi"],
+  "send.examples.placeholder.pairedAddress": ["Paired Address", "Eşleştirilmiş Adres"],
+  "send.examples.placeholder.affiliate": ["Affiliate", "Affiliate"],
+  "send.examples.placeholder.pool": ["Pool", "Pool"],
+  "send.examples.placeholder.asset": ["Asset", "Varlık"],
+  "send.examples.placeholder.amount": ["Amount", "Tutar"],
+  "send.examples.placeholder.basisPoints": ["Basis Points", "Baz Puan"],
+  "send.examples.placeholder.fee": ["Fee (basis points)", "Ücret (baz puan)"],
+  "send.examples.placeholder.thorPrefix": ["thor1…", "thor1…"],
+  "send.examples.placeholder.pairedAddressHint": ["External chain address", "Harici zincir adresi"],
+  "send.examples.placeholder.affiliateHint": ["THORName or thor1… address", "THORName veya thor1… adresi"],
+  "send.examples.placeholder.poolHint": ["e.g. BTC.BTC or ETH/ETH", "örn. BTC.BTC veya ETH/ETH"],
+  "send.examples.placeholder.assetHint": ["e.g. BTC.BTC or RUNE (single-sided)", "örn. BTC.BTC veya RUNE (tek taraflı)"],
+  "send.examples.placeholder.amountHint": ["1e8 format — e.g. 100000000 = 1 RUNE", "1e8 formatı — örn. 100000000 = 1 RUNE"],
+  "send.examples.placeholder.basisPointsHint": ["0 – 10000 (10000 = 100%)", "0 – 10000 (10000 = %100)"],
+  "send.examples.placeholder.feeHint": ["0 – 10000", "0 – 10000"],
+  "send.pool.tab.add": ["Add", "Ekle"],
+  "send.pool.tab.withdraw": ["Withdraw", "Çek"],
+  "send.pool.tab.runepool": ["RUNEPool", "RUNEPool"],
+  "send.pool.addLiquidity": ["Add Liquidity", "Likidite Ekle"],
+  "send.pool.withdrawLiquidity": ["Withdraw Liquidity", "Likidite Çek"],
+  "send.pool.withdrawRunepool": ["Withdraw RUNEPool", "RUNEPool Çek"],
+  "send.pool.selectAsset": ["Select Asset", "Varlık Seç"],
+  "send.pool.selectPool": ["Select Pool", "Havuz Seç"],
+  "send.pool.searchPool": ["Search pools", "Havuz ara"],
+  "send.pool.noPools": ["No pools found", "Havuz bulunamadı"],
+  "send.pool.targetPool": ["Target Pool", "Hedef Havuz"],
+  "send.pool.pool": ["Pool", "Havuz"],
+  "send.pool.depositAmount": ["Deposit Amount", "Yatırma Tutarı"],
+  "send.pool.withdrawPercent": ["Withdraw Amount", "Çekme Tutarı"],
+  "send.pool.basisPoints": ["Basis points", "Baz puan"],
+  "send.pool.enterPercent": ["Enter percentage", "Yüzde girin"],
+  "send.pool.advanced": ["Advanced options", "Gelişmiş seçenekler"],
+  "send.pool.pairedAddress": ["Paired Address", "Eşleştirilmiş Adres"],
+  "send.pool.pairedAddressHint": ["External chain address for dual-sided add", "Çift taraflı ekleme için harici chain adresi"],
+  "send.pool.affiliate": ["Affiliate", "Ortak"],
+  "send.pool.affiliateHint": ["THORName or thor1… address", "THORName veya thor1… adresi"],
+  "send.pool.fee": ["Affiliate Fee", "Ortaklık Ücreti"],
+  "send.pool.feeHint": ["0 – 10000 basis points", "0 – 10000 bps"],
+  "send.pool.feeRange": ["Affiliate fee must be a whole number between 0 and 10000 bps.", "Ortaklık ücreti 0 ile 10000 bps arasında tam sayı olmalıdır."],
+  "send.pool.affiliatePair": ["Set both an affiliate and a fee, or leave both empty.", "Hem bir ortak hem de bir ücret belirleyin ya da ikisini de boş bırakın."],
+  "send.pool.withdrawAs": ["Withdraw as", "Şu şekilde çek"],
+  "send.pool.bothSides": ["Both", "Her ikisi"],
+  "send.pool.inboundUnavailable": ["Inbound address unavailable for this chain.", "Bu chain için gelen adres mevcut değil."],
+  "send.pool.chainHalted": ["This chain is currently halted for liquidity actions.", "Bu chain şu anda likidite işlemleri için durdurulmuştur."],
+  "send.pool.connectWallet": ["Connect Wallet", "Cüzdan Bağla"],
+  "send.pool.yourPosition": ["Your Position", "Your Position"],
+  "send.pool.poolShare": ["Pool Share", "Pool Share"],
+  "send.pool.youReceive": ["You receive", "You receive"],
+  "send.pool.estValue": ["Est. Value", "Est. Value"],
+  "send.pool.noPosition": ["No liquidity position found for this pool.", "No liquidity position found for this pool."],
+  "send.pool.singleSidedNote": ["Single-sided withdrawals are swapped to one asset on-chain; final amounts may differ due to slip and fees.", "Single-sided withdrawals are swapped to one asset on-chain; final amounts may differ due to slip and fees."],
+  "send.pool.deposited": ["Deposited", "Deposited"],
+  "send.pool.currentValue": ["Current Value", "Current Value"],
+  "send.pool.pnl": ["PnL", "PnL"],
+  "send.pool.noRunepoolPosition": ["No RUNEPool position found for this wallet.", "No RUNEPool position found for this wallet."],
+  "send.thorname.searchPlaceholder": ["Search a {name}", "{name} ara"],
+  "send.thorname.intro": ["{protocol} has a feature similar to .eth names, called {name}.", "{protocol}, .eth isimlerine benzer şekilde {name} adı verilen bir özelliğe sahiptir."],
+  "send.thorname.description": ["{name}’s can be used to receive any token that is tradeable on {protocol}. You can assign any address you want to your {name}.", "Bir {name}, {protocol} üzerinde işlem görebilen herhangi bir tokenı almak için kullanılabilir. {name} kaydınıza istediğiniz herhangi bir adresi atayabilirsiniz."],
+  "send.thorname.affiliatesThorname": ["Affiliate partners using the API key and bond providers can use a THORName to have their fees paid out to them in any token that is supported by THORChain.", "API anahtarı kullanan iş ortakları ve bond sağlayıcıları, ücretlerini THORChain tarafından desteklenen herhangi bir token olarak tahsil etmek için bir THORName kullanabilir."],
+  "send.thorname.affiliatesMayaname": ["Affiliate partners using the API key can use a MAYAName to have their fees paid out in any token that is supported by Maya Protocol.", "API anahtarı kullanan iş ortakları, ücretlerini Maya Protocol tarafından desteklenen herhangi bir token olarak tahsil etmek için bir MAYAName kullanabilir."],
+  "send.thorname.requirement": ["You need to have a wallet that supports {protocol} and own {ticker} to buy a {name}.", "Bir {name} satın almak için {protocol} destekleyen bir cüzdana sahip olmanız ve {ticker} bulundurmanız gerekir."],
+  "send.thorname.register": ["Register", "Kaydet"],
+  "send.thorname.yours": ["is yours", "size ait"],
+  "send.thorname.availableLabel": ["Available", "Müsait"],
+  "send.thorname.takenLabel": ["Taken", "Alınmış"],
+  "send.thorname.lookupError": ["Couldn't check availability. Please try again.", "Uygunluk kontrol edilemedi. Lütfen tekrar deneyin."],
+  "send.thorname.registerTitle": ["Register {name}", "{name} kaydet"],
+  "send.thorname.renewTitle": ["Renew {name}", "{name} yenile"],
+  "send.thorname.transferTitle": ["Transfer {name}", "{name} aktar"],
+  "send.thorname.amount": ["Amount", "Tutar"],
+  "send.thorname.recipientPlaceholder": ["Recipient address", "Alıcı adresi"],
+  "send.thorname.extendsLabel": ["Extend registration to", "Kaydı şu tarihe uzat"],
+  "send.thorname.name": ["Name", "İsim"],
+  "send.thorname.invalidName": ["Invalid name", "Geçersiz isim"],
+  "send.thorname.enterName": ["Enter a name", "Bir isim girin"],
+  "send.thorname.duration": ["Duration", "Süre"],
+  "send.thorname.years": ["{count, plural, one {# year} other {# years}}", "{count, plural, other {# yıl}}"],
+  "send.thorname.enterAmount": ["Enter amount", "Tutar girin"],
+  "send.thorname.enterNewOwner": ["Enter new owner address", "Yeni sahip adresini girin"],
+  "send.thorname.renew": ["Renew", "Yenile"],
+  "send.thorname.transfer": ["Transfer", "Aktar"],
+  "send.thorname.cost": ["Cost", "Maliyet"],
+  "send.thorname.expires": ["Expires", "Sona eriyor"],
+  "send.thorname.preferredAsset": ["Preferred Asset", "Tercih Edilen Varlık"],
+  "send.thorname.preferredAssetInfo": ["Fees earned by {name} are automatically swapped to the preferred asset token and sent to the preferred asset address on that chain.", "{name} tarafından kazanılan ücretler otomatik olarak tercih edilen varlık tokenına takas edilir ve o zincirdeki tercih edilen varlık adresine gönderilir."],
+  "send.thorname.selectAsset": ["Select asset", "Varlık seç"],
+  "send.thorname.chainAddress": ["{chain} Address", "{chain} Adresi"],
+  "send.thorname.chainAddressPlaceholder": ["{chain} address", "{chain} adresi"],
+  "send.thorname.manageTitle": ["Manage Preferred Asset", "Tercih Edilen Varlığı Yönet"],
+  "send.thorname.preferredAssetAddress": ["Preferred Asset Address", "Tercih Edilen Varlık Adresi"],
+  "send.thorname.enterAliasAddress": ["Enter a valid address", "Geçerli bir adres girin"],
+  "send.thorname.assetDefault": ["{ticker} (default)", "{ticker} (varsayılan)"],
+  "send.thorname.saveAddress": ["Save address", "Adresi kaydet"],
+  "send.thorname.manage": ["Manage", "Yönet"],
+  "wallet.chains": ["Chains", "Ağlar"],
+  "wallet.browser": ["Browser", "Tarayıcı"],
+  "wallet.hardware": ["Hardware", "Donanım"],
+  "wallet.mobile": ["Mobile", "Mobil"],
+  "wallet.deselectAll": ["Deselect All", "Tüm Seçimi Kaldır"],
+  "wallet.selectAll": ["Select All", "Tümünü Seç"],
+  "wallet.soon": ["Soon", "Yakında"],
+  "wallet.connectNamed": ["Connect {name}", "{name} Bağla"],
+  "wallet.chainsNotConnected": ["{name} didn't connect {chains}. Your wallet may not support them.", "{name} şu zincirlere bağlanmadı: {chains}. Cüzdanınız bunları desteklemiyor olabilir."],
+  "wallet.walletconnectNoChains": ["Your wallet didn't approve any of the selected chains.", "Cüzdanınız seçilen zincirlerin hiçbirini onaylamadı."],
+  "wallet.walletconnectNotLoaded": ["WalletConnect didn't load. Reload the page and try again.", "WalletConnect yüklenmedi. Sayfayı yenileyip tekrar deneyin."],
+  "wallet.walletconnectNotConnected": ["WalletConnect didn't connect. Try again.", "WalletConnect bağlanmadı. Tekrar deneyin."],
+  "wallet.unavailable": ["Unavailable", "Kullanılamıyor"],
+  "wallet.connected": ["Connected", "Bağlandı"],
+  "wallet.disconnected": ["Disconnected", "Bağlantı Kesildi"],
+  "wallet.install": ["Install", "Yükle"],
+  "wallet.connectWallet": ["Connect Wallet", "Cüzdan Bağla"],
+  "wallet.derivationPath": ["Derivation Path", "Türetme Yolu"],
+  "wallet.selectAccountType": ["Select account type", "Hesap türünü seç"],
+  "wallet.index": ["Index", "İndeks"],
+  "wallet.ledgerUnlockHint": ["Make sure your Ledger is unlocked and the {app} app is open before connecting.", "Bağlamadan önce Ledger'ının kilidinin açık ve {app} uygulamasının açık olduğundan emin ol."],
+  "wallet.trezorUnlockHint": ["Make sure your Trezor is connected and unlocked, then confirm in the Trezor Connect popup and on your device.", "Trezor cihazınızın bağlı ve kilidinin açık olduğundan emin olun, ardından Trezor Connect penceresinde ve cihazınızda onaylayın."],
+  "wallet.correspondingApp": ["corresponding", "ilgili ağ"],
+  "wallet.createNewWallet": ["Create New Wallet", "Yeni Cüzdan Oluştur"],
+  "wallet.createWalletInstructions": ["Write these 12 words down and store them securely offline. This 12 word phrase is used to recover your wallet private keys.", "Bu 12 kelimeyi yaz ve çevrimdışı olarak güvenle sakla. Bu 12 kelimelik ifade, cüzdanının özel anahtarlarını kurtarmak için kullanılır."],
+  "wallet.copyPhrase": ["Copy Phrase", "İfadeyi Kopyala"],
+  "wallet.confirmSavedPassphrase": ["I confirm I have securely saved the passphrase to recover my account in the future.", "Hesabımı gelecekte kurtarmak için kurtarma ifadesini güvenle kaydettiğimi onaylıyorum."],
+  "wallet.back": ["Back", "Geri"],
+  "wallet.next": ["Next", "İleri"],
+  "wallet.setupDecryptionPassword": ["Setup Decryption Password", "Şifre Çözme Parolası Ayarla"],
+  "wallet.setupPasswordInstructions": ["Enter a strong password to encrypt your created wallet. This is how you will access your wallet.", "Oluşturduğun cüzdanı şifrelemek için güçlü bir parola gir. Cüzdanına bu şekilde erişeceksin."],
+  "wallet.enterPassword": ["Enter Password", "Parola Gir"],
+  "wallet.confirmPassword": ["Confirm Password", "Parolayı Onayla"],
+  "wallet.passwordMustMatch": ["Password must match", "Parolalar eşleşmeli"],
+  "wallet.create": ["Create", "Oluştur"],
+  "wallet.error.invalidFileType": ["Invalid file type. Please upload a JSON or TXT file.", "Geçersiz dosya türü. Lütfen bir JSON veya TXT dosyası yükle."],
+  "wallet.importKeystore": ["Import Keystore", "Keystore İçe Aktar"],
+  "wallet.selectOrDragKeystore": ["Select or drag your keystore file to upload it", "Yüklemek için Keystore dosyanı seç veya sürükle"],
+  "wallet.decryptionPassword": ["Decryption Password", "Şifre Çözme Parolası"],
+  "wallet.password": ["Password", "Parola"],
+  "wallet.import": ["Import", "İçe Aktar"],
+  "wallet.importSeedPhrase": ["Import Seed Phrase", "Tohum İfadesini İçe Aktar"],
+  "wallet.typeSeedPhrase": ["Type your seed phrase", "Tohum ifadeni yaz"],
+  "wallet.openKeystore": ["Open Keystore", "Keystore Aç"],
+  "wallet.noTokensFound": ["No tokens found", "Token bulunamadı"],
+  "wallet.btcAddressType.taproot": ["Taproot", "Taproot"],
+  "wallet.btcAddressType.nativeSegwit": ["Native SegWit", "Native SegWit"],
+  "wallet.btcAddressType.nestedSegwit": ["Nested SegWit", "Nested SegWit"],
+  "wallet.btcAddressType.legacy": ["Legacy", "Legacy"],
+  "wallet.btcAddressTypeHint": ["This account is {type}. Bitcoin keeps a separate balance for each address type, so coins held on another type will not show up here — switch the address type in your wallet, or reconnect on a different derivation path.", "Bu hesap {type} türündedir. Bitcoin her adres türü için ayrı bir bakiye tutar; bu nedenle başka bir türde tutulan coinler burada görünmez — cüzdanınızdan adres türünü değiştirin veya farklı bir türetme yolu (derivation path) ile yeniden bağlanın."],
+  "wallet.addressCopied": ["Address copied", "Adres kopyalandı"],
+  "wallet.copyAddress": ["Copy Address", "Adresi Kopyala"],
+  "wallet.disconnectWallet": ["Disconnect {name}", "{name} Bağlantısını Kes"],
+  "wallet.noCoins": ["No coins", "Coin yok"],
+  "wallet.sidebar.title": ["Wallets", "Cüzdanlar"],
+  "wallet.sortWallets": ["Sort wallets", "Cüzdanları sırala"],
+  "wallet.sortBy": ["Sort by", "Sıralama ölçütü"],
+  "wallet.sortByName": ["Name (A-Z)", "Ad (A-Z)"],
+  "wallet.sortByBalance": ["Balance (High → Low)", "Bakiye (Yüksek → Düşük)"],
+  "wallet.externalWalletMode": ["External Wallet Mode", "Harici Cüzdan Modu"],
+  "wallet.externalWalletModeDescription": ["Use a self custody wallet without connecting it to the website", "Öz saklamalı bir cüzdanı web sitesine bağlamadan kullan"],
+  "wallet.externalWalletModeUnavailable": ["Currently Unavailable", "Şu Anda Kullanılamıyor"],
+  "wallet.externalWalletModeHalted": ["Connect a wallet to keep swapping.", "Memosuz takaslar şu anda duraklatıldı. Takas yapmaya devam etmek için bir cüzdan bağlayın.", "Takas işlemlerine devam etmek için bir cüzdan bağlayın."],
+  "wallet.externalWalletAssetUnsupported": ["External Wallet Mode is only available for Layer 1 assets. ERC20 tokens require wallet approval and cannot be used with this option.", "Harici Cüzdan Modu yalnızca Layer 1 varlıkları için kullanılabilir. ERC20 tokenleri cüzdan onayı gerektirir ve bu seçenekle kullanılamaz."],
+  "wallet.close": ["Close", "Kapat"],
+  "wallet.send": ["Send", "Gönder"],
+  "wallet.sendToken": ["Send {ticker}", "{ticker} Gönder"],
+  "home.heroEyebrow": ["No account · No KYC · Your keys", "Hesap yok · KYC yok · Anahtarlar sizde"],
+  "home.heroLead": ["Native", "Yerel"],
+  "home.heroAccent": ["cross-chain", "zincirler arası"],
+  "home.heroTail": ["swaps", "takaslar"],
+  "home.heroSub": ["Trade Bitcoin, Ethereum, and other native assets. You keep the keys.", "Bitcoin, Ethereum ve diğer yerel varlıkları takas edin. Anahtarlar sizde kalır."],
+  "home.whyLabel": ["Why Leprechaun Swap", "Neden Leprechaun Swap"],
+  "home.trustEyebrow": ["Why here", "Neden burada"],
+  "home.why.account": ["no account", "hesap yok"],
+  "home.why.accountDetail": ["nothing to sign up for", "kaydolacak bir şey yok"],
+  "home.why.kyc": ["no kyc", "KYC yok"],
+  "home.why.kycDetail": ["no identity check", "kimlik kontrolü yok"],
+  "home.why.keys": ["your keys", "anahtarlar sizde"],
+  "home.why.keysDetail": ["non-custodial. you sign", "emanet yok. imzayı siz atarsınız"],
+  "home.why.native": ["native swaps", "yerel takaslar"],
+  "home.why.nativeDetail": ["assets stay on their own chains", "varlıklar kendi zincirlerinde kalır"],
+  "home.howEyebrow": ["Three steps", "Üç adım"],
+  "home.how.title": ["how it works", "nasıl çalışır"],
+  "home.how.step1": ["pick a pair", "bir çift seçin"],
+  "home.how.step1Detail": ["choose what you send and what you receive, then read the quote", "ne göndereceğinizi ve ne alacağınızı seçin, sonra teklifi okuyun"],
+  "home.how.step2": ["send it", "gönderin"],
+  "home.how.step2Detail": ["connect a wallet and sign, or send to the deposit address", "bir cüzdan bağlayıp imzalayın veya yatırma adresine gönderin"],
+  "home.how.step3": ["receive it", "alın"],
+  "home.how.step3Detail": ["the other asset arrives on its own chain", "diğer varlık kendi zincirine gelir"],
+  "home.how.more": ["more in the faq", "devamı SSS'de"],
+  "home.pairsEyebrow": ["Start from a pair", "Bir çiftten başlayın"],
+  "home.pairsTitle": ["Popular pairs", "Popüler çiftler"],
+  "home.pairsAll": ["All pairs", "Tüm çiftler"],
+  "home.faqEyebrow": ["Questions", "Sorular"],
+  "home.faqTitle": ["FAQ", "SSS"],
+  "home.factsEyebrow": ["At a glance", "Kısaca"],
+  "home.factsTitle": ["Key facts", "Önemli bilgiler"],
+  "home.facts.account": ["Account", "Hesap"],
+  "home.facts.accountDetail": ["None. There is nothing to sign up for.", "Yok. Kaydolacak bir şey yok."],
+  "home.facts.kyc": ["Identity check", "Kimlik kontrolü"],
+  "home.facts.kycDetail": ["None. No KYC.", "Yok. KYC yok."],
+  "home.facts.keys": ["Keys", "Anahtarlar"],
+  "home.facts.keysDetail": ["You sign in a wallet you control. This site does not hold your keys.", "Kontrol ettiğiniz bir cüzdanda imzalarsınız. Bu site anahtarlarınızı tutmaz."],
+  "home.facts.native": ["Assets", "Varlıklar"],
+  "home.facts.nativeDetail": ["Native coins stay on their own chains.", "Yerel coin'ler kendi zincirlerinde kalır."],
+  "home.facts.quote": ["Quote", "Teklif"],
+  "home.facts.quoteDetail": ["The form shows the expected output, fees, and an estimate before you send.", "Form, göndermeden önce beklenen miktarı, ücretleri ve bir tahmini gösterir."],
+  "home.facts.wallet": ["Wallet", "Cüzdan"],
+  "home.facts.walletDetail": ["Connect one you already use, or send the deposit from any wallet you control.", "Zaten kullandığınız birini bağlayın veya yatırmayı kontrol ettiğiniz herhangi bir cüzdandan gönderin."],
+  "home.aboutEyebrow": ["About", "Hakkında"],
+  "home.stat": ["{count} swaps reported by the public network", "Herkese açık ağın bildirdiği {count} takas"],
+  "common.close": ["Close", "Kapat"],
+  "status.title": ["Track a swap", "Takası izle"],
+  "status.intro": ["Paste the transaction hash from your wallet or a block explorer. This page reads the public record and shows whether the swap is still pending, waiting on confirmations, complete, refunded, or failed. For a private order, choose Private order and paste the order id.", "Cüzdanınızdaki veya bir blok gezginindeki işlem hash'ini yapıştırın. Bu sayfa herkese açık kaydı okur ve takasın hâlâ beklemede mi, onay bekliyor mu, tamamlandı mı, iade edildi mi yoksa başarısız mı olduğunu gösterir. Özel bir emir için Özel emir'i seçin ve emir kimliğini yapıştırın."],
+  "status.emptyHint": ["A shareable link looks like /status/ followed by the hash. Very new transactions can take until the first confirmation to appear.", "Paylaşılabilir bir bağlantı /status/ ve ardından hash biçimindedir. Çok yeni işlemler ilk onaya kadar görünmeyebilir."],
+  "status.metaTitle": ["Track a swap", "Takası izle"],
+  "status.metaDescription": ["Look up a swap by transaction hash. See whether it is pending, confirming, completed, refunded, or failed.", "Bir takası işlem hash'iyle arayın. Beklemede mi, onaylanıyor mu, tamamlandı mı, iade edildi mi yoksa başarısız mı görün."],
+  "status.hashLabel": ["Transaction hash", "İşlem hash'i"],
+  "status.hashPlaceholder": ["Paste a transaction hash or order id", "Bir işlem hash'i veya emir kimliği yapıştırın"],
+  "status.networkLabel": ["Where to look", "Nerede aransın"],
+  "status.network.auto": ["Auto", "Otomatik"],
+  "status.network.maya": ["Maya", "Maya"],
+  "status.network.private": ["Private order", "Özel emir"],
+  "status.submit": ["Check status", "Durumu kontrol et"],
+  "status.looking": ["Looking up this swap…", "Bu takas aranıyor…"],
+  "status.invalidTitle": ["That does not look like a transaction hash", "Bu bir işlem hash'ine benzemiyor"],
+  "status.invalidBody": ["Paste the 64-character hash from the wallet or the block explorer. A full explorer link is fine. For a private order, choose Private order and paste the order id.", "Cüzdan veya blok gezginindeki 64 karakterlik hash'i yapıştırın. Tam bir gezgin bağlantısı da olur. Özel bir emir için Özel emir'i seçin ve emir kimliğini yapıştırın."],
+  "status.notFoundTitle": ["No swap found", "Takas bulunamadı"],
+  "status.notFoundBody": ["Nothing indexed matches this hash yet. A transaction that was just sent can take until the first confirmation to show up. Check the hash, or try the other network if you know which one handled it.", "Bu hash ile eşleşen dizine alınmış bir kayıt henüz yok. Yeni gönderilen bir işlem ilk onaya kadar görünmeyebilir. Hash'i kontrol edin veya hangi ağın işlediğini biliyorsanız diğer ağı deneyin."],
+  "status.unavailableTitle": ["Status could not be loaded", "Durum yüklenemedi"],
+  "status.unavailableBody": ["The status service did not answer. Try again in a moment.", "Durum hizmeti yanıt vermedi. Biraz sonra yeniden deneyin."],
+  "status.privateUnavailableTitle": ["Private orders cannot be checked from here", "Özel emirler buradan kontrol edilemez"],
+  "status.privateUnavailableBody": ["A private order is looked up through the swap service. This server is not set up to reach it. The public record of a native swap can still be checked with Auto.", "Özel bir emir takas hizmeti üzerinden sorgulanır. Bu sunucu ona ulaşacak şekilde ayarlı değil. Yerel bir takasın herkese açık kaydı hâlâ Otomatik ile kontrol edilebilir."],
+  "status.sent": ["Sent", "Gönderildi"],
+  "status.received": ["Received", "Alındı"],
+  "status.estimated": ["expected, not yet sent", "bekleniyor, henüz gönderilmedi"],
+  "status.fromAddress": ["From", "Kimden"],
+  "status.toAddress": ["To", "Kime"],
+  "status.inbound": ["Inbound transaction", "Gelen işlem"],
+  "status.outbound": ["Outbound transaction", "Giden işlem"],
+  "status.shareHint": ["This page is the shareable link for the hash. Anyone with it can see the same public record.", "Bu sayfa, hash için paylaşılabilir bağlantıdır. Ona sahip olan herkes aynı herkese açık kaydı görür."],
+  "status.viaMaya": ["Record from Maya", "Maya kaydı"],
+  "status.viaPrivate": ["Private order", "Özel emir"],
+  "status.state.pending": ["Pending", "Beklemede"],
+  "status.state.confirming": ["Confirming", "Onaylanıyor"],
+  "status.state.completed": ["Completed", "Tamamlandı"],
+  "status.state.refunded": ["Refunded", "İade edildi"],
+  "status.state.failed": ["Failed", "Başarısız"],
+  "status.detail.pending": ["The swap is in progress.", "Takas sürüyor."],
+  "status.detail.confirming": ["The inbound transaction has been seen and is waiting for confirmations.", "Gelen işlem görüldü ve onay bekliyor."],
+  "status.detail.outbound": ["The swap is done on the way in. The outbound has not been sent yet.", "Takasın giriş tarafı bitti. Çıkış henüz gönderilmedi."],
+  "status.detail.completed": ["The swap finished and the outbound is recorded.", "Takas bitti ve çıkış kayda geçti."],
+  "status.detail.refunded": ["The swap was refunded.", "Takas iade edildi."],
+  "status.detail.refunding": ["A refund is in progress.", "Bir iade sürüyor."],
+  "status.detail.failed": ["The swap did not complete.", "Takas tamamlanmadı."],
+  "tx.title": ["History", "Geçmiş"],
+  "tx.today": ["Today", "Bugün"],
+  "tx.yesterday": ["Yesterday", "Dün"],
+  "tx.onlyCreatorModify": ["Only the original swap creator can modify", "Yalnızca takası oluşturan kişi değiştirebilir"],
+  "tx.limitPrice": ["Limit price", "Limit fiyatı"],
+  "tx.expiresIn": ["Expires in", "Sona erme"],
+  "tx.depositWindowClosed": ["Deposit window closed", "Yatırma penceresi kapandı"],
+  "tx.showQr": ["Show QR", "QR Göster"],
+  "tx.modify": ["Modify", "Değiştir"],
+  "tx.cancelOrder": ["Cancel Order", "Emri İptal Et"],
+  "tx.sourceAddress": ["Source Address", "Kaynak Adres"],
+  "tx.destinationAddress": ["Destination Address", "Hedef Adres"],
+  "tx.remaining": ["{time} remaining", "{time} kaldı"],
+  "tx.sentTo": ["To {address}", "Alıcı: {address}"],
+  "tx.status.not_started": ["Deposit Pending", "Yatırma Bekleniyor"],
+  "tx.status.pending": ["Pending", "Beklemede"],
+  "tx.status.swapping": ["Swapping", "Takas ediliyor"],
+  "tx.status.open": ["Open", "Açık"],
+  "tx.status.completed": ["Completed", "Tamamlandı"],
+  "tx.status.lucky": ["lucky swap", "şanslı takas"],
+  "tx.status.failed": ["Failed", "Başarısız"],
+  "tx.status.expired": ["Expired", "Süresi doldu"],
+  "tx.status.refunded": ["Refunded", "İade edildi"],
+  "tx.status.unknown": ["Unknown", "Bilinmiyor"],
+  "tx.status.sent": ["Sent", "Gönderildi"],
+  "tx.status.broadcast": ["Submitted", "İletildi"],
+  "tx.leg.deposit": ["Deposit {ticker}", "{ticker} Yatır"],
+  "tx.leg.send": ["Send {ticker}", "{ticker} Gönder"],
+  "tx.leg.privateRoute": ["Route {ticker} privately", "{ticker} gizli olarak yönlendir"],
+  "tx.leg.swap": ["Swap {from} to {to}", "{from} → {to} Takas"],
+  "privacy.title": ["Routes", "Rotalar"],
+  "privacy.stealth": ["Stealth", "Gizlilik"],
+  "privacy.stealthHint": ["Max privacy. Routes are ordered by privacy first, even when that costs more or takes longer.", "En yüksek gizlilik. Rotalar önce gizliliğe göre sıralanır, bu daha pahalı ya da yavaş olsa bile."],
+  "privacy.using": ["Using this route", "Bu rota kullanılıyor"],
+  "privacy.grade": ["Privacy {grade}", "Gizlilik {grade}"],
+  "privacy.clovers": ["{count} of 5", "{count} / 5"],
+  "privacy.tradeoff": ["About {percent}% less than the best rate, for a higher privacy score.", "Daha yüksek gizlilik puanı için en iyi kurdan yaklaşık %{percent} daha az."],
+  "privacy.bestRate": ["This is also the best rate.", "Bu aynı zamanda en iyi kur."],
+  "privacy.onlyRoute": ["Only one route came back, so Stealth cannot pick a different one.", "Yalnızca bir rota geldi, bu yüzden Gizlilik başka bir rota seçemez."],
+  "privacy.xmrWaiting": ["No route includes Monero yet. When one does, Stealth prefers it automatically.", "Henüz hiçbir rota Monero içermiyor. İçerdiğinde Gizlilik onu kendiliğinden yeğler."],
+  "privacy.kind.native": ["Pool route", "Havuz rotası"],
+  "privacy.kind.streamed": ["Streamed route", "Parçalı rota"],
+  "privacy.kind.maya": ["Maya route", "Maya rotası"],
+  "privacy.kind.private": ["Private route", "Özel rota"],
+  "privacy.kind.multi": ["Combined route", "Birleşik rota"],
+  "privacy.factor.bothPublic": ["Both assets are on public ledgers, so amounts can be read there.", "İki varlık da herkese açık zincirlerde, tutarlar orada okunabilir."],
+  "privacy.factor.onePublic": ["One side is a public ledger.", "Bir taraf herkese açık bir zincir."],
+  "privacy.factor.neitherPublic": ["Neither side is a public ledger.", "İki taraf da herkese açık zincir değil."],
+  "privacy.factor.xmr": ["Monero is in the path. That breaks the on-chain link between the two wallets.", "Yolda Monero var. Bu, iki cüzdanın zincir üzerindeki bağını keser."],
+  "privacy.factor.zecShielded": ["Shielded Zcash is in the path, so the amount is hidden on that hop.", "Yolda korumalı Zcash var, bu adımda tutar gizlidir."],
+  "privacy.factor.zecTransparent": ["Zcash is in the path, but the quote does not show a shielded address, so this hop is scored like a public chain.", "Yolda Zcash var ama teklif korumalı bir adres göstermiyor, bu yüzden bu adım herkese açık zincir gibi puanlanır."],
+  "privacy.factor.oneProtocol": ["One protocol handles the swap.", "Takası bir protokol yürütür."],
+  "privacy.factor.manyProtocols": ["{count} protocols see this route.", "Bu rotayı {count} protokol görür."],
+  "privacy.factor.privateProvider": ["A private provider keeps the two wallets from being linked on-chain. That provider still sees the order.", "Özel bir sağlayıcı iki cüzdanın zincirde bağlanmasını engeller. O sağlayıcı siparişi yine görür."],
+  "privacy.factor.memo": ["The swap memo is public on the chain you send from, and it can name the receiving address.", "Takas notu gönderdiğiniz zincirde herkese açıktır ve alıcı adresi yazabilir."],
+  "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "Not yok, bu yüzden gönderim işlemi bir alıcı adresi yayımlamaz."],
+  "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "Takas birçok zincir gözlemine bölünür."],
+  "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "Yolda {count} adım var, daha çok yer bir parçasını görür."],
+  "tor.badge": ["Tor detected", "Tor algılandı"],
+  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "Soğan sitesinde açıldı ya da bu tarayıcı Tor Browser gibi görünüyor. Gizlilik açık başlar. İzin verene kadar analiz, sohbet ve WalletConnect yüklenmez."],
+  "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "Daha güçlü kurulum, Tor Browser içinde soğan sitesidir."],
+  "tor.tipAction": ["Show the onion address", "Soğan adresini göster"],
+  "tor.thirdPartyTitle": ["This wallet contacts another service", "Bu cüzdan başka bir hizmete bağlanır"],
+  "tor.thirdPartyBody": ["WalletConnect and Trezor reach servers outside this page. On Tor, that can tell those servers a browser is using this site.", "WalletConnect ve Trezor bu sayfanın dışındaki sunuculara ulaşır. Tor üzerinde bu, o sunuculara bir tarayıcının bu siteyi kullandığını söyleyebilir."],
+  "tor.thirdPartyAllow": ["Continue anyway", "Yine de devam et"],
+  "tor.thirdPartyCancel": ["Go back", "Geri"],
+  "tor.chatBlocked": ["Live chat loads a third-party script, so it stays off while Tor is detected.", "Canlı sohbet üçüncü taraf bir betik yükler, bu yüzden Tor algılanırken kapalı kalır."],
+  "fortune.button": ["Fortune card", "Fal kartı"],
+  "fortune.title": ["A little fortune", "Küçük bir fal"],
+  "fortune.download": ["Download", "İndir"],
+  "fortune.share": ["Share", "Paylaş"],
+  "fortune.hint": ["Amounts and chains only. The card has no address and no transaction id.", "Yalnızca tutarlar ve zincirler. Kartta adres ya da işlem kimliği yok."],
+  "fortune.brand": ["Leprechaun Swap", "Leprechaun Swap"],
+  "fortune.line1": ["The gold was never in the pot. It was in the wallet you kept.", "Altın hiç kazanda değildi. Sakladığın cüzdandaydı."],
+  "fortune.line2": ["A quiet trade leaves a smaller footprint than a loud one.", "Sessiz bir takas, gürültülü olandan daha küçük iz bırakır."],
+  "fortune.line3": ["May your next hop be dull, private, and on time.", "Sonraki adım sıkıcı, özel ve zamanında olsun."],
+  "fortune.line4": ["Count the coins, not the spectators.", "Seyircileri değil, paraları say."],
+  "fortune.line5": ["The rainbow ends where you hold the keys.", "Gökkuşağı, anahtarları tuttuğun yerde biter."],
+  "fortune.line6": ["Luck is a cloak. You still choose the road.", "Şans bir pelerindir. Yolu yine sen seçersin."]
 }
