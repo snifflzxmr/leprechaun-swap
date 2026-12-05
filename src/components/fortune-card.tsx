@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTheme } from 'next-themes'
 import { useTranslations } from 'next-intl'
-import { noteFlag } from '@/lib/achievements'
 import { FORTUNE_LINE_COUNT, fortuneIndex, fortuneSeed, paintFortuneCard } from '@/lib/fortune'
 
 export type FortuneFields = {
@@ -34,7 +33,6 @@ export function FortuneButton({ fields, className }: { fields: FortuneFields; cl
       caption: t('hint'),
       theme: theme === 'plasma' ? 'plasma' : 'forest'
     })
-    noteFlag('fortune')
   }, [open, fields, line, theme, t])
 
   const blob = async () => {

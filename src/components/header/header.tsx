@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl'
 import { AnnouncementBanner } from '@/components/announcement-banner'
 import { OnionSiteButton } from '@/components/onion-site'
 import { GlobalMenuButton } from '@/components/global-menu/global-menu-button'
-import { AchievementsButton } from '@/components/achievements-dialog'
 import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
+import { TorOnionLogo } from '@/components/tor-onion-logo'
 import { LanguageSwitchButton } from '@/components/header/language-switch-button'
 import { TransactionHistoryButton } from '@/components/header/transaction-history-button'
 import { useDialog } from '@/components/global-dialog'
@@ -58,9 +58,9 @@ export function Header() {
               <OnionSiteButton tone="header" />
             </span>
             <span className="tor-badge" role="status" title={tor('badgeHint')}>
+              <TorOnionLogo className="h-3.5 w-auto" />
               {tor('badge')}
             </span>
-            <AchievementsButton />
             <span className="max-[369px]:hidden">
               <ThemeSwitchButton />
             </span>

@@ -28,7 +28,8 @@
     "themeMenu": "색 테마",
     "themeLight": "라이트",
     "themeForest": "포레스트",
-    "themePlasma": "플라즈마"
+    "themePlasma": "플라즈마",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onion 사이트",
@@ -55,7 +56,8 @@
     "forAgents": "AI 에이전트용",
     "developers": "개발자",
     "liveChat": "실시간 채팅",
-    "support": "지원"
+    "support": "지원",
+    "torTrademark": "Tor와 Tor 양파 로고는 The Tor Project, Inc.의 상표입니다. Leprechaun Swap은 The Tor Project와 관련이 없습니다."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "그래도 계속",
     "thirdPartyCancel": "돌아가기",
     "chatBlocked": "실시간 채팅은 제3자 스크립트를 불러오므로 Tor가 감지된 동안에는 꺼져 있습니다."
-  },
-  "achievements": {
-    "open": "클로버",
-    "openLabel": "클로버 모음. 이 기기에만 저장됩니다.",
-    "title": "클로버",
-    "note": "이 브라우저에만 남습니다. 서버로 보내지 않으며 계정이 아닙니다.",
-    "clear": "내 진행 지우기",
-    "progress": "{done} / {total}",
-    "locked": "아직 아님",
-    "earned": "획득",
-    "firstSwap": "첫 스왑",
-    "firstSwapBody": "이 기기에서 스왑을 제출하세요.",
-    "tenSwaps": "스왑 열 번",
-    "tenSwapsBody": "이 기기에서 스왑을 열 번 제출하세요.",
-    "crossChain": "크로스체인",
-    "crossChainBody": "서로 다른 두 체인을 교환하세요.",
-    "stealthSwap": "스텔스 스왑",
-    "stealthSwapBody": "스텔스를 켠 채로 스왑을 제출하세요.",
-    "onion": "어니언 사이트",
-    "onionBody": "이 사이트를 .onion 주소로 여세요.",
-    "fortune": "운세 카드",
-    "fortuneBody": "운세 카드를 만드세요.",
-    "plasma": "플라즈마",
-    "plasmaBody": "모네로 플라즈마 테마를 써 보세요.",
-    "memoless": "메모 없음",
-    "memolessBody": "공개 메모가 없는 경로로 스왑을 제출하세요."
   },
   "fortune": {
     "button": "운세 카드",

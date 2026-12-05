@@ -28,7 +28,8 @@
     "themeMenu": "色のテーマ",
     "themeLight": "ライト",
     "themeForest": "フォレスト",
-    "themePlasma": "プラズマ"
+    "themePlasma": "プラズマ",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onionサイト",
@@ -55,7 +56,8 @@
     "forAgents": "AIエージェント向け",
     "developers": "開発者",
     "liveChat": "ライブチャット",
-    "support": "サポート"
+    "support": "サポート",
+    "torTrademark": "Tor および Tor のオニオンロゴは The Tor Project, Inc. の商標です。Leprechaun Swap は The Tor Project とは関係ありません。"
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "それでも続ける",
     "thirdPartyCancel": "戻る",
     "chatBlocked": "ライブチャットは第三者のスクリプトを読むため、Tor を検出している間はオフです。"
-  },
-  "achievements": {
-    "open": "クローバー",
-    "openLabel": "クローバー集め。この端末だけに保存されます。",
-    "title": "クローバー",
-    "note": "このブラウザに残ります。サーバーには送られず、アカウントでもありません。",
-    "clear": "進捗を消す",
-    "progress": "{done} / {total}",
-    "locked": "未達成",
-    "earned": "達成",
-    "firstSwap": "初めてのスワップ",
-    "firstSwapBody": "この端末でスワップを送信する。",
-    "tenSwaps": "10回のスワップ",
-    "tenSwapsBody": "この端末でスワップを10回送信する。",
-    "crossChain": "クロスチェーン",
-    "crossChainBody": "別々のチェーンを交換する。",
-    "stealthSwap": "ステルススワップ",
-    "stealthSwapBody": "ステルスをオンにしてスワップを送信する。",
-    "onion": "オニオンサイト",
-    "onionBody": "このサイトを .onion アドレスで開く。",
-    "fortune": "おみくじ",
-    "fortuneBody": "フォーチュンカードを作る。",
-    "plasma": "プラズマ",
-    "plasmaBody": "Monero のプラズマテーマを試す。",
-    "memoless": "メモなし",
-    "memolessBody": "公開メモのない経路でスワップを送信する。"
   },
   "fortune": {
     "button": "フォーチュンカード",

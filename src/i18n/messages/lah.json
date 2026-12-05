@@ -28,7 +28,8 @@
     "themeMenu": "رنگ دا انداز",
     "themeLight": "ہلکا",
     "themeForest": "جنگل",
-    "themePlasma": "پلازما"
+    "themePlasma": "پلازما",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onion سائٹ",
@@ -55,7 +56,8 @@
     "forAgents": "AI ایجنٹاں لئی",
     "developers": "ڈیویلپرز",
     "liveChat": "لائیو چیٹ",
-    "support": "سہارا"
+    "support": "سہارا",
+    "torTrademark": "Tor تے Tor پیاز دا نشان The Tor Project, Inc. دے ٹریڈ مارک نیں۔ Leprechaun Swap دا The Tor Project نال جوڑ نہیں۔"
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "فیر وی اگے ودھو",
     "thirdPartyCancel": "واپس",
     "chatBlocked": "لائیو گل بات تیجے فریق دی سکرپٹ لاندی اے، اس لئی Tor لبھن تے بند رہندی اے۔"
-  },
-  "achievements": {
-    "open": "شفلاں",
-    "openLabel": "شفلاں دا جوڑ۔ صرف ایس آلے تے رہندا اے۔",
-    "title": "شفلاں",
-    "note": "ایہ اسی براؤزر وچ رہندیاں نیں۔ سرور نوں نہیں جاندیاں تے کھاتہ نہیں نیں۔",
-    "clear": "میری ترقی مٹاؤ",
-    "progress": "{done} وچوں {total}",
-    "locked": "اجے نہیں",
-    "earned": "ملیا",
-    "firstSwap": "پہلا تبادلہ",
-    "firstSwapBody": "ایس آلے تے اک تبادلہ بھیجو۔",
-    "tenSwaps": "دس تبادلے",
-    "tenSwapsBody": "ایس آلے تے دس تبادلے بھیجو۔",
-    "crossChain": "زنجیراں وچکار",
-    "crossChainBody": "دو وکھریاں زنجیراں بدلو۔",
-    "stealthSwap": "لُکیا تبادلہ",
-    "stealthSwapBody": "لُک آن رکھ کے تبادلہ بھیجو۔",
-    "onion": "پیاز سائٹ",
-    "onionBody": "ایہ سائٹ اوس دے .onion پتے تے کھولو۔",
-    "fortune": "قسمت پڑھی",
-    "fortuneBody": "قسمت دا کارڈ بناؤ۔",
-    "plasma": "پلازما",
-    "plasmaBody": "مونرو پلازما انداز ازماؤ۔",
-    "memoless": "بغیر میمو",
-    "memolessBody": "ایسا تبادلہ بھیجو جس دے رستے تے عوامی میمو نہ ہووے۔"
   },
   "fortune": {
     "button": "قسمت دا کارڈ",

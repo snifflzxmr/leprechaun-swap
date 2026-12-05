@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { OnionSiteButton } from '@/components/onion-site'
 import { AppConfig } from '@/config'
 
@@ -110,10 +111,15 @@ export function FooterContent({ className }: { className?: string }) {
 }
 
 export function Footer({ minimal = false }: { minimal?: boolean }) {
+  const t = useTranslations('footer')
+  const trademark = (
+    <p className="max-w-3xl text-[11px] leading-relaxed text-[var(--ink-muted)]">{t('torTrademark')}</p>
+  )
   if (minimal) {
     return (
       <footer className="site-footer fixed inset-x-0 bottom-0 mx-auto">
         <MinimalFooterBar />
+        <div className="container mx-auto px-4 pb-2 pr-16 md:pr-4">{trademark}</div>
       </footer>
     )
   }
@@ -146,6 +152,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
           <FooterCredit />
         </div>
       </div>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-6 pr-16 md:pr-4">{trademark}</div>
     </footer>
   )
 }

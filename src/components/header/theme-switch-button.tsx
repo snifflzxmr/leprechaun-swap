@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { useTranslations } from 'next-intl'
-import { noteFlag } from '@/lib/achievements'
+import { TorOnionLogo } from '@/components/tor-onion-logo'
 import { cn } from '@/lib/utils'
 
-const THEMES = ['light', 'dark', 'plasma'] as const
+const THEMES = ['light', 'dark', 'plasma', 'tor'] as const
 type ThemeName = (typeof THEMES)[number]
 
 function ThemeGlyph({ name }: { name: ThemeName }) {
@@ -24,6 +24,9 @@ function ThemeGlyph({ name }: { name: ThemeName }) {
         <path d="M12 3.2c2.4 3.2 2 5.2.6 6.8 1.8-.4 3.2.4 3.6 2.2.6 2.4-1 4.6-3.2 5.2.8-1.6.4-3-.8-4 1.2 3.4-.4 6.2-3.4 7.4 1-4.2-.6-6.6-2.6-8.2C8 10.6 9.2 6.8 12 3.2Z" fill="currentColor" />
       </svg>
     )
+  }
+  if (name === 'tor') {
+    return <TorOnionLogo className="h-[18px] w-auto" />
   }
   return (
     <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
@@ -58,7 +61,8 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
   }, [open])
 
   const current: ThemeName = mounted && (THEMES as readonly string[]).includes(theme ?? '') ? (theme as ThemeName) : 'dark'
-  const labelFor = (name: ThemeName) => (name === 'light' ? t('themeLight') : name === 'plasma' ? t('themePlasma') : t('themeForest'))
+  const labelFor = (name: ThemeName) =>
+    name === 'light' ? t('themeLight') : name === 'plasma' ? t('themePlasma') : name === 'tor' ? t('themeTor') : t('themeForest')
 
   return (
     <div className="relative" ref={root}>
@@ -84,12 +88,15 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
         <span className="theme-icon theme-icon-plasma">
           <ThemeGlyph name="plasma" />
         </span>
+        <span className="theme-icon theme-icon-tor">
+          <ThemeGlyph name="tor" />
+        </span>
       </button>
       {open && (
         <ul
           role="listbox"
           aria-label={t('themeMenu')}
-          className="bg-modal absolute end-0 z-50 mt-2 w-40 rounded-2xl border p-1 shadow-lg"
+          className="bg-modal absolute end-0 z-50 mt-2 w-44 rounded-2xl border p-1 shadow-lg"
         >
           {THEMES.map(name => (
             <li key={name}>
@@ -103,7 +110,6 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
                 )}
                 onClick={() => {
                   setTheme(name)
-                  if (name === 'plasma') noteFlag('plasma')
                   setOpen(false)
                 }}
               >

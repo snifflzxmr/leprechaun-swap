@@ -28,7 +28,8 @@
     "themeMenu": "Tema colore",
     "themeLight": "Chiaro",
     "themeForest": "Foresta",
-    "themePlasma": "Plasma"
+    "themePlasma": "Plasma",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Sito Onion",
@@ -55,7 +56,8 @@
     "forAgents": "Per agenti IA",
     "developers": "Sviluppatori",
     "liveChat": "Chat dal vivo",
-    "support": "Supporto"
+    "support": "Supporto",
+    "torTrademark": "Tor e il logo della cipolla Tor sono marchi di The Tor Project, Inc. Leprechaun Swap non è affiliato a The Tor Project."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "Continua comunque",
     "thirdPartyCancel": "Indietro",
     "chatBlocked": "La chat dal vivo carica uno script di terzi, quindi resta spenta finché Tor è rilevato."
-  },
-  "achievements": {
-    "open": "Trifogli",
-    "openLabel": "Raccolta di trifogli. Salvata solo su questo dispositivo.",
-    "title": "Trifogli",
-    "note": "Restano in questo browser. Non vengono inviati a un server e non sono un account.",
-    "clear": "Cancella i miei progressi",
-    "progress": "{done} di {total}",
-    "locked": "Non ancora",
-    "earned": "Ottenuto",
-    "firstSwap": "Primo scambio",
-    "firstSwapBody": "Invia uno scambio su questo dispositivo.",
-    "tenSwaps": "Dieci scambi",
-    "tenSwapsBody": "Invia dieci scambi su questo dispositivo.",
-    "crossChain": "Tra catene",
-    "crossChainBody": "Scambia due catene diverse.",
-    "stealthSwap": "Scambio riservato",
-    "stealthSwapBody": "Invia uno scambio con Riservatezza attiva.",
-    "onion": "Sito onion",
-    "onionBody": "Apri questo sito sul suo indirizzo .onion.",
-    "fortune": "Fortuna letta",
-    "fortuneBody": "Crea una carta della fortuna.",
-    "plasma": "Plasma",
-    "plasmaBody": "Prova il tema plasma Monero.",
-    "memoless": "Senza memo",
-    "memolessBody": "Invia uno scambio il cui percorso non ha un memo pubblico."
   },
   "fortune": {
     "button": "Carta della fortuna",

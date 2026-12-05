@@ -28,7 +28,8 @@
     "themeMenu": "Chủ đề màu",
     "themeLight": "Sáng",
     "themeForest": "Rừng",
-    "themePlasma": "Plasma"
+    "themePlasma": "Plasma",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Trang Onion",
@@ -55,7 +56,8 @@
     "forAgents": "Dành cho AI Agent",
     "developers": "Nhà phát triển",
     "liveChat": "Trò chuyện trực tiếp",
-    "support": "Hỗ trợ"
+    "support": "Hỗ trợ",
+    "torTrademark": "Tor và logo củ hành Tor là nhãn hiệu của The Tor Project, Inc. Leprechaun Swap không liên kết với The Tor Project."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "Vẫn tiếp tục",
     "thirdPartyCancel": "Quay lại",
     "chatBlocked": "Trò chuyện trực tiếp tải tập lệnh của bên thứ ba, nên tắt khi phát hiện Tor."
-  },
-  "achievements": {
-    "open": "Cỏ ba lá",
-    "openLabel": "Bộ sưu tập cỏ ba lá. Chỉ lưu trên thiết bị này.",
-    "title": "Cỏ ba lá",
-    "note": "Chúng ở lại trình duyệt này. Không gửi tới máy chủ và không phải tài khoản.",
-    "clear": "Xóa tiến trình của tôi",
-    "progress": "{done} / {total}",
-    "locked": "Chưa có",
-    "earned": "Đã có",
-    "firstSwap": "Hoán đổi đầu tiên",
-    "firstSwapBody": "Gửi một hoán đổi trên thiết bị này.",
-    "tenSwaps": "Mười hoán đổi",
-    "tenSwapsBody": "Gửi mười hoán đổi trên thiết bị này.",
-    "crossChain": "Xuyên chuỗi",
-    "crossChainBody": "Đổi hai chuỗi khác nhau.",
-    "stealthSwap": "Hoán đổi ẩn",
-    "stealthSwapBody": "Gửi hoán đổi khi Ẩn đang bật.",
-    "onion": "Trang onion",
-    "onionBody": "Mở trang này bằng địa chỉ .onion.",
-    "fortune": "Đã rút quẻ",
-    "fortuneBody": "Tạo một thẻ vận.",
-    "plasma": "Plasma",
-    "plasmaBody": "Thử chủ đề plasma Monero.",
-    "memoless": "Không ghi chú",
-    "memolessBody": "Gửi hoán đổi có lộ trình không ghi chú công khai."
   },
   "fortune": {
     "button": "Thẻ vận",

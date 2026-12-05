@@ -28,7 +28,8 @@
     "themeMenu": "Tema de color",
     "themeLight": "Claro",
     "themeForest": "Bosque",
-    "themePlasma": "Plasma"
+    "themePlasma": "Plasma",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Sitio Onion",
@@ -55,7 +56,8 @@
     "forAgents": "Para agentes de IA",
     "developers": "Desarrolladores",
     "liveChat": "Chat en vivo",
-    "support": "Soporte"
+    "support": "Soporte",
+    "torTrademark": "Tor y el logotipo de la cebolla de Tor son marcas de The Tor Project, Inc. Leprechaun Swap no está afiliado a The Tor Project."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "Continuar de todos modos",
     "thirdPartyCancel": "Volver",
     "chatBlocked": "El chat en vivo carga un script de un tercero, así que permanece apagado mientras se detecta Tor."
-  },
-  "achievements": {
-    "open": "Tréboles",
-    "openLabel": "Colección de tréboles. Solo se guarda en este dispositivo.",
-    "title": "Tréboles",
-    "note": "Esto se queda en este navegador. No se envía a un servidor y no es una cuenta.",
-    "clear": "Borrar mi progreso",
-    "progress": "{done} de {total}",
-    "locked": "Aún no",
-    "earned": "Conseguido",
-    "firstSwap": "Primer intercambio",
-    "firstSwapBody": "Envía un intercambio en este dispositivo.",
-    "tenSwaps": "Diez intercambios",
-    "tenSwapsBody": "Envía diez intercambios en este dispositivo.",
-    "crossChain": "Entre cadenas",
-    "crossChainBody": "Intercambia dos cadenas distintas.",
-    "stealthSwap": "Intercambio en sigilo",
-    "stealthSwapBody": "Envía un intercambio con Sigilo activado.",
-    "onion": "Sitio onion",
-    "onionBody": "Abre este sitio en su dirección .onion.",
-    "fortune": "Fortuna leída",
-    "fortuneBody": "Crea una tarjeta de fortuna.",
-    "plasma": "Plasma",
-    "plasmaBody": "Prueba el tema plasma de Monero.",
-    "memoless": "Sin memo",
-    "memolessBody": "Envía un intercambio cuya ruta no tiene un memo público."
   },
   "fortune": {
     "button": "Tarjeta de fortuna",

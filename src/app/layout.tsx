@@ -7,6 +7,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { WebMcpTools } from '@/components/webmcp-tools'
 import { ChatwootWidget } from '@/components/chatwoot-widget'
 import { ReactQueryProvider } from '@/components/react-query/react-query-provider'
+import { ForgetRetiredStorage } from '@/components/forget-retired-storage'
 import { WalletStoreHydration } from '@/components/wallet-store-hydration'
 import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig } from '@/config'
@@ -151,10 +152,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForInlineScript(structuredData) }} />
         <WebMcpTools />
         <WalletStoreHydration />
+        <ForgetRetiredStorage />
         <ReferralCapture />
         <ReactQueryProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <ThemeProvider attribute="class" defaultTheme="system" enableSystem themes={['light', 'dark', 'plasma']} storageKey="theme">
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem themes={['light', 'dark', 'plasma', 'tor']} storageKey="theme">
               {children}
               <OnionDialogHost />
               <ChatwootWidget />

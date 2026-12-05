@@ -28,7 +28,8 @@
     "themeMenu": "ธีมสี",
     "themeLight": "สว่าง",
     "themeForest": "ป่า",
-    "themePlasma": "พลาสมา"
+    "themePlasma": "พลาสมา",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "ไซต์ Onion",
@@ -55,7 +56,8 @@
     "forAgents": "สำหรับ AI Agent",
     "developers": "นักพัฒนา",
     "liveChat": "แชทสด",
-    "support": "ฝ่ายสนับสนุน"
+    "support": "ฝ่ายสนับสนุน",
+    "torTrademark": "Tor และโลโก้หัวหอม Tor เป็นเครื่องหมายการค้าของ The Tor Project, Inc. Leprechaun Swap ไม่ได้เกี่ยวข้องกับ The Tor Project"
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "ดำเนินการต่อ",
     "thirdPartyCancel": "กลับ",
     "chatBlocked": "แชทสดโหลดสคริปต์ของบุคคลที่สาม จึงปิดไว้ขณะพบ Tor"
-  },
-  "achievements": {
-    "open": "โคลเวอร์",
-    "openLabel": "ชุดโคลเวอร์ เก็บไว้เฉพาะอุปกรณ์นี้",
-    "title": "โคลเวอร์",
-    "note": "สิ่งนี้อยู่ในเบราว์เซอร์นี้ ไม่ถูกส่งไปเซิร์ฟเวอร์ และไม่ใช่บัญชี",
-    "clear": "ล้างความคืบหน้าของฉัน",
-    "progress": "{done} จาก {total}",
-    "locked": "ยังไม่ถึง",
-    "earned": "ได้แล้ว",
-    "firstSwap": "สลับครั้งแรก",
-    "firstSwapBody": "ส่งการสลับบนอุปกรณ์นี้",
-    "tenSwaps": "สลับสิบครั้ง",
-    "tenSwapsBody": "ส่งการสลับสิบครั้งบนอุปกรณ์นี้",
-    "crossChain": "ข้ามเชน",
-    "crossChainBody": "สลับสองเชนที่ต่างกัน",
-    "stealthSwap": "สลับแบบซ่อน",
-    "stealthSwapBody": "ส่งการสลับขณะเปิดซ่อนตัว",
-    "onion": "ไซต์หัวหอม",
-    "onionBody": "เปิดไซต์นี้ด้วยที่อยู่ .onion",
-    "fortune": "เปิดดวงแล้ว",
-    "fortuneBody": "สร้างการ์ดดวง",
-    "plasma": "พลาสมา",
-    "plasmaBody": "ลองธีมพลาสมา Monero",
-    "memoless": "ไม่มีบันทึก",
-    "memolessBody": "ส่งการสลับที่เส้นทางไม่มีบันทึกสาธารณะ"
   },
   "fortune": {
     "button": "การ์ดดวง",

@@ -15,9 +15,7 @@ import { houdiniTxRates, useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
 import { quoteAddressMismatch } from '@/lib/quote-address'
 import { isHoudiniProvider, resolvePriceImpact } from '@/lib/swap-helpers'
-import { rememberSwapContext } from '@/lib/achievements'
 import { generateId } from '@/lib/utils'
-import { useStealthStore } from '@/store/stealth-store'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 import { useSetTransaction } from '@/store/transaction-store'
 
@@ -64,7 +62,6 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
 
   const createChannel = (quote: QuoteResponseRoute, qrCodeData: string, address: string, value: string, expiration?: number, memo?: string) => {
     const uid = generateId()
-    rememberSwapContext(uid, { stealth: useStealthStore.getState().on, memoless: !quote.memo?.trim() })
     setChannel({
       qrCodeData,
       address,

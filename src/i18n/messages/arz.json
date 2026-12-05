@@ -28,7 +28,8 @@
     "themeMenu": "لون الواجهة",
     "themeLight": "فاتح",
     "themeForest": "غابة",
-    "themePlasma": "بلازما"
+    "themePlasma": "بلازما",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "موقع Onion",
@@ -55,7 +56,8 @@
     "forAgents": "لوكلاء الذكاء الاصطناعي",
     "developers": "المطورين",
     "liveChat": "شات مباشر",
-    "support": "الدعم"
+    "support": "الدعم",
+    "torTrademark": "Tor وشعار البصلة بتاع Tor علامات تجارية لـ The Tor Project, Inc. وLeprechaun Swap مش تابع لـ The Tor Project."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "كمّل برضه",
     "thirdPartyCancel": "ارجع",
     "chatBlocked": "الشات المباشر بيحمّل سكربت من طرف تالت، فبيفضل مقفول طول ما Tor متكتشف."
-  },
-  "achievements": {
-    "open": "برسيم",
-    "openLabel": "مجموعة البرسيم. متخزنة على الجهاز ده بس.",
-    "title": "برسيم",
-    "note": "دي بتفضل في المتصفح ده. مش بتتبعت لسيرفر ومش حساب.",
-    "clear": "امسح تقدمي",
-    "progress": "{done} من {total}",
-    "locked": "لسه",
-    "earned": "حصلت عليه",
-    "firstSwap": "أول مبادلة",
-    "firstSwapBody": "ابعت مبادلة على الجهاز ده.",
-    "tenSwaps": "عشر مبادلات",
-    "tenSwapsBody": "ابعت عشر مبادلات على الجهاز ده.",
-    "crossChain": "بين السلاسل",
-    "crossChainBody": "بدّل بين سلسلتين مختلفين.",
-    "stealthSwap": "مبادلة متخفية",
-    "stealthSwapBody": "ابعت مبادلة والتخفي شغال.",
-    "onion": "موقع البصل",
-    "onionBody": "افتح الموقع ده على عنوانه .onion.",
-    "fortune": "اتبخت",
-    "fortuneBody": "اعمل كارت بخت.",
-    "plasma": "بلازما",
-    "plasmaBody": "جرّب سمة بلازما مونيرو.",
-    "memoless": "من غير ملاحظة",
-    "memolessBody": "ابعت مبادلة طريقها من غير ملاحظة علنية."
   },
   "fortune": {
     "button": "كارت بخت",

@@ -28,7 +28,8 @@
     "themeMenu": "Color theme",
     "themeLight": "Light",
     "themeForest": "Forest",
-    "themePlasma": "Plasma"
+    "themePlasma": "Plasma",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onion site",
@@ -55,7 +56,8 @@
     "forAgents": "For AI Agents",
     "developers": "Developers",
     "liveChat": "Live Chat",
-    "support": "Help"
+    "support": "Help",
+    "torTrademark": "Tor and the Tor onion logo na trademark of The Tor Project, Inc. Leprechaun Swap no dey with The Tor Project."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "Continue still",
     "thirdPartyCancel": "Go back",
     "chatBlocked": "Live chat dey load third-party script, so e stay off while Tor dey show."
-  },
-  "achievements": {
-    "open": "Clovers",
-    "openLabel": "Clover collection. E dey only for this device.",
-    "title": "Clovers",
-    "note": "Dem stay for this browser. Dem no go server, and dem no be account.",
-    "clear": "Clear my progress",
-    "progress": "{done} of {total}",
-    "locked": "Not yet",
-    "earned": "You don get am",
-    "firstSwap": "First swap",
-    "firstSwapBody": "Submit one swap for this device.",
-    "tenSwaps": "Ten swaps",
-    "tenSwapsBody": "Submit ten swaps for this device.",
-    "crossChain": "Cross-chain",
-    "crossChainBody": "Swap two different chains.",
-    "stealthSwap": "Stealth swap",
-    "stealthSwapBody": "Submit swap when Stealth dey on.",
-    "onion": "Onion site",
-    "onionBody": "Open this site for the .onion address.",
-    "fortune": "Fortune don show",
-    "fortuneBody": "Make one fortune card.",
-    "plasma": "Plasma",
-    "plasmaBody": "Try the Monero plasma theme.",
-    "memoless": "No memo",
-    "memolessBody": "Submit swap wey the route no get public memo."
   },
   "fortune": {
     "button": "Fortune card",

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import vm from 'node:vm'
 import { readFileSync } from 'node:fs'
 import { themeInitScript } from '../src/lib/theme-init.ts'
 import { resolveLookup } from '../src/lib/swap-status-model.ts'
@@ -10,8 +11,9 @@ const csp = readFileSync(new URL('../src/lib/security-headers.ts', import.meta.u
 test('theme script follows the system unless a choice is saved', () => {
   assert.match(themeInitScript, /localStorage\.getItem\('theme'\)/)
   assert.match(themeInitScript, /prefers-color-scheme: dark/)
-  assert.match(themeInitScript, /classList\.remove\('light','dark','plasma'\)/)
+  assert.match(themeInitScript, /classList\.remove\('light','dark','plasma','tor'\)/)
   assert.match(themeInitScript, /'plasma'/)
+  assert.match(themeInitScript, /'tor'/)
   assert.match(themeInitScript, /colorScheme/)
   assert.equal(themeInitScript.includes('nonce'), false)
 })
@@ -29,6 +31,61 @@ test('the theme work does not loosen the content security policy', () => {
   assert.equal(csp.includes("'nonce-"), false)
   assert.equal(csp.includes('script-src *'), false)
   assert.match(csp, /unsafe-inline/)
+})
+
+function applyTheme(options: { hostname: string; userAgent: string; rtc?: boolean; saved?: string | null; dark?: boolean }) {
+  const store: Record<string, string> = {}
+  if (options.saved) store.theme = options.saved
+  const classes = new Set<string>()
+  const context = vm.createContext({
+    location: { hostname: options.hostname },
+    navigator: { userAgent: options.userAgent },
+    localStorage: {
+      getItem: (key: string) => (key in store ? store[key] : null),
+      setItem: (key: string, value: string) => {
+        store[key] = value
+      }
+    },
+    matchMedia: () => ({ matches: !!options.dark }),
+    document: {
+      documentElement: {
+        classList: {
+          remove: (...names: string[]) => names.forEach(name => classes.delete(name)),
+          add: (name: string) => classes.add(name)
+        },
+        style: {} as { colorScheme?: string }
+      }
+    },
+    window: {
+      RTCPeerConnection: options.rtc ? function RTCPeerConnection() {} : undefined,
+      webkitRTCPeerConnection: undefined,
+      mozRTCPeerConnection: undefined
+    }
+  })
+  vm.runInContext(themeInitScript, context)
+  return { classes: [...classes], saved: store.theme ?? null, colorScheme: context.document.documentElement.style.colorScheme }
+}
+
+const firefox = 'Mozilla/5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0'
+const chrome = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36'
+
+test('an onion host with no saved theme starts on Tor and stores that choice', () => {
+  const result = applyTheme({ hostname: 'example.onion', userAgent: chrome, rtc: true })
+  assert.deepEqual(result.classes, ['tor'])
+  assert.equal(result.saved, 'tor')
+  assert.equal(result.colorScheme, 'dark')
+})
+
+test('a saved forest theme wins on Tor Browser', () => {
+  const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: firefox, rtc: false, saved: 'dark' })
+  assert.deepEqual(result.classes, ['dark'])
+  assert.equal(result.saved, 'dark')
+})
+
+test('clearnet with no choice follows the system', () => {
+  const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: chrome, rtc: true, dark: false })
+  assert.deepEqual(result.classes, ['light'])
+  assert.equal(result.saved, null)
 })
 
 test('a short non-hash on auto is a format error, not a private lookup', () => {

@@ -28,7 +28,8 @@
     "themeMenu": "Tema de cor",
     "themeLight": "Claro",
     "themeForest": "Floresta",
-    "themePlasma": "Plasma"
+    "themePlasma": "Plasma",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Site Onion",
@@ -55,7 +56,8 @@
     "forAgents": "Para agentes de IA",
     "developers": "Programadores",
     "liveChat": "Chat ao Vivo",
-    "support": "Suporte"
+    "support": "Suporte",
+    "torTrademark": "Tor e o logotipo da cebola Tor são marcas de The Tor Project, Inc. Leprechaun Swap não é afiliado ao The Tor Project."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "Continuar mesmo assim",
     "thirdPartyCancel": "Voltar",
     "chatBlocked": "O chat ao vivo carrega um script de terceiros, por isso fica desligado enquanto o Tor é detetado."
-  },
-  "achievements": {
-    "open": "Trevos",
-    "openLabel": "Coleção de trevos. Guardada só neste dispositivo.",
-    "title": "Trevos",
-    "note": "Isto fica neste navegador. Não é enviado a um servidor e não é uma conta.",
-    "clear": "Limpar o meu progresso",
-    "progress": "{done} de {total}",
-    "locked": "Ainda não",
-    "earned": "Conseguido",
-    "firstSwap": "Primeira troca",
-    "firstSwapBody": "Envie uma troca neste dispositivo.",
-    "tenSwaps": "Dez trocas",
-    "tenSwapsBody": "Envie dez trocas neste dispositivo.",
-    "crossChain": "Entre cadeias",
-    "crossChainBody": "Troque duas cadeias diferentes.",
-    "stealthSwap": "Troca em sigilo",
-    "stealthSwapBody": "Envie uma troca com o Sigilo ligado.",
-    "onion": "Sítio onion",
-    "onionBody": "Abra este sítio no endereço .onion.",
-    "fortune": "Fortuna lida",
-    "fortuneBody": "Crie um cartão de fortuna.",
-    "plasma": "Plasma",
-    "plasmaBody": "Experimente o tema plasma Monero.",
-    "memoless": "Sem memo",
-    "memolessBody": "Envie uma troca cuja rota não tem memo público."
   },
   "fortune": {
     "button": "Cartão de fortuna",

@@ -28,7 +28,8 @@
     "themeMenu": "Farbschema",
     "themeLight": "Hell",
     "themeForest": "Wald",
-    "themePlasma": "Plasma"
+    "themePlasma": "Plasma",
+    "themeTor": "Tor"
   },
   "onion": {
     "button": "Onion-Seite",
@@ -55,7 +56,8 @@
     "forAgents": "Für KI-Agenten",
     "developers": "Entwickler",
     "liveChat": "Live-Chat",
-    "support": "Support"
+    "support": "Support",
+    "torTrademark": "Tor und das Tor-Zwiebel-Logo sind Marken von The Tor Project, Inc. Leprechaun Swap ist nicht mit The Tor Project verbunden."
   },
   "swap": {
     "tab": {
@@ -860,32 +862,6 @@
     "thirdPartyAllow": "Trotzdem fortfahren",
     "thirdPartyCancel": "Zurück",
     "chatBlocked": "Der Live-Chat lädt ein Skript von einem Dritten, deshalb bleibt er aus, solange Tor erkannt ist."
-  },
-  "achievements": {
-    "open": "Kleeblätter",
-    "openLabel": "Kleeblatt-Sammlung. Nur auf diesem Gerät gespeichert.",
-    "title": "Kleeblätter",
-    "note": "Das bleibt in diesem Browser. Es wird nicht an einen Server gesendet und ist kein Konto.",
-    "clear": "Meinen Fortschritt löschen",
-    "progress": "{done} von {total}",
-    "locked": "Noch nicht",
-    "earned": "Erreicht",
-    "firstSwap": "Erster Tausch",
-    "firstSwapBody": "Einen Tausch auf diesem Gerät absenden.",
-    "tenSwaps": "Zehn Tausche",
-    "tenSwapsBody": "Zehn Tausche auf diesem Gerät absenden.",
-    "crossChain": "Kettenübergreifend",
-    "crossChainBody": "Zwei verschiedene Ketten tauschen.",
-    "stealthSwap": "Tarn-Tausch",
-    "stealthSwapBody": "Einen Tausch mit eingeschalteter Tarnung absenden.",
-    "onion": "Onion-Seite",
-    "onionBody": "Diese Seite über ihre .onion-Adresse öffnen.",
-    "fortune": "Spruch geholt",
-    "fortuneBody": "Eine Spruchkarte erstellen.",
-    "plasma": "Plasma",
-    "plasmaBody": "Das Monero-Plasma-Farbschema ausprobieren.",
-    "memoless": "Ohne Memo",
-    "memolessBody": "Einen Tausch absenden, dessen Route kein öffentliches Memo hat."
   },
   "fortune": {
     "button": "Spruchkarte",

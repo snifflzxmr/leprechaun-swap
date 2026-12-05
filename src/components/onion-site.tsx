@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { create } from 'zustand'
+import { TorOnionLogo } from '@/components/tor-onion-logo'
 import { onionUrl } from '@/lib/onion'
 
 type CopyState = 'idle' | 'copied' | 'failed'
@@ -26,31 +27,6 @@ export const useOnionDialog = create<OnionDialogStore>(set => ({
     }),
   setOpen: open => set({ open })
 }))
-
-function OnionIcon({ className }: { className?: string }) {
-  const id = `onion-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
-
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <path d="M14.15 3.15c1.35-.15 2.55-.95 3.2-1.7-1.15.75-2.35 1.15-3.45 1.2.2.15.2.35.25.5z" fill="#c4b5fd" />
-      <path d="M12 3.35c.25 1.05.05 1.95-.55 2.7" stroke="#ddd6fe" strokeWidth="1.5" strokeLinecap="round" />
-      <path
-        d="M12 6.35c-3.75.2-6.35 2.75-6.35 6.25C5.65 16.15 8.4 18.6 12 18.6s6.35-2.45 6.35-6c0-3.5-2.6-6.05-6.35-6.25z"
-        fill={`url(#${id})`}
-      />
-      <path d="M9.15 11.15c.35-1.25 1.15-2.2 1.85-2.55" stroke="#f5f3ff" strokeWidth="1.05" strokeLinecap="round" opacity="0.75" />
-      <path d="M12 8.65c-2.35.4-4 2.1-4 4.2 0 2.2 1.65 3.8 4 3.8" stroke="#f5f3ff" strokeWidth="1.15" strokeLinecap="round" opacity="0.92" />
-      <path d="M12 10.55c-1.3.28-2.15 1.28-2.15 2.5 0 1.28.9 2.2 2.15 2.2" stroke="#ede9fe" strokeWidth="1" strokeLinecap="round" opacity="0.85" />
-      <defs>
-        <linearGradient id={id} x1="6" y1="6" x2="18" y2="19" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#ddd6fe" />
-          <stop offset="0.42" stopColor="#8b5cf6" />
-          <stop offset="1" stopColor="#5b21b6" />
-        </linearGradient>
-      </defs>
-    </svg>
-  )
-}
 
 async function copyText(value: string): Promise<boolean> {
   try {
@@ -117,7 +93,7 @@ export function OnionDialogHost() {
         <DialogPrimitive.Content className="onion-modal data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
           <div className="onion-modal-heading">
             <span className="onion-modal-mark">
-              <OnionIcon />
+              <TorOnionLogo className="h-7 w-auto" />
             </span>
             <DialogPrimitive.Title className="onion-modal-title">{t('title')}</DialogPrimitive.Title>
           </div>
@@ -158,13 +134,13 @@ export function OnionSiteButton({ tone, beforeOpen }: { tone: 'header' | 'menu' 
             openDialog()
           }}
         >
-          <OnionIcon />
+          <TorOnionLogo className="h-[18px] w-auto" />
           <span className="onion-pill-label">{t('button')}</span>
         </button>
       </span>
       <span className="onion-here">
         <span className={`onion-badge onion-badge-${tone}`} role="status" aria-label={t('badge')}>
-          <OnionIcon />
+          <TorOnionLogo className="h-[18px] w-auto" />
           <span className="onion-pill-label">{t('badge')}</span>
         </span>
       </span>
