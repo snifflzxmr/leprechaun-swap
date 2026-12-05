@@ -14,7 +14,7 @@
     "i18n:check": "node tools/i18n-translate.mjs --check"
   },
   "dependencies": {
-    "@bitgo/utxo-lib": "^1.9.5",
+    "@bitgo/utxo-lib": "^11.25.3",
     "@confio/ics23": "^0.6.8",
     "@cosmjs/amino": "^0.36.2",
     "@cosmjs/crypto": "^0.36.2",
@@ -61,7 +61,7 @@
     "ripple-address-codec": "^5.0.0",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.3.1",
-    "tronweb": "^6.0.4",
+    "tronweb": "^5.2.0",
     "vaul": "^1.1.2",
     "viem": "^2.38.4",
     "xrpl": "^4.4.2",
@@ -70,6 +70,7 @@
   "overrides": {
     "libsodium-wrappers-sumo": "0.7.15",
     "libsodium-sumo": "0.7.15",
+    "protobufjs": "7.6.6",
     "valtio": {
       "use-sync-external-store": "^1.7.0"
     }
@@ -77,6 +78,7 @@
   "resolutions": {
     "libsodium-wrappers-sumo": "0.7.15",
     "libsodium-sumo": "0.7.15",
+    "protobufjs": "7.6.6",
     "valtio/use-sync-external-store": "^1.7.0"
   },
   "devDependencies": {
@@ -89,7 +91,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.0.0",
     "eslint-config-prettier": "^10.1.8",
-    "node-polyfill-webpack-plugin": "^4.1.0",
+    "node-polyfill-webpack-plugin": "^4.0.0",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.7.1",
     "tailwindcss": "^4.1.18",
