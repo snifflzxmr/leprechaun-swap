@@ -26,7 +26,15 @@ function ThemeGlyph({ name }: { name: ThemeName }) {
     )
   }
   if (name === 'tor') {
-    return <TorOnionLogo className="h-[18px] w-auto" />
+    // The closed toggle stays a glyph. The official onion mark is only the
+    // picker’s Tor row, so it does not sit next to the same mark on the onion pill.
+    return (
+      <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+        <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+        <circle cx="12" cy="12" r="5.4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    )
   }
   return (
     <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
@@ -113,7 +121,7 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
                   setOpen(false)
                 }}
               >
-                <ThemeGlyph name={name} />
+                {name === 'tor' ? <TorOnionLogo className="h-[18px] w-auto" /> : <ThemeGlyph name={name} />}
                 {labelFor(name)}
               </button>
             </li>
