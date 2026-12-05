@@ -51,13 +51,19 @@ export function Header() {
             </span>
           </a>
 
-          <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:gap-3">
-            <OnionSiteButton tone="header" />
+          <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2 sm:gap-3">
+            {/* Onion and theme also live in the menu. Below 370px the full row
+                wraps out of the 68px bar and the menu button lands on the headline. */}
+            <span className="max-[369px]:hidden">
+              <OnionSiteButton tone="header" />
+            </span>
             <span className="tor-badge" role="status" title={tor('badgeHint')}>
               {tor('badge')}
             </span>
             <AchievementsButton />
-            <ThemeSwitchButton />
+            <span className="max-[369px]:hidden">
+              <ThemeSwitchButton />
+            </span>
             <LanguageSwitchButton />
             <TransactionHistoryButton />
             <GenericButton size="medium" className="max-sm:hidden" onClick={() => openDialog(WalletSidebar, {})}>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslations } from 'next-intl'
 import { Clover } from '@/components/clover'
 import {
@@ -70,33 +71,37 @@ export function AchievementsButton() {
     if (document.documentElement.hasAttribute('data-onion')) noteFlag('onion')
   }
 
-  return (
-    <>
-      <button
-        type="button"
-        className="bg-btn-small-default text-txt-btn-small-default hover:bg-btn-small-hover inline-flex size-10 items-center justify-center rounded-full"
-        aria-label={t('openLabel')}
-        onClick={() => setOpen(true)}
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
+  const progressLabel = t('progress', { done, total: ACHIEVEMENT_IDS.length })
+
+  // The header blurs its backdrop, and that makes it the containing block for
+  // any fixed descendant. A dialog rendered under the button was therefore
+  // centered on the 68px bar and the count sat above the viewport.
+  const dialog = open ? (
+    <div className="fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto bg-black/60 p-4 sm:items-center" role="presentation" onClick={() => setOpen(false)}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="clover-title"
+        className="bg-modal my-auto flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-3xl border p-4"
+        onClick={event => event.stopPropagation()}
       >
-        <Clover className="text-green-contrast size-5" />
-      </button>
-      {open && (
-        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-4 sm:items-center" role="presentation" onClick={() => setOpen(false)}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="clover-title"
-            className="bg-modal max-h-[88vh] w-full max-w-md overflow-auto rounded-3xl border p-4"
-            onClick={event => event.stopPropagation()}
-          >
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 id="clover-title" className="text-txt-high-contrast text-lg font-semibold">
-                {t('title')}
-              </h2>
-              <span className="text-txt-label-small text-xs">{t('progress', { done, total: ACHIEVEMENT_IDS.length })}</span>
-            </div>
-            <p className="text-txt-med-contrast mt-2 text-sm leading-relaxed">{t('note')}</p>
-            <ul className="mt-3 space-y-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="clover-title" className="text-txt-high-contrast text-lg font-semibold">
+            {t('title')}
+          </h2>
+          <span className="text-txt-label-small shrink-0 text-xs">{progressLabel}</span>
+        </div>
+        <p className="text-txt-med-contrast mt-2 text-sm leading-relaxed">{t('note')}</p>
+            <ul className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pe-1">
               {ACHIEVEMENT_IDS.map(id => {
                 const on = !!earned?.[id]
                 const copy = COPY[id]
@@ -117,7 +122,19 @@ export function AchievementsButton() {
             </button>
           </div>
         </div>
-      )}
+  ) : null
+
+  return (
+    <>
+      <button
+        type="button"
+        className="bg-btn-small-default text-txt-btn-small-default hover:bg-btn-small-hover inline-flex size-10 items-center justify-center rounded-full"
+        aria-label={t('openLabel')}
+        onClick={() => setOpen(true)}
+      >
+        <Clover className="text-green-contrast size-5" />
+      </button>
+      {dialog && createPortal(dialog, document.body)}
     </>
   )
 }

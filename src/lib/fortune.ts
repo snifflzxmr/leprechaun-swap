@@ -12,6 +12,7 @@ export type FortuneCardInput = {
   chainTo: string
   line: string
   brand: string
+  caption: string
   theme: 'forest' | 'plasma'
 }
 
@@ -196,5 +197,7 @@ export function paintFortuneCard(canvas: HTMLCanvasElement, input: FortuneCardIn
 
   ctx.font = '500 22px sans-serif'
   ctx.fillStyle = plasma ? '#f0d2c0' : '#a9c8b8'
-  ctx.fillText('Amounts and chains only', width / 2, 1120)
+  wrap(ctx, input.caption, width - 160)
+    .slice(0, 2)
+    .forEach((caption, index) => ctx.fillText(caption, width / 2, 1108 + index * 30))
 }

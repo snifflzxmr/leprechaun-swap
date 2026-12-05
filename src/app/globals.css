@@ -753,14 +753,11 @@ main.bg-body {
   background-color: var(--body);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E"),
-    linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
     radial-gradient(ellipse 80% 50% at 50% -10%, var(--glow-a), transparent 60%),
     radial-gradient(ellipse 50% 40% at 90% 10%, var(--glow-b), transparent);
-  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat;
+  background-repeat: repeat, no-repeat, no-repeat;
   background-size:
     160px 160px,
-    56px 56px,
-    56px 56px,
     auto,
     auto;
   background-attachment: scroll;
