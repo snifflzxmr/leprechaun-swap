@@ -134,17 +134,17 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                 target={AppConfig.logoLink ? '_blank' : '_self'}
                 aria-label="Leprechaun Swap"
               >
-                {/* public/logo.png is 1152×1712 (72:107). Width is fixed in w-menu-logo. */}
+                {/* Same top-square crop as the site header. The wordmark is the text. */}
                 <Image
                   src={AppConfig.logo}
-                  alt="Leprechaun Swap"
-                  width={216}
-                  height={321}
-                  sizes="72px"
+                  alt=""
+                  width={1152}
+                  height={1712}
+                  sizes="(min-width: 62rem) 88px, 56px"
                   priority
                   className="w-menu-logo"
                 />
-                <span className="hidden text-[15px] leading-none font-semibold tracking-[0.06em] text-white md:inline-flex min-[62rem]:text-[22px]">
+                <span className="hidden text-base leading-none font-semibold tracking-[0.06em] text-white md:inline-flex min-[62rem]:text-xl">
                   Leprechaun Swap
                 </span>
               </a>
