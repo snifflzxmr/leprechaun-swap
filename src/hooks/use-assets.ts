@@ -4,6 +4,8 @@ import { Chain, getChainConfig, isSecuredAssetIdentifier, ProviderName } from '@
 import { USwapApi } from '@tcswap/helpers/api'
 import { Asset } from '@/components/swap/asset'
 import { AppConfig } from '@/config'
+import { getMayaMidgardPools, getMidgardPools } from '@/lib/api'
+import { isXmrAssetId, isXmrChain, readXmrFlag, syntheticXmrAsset, tokenIsXmr, xmrUiEnabled } from '@/lib/xmr'
 import { useIsPrivateSwap } from '@/store/private-swap-store'
 
 // Chains a private (Houdini) swap may start or end on. Houdini lists more, but an asset is only
@@ -41,7 +43,7 @@ export const isAssetInMode = (asset: Asset, isPrivateSwap: boolean): boolean => 
   return isPrivateSwap ? providers.includes(AppConfig.privateProvider) : providers.some(p => AppConfig.providers.includes(p))
 }
 
-export const useAssets = (): { assets?: Asset[]; isLoading: boolean } => {
+export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled: boolean; xmrListed: boolean } => {
   const { data, isLoading } = useQuery({
     queryKey: ['assets'],
     queryFn: async () => {
@@ -64,18 +66,29 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean } => {
         }))
       )
 
+      let xmrListed = entries.some(({ token }) => tokenIsXmr(token))
+      if (!xmrListed) {
+        const [thorPools, mayaPools] = await Promise.all([
+          getMidgardPools().catch(() => []),
+          getMayaMidgardPools().catch(() => [])
+        ])
+        xmrListed = [...thorPools, ...mayaPools].some(pool => isXmrAssetId(pool.asset))
+      }
+      const offerXmr = xmrUiEnabled(readXmrFlag(), xmrListed)
+
       const assets = new Map<string, Asset>()
 
       for (const { token, provider } of entries) {
-        if (!token.chain || !getChainConfig(token.chain).chain) {
-          continue
-        }
+        const xmr = tokenIsXmr(token)
+        if (!token.chain) continue
+        if (xmr && !offerXmr) continue
+        if (!xmr && !getChainConfig(token.chain).chain) continue
 
         if (token.chain === Chain.Radix || token.chain === Chain.Kujira) {
           continue
         }
 
-        if (provider === AppConfig.privateProvider && !PRIVATE_SWAP_CHAINS.includes(token.chain)) {
+        if (provider === AppConfig.privateProvider && !xmr && !PRIVATE_SWAP_CHAINS.includes(token.chain)) {
           continue
         }
 
@@ -110,15 +123,24 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean } => {
         assets.set(key, asset)
       }
 
-      return Array.from(assets.values())
+      const list = Array.from(assets.values())
+      if (offerXmr && !list.some(asset => isXmrChain(asset.chain) || isXmrAssetId(asset.identifier))) {
+        list.push(syntheticXmrAsset() as unknown as Asset)
+      }
+
+      return { assets: list, xmrListed }
     },
     refetchOnMount: false,
     refetchOnWindowFocus: false
   })
 
+  const xmrListed = data?.xmrListed ?? false
+
   return {
-    assets: data,
-    isLoading
+    assets: data?.assets,
+    isLoading,
+    xmrListed,
+    xmrEnabled: xmrUiEnabled(readXmrFlag(), xmrListed)
   }
 }
 

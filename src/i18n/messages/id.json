@@ -57,7 +57,9 @@
     "developers": "Pengembang",
     "liveChat": "Obrolan Langsung",
     "support": "Dukungan",
-    "torTrademark": "Tor dan logo bawang Tor adalah merek dagang The Tor Project, Inc. Leprechaun Swap tidak berafiliasi dengan The Tor Project."
+    "torTrademark": "Tor dan logo bawang Tor adalah merek dagang The Tor Project, Inc. Leprechaun Swap tidak berafiliasi dengan The Tor Project.",
+    "privacyProof": "Bukti privasi",
+    "installApp": "Pasang aplikasi"
   },
   "swap": {
     "tab": {
@@ -221,7 +223,8 @@
       "oneDay": "1 hari",
       "threeDays": "3 hari",
       "custom": "Khusus",
-      "market": "Pasar"
+      "market": "Pasar",
+      "how": "Order terisi hanya saat harga mencapai target yang Anda tetapkan, untuk jumlah yang dimaksud harga itu. Order tetap terbuka sampai waktu yang Anda pilih. Jika belum terisi saat itu, setoran dikembalikan. Membatalkannya juga mengembalikan setoran. Biaya jaringan dapat dipotong dari pengembalian itu."
     },
     "limitCancel": {
       "titleModify": "Ubah limit order",
@@ -333,6 +336,21 @@
       "disclaimer": "Private Swap didukung oleh <link>Houdini</link>",
       "disclaimerSend": "Private Send didukung oleh <link>Houdini</link>",
       "acknowledge": "Saya menyetujui <link>Ketentuan Layanan</link>"
+    },
+    "streaming": {
+      "label": "Pecah swap ini",
+      "hint": "Memecah swap besar menjadi perdagangan yang lebih kecil agar harga bergerak lebih sedikit.",
+      "savings": "Memecahnya memberi sekitar {amount} {ticker} lebih banyak ({percent}%) daripada satu perdagangan pada kutipan ini.",
+      "worse": "Memecahnya memberi sekitar {amount} {ticker} lebih sedikit ({percent}%) daripada satu perdagangan pada kutipan ini.",
+      "same": "Memecahnya sama dengan satu perdagangan pada kutipan ini.",
+      "comparing": "Membandingkan kutipan ini dengan satu perdagangan…",
+      "unavailable": "Tidak ada kutipan pembanding, jadi angka penghematan tidak ditampilkan."
+    },
+    "addressSafety": {
+      "wrongChain": "Alamat ini milik {other}. Kolom ini untuk {chain}.",
+      "evm": "EVM",
+      "poison": "Alamat ini ditempel. Bandingkan awal dan akhirnya dengan alamat yang Anda salin. Alamat yang mirip adalah trik yang umum.",
+      "checkLabel": "Periksa awal dan akhir"
     }
   },
   "send": {
@@ -876,5 +894,47 @@
     "line4": "Hitung koin, bukan penonton.",
     "line5": "Pelangi berakhir di tempat Anda memegang kunci.",
     "line6": "Untung adalah jubah. Jalan tetap Anda pilih."
+  },
+  "xmr": {
+    "readyTitle": "Monero tersedia",
+    "readyBody": "Anda dapat menjual XMR atau menerima XMR.",
+    "flagTitle": "Monero dinyalakan",
+    "flagBody": "XMR ada di daftar aset. Kutipan kembali setelah layanan swap mencantumkannya.",
+    "dismiss": "Tutup"
+  },
+  "install": {
+    "prompt": "Pasang Leprechaun Swap di perangkat ini. Ia terbuka di jendelanya sendiri dan tidak membuat akun.",
+    "action": "Pasang",
+    "later": "Nanti saja",
+    "unavailable": "Peramban ini belum menawarkan pemasangan. Saat menawarkannya, tombol ini membukanya. Anda juga bisa memasang dari menu peramban."
+  },
+  "proof": {
+    "title": "Bukti privasi",
+    "description": "Apa yang ditangani situs ini, dan build mana yang dipasang.",
+    "intro": "Halaman ini menjelaskan apa yang ditangani situs ini dan build mana yang dipasang. Ini deskripsi perangkat lunak. Ini bukan pendapat hukum.",
+    "doesNotTitle": "Yang tidak dilakukan situs ini",
+    "noAccount": "Situs ini tidak meminta Anda membuat akun.",
+    "noKyc": "Situs ini tidak meminta nama, dokumen identitas, atau pemeriksaan identitas lain.",
+    "noAnalytics": "Halaman tidak memuat tag analitik, piksel iklan, atau alat pemutaran ulang sesi.",
+    "noLog": "Kode situs ini sendiri tidak menulis alamat IP, peramban, atau alamat dompet Anda ke log atau basis data.",
+    "doesTitle": "Yang ditanganinya",
+    "cookie": "Cookie bahasa mengingat bahasa yang Anda pilih.",
+    "device": "Peramban ini menyimpan, di perangkat ini, dompet yang terhubung, swap terbaru, tema, apakah Stealth menyala, pengumuman yang ditutup, dan kode rujukan jika Anda membuka tautan rujukan. Informasi itu tidak disalin ke basis data akun.",
+    "quotes": "Alamat dan jumlah yang Anda ketik dikirim ke layanan swap yang dipakai halaman, agar kutipan dihitung dan swap disusun. Permintaan yang diteruskan situs ini tidak memuat alamat IP, peramban, halaman yang Anda buka, atau cookie.",
+    "rateLimit": "Batas laju menyimpan hash IP yang diberi garam di memori paling lama sepuluh menit, lalu membuangnya. Alamat mentah tidak disimpan.",
+    "host": "Situs dihosting di Vercel. Seperti kebanyakan host, Vercel dapat menyimpan log koneksi biasa: alamat IP, waktu, URL, dan peramban. Berapa lama log itu disimpan diatur di proyek hosting, bukan di kode ini.",
+    "buildTitle": "Pemasangan ini",
+    "commitLabel": "Commit",
+    "commitMissing": "Tidak diisi pada build ini. Di Vercel nilai ini adalah VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Dibangun",
+    "builtMissing": "Tidak diisi pada build ini.",
+    "refLabel": "Ref git",
+    "sourceLabel": "Sumber",
+    "sourceBody": "Repositori git antarmuka ini bersifat publik.",
+    "sourceOmitted": "Tautan sumber hanya ditampilkan jika repositori git dipastikan publik. Respons ini tidak dapat memastikannya, jadi tautan tidak ada.",
+    "canaryTitle": "Kenari surat perintah",
+    "canaryInvalid": "Kenari ini adalah teks pengganti. Ia tidak sah. Pemilik harus mengganti teks di berkas dan menandatanganinya sebelum dianggap sebagai pernyataan. Halaman ini tidak menambahkan tanda tangan atau kesimpulan hukum.",
+    "canaryDate": "Tanggal di berkas",
+    "canarySignedNote": "Berkas ditandai sudah ditandatangani. Teks di bawah adalah isi berkas itu. Halaman ini tidak menambahkan kesimpulan hukum."
   }
 }

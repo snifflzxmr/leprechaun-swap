@@ -274,6 +274,7 @@ export function ThornameRegisterDialog({ config, name: initialName, account, isO
               <AddressInput
                 value={payoutAlias}
                 onChange={setPayoutAlias}
+                chain={payoutChain}
                 options={accounts.filter(a => a.network === payoutChain)}
                 placeholder={t('thorname.chainAddressPlaceholder', { chain: chainLabel(payoutChain) })}
                 invalid={!!trimmedAlias && !isValidAlias}
@@ -457,6 +458,7 @@ export function ThornameAddressesDialog({ config, name, account, record, isOpen,
             <AddressInput
               value={address}
               onChange={setAddress}
+              chain={chain}
               options={accounts.filter(a => a.network === chain)}
               placeholder={t('thorname.chainAddressPlaceholder', { chain: chainLabel(chain) })}
               invalid={!!trimmed && !isValid}
@@ -505,6 +507,7 @@ export function ThornameTransferDialog({ config, name: initialName, account, isO
             <AddressInput
               value={newOwner}
               onChange={setNewOwner}
+              chain={config.chain}
               options={options}
               placeholder={t('thorname.recipientPlaceholder')}
               invalid={!!recipient && !isValidRecipient}

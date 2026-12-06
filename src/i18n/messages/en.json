@@ -57,7 +57,9 @@
     "developers": "Developers",
     "liveChat": "Live Chat",
     "support": "Support",
-    "torTrademark": "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project."
+    "torTrademark": "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.",
+    "privacyProof": "Proof of privacy",
+    "installApp": "Install app"
   },
   "swap": {
     "tab": {
@@ -221,7 +223,8 @@
       "oneDay": "1 day",
       "threeDays": "3 days",
       "custom": "Custom",
-      "market": "Market"
+      "market": "Market",
+      "how": "The order fills only when the price reaches the target you set, for the amount that price implies. It stays open until the time you choose. If it has not filled by then, the deposit is sent back. Cancelling it also sends the deposit back. A network fee can be taken from that return."
     },
     "limitCancel": {
       "titleModify": "Modify Limit Order",
@@ -333,6 +336,21 @@
       "disclaimer": "Private Swap is powered by <link>Houdini</link>",
       "disclaimerSend": "Private Send is powered by <link>Houdini</link>",
       "acknowledge": "I accept the <link>Terms of Service</link>"
+    },
+    "streaming": {
+      "label": "Stream this swap",
+      "hint": "Splits a large swap into smaller trades so the price moves less.",
+      "savings": "Streaming returns about {amount} more {ticker} ({percent}%) than one trade on this quote.",
+      "worse": "Streaming returns about {amount} less {ticker} ({percent}%) than one trade on this quote.",
+      "same": "Streaming matches a single trade on this quote.",
+      "comparing": "Comparing this quote with a single trade…",
+      "unavailable": "A comparison quote is not available, so this does not show a savings figure."
+    },
+    "addressSafety": {
+      "wrongChain": "This address belongs to {other}. This field is for {chain}.",
+      "evm": "EVM",
+      "poison": "This address was pasted. Compare the start and the end with the address you copied. Lookalike addresses are a common trick.",
+      "checkLabel": "Check the start and the end"
     }
   },
   "send": {
@@ -876,5 +894,47 @@
     "line4": "Count the coins, not the spectators.",
     "line5": "The rainbow ends where you hold the keys.",
     "line6": "Luck is a cloak. You still choose the road."
+  },
+  "xmr": {
+    "readyTitle": "Monero is available",
+    "readyBody": "You can sell XMR, or receive XMR.",
+    "flagTitle": "Monero is switched on",
+    "flagBody": "XMR is in the asset list. A quote comes back once the swap service lists it.",
+    "dismiss": "Dismiss"
+  },
+  "install": {
+    "prompt": "Install Leprechaun Swap on this device. It opens in its own window and does not add an account.",
+    "action": "Install",
+    "later": "Not now",
+    "unavailable": "This browser has not offered an install prompt yet. When it does, this button opens it. You can also install from the browser menu."
+  },
+  "proof": {
+    "title": "Proof of privacy",
+    "description": "What this site handles, and which build is deployed.",
+    "intro": "This page describes what this website handles and which build is deployed. It is a description of the software. It is not a legal opinion.",
+    "doesNotTitle": "What this site does not do",
+    "noAccount": "It does not ask you to create an account.",
+    "noKyc": "It does not ask for your name, an identity document, or any other identity check.",
+    "noAnalytics": "The pages do not load an analytics tag, an advertising pixel, or a session-replay tool.",
+    "noLog": "This site's own code does not write your IP address, browser, or wallet address to a log or a database.",
+    "doesTitle": "What it does handle",
+    "cookie": "A language cookie remembers the language you picked.",
+    "device": "This browser stores, on this device, the wallet you connected, recent swaps, the theme, whether Stealth is on, a dismissed announcement, and a referral code if you opened a referral link. That information is not copied into an account database.",
+    "quotes": "Addresses and amounts you type are sent to the swap services the page uses, so a quote can be priced and a swap can be built. The request this site forwards does not include your IP address, your browser, the page you were on, or your cookies.",
+    "rateLimit": "A rate limit keeps a salted hash of the IP in memory for at most ten minutes, then drops it. The raw address is not stored.",
+    "host": "The site is hosted on Vercel. Like most hosts, Vercel can keep ordinary connection logs: IP address, time, the URL, and the browser. How long those logs are kept is set in the hosting project, not in this code.",
+    "buildTitle": "This deployment",
+    "commitLabel": "Commit",
+    "commitMissing": "Not set in this build. On Vercel this value is VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Built",
+    "builtMissing": "Not set in this build.",
+    "refLabel": "Git ref",
+    "sourceLabel": "Source",
+    "sourceBody": "The git repository for this interface is public.",
+    "sourceOmitted": "A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.",
+    "canaryTitle": "Warrant canary",
+    "canaryInvalid": "This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.",
+    "canaryDate": "Date in the file",
+    "canarySignedNote": "The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion."
   }
 }

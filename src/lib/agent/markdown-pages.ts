@@ -6,6 +6,8 @@ import { homeMarkdown } from '@/lib/agent/discovery-files'
 import { faqMarkdown } from '@/lib/faq'
 import { PAIR_PAGES, pairBySlug, pairMarkdown } from '@/lib/pair-pages'
 import { aboutMarkdown, contactMarkdown } from '@/lib/agent/trust-pages'
+import { warrantCanary } from '@/content/warrant-canary'
+import { deploymentBuild, shortCommit } from '@/lib/deployment'
 
 // Markdown twins for HTML pages: appending .md to any content page URL returns
 // the markdown representation of that page (/ -> /index.md, /developers ->
@@ -104,6 +106,46 @@ Swapping costs protocol-level fees (inbound gas, outbound fee, liquidity fee), i
 `
 }
 
+function privacyProofMarkdown(): string {
+  const build = deploymentBuild()
+  const commit = build.commit ? `${shortCommit(build.commit)} (${build.commit})` : 'Not set in this build (VERCEL_GIT_COMMIT_SHA).'
+  const built = build.builtAt ?? 'Not set in this build.'
+  return `# Proof of privacy — Leprechaun Swap
+
+This page describes what the website handles and which build is deployed. It is a description of the software, not a legal opinion.
+
+## What this site does not do
+
+- It does not ask you to create an account.
+- It does not ask for your name, an identity document, or any other identity check.
+- The pages do not load an analytics tag, an advertising pixel, or a session-replay tool.
+- This site's own code does not write your IP address, browser, or wallet address to a log or a database.
+
+## What it does handle
+
+- A language cookie remembers the language you picked.
+- This browser stores, on this device, the wallet you connected, recent swaps, the theme, whether Stealth is on, a dismissed announcement, and a referral code if you opened a referral link.
+- Addresses and amounts you type are sent to the swap services the page uses so a quote can be priced and a swap can be built. The forwarded request does not include your IP address, your browser, the page you were on, or your cookies.
+- A rate limit keeps a salted hash of the IP in memory for at most ten minutes, then drops it.
+- The site is hosted on Vercel, which can keep ordinary connection logs. How long those logs are kept is set in the hosting project, not in this code.
+
+## This deployment
+
+- Commit: ${commit}
+- Built: ${built}
+${build.ref ? `- Git ref: ${build.ref}\n` : ''}
+A link to the git repository is included on the HTML page only when that repository is confirmed public.
+
+## Warrant canary
+
+${warrantCanary.signed ? 'The file is marked signed. The text below is what the file contains.' : 'This canary is a placeholder. It is not valid until the owner replaces the text and signs it.'}
+
+Date in the file: ${warrantCanary.date}
+
+${warrantCanary.statement}
+`
+}
+
 // Returns the markdown twin for a page path ('/', '/developers', a pair slug),
 // or null when the path has no markdown representation.
 export function markdownForPage(pathname: string): string | null {
@@ -113,6 +155,7 @@ export function markdownForPage(pathname: string): string | null {
   if (pathname === '/contact') return contactMarkdown
   if (pathname === '/faq') return faqMarkdown
   if (pathname === '/status') return statusMarkdown
+  if (pathname === '/privacy-proof') return privacyProofMarkdown()
   if (pathname === '/swap') return swapIndexMarkdown
   if (pathname.startsWith('/swap/')) {
     const page = pairBySlug(pathname.slice('/swap/'.length))

@@ -57,7 +57,9 @@
     "developers": "개발자",
     "liveChat": "실시간 채팅",
     "support": "지원",
-    "torTrademark": "Tor와 Tor 양파 로고는 The Tor Project, Inc.의 상표입니다. Leprechaun Swap은 The Tor Project와 관련이 없습니다."
+    "torTrademark": "Tor와 Tor 양파 로고는 The Tor Project, Inc.의 상표입니다. Leprechaun Swap은 The Tor Project와 관련이 없습니다.",
+    "privacyProof": "프라이버시 증명",
+    "installApp": "앱 설치"
   },
   "swap": {
     "tab": {
@@ -221,7 +223,8 @@
       "oneDay": "1일",
       "threeDays": "3일",
       "custom": "사용자 지정",
-      "market": "시장가"
+      "market": "시장가",
+      "how": "주문은 설정한 목표 가격에 도달할 때만, 그 가격이 뜻하는 수량으로 체결됩니다. 고른 시각까지 열려 있습니다. 그때까지 체결되지 않으면 입금이 돌아옵니다. 취소해도 입금이 돌아옵니다. 돌려줄 때 네트워크 수수료가 빠질 수 있습니다."
     },
     "limitCancel": {
       "titleModify": "지정가 주문 수정",
@@ -333,6 +336,21 @@
       "disclaimer": "Private Swap은 <link>Houdini</link>으로 제공됩니다",
       "disclaimerSend": "Private Send는 <link>Houdini</link>으로 제공됩니다",
       "acknowledge": "<link>서비스 이용약관</link>에 동의합니다"
+    },
+    "streaming": {
+      "label": "이 스왑을 나누기",
+      "hint": "큰 스왑을 더 작은 거래로 나눠 가격이 덜 움직이게 합니다.",
+      "savings": "이 시세에서 나누면 한 번의 거래보다 약 {amount} {ticker}({percent}%) 더 받습니다.",
+      "worse": "이 시세에서 나누면 한 번의 거래보다 약 {amount} {ticker}({percent}%) 덜 받습니다.",
+      "same": "이 시세에서 나누기는 한 번의 거래와 같습니다.",
+      "comparing": "이 시세를 한 번의 거래와 비교하는 중…",
+      "unavailable": "비교할 시세가 없어 절약 숫자는 표시하지 않습니다."
+    },
+    "addressSafety": {
+      "wrongChain": "이 주소는 {other} 주소입니다. 이 칸은 {chain}용입니다.",
+      "evm": "EVM",
+      "poison": "이 주소는 붙여 넣은 것입니다. 복사한 주소의 앞과 뒤를 비교하세요. 닮은 주소는 흔한 수법입니다.",
+      "checkLabel": "앞과 뒤를 확인"
     }
   },
   "send": {
@@ -876,5 +894,47 @@
     "line4": "구경꾼이 아니라 동전을 세세요.",
     "line5": "무지개의 끝은 열쇠를 쥔 곳입니다.",
     "line6": "운은 망토입니다. 길은 그래도 당신이 고릅니다."
+  },
+  "xmr": {
+    "readyTitle": "Monero를 사용할 수 있습니다",
+    "readyBody": "XMR을 팔거나 XMR을 받을 수 있습니다.",
+    "flagTitle": "Monero가 켜져 있습니다",
+    "flagBody": "XMR이 자산 목록에 있습니다. 스왑 서비스가 그것을 올리면 시세가 돌아옵니다.",
+    "dismiss": "닫기"
+  },
+  "install": {
+    "prompt": "이 기기에 Leprechaun Swap을 설치합니다. 자체 창에서 열리며 계정을 만들지 않습니다.",
+    "action": "설치",
+    "later": "나중에",
+    "unavailable": "이 브라우저는 아직 설치 안내를 내지 않았습니다. 안내가 나오면 이 버튼이 엽니다. 브라우저 메뉴에서도 설치할 수 있습니다."
+  },
+  "proof": {
+    "title": "프라이버시 증명",
+    "description": "이 사이트가 다루는 것과 배포된 빌드.",
+    "intro": "이 페이지는 이 웹사이트가 다루는 것과 배포된 빌드를 설명합니다. 소프트웨어에 대한 설명이며 법률 의견이 아닙니다.",
+    "doesNotTitle": "이 사이트가 하지 않는 것",
+    "noAccount": "계정 만들기를 요구하지 않습니다.",
+    "noKyc": "이름, 신분 서류, 그 밖의 신원 확인을 요구하지 않습니다.",
+    "noAnalytics": "페이지는 분석 태그, 광고 픽셀, 세션 재생 도구를 불러오지 않습니다.",
+    "noLog": "이 사이트 자신의 코드는 IP 주소, 브라우저, 지갑 주소를 로그나 데이터베이스에 쓰지 않습니다.",
+    "doesTitle": "다루는 것",
+    "cookie": "언어 쿠키가 고른 언어를 기억합니다.",
+    "device": "이 브라우저는 이 기기에 연결한 지갑, 최근 스왑, 테마, Stealth 여부, 닫은 공지, 추천 링크를 연 경우의 추천 코드를 저장합니다. 그 정보는 계정 데이터베이스로 복사되지 않습니다.",
+    "quotes": "입력한 주소와 금액은 시세를 매기고 스왑을 만들기 위해 페이지가 쓰는 스왑 서비스로 보내집니다. 이 사이트가 전달하는 요청에는 IP 주소, 브라우저, 보던 페이지, 쿠키가 들어 있지 않습니다.",
+    "rateLimit": "속도 제한은 IP의 솔트 해시를 메모리에 최대 10분 둔 뒤 버립니다. 원래 주소는 저장하지 않습니다.",
+    "host": "사이트는 Vercel에 있습니다. 대부분의 호스트처럼 Vercel은 일반적인 연결 로그(IP 주소, 시각, URL, 브라우저)를 남길 수 있습니다. 보관 기간은 호스팅 프로젝트의 설정이며 이 코드가 아닙니다.",
+    "buildTitle": "이 배포",
+    "commitLabel": "커밋",
+    "commitMissing": "이 빌드에는 없습니다. Vercel에서 이 값은 VERCEL_GIT_COMMIT_SHA입니다.",
+    "builtLabel": "빌드 시각",
+    "builtMissing": "이 빌드에는 없습니다.",
+    "refLabel": "Git 참조",
+    "sourceLabel": "소스",
+    "sourceBody": "이 화면의 git 저장소는 공개되어 있습니다.",
+    "sourceOmitted": "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다.",
+    "canaryTitle": "영장 카나리아",
+    "canaryInvalid": "이 카나리아는 자리표시 글입니다. 유효하지 않습니다. 운영자가 파일의 글을 바꾸고 서명한 뒤에야 진술로 보아야 합니다. 이 페이지는 서명이나 법적 결론을 더하지 않습니다.",
+    "canaryDate": "파일의 날짜",
+    "canarySignedNote": "파일은 서명됨으로 표시되어 있습니다. 아래 글은 파일에 있는 내용 그대로입니다. 이 페이지는 법적 결론을 더하지 않습니다."
   }
 }

@@ -18,6 +18,8 @@ import {
   UTXOChains
 } from '@tcswap/core'
 import { getAddressValidator } from '@tcswap/toolboxes'
+import { isValidMoneroAddress } from '@/lib/monero-address'
+import { isXmrChain } from '@/lib/xmr'
 import { estimateTransactionFee } from '@tcswap/toolboxes/cosmos'
 import { LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
@@ -25,6 +27,7 @@ import { Credenza, CredenzaContent, CredenzaHeader, CredenzaTitle } from '@/comp
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { AddressSafety } from '@/components/address-safety'
 import { chainLabel } from '@/components/connect-wallet/config'
 import { AnimatedButton } from '@/components/animated-button'
 import { AssetIcon } from '@/components/asset-icon'
@@ -90,6 +93,7 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
   const [selectedAccount, setSelectedAccount] = useState(account)
   const [amount, setAmount] = useState('')
   const [recipient, setRecipient] = useState('')
+  const [recipientPasted, setRecipientPasted] = useState(false)
   const [destinationMemo, setDestinationMemo] = useState('')
   const [isValidRecipient, setIsValidRecipient] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -102,6 +106,7 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
       setSelectedAccount(account)
       setAmount('')
       setRecipient('')
+      setRecipientPasted(false)
       setDestinationMemo('')
       setIsValidRecipient(true)
       setTxFee(null)
@@ -130,6 +135,7 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
 
   useEffect(() => {
     if (recipient.length === 0) return setIsValidRecipient(true)
+    if (isXmrChain(selectedToken.balance.chain)) return setIsValidRecipient(isValidMoneroAddress(recipient))
     getAddressValidator()
       .then(validate => setIsValidRecipient(validate({ address: recipient, chain: selectedToken.balance.chain })))
       .catch(() => setIsValidRecipient(false))
@@ -439,7 +445,12 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
                 placeholder={t('addressPlaceholder', { chain: chainLabel(selectedToken.balance.chain) })}
                 value={recipient}
                 aria-invalid={!isValidRecipient}
-                onChange={e => setRecipient(e.target.value)}
+                onChange={e => {
+                  const next = e.target.value
+                  setRecipient(next)
+                  if (!next.trim()) setRecipientPasted(false)
+                }}
+                onPaste={() => setRecipientPasted(true)}
                 className={cn('bg-swap-bloc border-border-sub-container-modal-low', { 'pl-12': currentRecipient })}
               />
               {currentRecipient && (
@@ -456,7 +467,10 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
                   size="small"
                   icon={<Icon name="trash" />}
                   className="absolute end-4 top-1/2 -translate-y-1/2"
-                  onClick={() => setRecipient('')}
+                  onClick={() => {
+                    setRecipient('')
+                    setRecipientPasted(false)
+                  }}
                 />
               ) : (
                 <div className="absolute end-4 top-1/2 flex -translate-y-1/2 gap-2">
@@ -475,7 +489,8 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
                     className="hidden md:block"
                     onClick={() => {
                       navigator.clipboard.readText().then(text => {
-                        setRecipient(text)
+                        setRecipientPasted(true)
+                        setRecipient(text.trim())
                       })
                     }}
                   >
@@ -484,9 +499,12 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
                 </div>
               )}
             </div>
-            {!isValidRecipient && recipient.length > 0 && (
-              <div className="text-lucian text-xs font-semibold">{t('error.invalidAddress', { chain: chainLabel(selectedToken.balance.chain) })}</div>
-            )}
+            <AddressSafety
+              address={recipient}
+              chain={selectedToken.balance.chain}
+              pasted={recipientPasted}
+              invalid={!isValidRecipient && recipient.length > 0}
+            />
 
             {hasMemo && (
               <>

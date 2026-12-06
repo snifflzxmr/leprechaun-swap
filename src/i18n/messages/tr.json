@@ -57,7 +57,9 @@
     "developers": "Geliştiriciler",
     "liveChat": "Canlı Sohbet",
     "support": "Destek",
-    "torTrademark": "Tor ve Tor soğan logosu, The Tor Project, Inc. ticari markalarıdır. Leprechaun Swap, The Tor Project ile bağlantılı değildir."
+    "torTrademark": "Tor ve Tor soğan logosu, The Tor Project, Inc. ticari markalarıdır. Leprechaun Swap, The Tor Project ile bağlantılı değildir.",
+    "privacyProof": "Gizlilik kanıtı",
+    "installApp": "Uygulamayı yükle"
   },
   "swap": {
     "tab": {
@@ -221,7 +223,8 @@
       "oneDay": "1 gün",
       "threeDays": "3 gün",
       "custom": "Özel",
-      "market": "Piyasa"
+      "market": "Piyasa",
+      "how": "Emir yalnızca fiyat belirlediğiniz hedefe ulaşınca, o fiyatın karşılığı miktarda dolar. Seçtiğiniz süreye kadar açık kalır. O zamana kadar dolmazsa yatırım geri gönderilir. İptal etmek de yatırımı geri gönderir. Bu geri dönüşten bir ağ ücreti kesilebilir."
     },
     "limitCancel": {
       "titleModify": "Limit Emrini Değiştir",
@@ -333,6 +336,21 @@
       "disclaimer": "Private Swap, <link>Houdini</link> tarafından desteklenmektedir",
       "disclaimerSend": "Private Send, <link>Houdini</link> tarafından desteklenmektedir",
       "acknowledge": "<link>Hizmet Şartları</link>'nı kabul ediyorum"
+    },
+    "streaming": {
+      "label": "Bu takası böl",
+      "hint": "Büyük bir takası daha küçük işlemlere böler, fiyat daha az oynar.",
+      "savings": "Bölmek bu fiyatta tek işleme göre yaklaşık {amount} {ticker} ({percent}%) daha fazla verir.",
+      "worse": "Bölmek bu fiyatta tek işleme göre yaklaşık {amount} {ticker} ({percent}%) daha az verir.",
+      "same": "Bölmek bu fiyatta tek işlemle aynıdır.",
+      "comparing": "Bu fiyat tek işlemle karşılaştırılıyor…",
+      "unavailable": "Karşılaştırma fiyatı yok, bu yüzden bir tasarruf rakamı gösterilmiyor."
+    },
+    "addressSafety": {
+      "wrongChain": "Bu adres {other} ağına ait. Bu alan {chain} içindir.",
+      "evm": "EVM",
+      "poison": "Bu adres yapıştırıldı. Başı ve sonu kopyaladığınız adresle karşılaştırın. Benzeyen adresler sık görülen bir numaradır.",
+      "checkLabel": "Başı ve sonu kontrol edin"
     }
   },
   "send": {
@@ -876,5 +894,47 @@
     "line4": "Seyircileri değil, paraları say.",
     "line5": "Gökkuşağı, anahtarları tuttuğun yerde biter.",
     "line6": "Şans bir pelerindir. Yolu yine sen seçersin."
+  },
+  "xmr": {
+    "readyTitle": "Monero kullanılabilir",
+    "readyBody": "XMR satabilir veya XMR alabilirsiniz.",
+    "flagTitle": "Monero açık",
+    "flagBody": "XMR varlık listesinde. Takas hizmeti onu listeleyince fiyat döner.",
+    "dismiss": "Kapat"
+  },
+  "install": {
+    "prompt": "Leprechaun Swap’ı bu cihaza yükleyin. Kendi penceresinde açılır ve hesap oluşturmaz.",
+    "action": "Yükle",
+    "later": "Şimdi değil",
+    "unavailable": "Bu tarayıcı henüz yükleme istemedi. İstediğinde bu düğme onu açar. Tarayıcı menüsünden de yükleyebilirsiniz."
+  },
+  "proof": {
+    "title": "Gizlilik kanıtı",
+    "description": "Bu sitenin işlediği şeyler ve yayındaki derleme.",
+    "intro": "Bu sayfa sitenin ne işlediğini ve hangi derlemenin yayında olduğunu anlatır. Yazılımın tarifidir. Hukuki görüş değildir.",
+    "doesNotTitle": "Bu sitenin yapmadığı şeyler",
+    "noAccount": "Hesap açmanızı istemez.",
+    "noKyc": "Adınızı, kimlik belgenizi veya başka bir kimlik denetimini istemez.",
+    "noAnalytics": "Sayfalar analiz etiketi, reklam pikseli veya oturum kaydı aracı yüklemez.",
+    "noLog": "Bu sitenin kendi kodu IP adresinizi, tarayıcınızı veya cüzdan adresinizi bir günlüğe ya da veritabanına yazmaz.",
+    "doesTitle": "İşledikleri",
+    "cookie": "Bir dil çerezi seçtiğiniz dili hatırlar.",
+    "device": "Bu tarayıcı bu cihazda bağlanan cüzdanı, son takasları, temayı, Stealth’in açık olup olmadığını, kapatılan duyuruyu ve bir yönlendirme bağlantısı açtıysanız yönlendirme kodunu saklar. Bu bilgi bir hesap veritabanına kopyalanmaz.",
+    "quotes": "Yazdığınız adresler ve tutarlar, fiyat çıkarmak ve takas kurmak için sayfanın kullandığı takas hizmetlerine gider. Bu sitenin ilettiği istek IP adresinizi, tarayıcınızı, baktığınız sayfayı veya çerezlerinizi içermez.",
+    "rateLimit": "Bir hız sınırı IP’nin tuzlu özetini bellekte en çok on dakika tutar, sonra atar. Ham adres saklanmaz.",
+    "host": "Site Vercel’de barınır. Çoğu barındırıcı gibi Vercel sıradan bağlantı günlükleri tutabilir: IP, zaman, URL ve tarayıcı. Ne kadar durdukları barındırma projesinde belirlenir, bu kodda değil.",
+    "buildTitle": "Bu yayın",
+    "commitLabel": "Commit",
+    "commitMissing": "Bu derlemede ayarlı değil. Vercel’de bu değer VERCEL_GIT_COMMIT_SHA’dır.",
+    "builtLabel": "Derlendi",
+    "builtMissing": "Bu derlemede ayarlı değil.",
+    "refLabel": "Git ref",
+    "sourceLabel": "Kaynak",
+    "sourceBody": "Bu arayüzün git deposu herkese açıktır.",
+    "sourceOmitted": "Kaynak bağlantısı yalnızca git deposunun herkese açık olduğu doğrulanırsa gösterilir. Bu yanıt doğrulayamadı, bu yüzden bağlantı yok.",
+    "canaryTitle": "Arama emri kanaryası",
+    "canaryInvalid": "Bu kanarya yer tutucu metindir. Geçerli değildir. Sahibi dosyadaki metni değiştirip imzalamadan bunu bir beyan saymamalıdır. Bu sayfa imza veya hukuki sonuç eklemez.",
+    "canaryDate": "Dosyadaki tarih",
+    "canarySignedNote": "Dosya imzalı olarak işaretli. Aşağıdaki metin dosyadakinin aynısıdır. Bu sayfa hukuki sonuç eklemez."
   }
 }

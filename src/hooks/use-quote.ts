@@ -8,8 +8,10 @@ import { getQuotes } from '@/lib/api'
 import { resolveQuoteError } from '@/lib/errors'
 import { rankRoutes, type RankedRoutes } from '@/lib/privacy-score'
 import { isHoudiniProvider } from '@/lib/swap-helpers'
+import { useIsLimitSwap } from '@/store/limit-swap-store'
 import { useIsPrivateSend, useIsPrivateSwap } from '@/store/private-swap-store'
 import { useStealthStore } from '@/store/stealth-store'
+import { useSwapStore } from '@/store/swap-store'
 
 type UseQuote = {
   isLoading: boolean
@@ -30,8 +32,14 @@ export const useQuote = (): UseQuote => {
   const assetTo = useAssetTo()
   const customInterval = useCustomInterval()
   const customQuantity = useCustomQuantity()
+  const streamingOn = useSwapStore(state => state.streaming !== false)
   const isPrivateSwap = useIsPrivateSwap()
+  const isLimitSwap = useIsLimitSwap()
   const isPrivateSend = useIsPrivateSend()
+  // Off forces one trade (interval 1, quantity 1). On keeps the saved sub-swap settings, which default to the protocol's split.
+  const streamToggle = !isPrivateSwap && !isLimitSwap
+  const interval = streamToggle && !streamingOn ? 1 : customInterval
+  const quantity = streamToggle && !streamingOn ? 1 : customQuantity
   const stealthOn = useStealthStore(state => state.on)
   const stealthReady = useStealthStore(state => state.ready)
   const hydrateStealth = useStealthStore(state => state.hydrate)
@@ -51,8 +59,8 @@ export const useQuote = (): UseQuote => {
     assetFrom?.chain,
     assetTo?.chain,
     slippage,
-    customInterval,
-    customQuantity,
+    interval,
+    quantity,
     isPrivateSwap
   ]
 
@@ -77,7 +85,7 @@ export const useQuote = (): UseQuote => {
           sellAmount: valueFrom.toSignificant(),
           slippage: slippage ?? 99,
           providers: isPrivateSwap ? [AppConfig.privateProvider] : AppConfig.providers,
-          ...(!isPrivateSwap && { streamingInterval: customInterval, streamingQuantity: customQuantity })
+          ...(!isPrivateSwap && { streamingInterval: interval, streamingQuantity: quantity })
         },
         createAbortController(signal)
       ).then(quotes => quotes)

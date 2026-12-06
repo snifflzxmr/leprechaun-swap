@@ -20,6 +20,8 @@ import { SwapLimit } from '@/components/swap/swap-limit'
 import { SwapPrivateDisclaimer } from '@/components/swap/swap-private-disclaimer'
 import { SwapPrivateMode } from '@/components/swap/swap-private-mode'
 import { SwapSettings } from '@/components/swap/swap-settings'
+import { SwapStreaming } from '@/components/swap/swap-streaming'
+import { XmrBanner } from '@/components/xmr-banner'
 import { SwapToggleAssets } from '@/components/swap/swap-toggle-assets'
 import { isAssetInMode, useAssets } from '@/hooks/use-assets'
 import { useMemolessAssets } from '@/hooks/use-memoless-assets'
@@ -168,11 +170,13 @@ export const Swap = () => {
           </div>
         </div>
 
+        <XmrBanner />
         <div className="swap-card bg-modal rounded-20 relative space-y-1.25 border p-2 sm:p-2.5">
           {isPrivateTab && <SwapPrivateMode />}
           <SwapInputFrom />
           {!isPrivateSend && <SwapToggleAssets />}
           <SwapInputTo priceImpact={priceImpact} />
+          {mode === 'swap' && <SwapStreaming />}
           {isLimitSwap && <SwapLimit quote={quote} />}
           {isPrivateTab && <SwapPrivateDisclaimer />}
           <SwapButton instantSwapSupported={instantSwapSupported} instantSwapAvailable={!memolessError} />

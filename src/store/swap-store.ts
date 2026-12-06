@@ -27,12 +27,15 @@ interface SwapState {
   slippage?: number
   customInterval: number
   customQuantity: number
+  // On by default: interval 0 and quantity 0 ask the protocol to split the swap.
+  streaming: boolean
   feeWarning: string
   hasHydrated: boolean
 
   setSlippage: (limit?: number) => void
   setCustomInterval: (interval: number) => void
   setCustomQuantity: (quantity: number) => void
+  setStreaming: (streaming: boolean) => void
   setAmountFrom: (amount: string) => void
   setAssetFrom: (asset: Asset) => void
   setAssetTo: (asset: Asset) => void
@@ -46,6 +49,7 @@ export const useSwapStore = create<SwapState>()(
       slippage: INITIAL_SLIPPAGE,
       customInterval: INITIAL_CUSTOM_INTERVAL,
       customQuantity: INITIAL_CUSTOM_QUANTITY,
+      streaming: true,
       amountFrom: INITIAL_AMOUNT_FROM.toString(),
       feeWarning: '500',
       hasHydrated: false,
@@ -53,6 +57,7 @@ export const useSwapStore = create<SwapState>()(
       setSlippage: slippage => set({ slippage: slippage }),
       setCustomInterval: customInterval => set({ customInterval }),
       setCustomQuantity: customQuantity => set({ customQuantity }),
+      setStreaming: streaming => set({ streaming }),
       setAmountFrom: fromAmount => set({ amountFrom: fromAmount }),
 
       setAssetFrom: asset => {

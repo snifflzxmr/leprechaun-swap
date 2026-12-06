@@ -39,7 +39,8 @@ const FEATURED_ASSETS = [
   'POL.POL',
   'GNO.xDAI',
   'ZEC.ZEC',
-  'NEAR.NEAR'
+  'NEAR.NEAR',
+  'XMR.XMR'
 ]
 
 interface SwapSelectAssetProps {

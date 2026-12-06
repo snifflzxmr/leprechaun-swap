@@ -6,6 +6,7 @@ import { getLocale, getMessages } from 'next-intl/server'
 import { Toaster } from '@/components/ui/sonner'
 import { WebMcpTools } from '@/components/webmcp-tools'
 import { ChatwootWidget } from '@/components/chatwoot-widget'
+import { InstallPrompt, PwaRegister } from '@/components/install-app'
 import { ReactQueryProvider } from '@/components/react-query/react-query-provider'
 import { ForgetRetiredStorage } from '@/components/forget-retired-storage'
 import { WalletStoreHydration } from '@/components/wallet-store-hydration'
@@ -159,6 +160,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem themes={['light', 'dark', 'plasma', 'tor']} storageKey="theme">
               {children}
               <OnionDialogHost />
+              <PwaRegister />
+              <InstallPrompt />
               <ChatwootWidget />
             </ThemeProvider>
           </NextIntlClientProvider>
