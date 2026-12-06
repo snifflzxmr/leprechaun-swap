@@ -931,10 +931,6 @@
     "refLabel": "Ref de git",
     "sourceLabel": "Código fuente",
     "sourceBody": "El repositorio git de esta interfaz es público.",
-    "sourceOmitted": "El enlace al código solo se muestra cuando se confirma que el repositorio git es público. Esta respuesta no pudo confirmarlo, así que el enlace no aparece.",
-    "canaryTitle": "Canario de órdenes judiciales",
-    "canaryInvalid": "Este canario es un texto de relleno. No es válido. Quien administra el sitio tiene que sustituir el texto del archivo y firmarlo antes de que se trate como una declaración. Esta página no añade una firma ni una conclusión legal.",
-    "canaryDate": "Fecha en el archivo",
-    "canarySignedNote": "El archivo está marcado como firmado. El texto de abajo es exactamente el del archivo. Esta página no añade una conclusión legal."
+    "sourceOmitted": "El enlace al código solo se muestra cuando se confirma que el repositorio git es público. Esta respuesta no pudo confirmarlo, así que el enlace no aparece."
   }
 }

@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "مرجع git"],
   "proof.sourceLabel": ["Source", "منبع"],
   "proof.sourceBody": ["The git repository for this interface is public.", "مخزن git این رابط عمومی است."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "پیوند منبع فقط وقتی نشان داده می‌شود که عمومی بودن مخزن git تأیید شود. این پاسخ نتوانست تأیید کند، پس پیوند نیست."],
-  "proof.canaryTitle": ["Warrant canary", "قناری حکم"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "این قناری متن جایگزین است. معتبر نیست. مالک باید متن فایل را عوض کند و امضا کند پیش از آنکه بیانیه شمرده شود. این صفحه امضا یا نتیجهٔ حقوقی اضافه نمی‌کند."],
-  "proof.canaryDate": ["Date in the file", "تاریخ در فایل"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "فایل علامت‌خورده که امضا شده است. متن زیر دقیقاً محتوای فایل است. این صفحه نتیجهٔ حقوقی اضافه نمی‌کند."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "پیوند منبع فقط وقتی نشان داده می‌شود که عمومی بودن مخزن git تأیید شود. این پاسخ نتوانست تأیید کند، پس پیوند نیست."]
 }

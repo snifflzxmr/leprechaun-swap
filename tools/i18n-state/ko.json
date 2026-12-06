@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "Git 참조"],
   "proof.sourceLabel": ["Source", "소스"],
   "proof.sourceBody": ["The git repository for this interface is public.", "이 화면의 git 저장소는 공개되어 있습니다."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다."],
-  "proof.canaryTitle": ["Warrant canary", "영장 카나리아"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "이 카나리아는 자리표시 글입니다. 유효하지 않습니다. 운영자가 파일의 글을 바꾸고 서명한 뒤에야 진술로 보아야 합니다. 이 페이지는 서명이나 법적 결론을 더하지 않습니다."],
-  "proof.canaryDate": ["Date in the file", "파일의 날짜"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "파일은 서명됨으로 표시되어 있습니다. 아래 글은 파일에 있는 내용 그대로입니다. 이 페이지는 법적 결론을 더하지 않습니다."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다."]
 }

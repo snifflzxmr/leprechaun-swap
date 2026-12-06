@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "Tham chiếu git"],
   "proof.sourceLabel": ["Source", "Mã nguồn"],
   "proof.sourceBody": ["The git repository for this interface is public.", "Kho git của giao diện này là công khai."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ."],
-  "proof.canaryTitle": ["Warrant canary", "Chim hoàng yến về trát đòi"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "Bản hoàng yến này là chữ giữ chỗ. Nó không có hiệu lực. Chủ trang phải thay chữ trong tệp và ký trước khi coi đó là một tuyên bố. Trang này không thêm chữ ký hay kết luận pháp lý."],
-  "proof.canaryDate": ["Date in the file", "Ngày trong tệp"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "Tệp được đánh dấu là đã ký. Đoạn dưới đây đúng là nội dung tệp. Trang này không thêm kết luận pháp lý."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ."]
 }

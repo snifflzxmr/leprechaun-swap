@@ -931,10 +931,6 @@
     "refLabel": "Ref git",
     "sourceLabel": "Sumber",
     "sourceBody": "Repositori git antarmuka ini bersifat publik.",
-    "sourceOmitted": "Tautan sumber hanya ditampilkan jika repositori git dipastikan publik. Respons ini tidak dapat memastikannya, jadi tautan tidak ada.",
-    "canaryTitle": "Kenari surat perintah",
-    "canaryInvalid": "Kenari ini adalah teks pengganti. Ia tidak sah. Pemilik harus mengganti teks di berkas dan menandatanganinya sebelum dianggap sebagai pernyataan. Halaman ini tidak menambahkan tanda tangan atau kesimpulan hukum.",
-    "canaryDate": "Tanggal di berkas",
-    "canarySignedNote": "Berkas ditandai sudah ditandatangani. Teks di bawah adalah isi berkas itu. Halaman ini tidak menambahkan kesimpulan hukum."
+    "sourceOmitted": "Tautan sumber hanya ditampilkan jika repositori git dipastikan publik. Respons ini tidak dapat memastikannya, jadi tautan tidak ada."
   }
 }

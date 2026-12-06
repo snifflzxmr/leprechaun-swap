@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "Git रेफ"],
   "proof.sourceLabel": ["Source", "स्रोत"],
   "proof.sourceBody": ["The git repository for this interface is public.", "इस इंटरफ़ेस का git रिपॉज़िटरी सार्वजनिक है।"],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "स्रोत लिंक तभी दिखता है जब git रिपॉज़िटरी सार्वजनिक पुष्टि हो। यह उत्तर पुष्टि नहीं कर सका, इसलिए लिंक नहीं है।"],
-  "proof.canaryTitle": ["Warrant canary", "वारंट कैनरी"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "यह कैनरी प्लेसहोल्डर है। यह मान्य नहीं है। मालिक को फ़ाइल का पाठ बदलकर हस्ताक्षर करना होगा, तभी इसे बयान माना जाए। यह पृष्ठ हस्ताक्षर या कानूनी निष्कर्ष नहीं जोड़ता।"],
-  "proof.canaryDate": ["Date in the file", "फ़ाइल की तिथि"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "फ़ाइल हस्ताक्षरित चिह्नित है। नीचे का पाठ ठीक फ़ाइल का है। यह पृष्ठ कानूनी निष्कर्ष नहीं जोड़ता।"]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "स्रोत लिंक तभी दिखता है जब git रिपॉज़िटरी सार्वजनिक पुष्टि हो। यह उत्तर पुष्टि नहीं कर सका, इसलिए लिंक नहीं है।"]
 }

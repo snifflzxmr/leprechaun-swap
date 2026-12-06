@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "Git 引用"],
   "proof.sourceLabel": ["Source", "源代码"],
   "proof.sourceBody": ["The git repository for this interface is public.", "此界面的 git 仓库是公开的。"],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "只有在确认 git 仓库为公开时才会显示源代码链接。这次响应未能确认，因此省略了链接。"],
-  "proof.canaryTitle": ["Warrant canary", "搜查令金丝雀"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "这份金丝雀是占位文字，尚无效。站主必须更换金丝雀文件中的文字并签名之后，才应把它当作一份声明。本页不会添加签名或法律结论。"],
-  "proof.canaryDate": ["Date in the file", "文件中的日期"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "该文件已标记为已签名。下面的文字就是文件中的内容。本页不会添加法律结论。"]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "只有在确认 git 仓库为公开时才会显示源代码链接。这次响应未能确认，因此省略了链接。"]
 }

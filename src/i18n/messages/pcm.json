@@ -931,10 +931,6 @@
     "refLabel": "Git ref",
     "sourceLabel": "Source",
     "sourceBody": "The git repository for this interface dey public.",
-    "sourceOmitted": "Source link dey show only when the git repository confirm as public. This response no fit confirm am, so the link no dey.",
-    "canaryTitle": "Warrant canary",
-    "canaryInvalid": "This canary na placeholder. E no valid. The owner must replace the text for the canary file and sign am before anybody treat am as statement. This page no add signature or legal conclusion.",
-    "canaryDate": "Date for the file",
-    "canarySignedNote": "The file mark as signed. The text below na exactly wetin the file get. This page no add legal conclusion."
+    "sourceOmitted": "Source link dey show only when the git repository confirm as public. This response no fit confirm am, so the link no dey."
   }
 }

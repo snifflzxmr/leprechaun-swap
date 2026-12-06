@@ -931,10 +931,6 @@
     "refLabel": "Ref git",
     "sourceLabel": "Sorgente",
     "sourceBody": "Il repository git di questa interfaccia è pubblico.",
-    "sourceOmitted": "Il link al codice compare solo se il repository git è confermato pubblico. Questa risposta non ha potuto confermarlo, quindi il link non c’è.",
-    "canaryTitle": "Canarino sui mandati",
-    "canaryInvalid": "Questo canarino è un testo segnaposto. Non è valido. Chi gestisce il sito deve sostituire il testo nel file e firmarlo prima che sia trattato come una dichiarazione. Questa pagina non aggiunge una firma né una conclusione legale.",
-    "canaryDate": "Data nel file",
-    "canarySignedNote": "Il file è segnato come firmato. Il testo sotto è esattamente quello del file. Questa pagina non aggiunge una conclusione legale."
+    "sourceOmitted": "Il link al codice compare solo se il repository git è confermato pubblico. Questa risposta non ha potuto confermarlo, quindi il link non c’è."
   }
 }

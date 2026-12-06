@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "Git ref"],
   "proof.sourceLabel": ["Source", "Kaynak"],
   "proof.sourceBody": ["The git repository for this interface is public.", "Bu arayüzün git deposu herkese açıktır."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "Kaynak bağlantısı yalnızca git deposunun herkese açık olduğu doğrulanırsa gösterilir. Bu yanıt doğrulayamadı, bu yüzden bağlantı yok."],
-  "proof.canaryTitle": ["Warrant canary", "Arama emri kanaryası"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "Bu kanarya yer tutucu metindir. Geçerli değildir. Sahibi dosyadaki metni değiştirip imzalamadan bunu bir beyan saymamalıdır. Bu sayfa imza veya hukuki sonuç eklemez."],
-  "proof.canaryDate": ["Date in the file", "Dosyadaki tarih"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "Dosya imzalı olarak işaretli. Aşağıdaki metin dosyadakinin aynısıdır. Bu sayfa hukuki sonuç eklemez."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "Kaynak bağlantısı yalnızca git deposunun herkese açık olduğu doğrulanırsa gösterilir. Bu yanıt doğrulayamadı, bu yüzden bağlantı yok."]
 }

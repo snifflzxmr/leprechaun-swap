@@ -6,7 +6,6 @@ import { homeMarkdown } from '@/lib/agent/discovery-files'
 import { faqMarkdown } from '@/lib/faq'
 import { PAIR_PAGES, pairBySlug, pairMarkdown } from '@/lib/pair-pages'
 import { aboutMarkdown, contactMarkdown } from '@/lib/agent/trust-pages'
-import { warrantCanary } from '@/content/warrant-canary'
 import { deploymentBuild, shortCommit } from '@/lib/deployment'
 
 // Markdown twins for HTML pages: appending .md to any content page URL returns
@@ -135,14 +134,6 @@ This page describes what the website handles and which build is deployed. It is 
 - Built: ${built}
 ${build.ref ? `- Git ref: ${build.ref}\n` : ''}
 A link to the git repository is included on the HTML page only when that repository is confirmed public.
-
-## Warrant canary
-
-${warrantCanary.signed ? 'The file is marked signed. The text below is what the file contains.' : 'This canary is a placeholder. It is not valid until the owner replaces the text and signs it.'}
-
-Date in the file: ${warrantCanary.date}
-
-${warrantCanary.statement}
 `
 }
 

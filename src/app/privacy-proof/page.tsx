@@ -1,5 +1,4 @@
 import { Footer } from '@/components/footer/footer'
-import { warrantCanary } from '@/content/warrant-canary'
 import { getTranslations } from 'next-intl/server'
 import { deploymentBuild, publicSourceRepo, shortCommit } from '@/lib/deployment'
 import { buildPageMetadata } from '@/lib/page-metadata'
@@ -80,15 +79,6 @@ export default async function PrivacyProofPage() {
             </dd>
           </div>
         </dl>
-
-        <h2 className="text-txt-high-contrast mt-8 text-xl font-semibold">{t('canaryTitle')}</h2>
-        <div className="border-jacob/40 bg-jacob/10 mt-3 rounded-2xl border p-4 text-sm leading-relaxed">
-          <p className="text-txt-high-contrast font-medium">{warrantCanary.signed ? t('canarySignedNote') : t('canaryInvalid')}</p>
-          <p className="text-txt-label-small mt-3">
-            {t('canaryDate')}: <span className="text-txt-high-contrast font-mono">{warrantCanary.date}</span>
-          </p>
-          <pre className="text-txt-high-contrast mt-3 font-sans text-sm leading-relaxed whitespace-pre-wrap">{warrantCanary.statement}</pre>
-        </div>
       </div>
       <Footer minimal />
     </>

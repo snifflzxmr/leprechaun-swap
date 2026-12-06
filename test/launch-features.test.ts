@@ -6,7 +6,6 @@ import { emphasizeAddress, foreignChain } from '../src/lib/address-safety.ts'
 import { encodeMoneroBase58, isValidMoneroAddress, moneroAddressKind } from '../src/lib/monero-address.ts'
 import { bestExpectedOutput, streamingSavings } from '../src/lib/streaming-savings.ts'
 import { isXmrAssetId, readXmrFlag, tokenIsXmr, xmrUiEnabled } from '../src/lib/xmr.ts'
-import { warrantCanary } from '../src/content/warrant-canary.ts'
 
 const STANDARD = '44AFFq5kSiGBoZ4NMDwYtN18obc8AemS33DBLWs3H7otXft3XjrpDtQGv7SqSsaBYBb98uNbr2VBBEt7f2wfn3RVGQBEP3A'
 const SUBADDRESS = '888tNkZrPN6JsEgekjMnABU4TBzc2Dt29EPAvkRxbANsAnjyPbb3iQ1YBRk1UXcdRsiKc9dhwMVgN5S9cQUiyoogDavup3H'
@@ -77,13 +76,6 @@ test('xmr stays hidden unless the flag is on or the service lists it', () => {
   assert.equal(tokenIsXmr({ chain: 'ETH', identifier: 'ETH.ETH' }), false)
   assert.equal(isXmrAssetId('XMR.XMR'), true)
   assert.equal(isXmrAssetId('ETH.XMR-0xabc'), false)
-})
-
-test('the warrant canary is an unsigned placeholder', () => {
-  assert.equal(warrantCanary.signed, false)
-  assert.match(warrantCanary.statement, /PLACEHOLDER/)
-  assert.match(warrantCanary.statement, /NOT VALID/)
-  assert.equal(warrantCanary.date, 'YYYY-MM-DD')
 })
 
 test('the service worker caches static files and skips api and quote responses', () => {

@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "Ref git"],
   "proof.sourceLabel": ["Source", "Sumber"],
   "proof.sourceBody": ["The git repository for this interface is public.", "Repositori git antarmuka ini bersifat publik."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "Tautan sumber hanya ditampilkan jika repositori git dipastikan publik. Respons ini tidak dapat memastikannya, jadi tautan tidak ada."],
-  "proof.canaryTitle": ["Warrant canary", "Kenari surat perintah"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "Kenari ini adalah teks pengganti. Ia tidak sah. Pemilik harus mengganti teks di berkas dan menandatanganinya sebelum dianggap sebagai pernyataan. Halaman ini tidak menambahkan tanda tangan atau kesimpulan hukum."],
-  "proof.canaryDate": ["Date in the file", "Tanggal di berkas"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "Berkas ditandai sudah ditandatangani. Teks di bawah adalah isi berkas itu. Halaman ini tidak menambahkan kesimpulan hukum."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "Tautan sumber hanya ditampilkan jika repositori git dipastikan publik. Respons ini tidak dapat memastikannya, jadi tautan tidak ada."]
 }

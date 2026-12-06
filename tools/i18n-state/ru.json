@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "Git-ссылка"],
   "proof.sourceLabel": ["Source", "Исходный код"],
   "proof.sourceBody": ["The git repository for this interface is public.", "Git-репозиторий этого интерфейса публичный."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "Ссылка на код показывается только если репозиторий подтверждён как публичный. Этот ответ не смог это подтвердить, поэтому ссылки нет."],
-  "proof.canaryTitle": ["Warrant canary", "Канарейка ордеров"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "Эта канарейка — заполнитель. Она недействительна. Владелец должен заменить текст в файле и подписать его, прежде чем считать его заявлением. Эта страница не добавляет подпись и юридический вывод."],
-  "proof.canaryDate": ["Date in the file", "Дата в файле"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "Файл отмечен как подписанный. Текст ниже — ровно то, что в файле. Эта страница не добавляет юридический вывод."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "Ссылка на код показывается только если репозиторий подтверждён как публичный. Этот ответ не смог это подтвердить, поэтому ссылки нет."]
 }

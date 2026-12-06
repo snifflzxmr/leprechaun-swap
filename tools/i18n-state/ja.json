@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "Git 参照"],
   "proof.sourceLabel": ["Source", "ソース"],
   "proof.sourceBody": ["The git repository for this interface is public.", "この画面の git リポジトリは公開されています。"],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ソースへのリンクは、git リポジトリが公開だと確認できたときだけ表示します。この応答では確認できなかったため、リンクはありません。"],
-  "proof.canaryTitle": ["Warrant canary", "令状カナリア"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "このカナリアは仮の文です。無効です。運営者がファイルの文を置き換え、署名するまでは声明として扱わないでください。このページは署名も法的結論も加えません。"],
-  "proof.canaryDate": ["Date in the file", "ファイル内の日付"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "ファイルは署名済みとマークされています。下の文はファイルの内容そのものです。このページは法的結論を加えません。"]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ソースへのリンクは、git リポジトリが公開だと確認できたときだけ表示します。この応答では確認できなかったため、リンクはありません。"]
 }

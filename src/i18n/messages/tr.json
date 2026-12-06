@@ -931,10 +931,6 @@
     "refLabel": "Git ref",
     "sourceLabel": "Kaynak",
     "sourceBody": "Bu arayüzün git deposu herkese açıktır.",
-    "sourceOmitted": "Kaynak bağlantısı yalnızca git deposunun herkese açık olduğu doğrulanırsa gösterilir. Bu yanıt doğrulayamadı, bu yüzden bağlantı yok.",
-    "canaryTitle": "Arama emri kanaryası",
-    "canaryInvalid": "Bu kanarya yer tutucu metindir. Geçerli değildir. Sahibi dosyadaki metni değiştirip imzalamadan bunu bir beyan saymamalıdır. Bu sayfa imza veya hukuki sonuç eklemez.",
-    "canaryDate": "Dosyadaki tarih",
-    "canarySignedNote": "Dosya imzalı olarak işaretli. Aşağıdaki metin dosyadakinin aynısıdır. Bu sayfa hukuki sonuç eklemez."
+    "sourceOmitted": "Kaynak bağlantısı yalnızca git deposunun herkese açık olduğu doğrulanırsa gösterilir. Bu yanıt doğrulayamadı, bu yüzden bağlantı yok."
   }
 }
