@@ -29,7 +29,7 @@ function DropdownCoinButton({
     open?: boolean
   }) {
   return (
-    <button data-slot="button" className={cn(dropdownCoinButtonVariants({ colorType, className }))} {...props}>
+    <button data-slot="button" className={cn('coin-picker', dropdownCoinButtonVariants({ colorType, className }))} {...props}>
       {children}
       <Icon
         name="arrow-s-down"

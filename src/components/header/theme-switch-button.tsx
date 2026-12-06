@@ -104,7 +104,7 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
         <ul
           role="listbox"
           aria-label={t('themeMenu')}
-          className="bg-modal absolute end-0 z-50 mt-2 w-44 rounded-2xl border p-1 shadow-lg"
+          className="theme-menu bg-modal absolute end-0 z-50 mt-2 w-44 rounded-2xl border p-1.5 shadow-lg"
         >
           {THEMES.map(name => (
             <li key={name}>

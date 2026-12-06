@@ -82,7 +82,7 @@ function SectionTitle({ eyebrow, title, id }: { eyebrow: string; title: string; 
   return (
     <div>
       <p className="eyebrow">{eyebrow}</p>
-      <h2 id={id} className="text-txt-high-contrast mt-2 text-2xl font-semibold">
+      <h2 id={id} className="text-txt-high-contrast mt-2 text-[1.65rem] leading-tight font-medium md:text-3xl">
         {title}
       </h2>
     </div>

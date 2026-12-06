@@ -13,12 +13,12 @@ export async function SwapPage() {
   return (
     <main className="home min-h-screen">
       <Header />
-      <section className="mx-auto flex w-full max-w-[560px] flex-col items-center px-4 pt-6 pb-1 text-center md:pt-10">
+      <section className="hero mx-auto flex w-full max-w-[680px] flex-col items-center px-4 pt-8 pb-2 text-center md:pt-16">
         <p className="eyebrow">{t('heroEyebrow')}</p>
-        <h1 className="text-txt-high-contrast mt-3 text-[clamp(32px,5vw,56px)] leading-[1.05] font-bold tracking-tight">
-          {t('heroLead')} <span className="text-gold-emerald">{t('heroAccent')}</span> {t('heroTail')}
+        <h1 className="hero-title text-txt-high-contrast mt-4 text-[clamp(2.2rem,5vw,3.75rem)] leading-[0.98] font-medium tracking-[-0.035em]">
+          {t('heroLead')} <span className="text-gold-emerald whitespace-nowrap">{t('heroAccent')}</span> {t('heroTail')}
         </h1>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">{t('heroSub')}</p>
+        <p className="hero-sub mt-4 max-w-md text-[15px] leading-relaxed text-[var(--ink-muted)] sm:text-lg">{t('heroSub')}</p>
       </section>
       <Suspense>
         <Swap />

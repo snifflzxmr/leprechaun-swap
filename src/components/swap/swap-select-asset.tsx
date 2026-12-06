@@ -219,7 +219,7 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
 
   return (
     <Credenza open={isOpen} onOpenChange={onOpenChange}>
-      <CredenzaContent className="flex max-h-5/6 flex-col">
+      <CredenzaContent className="asset-picker flex max-h-5/6 flex-col">
         <CredenzaHeader>
           <CredenzaTitle>{t('selectAsset.title')}</CredenzaTitle>
         </CredenzaHeader>
@@ -231,8 +231,9 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                 <Fragment key={index}>
                   <div
                     onClick={() => handleChainSelect(chain)}
+                    data-selected={selectedChain === chain ? 'true' : undefined}
                     className={cn(
-                      'hover:bg-sub-container-modal/50 m-0 flex cursor-pointer items-center gap-3 rounded-lg border border-transparent px-4 py-2 md:mr-10 md:mb-2 md:py-3',
+                      'chain-row hover:bg-sub-container-modal/50 m-0 flex cursor-pointer items-center gap-3 rounded-xl border border-transparent px-4 py-2 md:mr-10 md:mb-2 md:py-3',
                       {
                         'border-border-btn-modal-hover': selectedChain === chain
                       }
@@ -269,7 +270,7 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
           </ScrollArea>
 
           <div className="mt-2 flex min-h-0 flex-1 flex-col md:mt-0">
-            <div className="relative mx-4 md:mr-8 md:ml-0">
+            <div className="asset-search relative mx-4 md:mr-8 md:ml-0">
               <Search className="text-txt-label-small absolute top-1/2 left-4 -translate-y-1/2 transform" size={24} />
               <Input
                 placeholder={t('selectAsset.search')}
@@ -306,8 +307,9 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                       >
                         <div
                           onClick={() => handleAssetSelect(asset)}
+                          data-selected={asset.identifier === selected?.identifier ? 'true' : undefined}
                           className={cn(
-                            'mx-4 flex items-center justify-between gap-3 rounded-lg border border-transparent px-4 py-3 md:mr-8 md:ml-0',
+                            'asset-row mx-4 flex items-center justify-between gap-3 rounded-xl border border-transparent px-4 py-3 md:mr-8 md:ml-0',
                             isHalted(asset) ? 'cursor-not-allowed' : 'hover:bg-sub-container-modal/50 cursor-pointer'
                           )}
                         >

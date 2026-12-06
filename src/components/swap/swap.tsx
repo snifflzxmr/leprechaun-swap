@@ -134,14 +134,14 @@ export const Swap = () => {
   }, [quote, rateFrom, rateTo])
 
   return (
-    <div className="swap-shell flex flex-col items-center justify-center px-4 pt-3 pb-4">
-      <div className="w-full max-w-[520px]">
+    <div className="swap-shell flex flex-col items-center justify-center px-4 pt-4 pb-6">
+      <div className="w-full max-w-[540px]">
         <p className="swap-tagline text-txt-label-small mb-2 flex h-5 items-center justify-center gap-1.5 text-xs">
           <Clover className="text-green-contrast size-3.5" />
           <span className="truncate">{t('luckyTagline')}</span>
         </p>
         <div className="mb-3 flex items-center justify-between">
-          <div className="flex cursor-pointer items-center gap-4 text-base font-semibold">
+          <div className="swap-modes flex cursor-pointer items-center text-sm font-semibold">
             <span
               data-active={mode === 'swap'}
               className={cn('swap-mode-tab', mode === 'swap' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
