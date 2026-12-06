@@ -1,9 +1,11 @@
-// Response headers for the swap UI. The policy is static (no per-request nonce):
-// Next injects inline bootstrap scripts and JSON-LD, so script-src allows
-// 'unsafe-inline'. script-src-attr is none, so those scripts cannot be event
-// handler attributes. External scripts are limited to the hosts the page
-// actually loads. Chain RPCs are chosen by the wallet SDK and are not a fixed
-// host list, so connect-src allows https and wss.
+// Response headers for the swap UI. The HTML CSP is per request: the proxy
+// generates a nonce and passes it here. script-src is 'self', that nonce, and
+// 'strict-dynamic', plus the hosts the page actually loads. 'unsafe-inline' and
+// https: stay in the directive as fallbacks for browsers that do not understand
+// a nonce or strict-dynamic; a browser that does ignores them. script-src-attr
+// is none, so those scripts cannot be event handler attributes. Chain RPCs are
+// chosen by the wallet SDK and are not a fixed host list, so connect-src allows
+// https and wss, plus the loopback sockets Trezor Bridge and Trezor Suite use.
 //
 // The clearnet host sends this CSP. The onion mirror's proxy strips CSP before
 // the response reaches Tor Browser, so upgrade-insecure-requests here does not
@@ -28,6 +30,10 @@ const FRAME_HOSTS = [
 
 const CHAT_HOSTS = ['https://app.chatwoot.com', 'https://support.thorchain.org']
 
+// Trezor Connect probes the local Bridge and Trezor Suite before it opens its
+// popup. 'self' is this site, so those loopback sockets need their own sources.
+const TREZOR_BRIDGE = ['http://127.0.0.1:21325', 'http://127.0.0.1:21328', 'ws://127.0.0.1:21335']
+
 function extraOrigins(): string[] {
   const raw = process.env.NEXT_PUBLIC_CHATWOOT_BASE_URL?.trim()
   if (!raw) return []
@@ -42,10 +48,21 @@ function unique(values: string[]): string[] {
   return [...new Set(values.filter(Boolean))]
 }
 
-export function contentSecurityPolicy(allowFraming: boolean): string {
+export function contentSecurityPolicy(allowFraming: boolean, nonce?: string): string {
   const dev = process.env.NODE_ENV !== 'production'
   const chat = extraOrigins()
-  const script = unique(["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : []), ...SCRIPT_HOSTS, ...CHAT_HOSTS, ...chat])
+  const hosts = unique([...SCRIPT_HOSTS, ...CHAT_HOSTS, ...chat])
+  // A nonce makes modern browsers ignore 'unsafe-inline'. strict-dynamic makes
+  // them ignore the host list and https: too. Both stay so an older browser,
+  // which does not understand those tokens, can still run the page.
+  const script = unique([
+    "'self'",
+    ...(nonce ? [`'nonce-${nonce}'`, "'strict-dynamic'"] : []),
+    ...hosts,
+    "'unsafe-inline'",
+    ...(nonce ? ['https:'] : []),
+    ...(dev ? ["'unsafe-eval'"] : [])
+  ])
   const frame = unique(["'self'", ...FRAME_HOSTS, ...CHAT_HOSTS, ...chat])
 
   const directives = [
@@ -55,7 +72,7 @@ export function contentSecurityPolicy(allowFraming: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    "connect-src 'self' https: wss:",
+    `connect-src 'self' https: wss: ${TREZOR_BRIDGE.join(' ')}`,
     `frame-src ${frame.join(' ')}`,
     "worker-src 'self' blob:",
     "media-src 'self' data: blob:",
@@ -94,8 +111,7 @@ export function baselineSecurityHeaders(): SecurityHeader[] {
         'interest-cohort=()',
         'browsing-topics=()',
         'join-ad-interest-group=()',
-        'run-ad-auction=()',
-        'attribution-reporting=()'
+        'run-ad-auction=()'
       ].join(', ')
     },
     // Popups (WalletConnect, hardware wallets) keep window.opener. A stricter
@@ -107,8 +123,13 @@ export function baselineSecurityHeaders(): SecurityHeader[] {
   ]
 }
 
-export function documentSecurityHeaders(allowFraming: boolean): SecurityHeader[] {
-  const headers: SecurityHeader[] = [...baselineSecurityHeaders(), { key: 'Content-Security-Policy', value: contentSecurityPolicy(allowFraming) }]
-  if (!allowFraming) headers.push({ key: 'X-Frame-Options', value: 'DENY' })
+export function documentSecurityHeaders(allowFraming: boolean, nonce?: string): SecurityHeader[] {
+  const headers: SecurityHeader[] = [...baselineSecurityHeaders(), { key: 'Content-Security-Policy', value: contentSecurityPolicy(allowFraming, nonce) }]
+  if (!allowFraming) {
+    headers.push({ key: 'X-Frame-Options', value: 'DENY' })
+    // Blocks other sites from embedding this response as a no-cors resource.
+    // The widget must not send it: that would stop a host page from framing it.
+    headers.push({ key: 'Cross-Origin-Resource-Policy', value: 'same-origin' })
+  }
   return headers
 }

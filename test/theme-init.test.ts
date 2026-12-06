@@ -29,9 +29,12 @@ test('the root layout boots that script and remembers a choice via next-themes',
 
 test('the theme work does not loosen the content security policy', () => {
   assert.match(csp, /script-src/)
-  assert.equal(csp.includes("'nonce-"), false)
+  assert.match(csp, /'nonce-\$\{nonce\}'/)
+  assert.match(csp, /strict-dynamic/)
   assert.equal(csp.includes('script-src *'), false)
   assert.match(csp, /unsafe-inline/)
+  assert.equal(csp.includes('attribution-reporting'), false)
+  assert.equal(csp.includes('Cross-Origin-Embedder-Policy'), false)
 })
 
 function applyTheme(options: { hostname: string; userAgent: string; rtc?: boolean; saved?: string | null; dark?: boolean }) {

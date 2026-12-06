@@ -7,6 +7,7 @@ import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { AppConfig } from '@/config'
 import { buildPageMetadata } from '@/lib/page-metadata'
+import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { PAIR_PAGES, pairBySlug, pairPath, swapHref, type PairPage } from '@/lib/pair-pages'
 
@@ -55,7 +56,7 @@ export default async function PairLandingPage({ params }: PairRouteProps) {
 
   return (
     <main lang="en" className="bg-body min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForInlineScript(faqJsonLd(page)) }} />
+      <NonceScript type="application/ld+json" html={jsonForInlineScript(faqJsonLd(page))} />
       <Header />
       <article className="mx-auto w-full max-w-3xl px-4 py-8 pb-28">
         <p className="text-txt-label-small text-xs">

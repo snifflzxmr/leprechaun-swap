@@ -2,7 +2,7 @@ import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
 import { SUBDOMAIN_ROUTES } from '@/config'
 import { onionOrigin } from '@/lib/onion'
-import { baselineSecurityHeaders, documentSecurityHeaders } from '@/lib/security-headers'
+import { baselineSecurityHeaders } from '@/lib/security-headers'
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 const onion = onionOrigin()
@@ -47,16 +47,13 @@ const nextConfig: NextConfig = {
           ...baselineSecurityHeaders()
         ]
       },
-      // The swap UI must not be framed. /widget is the embed and is excluded
-      // here; a second Content-Security-Policy would intersect with this one
-      // and could not loosen frame-ancestors.
+      // The swap UI must not be framed. /widget is the embed and is excluded.
+      // Content-Security-Policy is set per request in src/proxy.ts. A static
+      // copy here would be enforced as well, and the nonce policy could not
+      // replace it.
       {
         source: '/((?!widget$).*)',
-        headers: documentSecurityHeaders(false).filter(header => header.key === 'Content-Security-Policy' || header.key === 'X-Frame-Options')
-      },
-      {
-        source: '/widget',
-        headers: documentSecurityHeaders(true).filter(header => header.key === 'Content-Security-Policy')
+        headers: [{ key: 'X-Frame-Options', value: 'DENY' }]
       },
       // Tor Browser reads Onion-Location and offers its own onion prompt.
       // :path* is filled from the request, so /faq points at the onion /faq.

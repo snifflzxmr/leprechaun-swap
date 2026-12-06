@@ -135,8 +135,17 @@ test('security headers frame the widget only and do not preload HSTS subdomains'
   const previous = process.env.NODE_ENV
   process.env.NODE_ENV = 'production'
   try {
-    const app = contentSecurityPolicy(false)
-    const widget = contentSecurityPolicy(true)
+    const app = contentSecurityPolicy(false, 'test-nonce')
+    const widget = contentSecurityPolicy(true, 'test-nonce')
+    const script = app.split(';').map(part => part.trim()).find(part => part.startsWith('script-src ')) || ''
+    assert.match(script, /'self' 'nonce-test-nonce' 'strict-dynamic'/)
+    assert.match(script, /https:\/\/connect\.trezor\.io/)
+    assert.match(script, /https:\/\/app\.chatwoot\.com/)
+    assert.match(script, /https:\/\/support\.thorchain\.org/)
+    assert.match(script, /'unsafe-inline'/)
+    assert.match(script, / https:/)
+    assert.equal(script.includes("'unsafe-eval'"), false)
+    assert.match(app, /style-src 'self' 'unsafe-inline'/)
     assert.match(app, /frame-ancestors 'none'/)
     assert.equal(widget.includes('frame-ancestors'), false)
     assert.equal(app.includes('hotjar'), false)
@@ -144,19 +153,25 @@ test('security headers frame the widget only and do not preload HSTS subdomains'
     assert.equal(app.includes('ads-twitter'), false)
     assert.equal(app.includes('google-analytics'), false)
     assert.match(app, /script-src-attr 'none'/)
-    assert.match(app, /connect-src 'self' https: wss:/)
+    assert.match(app, /connect-src 'self' https: wss: http:\/\/127\.0\.0\.1:21325 http:\/\/127\.0\.0\.1:21328 ws:\/\/127\.0\.0\.1:21335/)
 
-    const appHeaders = Object.fromEntries(documentSecurityHeaders(false).map(header => [header.key, header.value]))
-    const widgetHeaders = Object.fromEntries(documentSecurityHeaders(true).map(header => [header.key, header.value]))
+    const appHeaders = Object.fromEntries(documentSecurityHeaders(false, 'test-nonce').map(header => [header.key, header.value]))
+    const widgetHeaders = Object.fromEntries(documentSecurityHeaders(true, 'test-nonce').map(header => [header.key, header.value]))
     assert.equal(appHeaders['X-Content-Type-Options'], 'nosniff')
     assert.equal(appHeaders['Referrer-Policy'], 'strict-origin-when-cross-origin')
     assert.equal(appHeaders['X-Frame-Options'], 'DENY')
     assert.equal(widgetHeaders['X-Frame-Options'], undefined)
+    assert.equal(appHeaders['Cross-Origin-Resource-Policy'], 'same-origin')
+    assert.equal(widgetHeaders['Cross-Origin-Resource-Policy'], undefined)
+    assert.equal(appHeaders['Cross-Origin-Embedder-Policy'], undefined)
     assert.equal(appHeaders['Cross-Origin-Opener-Policy'], 'same-origin-allow-popups')
     assert.equal(appHeaders['X-DNS-Prefetch-Control'], 'off')
     assert.match(appHeaders['Permissions-Policy'], /browsing-topics=\(\)/)
     assert.match(appHeaders['Permissions-Policy'], /interest-cohort=\(\)/)
+    assert.equal(appHeaders['Permissions-Policy'].includes('attribution-reporting'), false)
+    assert.equal(appHeaders['Strict-Transport-Security'], 'max-age=63072000')
     assert.equal(appHeaders['Strict-Transport-Security'].includes('includeSubDomains'), false)
+    assert.equal(appHeaders['Strict-Transport-Security'].includes('preload'), false)
   } finally {
     process.env.NODE_ENV = previous
   }
