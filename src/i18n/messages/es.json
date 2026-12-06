@@ -95,7 +95,8 @@
     "halted": {
       "title": "El trading está detenido",
       "description": "La red ha detenido temporalmente el trading de este par. Los swaps se reanudarán automáticamente cuando se restablezca el trading.",
-      "descriptionChains": "La red ha detenido temporalmente el trading en {chains}. Los swaps se reanudarán automáticamente cuando se restablezca el trading."
+      "descriptionChains": "La red ha detenido temporalmente el trading en {chains}. Los swaps se reanudarán automáticamente cuando se restablezca el trading.",
+      "pausedOn": "La operativa de {chain} está en pausa en {network}."
     },
     "luckyTagline": "un poco de suerte en cada swap",
     "switchDirection": "Invertir envío y recepción",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "Esta dirección se pegó. Compara el inicio y el final con la dirección que copiaste. Las direcciones parecidas son un truco habitual.",
       "checkLabel": "Revisa el inicio y el final"
+    },
+    "status": {
+      "title": "Estado de las cadenas",
+      "summaryUp": "{count} activas",
+      "summaryPaused": "{count} activas · {names} en pausa",
+      "up": "Activa",
+      "paused": "En pausa",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} y {b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "El Modo de Billetera Externa solo está disponible para activos de capa 1. Los tokens ERC20 requieren aprobación de la billetera y no pueden usarse con esta opción.",
     "close": "Cerrar",
     "send": "Enviar",
-    "sendToken": "Enviar {ticker}"
+    "sendToken": "Enviar {ticker}",
+    "hardwareGap": "{wallet} no firma {chains} en este navegador."
   },
   "home": {
     "heroEyebrow": "Sin cuenta · Sin KYC · Tus claves",
@@ -834,7 +846,19 @@
       "send": "Enviar {ticker}",
       "privateRoute": "Enrutar {ticker} de forma privada",
       "swap": "Intercambiar {from} por {to}"
-    }
+    },
+    "keepHistory": "Guardar el historial en este dispositivo",
+    "clearHistory": "Borrar historial",
+    "empty": "No hay nada guardado en este dispositivo.",
+    "receipt": "Recibo",
+    "notify": "Avisarme cuando termine un intercambio",
+    "notifyOn": "Este navegador te avisará",
+    "notifyBlocked": "Este navegador tiene los avisos bloqueados",
+    "notifyTitle": "Intercambio terminado",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Id de chat de Telegram",
+    "pingNostr": "Clave pública de Nostr",
+    "pingHint": "Se guarda solo en este dispositivo. El aviso nombra el par y nada más."
   },
   "privacy": {
     "title": "Rutas",
@@ -929,6 +953,25 @@
     "refLabel": "Ref de git",
     "sourceLabel": "Código fuente",
     "sourceBody": "El repositorio git de esta interfaz es público.",
-    "sourceOmitted": "El enlace al código solo se muestra cuando se confirma que el repositorio git es público. Esta respuesta no pudo confirmarlo, así que el enlace no aparece."
+    "sourceOmitted": "El enlace al código solo se muestra cuando se confirma que el repositorio git es público. Esta respuesta no pudo confirmarlo, así que el enlace no aparece.",
+    "historyControl": "El historial se queda en este navegador. Puedes apagarlo o borrarlo. No se envía a un servidor.",
+    "alerts": "Un intercambio terminado puede avisar a este navegador. Esa elección se queda en el dispositivo. Un aviso de Telegram o Nostr solo se envía si quien opera el sitio configuró una clave, y el servidor no guarda el chat, la clave, una dirección ni un id de transacción."
+  },
+  "receipt": {
+    "download": "Descargar",
+    "copy": "Copiar imagen",
+    "copied": "Imagen copiada",
+    "share": "Compartir en X",
+    "kyc": "sin KYC",
+    "minutes": "{count} min"
+  },
+  "compare": {
+    "title": "THORChain y Maya",
+    "better": "Mejor cantidad",
+    "save": "Ahorras {amount} {ticker} ({usd})",
+    "saveAsset": "Ahorras {amount} {ticker}",
+    "receive": "Recibes",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { chainLabel, WalletParams } from '@/components/connect-wallet/config'
+import { HardwareGap } from '@/components/connect-wallet/hardware-gap'
 import { GenericButton } from '@/components/generic-button'
 import { useAccounts, useWallets } from '@/hooks/use-wallets'
 import { cn } from '@/lib/utils'
@@ -185,6 +186,7 @@ export const Ledger = ({ wallet }: { wallet: WalletParams; onConnect: () => void
 
   return (
     <>
+      <HardwareGap wallet={wallet.label} supported={chains} />
       <div className="text-txt-label-small mb-3 hidden px-8 text-base font-semibold md:block">{t('chains')}</div>
 
       <div className="relative flex min-h-0 flex-1">

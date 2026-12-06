@@ -1,38 +1,54 @@
 import { useMemo } from 'react'
 import { Chain } from '@tcswap/core'
 import { chainLabel } from '@/components/connect-wallet/config'
-import { useMimir } from '@/hooks/use-mimir'
+import { useChainStatus } from '@/hooks/use-chain-status'
 import { useQuote } from '@/hooks/use-quote'
 import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
+import { pausedNetworks } from '@/lib/chain-status'
 import { isTradingHaltedError } from '@/lib/errors'
-import { assetSourceChain, isAssetHalted } from '@/lib/swap-helpers'
+import { assetSourceChain } from '@/lib/swap-helpers'
+
+export type HaltDetail = {
+  chain: string
+  networks: Array<'thor' | 'maya'>
+}
 
 type TradingHalt = {
   isHalted: boolean
   chains: string[]
+  details: HaltDetail[]
 }
 
 const chainName = (chain: string) => (Object.values(Chain).includes(chain as Chain) ? chainLabel(chain as Chain) : chain)
 
-// A halt is reported by the network in two places: Mimir raises the flag for the chain, and a quote
-// asked for mid-halt comes back refused. Mimir is the one that holds before an amount is entered and
-// the only one that names the chain, so the quote error only widens the check - a chain halted on the
-// provider the quote actually routed through, but not on every provider listing the asset.
+// A chain is paused when every network that lists it says so, either in mimir (HALTETHTRADING and the
+// other HALT flags) or on that network's inbound address. A quote that comes back "trading is halted"
+// still raises the banner when the flags have not named a chain yet.
 export const useTradingHalt = (): TradingHalt => {
   const assetFrom = useAssetFrom()
   const assetTo = useAssetTo()
-  const { mimir, mayaMimir } = useMimir()
+  const { rows } = useChainStatus()
   const { error } = useQuote()
 
   return useMemo(() => {
-    const chains = [assetFrom, assetTo]
+    const details = [assetFrom, assetTo]
       .filter(asset => asset !== undefined)
-      .filter(asset => isAssetHalted(asset, mimir, mayaMimir))
-      .map(asset => chainName(assetSourceChain(asset)))
+      .map(asset => {
+        const code = assetSourceChain(asset).toUpperCase()
+        const row = rows.find(item => item.chain === code)
+        if (!row) return undefined
+        const listed = [row.thor, row.maya].filter(flag => flag !== 'absent')
+        const networks = pausedNetworks(row)
+        if (listed.length === 0 || networks.length !== listed.length) return undefined
+        return { chain: chainName(code), networks }
+      })
+      .filter((detail): detail is HaltDetail => detail !== undefined)
 
+    const chains = [...new Set(details.map(detail => detail.chain))]
     return {
       isHalted: chains.length > 0 || !!(error && isTradingHaltedError(error.message)),
-      chains: [...new Set(chains)]
+      chains,
+      details
     }
-  }, [assetFrom, assetTo, mimir, mayaMimir, error])
+  }, [assetFrom, assetTo, rows, error])
 }

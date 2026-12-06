@@ -52,6 +52,10 @@ export type Transaction = SwapTransaction | SendTransaction
 
 interface TransactionStore {
   transactions: Transaction[]
+  // When false, new swaps are not written and the list is emptied. The flag itself stays on this device.
+  historyEnabled: boolean
+  setHistoryEnabled: (on: boolean) => void
+  clearHistory: () => void
   setTransaction: (tx: Transaction) => void
   setTransactionDetails: (uid: string, data: any) => void
   setTransactionStatus: (uid: string, status: TxStatus) => void
@@ -61,9 +65,19 @@ export const transactionStore = create<TransactionStore>()(
   persist(
     set => ({
       transactions: [],
+      historyEnabled: true,
+
+      setHistoryEnabled: on => {
+        set(state => ({ historyEnabled: on, transactions: on ? state.transactions : [] }))
+      },
+
+      clearHistory: () => {
+        set({ transactions: [] })
+      },
 
       setTransaction: transaction => {
         set(state => {
+          if (state.historyEnabled === false) return state
           const exists = state.transactions.find(d => d.uid === transaction.uid)
           if (exists) return state
 
@@ -131,6 +145,9 @@ const sortedTransactions = (state: TransactionStore) =>
 export const useSetTransaction = () => transactionStore(state => state.setTransaction)
 export const useSetTransactionDetails = () => transactionStore(state => state.setTransactionDetails)
 export const useSetTransactionStatus = () => transactionStore(state => state.setTransactionStatus)
+export const useHistoryEnabled = () => transactionStore(state => state.historyEnabled !== false)
+export const useSetHistoryEnabled = () => transactionStore(state => state.setHistoryEnabled)
+export const useClearHistory = () => transactionStore(state => state.clearHistory)
 export const useTransactions = () => transactionStore(sortedTransactions)
 export const useHasTransactions = () => transactionStore(state => state.transactions.length > 0)
 export const useTransaction = (uid?: string) => transactionStore(state => (uid ? state.transactions.find(tx => tx.uid === uid) : undefined))

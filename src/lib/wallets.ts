@@ -10,10 +10,9 @@ import { evmWallet } from '@tcswap/wallets/evm-extensions'
 import { exodusWallet } from '@tcswap/wallets/exodus'
 import { keplrWallet } from '@tcswap/wallets/keplr'
 import { keystoreWallet } from '@tcswap/wallets/keystore'
-import { ledgerWallet } from '@tcswap/wallets/ledger'
 import { okxWallet } from '@tcswap/wallets/okx'
 import { phantomWallet } from '@tcswap/wallets/phantom'
-import { trezorWallet } from '@tcswap/wallets/trezor'
+import { LEDGER_CHAINS, lazyHardwareWallet, TREZOR_CHAINS } from '@/lib/hardware-wallets'
 import { tronlinkWallet } from '@/lib/tronlink'
 import { vultisigWallet } from '@tcswap/wallets/vultisig'
 import { preloadWalletconnect, walletconnectWallet } from '@tcswap/wallets/walletconnect'
@@ -37,10 +36,10 @@ const defaultWallets = {
   ...exodusWallet,
   ...keplrWallet,
   ...keystoreWallet,
-  ...ledgerWallet,
+  ...lazyHardwareWallet('ledger', LEDGER_CHAINS),
   ...okxWallet,
   ...phantomWallet,
-  ...trezorWallet,
+  ...lazyHardwareWallet('trezor', TREZOR_CHAINS),
   ...tronlinkWallet,
   ...vultisigWallet,
   ...walletconnectWallet
@@ -121,6 +120,15 @@ export function getUSwap() {
   return instance
 }
 
+// The hardware connectors are registered through a lazy stub, which the SDK's inferred
+// client type does not name. The methods exist once USwap is constructed.
+function hardwareClient(uSwap: object) {
+  return uSwap as {
+    connectLedger: (chains: Chain[], derivationPath?: number[]) => Promise<boolean>
+    connectTrezor: (chains: Chain[], derivationPath?: number[]) => Promise<boolean>
+  }
+}
+
 export async function connectWallet(option: WalletOption, chains: Chain[], config?: any): Promise<boolean> {
   const uSwap = getUSwap()
   const connectEach = async (connect: (chain: Chain[]) => Promise<boolean>) => {
@@ -180,9 +188,9 @@ export async function connectWallet(option: WalletOption, chains: Chain[], confi
     case WalletOption.KEYSTORE:
       return uSwap.connectKeystore(chains, config?.phrase, config?.derivationPath)
     case WalletOption.LEDGER:
-      return connectEach(c => uSwap.connectLedger(c, config?.derivationPath))
+      return connectEach(c => hardwareClient(uSwap).connectLedger(c, config?.derivationPath))
     case WalletOption.TREZOR:
-      return connectEach(c => uSwap.connectTrezor(c, config?.derivationPath))
+      return connectEach(c => hardwareClient(uSwap).connectTrezor(c, config?.derivationPath))
     default: {
       throw new Error(`Unsupported wallet option: ${option}`)
     }
@@ -340,14 +348,14 @@ export const supportedChains = {
   [WalletOption.KEPLR]: keplrWallet.connectKeplr.supportedChains,
   [WalletOption.KEYSTORE]: keystoreWallet.connectKeystore.supportedChains,
   [WalletOption.LEAP]: keplrWallet.connectKeplr.supportedChains,
-  [WalletOption.LEDGER]: ledgerWallet.connectLedger.supportedChains,
-  [WalletOption.LEDGER_LIVE]: ledgerWallet.connectLedger.supportedChains,
+  [WalletOption.LEDGER]: LEDGER_CHAINS,
+  [WalletOption.LEDGER_LIVE]: LEDGER_CHAINS,
   [WalletOption.METAMASK]: evmWallet.connectEVMWallet.supportedChains,
   [WalletOption.RABBY]: evmWallet.connectEVMWallet.supportedChains,
   [WalletOption.OKX]: okxWallet.connectOkx.supportedChains,
   [WalletOption.OKX_MOBILE]: evmWallet.connectEVMWallet.supportedChains,
   [WalletOption.PHANTOM]: phantomWallet.connectPhantom.supportedChains,
-  [WalletOption.TREZOR]: trezorWallet.connectTrezor.supportedChains,
+  [WalletOption.TREZOR]: TREZOR_CHAINS,
   [WalletOption.TRONLINK]: tronlinkWallet.connectTronLink.supportedChains,
   [WalletOption.TRUSTWALLET_WEB]: evmWallet.connectEVMWallet.supportedChains,
   [WalletOption.VULTISIG]: vultisigWallet.connectVultisig.supportedChains,
