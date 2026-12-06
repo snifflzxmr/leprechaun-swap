@@ -98,6 +98,16 @@
       "descriptionChains": "네트워크에서 {chains}의 거래를 일시적으로 중단했습니다. 거래가 복구되면 스왑이 자동으로 재개됩니다.",
       "pausedOn": "{chain} 거래가 {network}에서 일시 중지되었습니다."
     },
+    "status": {
+      "title": "체인 상태",
+      "summaryUp": "{count}개 정상",
+      "summaryPaused": "{count}개 정상 · {names} 중지",
+      "up": "정상",
+      "paused": "중지",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} 그리고 {b}"
+    },
     "luckyTagline": "모든 스왑에 약간의 행운을",
     "switchDirection": "보내기와 받기 바꾸기",
     "toast": {
@@ -352,16 +362,6 @@
       "evm": "EVM",
       "poison": "이 주소는 붙여 넣은 것입니다. 복사한 주소의 앞과 뒤를 비교하세요. 닮은 주소는 흔한 수법입니다.",
       "checkLabel": "앞과 뒤를 확인"
-    },
-    "status": {
-      "title": "체인 상태",
-      "summaryUp": "{count}개 정상",
-      "summaryPaused": "{count}개 정상 · {names} 중지",
-      "up": "정상",
-      "paused": "중지",
-      "thor": "THORChain",
-      "maya": "Maya",
-      "and": "{a} 그리고 {b}"
     }
   },
   "send": {
@@ -650,6 +650,7 @@
     "derivationPath": "파생 경로",
     "selectAccountType": "계정 유형 선택",
     "index": "인덱스",
+    "hardwareGap": "{wallet}은 이 브라우저에서 {chains}에 서명하지 않습니다.",
     "ledgerUnlockHint": "연결하기 전에 Ledger의 잠금이 해제되어 있고 {app} 앱이 열려 있는지 확인하세요.",
     "trezorUnlockHint": "Trezor가 연결되어 있고 잠금이 해제되었는지 확인한 다음, Trezor Connect 팝업과 기기에서 확인하세요.",
     "correspondingApp": "해당",
@@ -702,8 +703,7 @@
     "externalWalletAssetUnsupported": "외부 지갑 모드는 레이어 1 자산에만 사용할 수 있습니다. ERC20 토큰은 지갑 승인이 필요하므로 이 옵션과 함께 사용할 수 없습니다.",
     "close": "닫기",
     "send": "보내기",
-    "sendToken": "{ticker} 보내기",
-    "hardwareGap": "{wallet}은 이 브라우저에서 {chains}에 서명하지 않습니다."
+    "sendToken": "{ticker} 보내기"
   },
   "home": {
     "heroEyebrow": "계정 없음 · KYC 없음 · 키는 내 것",
@@ -814,6 +814,18 @@
   },
   "tx": {
     "title": "내역",
+    "keepHistory": "이 기기에 기록 남기기",
+    "clearHistory": "기록 지우기",
+    "empty": "이 기기에 저장된 내용이 없습니다.",
+    "receipt": "영수증",
+    "notify": "스왑이 끝나면 알림",
+    "notifyOn": "이 브라우저가 알려 드립니다",
+    "notifyBlocked": "이 브라우저는 알림을 막아 두었습니다",
+    "notifyTitle": "스왑 완료",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram 채팅 ID",
+    "pingNostr": "Nostr 공개키",
+    "pingHint": "이 기기에만 저장됩니다. 알림에는 페어만 적힙니다.",
     "today": "오늘",
     "yesterday": "어제",
     "onlyCreatorModify": "최초 스왑 생성자만 수정할 수 있습니다",
@@ -846,19 +858,7 @@
       "send": "{ticker} 보내기",
       "privateRoute": "{ticker} 비공개 라우팅",
       "swap": "{from}을(를) {to}(으)로 스왑"
-    },
-    "keepHistory": "이 기기에 기록 남기기",
-    "clearHistory": "기록 지우기",
-    "empty": "이 기기에 저장된 내용이 없습니다.",
-    "receipt": "영수증",
-    "notify": "스왑이 끝나면 알림",
-    "notifyOn": "이 브라우저가 알려 드립니다",
-    "notifyBlocked": "이 브라우저는 알림을 막아 두었습니다",
-    "notifyTitle": "스왑 완료",
-    "notifyBody": "{amount} {from} → {to}",
-    "pingTelegram": "Telegram 채팅 ID",
-    "pingNostr": "Nostr 공개키",
-    "pingHint": "이 기기에만 저장됩니다. 알림에는 페어만 적힙니다."
+    }
   },
   "privacy": {
     "title": "경로",
@@ -930,33 +930,6 @@
     "later": "나중에",
     "unavailable": "이 브라우저는 아직 설치 안내를 내지 않았습니다. 안내가 나오면 이 버튼이 엽니다. 브라우저 메뉴에서도 설치할 수 있습니다."
   },
-  "proof": {
-    "title": "프라이버시 증명",
-    "description": "이 사이트가 다루는 것과 배포된 빌드.",
-    "intro": "이 페이지는 이 웹사이트가 다루는 것과 배포된 빌드를 설명합니다. 소프트웨어에 대한 설명이며 법률 의견이 아닙니다.",
-    "doesNotTitle": "이 사이트가 하지 않는 것",
-    "noAccount": "계정 만들기를 요구하지 않습니다.",
-    "noKyc": "이름, 신분 서류, 그 밖의 신원 확인을 요구하지 않습니다.",
-    "noAnalytics": "페이지는 분석 태그, 광고 픽셀, 세션 재생 도구를 불러오지 않습니다.",
-    "noLog": "이 사이트 자신의 코드는 IP 주소, 브라우저, 지갑 주소를 로그나 데이터베이스에 쓰지 않습니다.",
-    "doesTitle": "다루는 것",
-    "cookie": "언어 쿠키가 고른 언어를 기억합니다.",
-    "device": "이 브라우저는 이 기기에 연결한 지갑, 최근 스왑, 테마, Stealth 여부, 닫은 공지, 추천 링크를 연 경우의 추천 코드를 저장합니다. 그 정보는 계정 데이터베이스로 복사되지 않습니다.",
-    "quotes": "입력한 주소와 금액은 시세를 매기고 스왑을 만들기 위해 페이지가 쓰는 스왑 서비스로 보내집니다. 이 사이트가 전달하는 요청에는 IP 주소, 브라우저, 보던 페이지, 쿠키가 들어 있지 않습니다.",
-    "rateLimit": "속도 제한은 IP의 솔트 해시를 메모리에 최대 10분 둔 뒤 버립니다. 원래 주소는 저장하지 않습니다.",
-    "host": "사이트는 Vercel에 있습니다. 대부분의 호스트처럼 Vercel은 일반적인 연결 로그(IP 주소, 시각, URL, 브라우저)를 남길 수 있습니다. 보관 기간은 호스팅 프로젝트의 설정이며 이 코드가 아닙니다.",
-    "buildTitle": "이 배포",
-    "commitLabel": "커밋",
-    "commitMissing": "이 빌드에는 없습니다. Vercel에서 이 값은 VERCEL_GIT_COMMIT_SHA입니다.",
-    "builtLabel": "빌드 시각",
-    "builtMissing": "이 빌드에는 없습니다.",
-    "refLabel": "Git 참조",
-    "sourceLabel": "소스",
-    "sourceBody": "이 화면의 git 저장소는 공개되어 있습니다.",
-    "sourceOmitted": "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다.",
-    "historyControl": "기록은 이 브라우저에 남습니다. 끄거나 지울 수 있습니다. 서버로 보내지 않습니다.",
-    "alerts": "끝난 스왑은 이 브라우저에 알릴 수 있습니다. 그 선택은 기기에 남습니다. Telegram 또는 Nostr 알림은 운영자가 키를 넣었을 때만 보내지며, 서버는 채팅, 키, 주소, 거래 ID를 보관하지 않습니다."
-  },
   "receipt": {
     "download": "다운로드",
     "copy": "이미지 복사",
@@ -973,5 +946,32 @@
     "receive": "받는 수량",
     "thor": "THORChain",
     "maya": "Maya"
+  },
+  "proof": {
+    "title": "프라이버시 증명",
+    "description": "이 사이트가 다루는 것과 배포된 빌드.",
+    "intro": "이 페이지는 이 웹사이트가 다루는 것과 배포된 빌드를 설명합니다. 소프트웨어에 대한 설명이며 법률 의견이 아닙니다.",
+    "doesNotTitle": "이 사이트가 하지 않는 것",
+    "noAccount": "계정 만들기를 요구하지 않습니다.",
+    "noKyc": "이름, 신분 서류, 그 밖의 신원 확인을 요구하지 않습니다.",
+    "noAnalytics": "페이지는 분석 태그, 광고 픽셀, 세션 재생 도구를 불러오지 않습니다.",
+    "noLog": "이 사이트 자신의 코드는 IP 주소, 브라우저, 지갑 주소를 로그나 데이터베이스에 쓰지 않습니다.",
+    "doesTitle": "다루는 것",
+    "cookie": "언어 쿠키가 고른 언어를 기억합니다.",
+    "device": "이 브라우저는 이 기기에 연결한 지갑, 최근 스왑, 테마, Stealth 여부, 닫은 공지, 추천 링크를 연 경우의 추천 코드를 저장합니다. 그 정보는 계정 데이터베이스로 복사되지 않습니다.",
+    "historyControl": "기록은 이 브라우저에 남습니다. 끄거나 지울 수 있습니다. 서버로 보내지 않습니다.",
+    "alerts": "끝난 스왑은 이 브라우저에 알릴 수 있습니다. 그 선택은 기기에 남습니다. Telegram 또는 Nostr 알림은 운영자가 키를 넣었을 때만 보내지며, 서버는 채팅, 키, 주소, 거래 ID를 보관하지 않습니다.",
+    "quotes": "입력한 주소와 금액은 시세를 매기고 스왑을 만들기 위해 페이지가 쓰는 스왑 서비스로 보내집니다. 이 사이트가 전달하는 요청에는 IP 주소, 브라우저, 보던 페이지, 쿠키가 들어 있지 않습니다.",
+    "rateLimit": "속도 제한은 IP의 솔트 해시를 메모리에 최대 10분 둔 뒤 버립니다. 원래 주소는 저장하지 않습니다.",
+    "host": "사이트는 Vercel에 있습니다. 대부분의 호스트처럼 Vercel은 일반적인 연결 로그(IP 주소, 시각, URL, 브라우저)를 남길 수 있습니다. 보관 기간은 호스팅 프로젝트의 설정이며 이 코드가 아닙니다.",
+    "buildTitle": "이 배포",
+    "commitLabel": "커밋",
+    "commitMissing": "이 빌드에는 없습니다. Vercel에서 이 값은 VERCEL_GIT_COMMIT_SHA입니다.",
+    "builtLabel": "빌드 시각",
+    "builtMissing": "이 빌드에는 없습니다.",
+    "refLabel": "Git 참조",
+    "sourceLabel": "소스",
+    "sourceBody": "이 화면의 git 저장소는 공개되어 있습니다.",
+    "sourceOmitted": "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다."
   }
 }

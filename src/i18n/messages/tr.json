@@ -98,6 +98,16 @@
       "descriptionChains": "Ağ, {chains} üzerindeki işlemleri geçici olarak durdurdu. İşlemler yeniden başladığında takaslar otomatik olarak devam edecek.",
       "pausedOn": "{chain} işlemi {network} üzerinde duraklatıldı."
     },
+    "status": {
+      "title": "Zincir durumu",
+      "summaryUp": "{count} açık",
+      "summaryPaused": "{count} açık · {names} duraklatıldı",
+      "up": "Açık",
+      "paused": "Duraklatıldı",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} ve {b}"
+    },
     "luckyTagline": "her takasta biraz şans",
     "switchDirection": "Gönderim ve alımı yer değiştir",
     "toast": {
@@ -352,16 +362,6 @@
       "evm": "EVM",
       "poison": "Bu adres yapıştırıldı. Başı ve sonu kopyaladığınız adresle karşılaştırın. Benzeyen adresler sık görülen bir numaradır.",
       "checkLabel": "Başı ve sonu kontrol edin"
-    },
-    "status": {
-      "title": "Zincir durumu",
-      "summaryUp": "{count} açık",
-      "summaryPaused": "{count} açık · {names} duraklatıldı",
-      "up": "Açık",
-      "paused": "Duraklatıldı",
-      "thor": "THORChain",
-      "maya": "Maya",
-      "and": "{a} ve {b}"
     }
   },
   "send": {
@@ -650,6 +650,7 @@
     "derivationPath": "Türetme Yolu",
     "selectAccountType": "Hesap türünü seç",
     "index": "İndeks",
+    "hardwareGap": "{wallet} bu tarayıcıda {chains} imzalamaz.",
     "ledgerUnlockHint": "Bağlamadan önce Ledger'ının kilidinin açık ve {app} uygulamasının açık olduğundan emin ol.",
     "trezorUnlockHint": "Trezor cihazınızın bağlı ve kilidinin açık olduğundan emin olun, ardından Trezor Connect penceresinde ve cihazınızda onaylayın.",
     "correspondingApp": "ilgili ağ",
@@ -702,8 +703,7 @@
     "externalWalletAssetUnsupported": "Harici Cüzdan Modu yalnızca Layer 1 varlıkları için kullanılabilir. ERC20 tokenleri cüzdan onayı gerektirir ve bu seçenekle kullanılamaz.",
     "close": "Kapat",
     "send": "Gönder",
-    "sendToken": "{ticker} Gönder",
-    "hardwareGap": "{wallet} bu tarayıcıda {chains} imzalamaz."
+    "sendToken": "{ticker} Gönder"
   },
   "home": {
     "heroEyebrow": "Hesap yok · KYC yok · Anahtarlar sizde",
@@ -814,6 +814,18 @@
   },
   "tx": {
     "title": "Geçmiş",
+    "keepHistory": "Geçmişi bu cihazda tut",
+    "clearHistory": "Geçmişi temizle",
+    "empty": "Bu cihazda kayıtlı bir şey yok.",
+    "receipt": "Makbuz",
+    "notify": "Takas bitince haber ver",
+    "notifyOn": "Bu tarayıcı size haber verecek",
+    "notifyBlocked": "Bildirimler bu tarayıcıda kapalı",
+    "notifyTitle": "Takas bitti",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram sohbet kimliği",
+    "pingNostr": "Nostr açık anahtarı",
+    "pingHint": "Yalnızca bu cihazda durur. Bildirim sadece çifti söyler.",
     "today": "Bugün",
     "yesterday": "Dün",
     "onlyCreatorModify": "Yalnızca takası oluşturan kişi değiştirebilir",
@@ -846,19 +858,7 @@
       "send": "{ticker} Gönder",
       "privateRoute": "{ticker} gizli olarak yönlendir",
       "swap": "{from} → {to} Takas"
-    },
-    "keepHistory": "Geçmişi bu cihazda tut",
-    "clearHistory": "Geçmişi temizle",
-    "empty": "Bu cihazda kayıtlı bir şey yok.",
-    "receipt": "Makbuz",
-    "notify": "Takas bitince haber ver",
-    "notifyOn": "Bu tarayıcı size haber verecek",
-    "notifyBlocked": "Bildirimler bu tarayıcıda kapalı",
-    "notifyTitle": "Takas bitti",
-    "notifyBody": "{amount} {from} → {to}",
-    "pingTelegram": "Telegram sohbet kimliği",
-    "pingNostr": "Nostr açık anahtarı",
-    "pingHint": "Yalnızca bu cihazda durur. Bildirim sadece çifti söyler."
+    }
   },
   "privacy": {
     "title": "Rotalar",
@@ -930,33 +930,6 @@
     "later": "Şimdi değil",
     "unavailable": "Bu tarayıcı henüz yükleme istemedi. İstediğinde bu düğme onu açar. Tarayıcı menüsünden de yükleyebilirsiniz."
   },
-  "proof": {
-    "title": "Gizlilik kanıtı",
-    "description": "Bu sitenin işlediği şeyler ve yayındaki derleme.",
-    "intro": "Bu sayfa sitenin ne işlediğini ve hangi derlemenin yayında olduğunu anlatır. Yazılımın tarifidir. Hukuki görüş değildir.",
-    "doesNotTitle": "Bu sitenin yapmadığı şeyler",
-    "noAccount": "Hesap açmanızı istemez.",
-    "noKyc": "Adınızı, kimlik belgenizi veya başka bir kimlik denetimini istemez.",
-    "noAnalytics": "Sayfalar analiz etiketi, reklam pikseli veya oturum kaydı aracı yüklemez.",
-    "noLog": "Bu sitenin kendi kodu IP adresinizi, tarayıcınızı veya cüzdan adresinizi bir günlüğe ya da veritabanına yazmaz.",
-    "doesTitle": "İşledikleri",
-    "cookie": "Bir dil çerezi seçtiğiniz dili hatırlar.",
-    "device": "Bu tarayıcı bu cihazda bağlanan cüzdanı, son takasları, temayı, Stealth’in açık olup olmadığını, kapatılan duyuruyu ve bir yönlendirme bağlantısı açtıysanız yönlendirme kodunu saklar. Bu bilgi bir hesap veritabanına kopyalanmaz.",
-    "quotes": "Yazdığınız adresler ve tutarlar, fiyat çıkarmak ve takas kurmak için sayfanın kullandığı takas hizmetlerine gider. Bu sitenin ilettiği istek IP adresinizi, tarayıcınızı, baktığınız sayfayı veya çerezlerinizi içermez.",
-    "rateLimit": "Bir hız sınırı IP’nin tuzlu özetini bellekte en çok on dakika tutar, sonra atar. Ham adres saklanmaz.",
-    "host": "Site Vercel’de barınır. Çoğu barındırıcı gibi Vercel sıradan bağlantı günlükleri tutabilir: IP, zaman, URL ve tarayıcı. Ne kadar durdukları barındırma projesinde belirlenir, bu kodda değil.",
-    "buildTitle": "Bu yayın",
-    "commitLabel": "Commit",
-    "commitMissing": "Bu derlemede ayarlı değil. Vercel’de bu değer VERCEL_GIT_COMMIT_SHA’dır.",
-    "builtLabel": "Derlendi",
-    "builtMissing": "Bu derlemede ayarlı değil.",
-    "refLabel": "Git ref",
-    "sourceLabel": "Kaynak",
-    "sourceBody": "Bu arayüzün git deposu herkese açıktır.",
-    "sourceOmitted": "Kaynak bağlantısı yalnızca git deposunun herkese açık olduğu doğrulanırsa gösterilir. Bu yanıt doğrulayamadı, bu yüzden bağlantı yok.",
-    "historyControl": "Geçmiş bu tarayıcıda kalır. Kapatabilir veya silebilirsiniz. Bir sunucuya gönderilmez.",
-    "alerts": "Bitmiş bir takas bu tarayıcıya haber verebilir. Bu seçim cihazda kalır. Telegram veya Nostr iletisi yalnızca işletmeci bir anahtar koyduysa gider ve sunucu sohbeti, anahtarı, bir adresi veya işlem kimliğini tutmaz."
-  },
   "receipt": {
     "download": "İndir",
     "copy": "Görseli kopyala",
@@ -973,5 +946,32 @@
     "receive": "Alacağınız",
     "thor": "THORChain",
     "maya": "Maya"
+  },
+  "proof": {
+    "title": "Gizlilik kanıtı",
+    "description": "Bu sitenin işlediği şeyler ve yayındaki derleme.",
+    "intro": "Bu sayfa sitenin ne işlediğini ve hangi derlemenin yayında olduğunu anlatır. Yazılımın tarifidir. Hukuki görüş değildir.",
+    "doesNotTitle": "Bu sitenin yapmadığı şeyler",
+    "noAccount": "Hesap açmanızı istemez.",
+    "noKyc": "Adınızı, kimlik belgenizi veya başka bir kimlik denetimini istemez.",
+    "noAnalytics": "Sayfalar analiz etiketi, reklam pikseli veya oturum kaydı aracı yüklemez.",
+    "noLog": "Bu sitenin kendi kodu IP adresinizi, tarayıcınızı veya cüzdan adresinizi bir günlüğe ya da veritabanına yazmaz.",
+    "doesTitle": "İşledikleri",
+    "cookie": "Bir dil çerezi seçtiğiniz dili hatırlar.",
+    "device": "Bu tarayıcı bu cihazda bağlanan cüzdanı, son takasları, temayı, Stealth’in açık olup olmadığını, kapatılan duyuruyu ve bir yönlendirme bağlantısı açtıysanız yönlendirme kodunu saklar. Bu bilgi bir hesap veritabanına kopyalanmaz.",
+    "historyControl": "Geçmiş bu tarayıcıda kalır. Kapatabilir veya silebilirsiniz. Bir sunucuya gönderilmez.",
+    "alerts": "Bitmiş bir takas bu tarayıcıya haber verebilir. Bu seçim cihazda kalır. Telegram veya Nostr iletisi yalnızca işletmeci bir anahtar koyduysa gider ve sunucu sohbeti, anahtarı, bir adresi veya işlem kimliğini tutmaz.",
+    "quotes": "Yazdığınız adresler ve tutarlar, fiyat çıkarmak ve takas kurmak için sayfanın kullandığı takas hizmetlerine gider. Bu sitenin ilettiği istek IP adresinizi, tarayıcınızı, baktığınız sayfayı veya çerezlerinizi içermez.",
+    "rateLimit": "Bir hız sınırı IP’nin tuzlu özetini bellekte en çok on dakika tutar, sonra atar. Ham adres saklanmaz.",
+    "host": "Site Vercel’de barınır. Çoğu barındırıcı gibi Vercel sıradan bağlantı günlükleri tutabilir: IP, zaman, URL ve tarayıcı. Ne kadar durdukları barındırma projesinde belirlenir, bu kodda değil.",
+    "buildTitle": "Bu yayın",
+    "commitLabel": "Commit",
+    "commitMissing": "Bu derlemede ayarlı değil. Vercel’de bu değer VERCEL_GIT_COMMIT_SHA’dır.",
+    "builtLabel": "Derlendi",
+    "builtMissing": "Bu derlemede ayarlı değil.",
+    "refLabel": "Git ref",
+    "sourceLabel": "Kaynak",
+    "sourceBody": "Bu arayüzün git deposu herkese açıktır.",
+    "sourceOmitted": "Kaynak bağlantısı yalnızca git deposunun herkese açık olduğu doğrulanırsa gösterilir. Bu yanıt doğrulayamadı, bu yüzden bağlantı yok."
   }
 }

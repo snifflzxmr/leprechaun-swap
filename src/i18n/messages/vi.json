@@ -98,6 +98,16 @@
       "descriptionChains": "Mạng lưới đã tạm dừng giao dịch trên {chains}. Việc hoán đổi sẽ tự động tiếp tục khi giao dịch được khôi phục.",
       "pausedOn": "Giao dịch {chain} đang tạm dừng trên {network}."
     },
+    "status": {
+      "title": "Trạng thái chuỗi",
+      "summaryUp": "{count} đang chạy",
+      "summaryPaused": "{count} đang chạy · {names} tạm dừng",
+      "up": "Đang chạy",
+      "paused": "Tạm dừng",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} và {b}"
+    },
     "luckyTagline": "một chút may mắn trong mỗi lần hoán đổi",
     "switchDirection": "Đổi chỗ gửi và nhận",
     "toast": {
@@ -352,16 +362,6 @@
       "evm": "EVM",
       "poison": "Địa chỉ này được dán vào. Hãy so phần đầu và phần cuối với địa chỉ bạn đã sao chép. Địa chỉ trông giống nhau là mánh phổ biến.",
       "checkLabel": "Kiểm tra phần đầu và phần cuối"
-    },
-    "status": {
-      "title": "Trạng thái chuỗi",
-      "summaryUp": "{count} đang chạy",
-      "summaryPaused": "{count} đang chạy · {names} tạm dừng",
-      "up": "Đang chạy",
-      "paused": "Tạm dừng",
-      "thor": "THORChain",
-      "maya": "Maya",
-      "and": "{a} và {b}"
     }
   },
   "send": {
@@ -650,6 +650,7 @@
     "derivationPath": "Đường dẫn dẫn xuất",
     "selectAccountType": "Chọn loại tài khoản",
     "index": "Chỉ mục",
+    "hardwareGap": "{wallet} không ký {chains} trên trình duyệt này.",
     "ledgerUnlockHint": "Hãy đảm bảo Ledger của bạn đã được mở khóa và ứng dụng {app} đang mở trước khi kết nối.",
     "trezorUnlockHint": "Đảm bảo Trezor của bạn đã được kết nối và mở khóa, sau đó xác nhận trong cửa sổ Trezor Connect và trên thiết bị của bạn.",
     "correspondingApp": "tương ứng",
@@ -702,8 +703,7 @@
     "externalWalletAssetUnsupported": "Chế độ Ví Ngoài chỉ khả dụng cho các tài sản Layer 1. Token ERC20 cần được ví phê duyệt nên không thể sử dụng với tùy chọn này.",
     "close": "Đóng",
     "send": "Gửi",
-    "sendToken": "Gửi {ticker}",
-    "hardwareGap": "{wallet} không ký {chains} trên trình duyệt này."
+    "sendToken": "Gửi {ticker}"
   },
   "home": {
     "heroEyebrow": "Không tài khoản · Không KYC · Khóa của bạn",
@@ -814,6 +814,18 @@
   },
   "tx": {
     "title": "Lịch sử",
+    "keepHistory": "Giữ lịch sử trên thiết bị này",
+    "clearHistory": "Xóa lịch sử",
+    "empty": "Không có gì được lưu trên thiết bị này.",
+    "receipt": "Biên nhận",
+    "notify": "Báo khi một lần đổi xong",
+    "notifyOn": "Trình duyệt này sẽ báo cho bạn",
+    "notifyBlocked": "Thông báo bị chặn trên trình duyệt này",
+    "notifyTitle": "Đổi xong",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Id chat Telegram",
+    "pingNostr": "Khóa công khai Nostr",
+    "pingHint": "Chỉ lưu trên thiết bị này. Thông báo chỉ nêu cặp.",
     "today": "Hôm nay",
     "yesterday": "Hôm qua",
     "onlyCreatorModify": "Chỉ người tạo lệnh hoán đổi gốc mới có thể sửa",
@@ -846,19 +858,7 @@
       "send": "Gửi {ticker}",
       "privateRoute": "Định tuyến {ticker} riêng tư",
       "swap": "Hoán đổi {from} sang {to}"
-    },
-    "keepHistory": "Giữ lịch sử trên thiết bị này",
-    "clearHistory": "Xóa lịch sử",
-    "empty": "Không có gì được lưu trên thiết bị này.",
-    "receipt": "Biên nhận",
-    "notify": "Báo khi một lần đổi xong",
-    "notifyOn": "Trình duyệt này sẽ báo cho bạn",
-    "notifyBlocked": "Thông báo bị chặn trên trình duyệt này",
-    "notifyTitle": "Đổi xong",
-    "notifyBody": "{amount} {from} → {to}",
-    "pingTelegram": "Id chat Telegram",
-    "pingNostr": "Khóa công khai Nostr",
-    "pingHint": "Chỉ lưu trên thiết bị này. Thông báo chỉ nêu cặp."
+    }
   },
   "privacy": {
     "title": "Lộ trình",
@@ -930,33 +930,6 @@
     "later": "Để sau",
     "unavailable": "Trình duyệt này chưa đề nghị cài đặt. Khi có, nút này sẽ mở lời đề nghị. Bạn cũng có thể cài từ menu trình duyệt."
   },
-  "proof": {
-    "title": "Bằng chứng về quyền riêng tư",
-    "description": "Trang này xử lý những gì, và bản dựng nào đang được triển khai.",
-    "intro": "Trang này mô tả trang web xử lý những gì và bản dựng nào đang được triển khai. Đây là mô tả phần mềm. Không phải ý kiến pháp lý.",
-    "doesNotTitle": "Những gì trang này không làm",
-    "noAccount": "Trang không yêu cầu bạn tạo tài khoản.",
-    "noKyc": "Trang không hỏi tên, giấy tờ tùy thân hay bất kỳ kiểm tra danh tính nào khác.",
-    "noAnalytics": "Các trang không tải thẻ phân tích, pixel quảng cáo hay công cụ phát lại phiên.",
-    "noLog": "Mã của trang này không ghi địa chỉ IP, trình duyệt hay địa chỉ ví của bạn vào nhật ký hoặc cơ sở dữ liệu.",
-    "doesTitle": "Những gì trang xử lý",
-    "cookie": "Một cookie ngôn ngữ nhớ ngôn ngữ bạn đã chọn.",
-    "device": "Trình duyệt này lưu, trên thiết bị này, ví bạn đã kết nối, các lần đổi gần đây, giao diện, Stealth có bật không, một thông báo đã đóng, và mã giới thiệu nếu bạn mở liên kết giới thiệu. Thông tin đó không được sao chép vào cơ sở dữ liệu tài khoản.",
-    "quotes": "Địa chỉ và số tiền bạn nhập được gửi tới dịch vụ đổi mà trang dùng, để tính báo giá và dựng một lần đổi. Yêu cầu mà trang này chuyển tiếp không gồm địa chỉ IP, trình duyệt, trang bạn đang xem hay cookie.",
-    "rateLimit": "Giới hạn tần suất giữ một hàm băm có muối của IP trong bộ nhớ tối đa mười phút rồi bỏ. Địa chỉ gốc không được lưu.",
-    "host": "Trang được lưu trữ trên Vercel. Như hầu hết nhà cung cấp, Vercel có thể giữ nhật ký kết nối thông thường: địa chỉ IP, thời gian, URL và trình duyệt. Thời gian giữ do dự án lưu trữ đặt, không phải đoạn mã này.",
-    "buildTitle": "Lần triển khai này",
-    "commitLabel": "Commit",
-    "commitMissing": "Chưa được đặt trong bản dựng này. Trên Vercel giá trị này là VERCEL_GIT_COMMIT_SHA.",
-    "builtLabel": "Thời điểm dựng",
-    "builtMissing": "Chưa được đặt trong bản dựng này.",
-    "refLabel": "Tham chiếu git",
-    "sourceLabel": "Mã nguồn",
-    "sourceBody": "Kho git của giao diện này là công khai.",
-    "sourceOmitted": "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ.",
-    "historyControl": "Lịch sử ở lại trình duyệt này. Bạn có thể tắt hoặc xóa. Nó không được gửi lên máy chủ.",
-    "alerts": "Một lần đổi đã xong có thể báo trình duyệt này. Lựa chọn đó ở trên thiết bị. Tin Telegram hoặc Nostr chỉ được gửi khi người vận hành đã đặt khóa, và máy chủ không giữ cuộc trò chuyện, khóa, địa chỉ hay mã giao dịch."
-  },
   "receipt": {
     "download": "Tải xuống",
     "copy": "Sao chép ảnh",
@@ -973,5 +946,32 @@
     "receive": "Bạn nhận",
     "thor": "THORChain",
     "maya": "Maya"
+  },
+  "proof": {
+    "title": "Bằng chứng về quyền riêng tư",
+    "description": "Trang này xử lý những gì, và bản dựng nào đang được triển khai.",
+    "intro": "Trang này mô tả trang web xử lý những gì và bản dựng nào đang được triển khai. Đây là mô tả phần mềm. Không phải ý kiến pháp lý.",
+    "doesNotTitle": "Những gì trang này không làm",
+    "noAccount": "Trang không yêu cầu bạn tạo tài khoản.",
+    "noKyc": "Trang không hỏi tên, giấy tờ tùy thân hay bất kỳ kiểm tra danh tính nào khác.",
+    "noAnalytics": "Các trang không tải thẻ phân tích, pixel quảng cáo hay công cụ phát lại phiên.",
+    "noLog": "Mã của trang này không ghi địa chỉ IP, trình duyệt hay địa chỉ ví của bạn vào nhật ký hoặc cơ sở dữ liệu.",
+    "doesTitle": "Những gì trang xử lý",
+    "cookie": "Một cookie ngôn ngữ nhớ ngôn ngữ bạn đã chọn.",
+    "device": "Trình duyệt này lưu, trên thiết bị này, ví bạn đã kết nối, các lần đổi gần đây, giao diện, Stealth có bật không, một thông báo đã đóng, và mã giới thiệu nếu bạn mở liên kết giới thiệu. Thông tin đó không được sao chép vào cơ sở dữ liệu tài khoản.",
+    "historyControl": "Lịch sử ở lại trình duyệt này. Bạn có thể tắt hoặc xóa. Nó không được gửi lên máy chủ.",
+    "alerts": "Một lần đổi đã xong có thể báo trình duyệt này. Lựa chọn đó ở trên thiết bị. Tin Telegram hoặc Nostr chỉ được gửi khi người vận hành đã đặt khóa, và máy chủ không giữ cuộc trò chuyện, khóa, địa chỉ hay mã giao dịch.",
+    "quotes": "Địa chỉ và số tiền bạn nhập được gửi tới dịch vụ đổi mà trang dùng, để tính báo giá và dựng một lần đổi. Yêu cầu mà trang này chuyển tiếp không gồm địa chỉ IP, trình duyệt, trang bạn đang xem hay cookie.",
+    "rateLimit": "Giới hạn tần suất giữ một hàm băm có muối của IP trong bộ nhớ tối đa mười phút rồi bỏ. Địa chỉ gốc không được lưu.",
+    "host": "Trang được lưu trữ trên Vercel. Như hầu hết nhà cung cấp, Vercel có thể giữ nhật ký kết nối thông thường: địa chỉ IP, thời gian, URL và trình duyệt. Thời gian giữ do dự án lưu trữ đặt, không phải đoạn mã này.",
+    "buildTitle": "Lần triển khai này",
+    "commitLabel": "Commit",
+    "commitMissing": "Chưa được đặt trong bản dựng này. Trên Vercel giá trị này là VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Thời điểm dựng",
+    "builtMissing": "Chưa được đặt trong bản dựng này.",
+    "refLabel": "Tham chiếu git",
+    "sourceLabel": "Mã nguồn",
+    "sourceBody": "Kho git của giao diện này là công khai.",
+    "sourceOmitted": "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ."
   }
 }

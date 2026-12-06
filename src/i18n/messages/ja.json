@@ -98,6 +98,16 @@
       "descriptionChains": "ネットワークが {chains} での取引を一時的に停止しています。取引が再開されると、スワップは自動的に利用可能になります。",
       "pausedOn": "{chain} の取引は {network} で停止しています。"
     },
+    "status": {
+      "title": "チェーンの状態",
+      "summaryUp": "{count} 件が稼働中",
+      "summaryPaused": "{count} 件が稼働中 · {names} は停止",
+      "up": "稼働中",
+      "paused": "停止",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} と {b}"
+    },
     "luckyTagline": "すべてのスワップに、少しの幸運を",
     "switchDirection": "送る側と受け取る側を入れ替える",
     "toast": {
@@ -352,16 +362,6 @@
       "evm": "EVM",
       "poison": "このアドレスは貼り付けられました。コピーしたアドレスの先頭と末尾を比べてください。似たアドレスはよくある手口です。",
       "checkLabel": "先頭と末尾を確認"
-    },
-    "status": {
-      "title": "チェーンの状態",
-      "summaryUp": "{count} 件が稼働中",
-      "summaryPaused": "{count} 件が稼働中 · {names} は停止",
-      "up": "稼働中",
-      "paused": "停止",
-      "thor": "THORChain",
-      "maya": "Maya",
-      "and": "{a} と {b}"
     }
   },
   "send": {
@@ -650,6 +650,7 @@
     "derivationPath": "Derivation Path",
     "selectAccountType": "アカウントの種類を選択",
     "index": "インデックス",
+    "hardwareGap": "{wallet} はこのブラウザで {chains} に署名できません。",
     "ledgerUnlockHint": "接続する前に、Ledgerのロックが解除され、{app}アプリが開かれていることを確認してください。",
     "trezorUnlockHint": "Trezorが接続されロック解除されていることを確認し、Trezor Connectのポップアップとデバイス上で承認してください。",
     "correspondingApp": "対応する",
@@ -702,8 +703,7 @@
     "externalWalletAssetUnsupported": "外部ウォレットモードはレイヤー1資産のみ対応しています。ERC20トークンはウォレットの承認が必要なため、このオプションでは利用できません。",
     "close": "閉じる",
     "send": "送信",
-    "sendToken": "{ticker} を送信",
-    "hardwareGap": "{wallet} はこのブラウザで {chains} に署名できません。"
+    "sendToken": "{ticker} を送信"
   },
   "home": {
     "heroEyebrow": "アカウント不要 · KYC 不要 · 鍵はあなたのもの",
@@ -814,6 +814,18 @@
   },
   "tx": {
     "title": "履歴",
+    "keepHistory": "この端末に履歴を残す",
+    "clearHistory": "履歴を消去",
+    "empty": "この端末には何も保存されていません。",
+    "receipt": "レシート",
+    "notify": "スワップ完了時に通知する",
+    "notifyOn": "このブラウザが通知します",
+    "notifyBlocked": "このブラウザでは通知がブロックされています",
+    "notifyTitle": "スワップ完了",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram のチャット ID",
+    "pingNostr": "Nostr 公開鍵",
+    "pingHint": "この端末だけに保存します。通知にはペア名だけが入ります。",
     "today": "今日",
     "yesterday": "昨日",
     "onlyCreatorModify": "元のスワップ作成者のみが変更できます",
@@ -846,19 +858,7 @@
       "send": "{ticker} を送信",
       "privateRoute": "{ticker} をプライベートにルーティング",
       "swap": "{from} を {to} にスワップ"
-    },
-    "keepHistory": "この端末に履歴を残す",
-    "clearHistory": "履歴を消去",
-    "empty": "この端末には何も保存されていません。",
-    "receipt": "レシート",
-    "notify": "スワップ完了時に通知する",
-    "notifyOn": "このブラウザが通知します",
-    "notifyBlocked": "このブラウザでは通知がブロックされています",
-    "notifyTitle": "スワップ完了",
-    "notifyBody": "{amount} {from} → {to}",
-    "pingTelegram": "Telegram のチャット ID",
-    "pingNostr": "Nostr 公開鍵",
-    "pingHint": "この端末だけに保存します。通知にはペア名だけが入ります。"
+    }
   },
   "privacy": {
     "title": "経路",
@@ -930,33 +930,6 @@
     "later": "今はしない",
     "unavailable": "このブラウザはまだインストールの案内を出していません。出たら、このボタンで開きます。ブラウザのメニューからもインストールできます。"
   },
-  "proof": {
-    "title": "プライバシーの証明",
-    "description": "このサイトが扱う内容と、配備されているビルド。",
-    "intro": "このページは、このウェブサイトが扱う内容と配備されているビルドを説明します。ソフトウェアの説明であり、法的な意見ではありません。",
-    "doesNotTitle": "このサイトがしないこと",
-    "noAccount": "アカウントの作成は求めません。",
-    "noKyc": "氏名、身分証、その他の本人確認は求めません。",
-    "noAnalytics": "ページは分析タグ、広告ピクセル、セッション再生ツールを読み込みません。",
-    "noLog": "このサイト自身のコードは、IP アドレス、ブラウザ、ウォレットアドレスをログやデータベースに書きません。",
-    "doesTitle": "扱うもの",
-    "cookie": "言語の cookie が、選んだ言語を覚えています。",
-    "device": "このブラウザは、この端末に、接続したウォレット、最近のスワップ、テーマ、Stealth のオンオフ、閉じた告知、紹介リンクを開いたときの紹介コードを保存します。それらはアカウントのデータベースにはコピーされません。",
-    "quotes": "入力したアドレスと金額は、見積もりとスワップを作るため、ページが使うスワップサービスに送られます。このサイトが転送するリクエストには、IP アドレス、ブラウザ、見ていたページ、cookie は含まれません。",
-    "rateLimit": "レート制限は IP のソルト付きハッシュをメモリに最大10分置き、その後捨てます。生のアドレスは保存しません。",
-    "host": "サイトは Vercel で動いています。多くのホストと同様、Vercel は通常の接続ログ（IP アドレス、時刻、URL、ブラウザ）を保持できます。保持期間はホスティングの設定であり、このコードではありません。",
-    "buildTitle": "このデプロイ",
-    "commitLabel": "コミット",
-    "commitMissing": "このビルドでは未設定です。Vercel ではこの値は VERCEL_GIT_COMMIT_SHA です。",
-    "builtLabel": "ビルド時刻",
-    "builtMissing": "このビルドでは未設定です。",
-    "refLabel": "Git 参照",
-    "sourceLabel": "ソース",
-    "sourceBody": "この画面の git リポジトリは公開されています。",
-    "sourceOmitted": "ソースへのリンクは、git リポジトリが公開だと確認できたときだけ表示します。この応答では確認できなかったため、リンクはありません。",
-    "historyControl": "履歴はこのブラウザに残ります。オフにも消去にもできます。サーバーには送りません。",
-    "alerts": "完了したスワップはこのブラウザに通知できます。その選択は端末に残ります。Telegram または Nostr の通知は運営者が鍵を設定したときだけ送られ、サーバーはチャット、鍵、アドレス、取引 ID を保管しません。"
-  },
   "receipt": {
     "download": "ダウンロード",
     "copy": "画像をコピー",
@@ -973,5 +946,32 @@
     "receive": "受取量",
     "thor": "THORChain",
     "maya": "Maya"
+  },
+  "proof": {
+    "title": "プライバシーの証明",
+    "description": "このサイトが扱う内容と、配備されているビルド。",
+    "intro": "このページは、このウェブサイトが扱う内容と配備されているビルドを説明します。ソフトウェアの説明であり、法的な意見ではありません。",
+    "doesNotTitle": "このサイトがしないこと",
+    "noAccount": "アカウントの作成は求めません。",
+    "noKyc": "氏名、身分証、その他の本人確認は求めません。",
+    "noAnalytics": "ページは分析タグ、広告ピクセル、セッション再生ツールを読み込みません。",
+    "noLog": "このサイト自身のコードは、IP アドレス、ブラウザ、ウォレットアドレスをログやデータベースに書きません。",
+    "doesTitle": "扱うもの",
+    "cookie": "言語の cookie が、選んだ言語を覚えています。",
+    "device": "このブラウザは、この端末に、接続したウォレット、最近のスワップ、テーマ、Stealth のオンオフ、閉じた告知、紹介リンクを開いたときの紹介コードを保存します。それらはアカウントのデータベースにはコピーされません。",
+    "historyControl": "履歴はこのブラウザに残ります。オフにも消去にもできます。サーバーには送りません。",
+    "alerts": "完了したスワップはこのブラウザに通知できます。その選択は端末に残ります。Telegram または Nostr の通知は運営者が鍵を設定したときだけ送られ、サーバーはチャット、鍵、アドレス、取引 ID を保管しません。",
+    "quotes": "入力したアドレスと金額は、見積もりとスワップを作るため、ページが使うスワップサービスに送られます。このサイトが転送するリクエストには、IP アドレス、ブラウザ、見ていたページ、cookie は含まれません。",
+    "rateLimit": "レート制限は IP のソルト付きハッシュをメモリに最大10分置き、その後捨てます。生のアドレスは保存しません。",
+    "host": "サイトは Vercel で動いています。多くのホストと同様、Vercel は通常の接続ログ（IP アドレス、時刻、URL、ブラウザ）を保持できます。保持期間はホスティングの設定であり、このコードではありません。",
+    "buildTitle": "このデプロイ",
+    "commitLabel": "コミット",
+    "commitMissing": "このビルドでは未設定です。Vercel ではこの値は VERCEL_GIT_COMMIT_SHA です。",
+    "builtLabel": "ビルド時刻",
+    "builtMissing": "このビルドでは未設定です。",
+    "refLabel": "Git 参照",
+    "sourceLabel": "ソース",
+    "sourceBody": "この画面の git リポジトリは公開されています。",
+    "sourceOmitted": "ソースへのリンクは、git リポジトリが公開だと確認できたときだけ表示します。この応答では確認できなかったため、リンクはありません。"
   }
 }

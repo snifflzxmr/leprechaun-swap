@@ -98,6 +98,16 @@
       "descriptionChains": "Di network don stop trading for {chains} small time. Swap go start again by imsef once trading come back.",
       "pausedOn": "{chain} trading don pause for {network}."
     },
+    "status": {
+      "title": "Chain status",
+      "summaryUp": "{count} dey up",
+      "summaryPaused": "{count} dey up · {names} don pause",
+      "up": "E dey up",
+      "paused": "E don pause",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} and {b}"
+    },
     "luckyTagline": "small luck for every swap",
     "switchDirection": "Switch wetin you dey send and wetin you go receive",
     "toast": {
@@ -352,16 +362,6 @@
       "evm": "EVM",
       "poison": "Dem paste this address. Compare the start and the end with the address wey you copy. Lookalike address na common trick.",
       "checkLabel": "Check the start and the end"
-    },
-    "status": {
-      "title": "Chain status",
-      "summaryUp": "{count} dey up",
-      "summaryPaused": "{count} dey up · {names} don pause",
-      "up": "E dey up",
-      "paused": "E don pause",
-      "thor": "THORChain",
-      "maya": "Maya",
-      "and": "{a} and {b}"
     }
   },
   "send": {
@@ -650,6 +650,7 @@
     "derivationPath": "Derivation Path",
     "selectAccountType": "Select account type",
     "index": "Index",
+    "hardwareGap": "{wallet} no dey sign {chains} for this browser.",
     "ledgerUnlockHint": "Make sure say your Ledger don unlock and di {app} app dey open before you connect.",
     "trezorUnlockHint": "Make sure say your Trezor dey connected and unlock, then confirm for di Trezor Connect popup and for your device.",
     "correspondingApp": "corresponding",
@@ -702,8 +703,7 @@
     "externalWalletAssetUnsupported": "External Wallet Mode na only for Layer 1 assets. ERC20 tokens need wallet approval, so you no fit use dem with dis option.",
     "close": "Close",
     "send": "Send",
-    "sendToken": "Send {ticker}",
-    "hardwareGap": "{wallet} no dey sign {chains} for this browser."
+    "sendToken": "Send {ticker}"
   },
   "home": {
     "heroEyebrow": "No account · No KYC · Your keys",
@@ -814,6 +814,18 @@
   },
   "tx": {
     "title": "History",
+    "keepHistory": "Keep history for this device",
+    "clearHistory": "Clear history",
+    "empty": "Nothing dey saved for this device.",
+    "receipt": "Receipt",
+    "notify": "Tell me when swap don finish",
+    "notifyOn": "This browser go tell you",
+    "notifyBlocked": "Notification dey blocked for this browser",
+    "notifyTitle": "Swap don finish",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram chat id",
+    "pingNostr": "Nostr public key",
+    "pingHint": "E dey only for this device. The ping only call the pair.",
     "today": "Today",
     "yesterday": "Yesterday",
     "onlyCreatorModify": "Na only di person wey create di swap fit change am",
@@ -846,19 +858,7 @@
       "send": "Send {ticker}",
       "privateRoute": "Carry {ticker} pass private road",
       "swap": "Swap {from} to {to}"
-    },
-    "keepHistory": "Keep history for this device",
-    "clearHistory": "Clear history",
-    "empty": "Nothing dey saved for this device.",
-    "receipt": "Receipt",
-    "notify": "Tell me when swap don finish",
-    "notifyOn": "This browser go tell you",
-    "notifyBlocked": "Notification dey blocked for this browser",
-    "notifyTitle": "Swap don finish",
-    "notifyBody": "{amount} {from} → {to}",
-    "pingTelegram": "Telegram chat id",
-    "pingNostr": "Nostr public key",
-    "pingHint": "E dey only for this device. The ping only call the pair."
+    }
   },
   "privacy": {
     "title": "Routes",
@@ -930,33 +930,6 @@
     "later": "Not now",
     "unavailable": "This browser never offer install yet. When e offer, this button go open am. You fit also install from the browser menu."
   },
-  "proof": {
-    "title": "Proof of privacy",
-    "description": "Wetin this site dey handle, and which build dey live.",
-    "intro": "This page talk wetin this website dey handle and which build dey live. Na description of the software. No be legal opinion.",
-    "doesNotTitle": "Wetin this site no dey do",
-    "noAccount": "E no ask you to create account.",
-    "noKyc": "E no ask your name, identity paper, or any other identity check.",
-    "noAnalytics": "The pages no load analytics tag, advert pixel, or session replay tool.",
-    "noLog": "This site own code no write your IP address, browser, or wallet address for log or database.",
-    "doesTitle": "Wetin e dey handle",
-    "cookie": "Language cookie remember the language wey you pick.",
-    "device": "This browser keep, for this device, the wallet wey you connect, recent swaps, the theme, whether Stealth dey on, announcement wey you close, and referral code if you open referral link. That information no dey copy enter account database.",
-    "quotes": "Address and amount wey you type dey go the swap services wey the page use, so quote fit price and swap fit build. The request wey this site forward no get your IP address, your browser, the page wey you dey, or your cookies.",
-    "rateLimit": "Rate limit keep salted hash of the IP for memory for at most ten minutes, then e drop am. The raw address no dey store.",
-    "host": "The site dey on Vercel. Like most hosts, Vercel fit keep ordinary connection logs: IP address, time, the URL, and the browser. How long dem keep am na the hosting project set am, no be this code.",
-    "buildTitle": "This deployment",
-    "commitLabel": "Commit",
-    "commitMissing": "E no set for this build. For Vercel this value na VERCEL_GIT_COMMIT_SHA.",
-    "builtLabel": "Built",
-    "builtMissing": "E no set for this build.",
-    "refLabel": "Git ref",
-    "sourceLabel": "Source",
-    "sourceBody": "The git repository for this interface dey public.",
-    "sourceOmitted": "Source link dey show only when the git repository confirm as public. This response no fit confirm am, so the link no dey.",
-    "historyControl": "History dey this browser. You fit off am or clear am. E no dey go server.",
-    "alerts": "Swap wey don finish fit notify this browser. That choice dey the device. Telegram or Nostr message dey go only if the operator set key, and the server no keep the chat, the key, address, or transaction id."
-  },
   "receipt": {
     "download": "Download",
     "copy": "Copy picture",
@@ -973,5 +946,32 @@
     "receive": "You go receive",
     "thor": "THORChain",
     "maya": "Maya"
+  },
+  "proof": {
+    "title": "Proof of privacy",
+    "description": "Wetin this site dey handle, and which build dey live.",
+    "intro": "This page talk wetin this website dey handle and which build dey live. Na description of the software. No be legal opinion.",
+    "doesNotTitle": "Wetin this site no dey do",
+    "noAccount": "E no ask you to create account.",
+    "noKyc": "E no ask your name, identity paper, or any other identity check.",
+    "noAnalytics": "The pages no load analytics tag, advert pixel, or session replay tool.",
+    "noLog": "This site own code no write your IP address, browser, or wallet address for log or database.",
+    "doesTitle": "Wetin e dey handle",
+    "cookie": "Language cookie remember the language wey you pick.",
+    "device": "This browser keep, for this device, the wallet wey you connect, recent swaps, the theme, whether Stealth dey on, announcement wey you close, and referral code if you open referral link. That information no dey copy enter account database.",
+    "historyControl": "History dey this browser. You fit off am or clear am. E no dey go server.",
+    "alerts": "Swap wey don finish fit notify this browser. That choice dey the device. Telegram or Nostr message dey go only if the operator set key, and the server no keep the chat, the key, address, or transaction id.",
+    "quotes": "Address and amount wey you type dey go the swap services wey the page use, so quote fit price and swap fit build. The request wey this site forward no get your IP address, your browser, the page wey you dey, or your cookies.",
+    "rateLimit": "Rate limit keep salted hash of the IP for memory for at most ten minutes, then e drop am. The raw address no dey store.",
+    "host": "The site dey on Vercel. Like most hosts, Vercel fit keep ordinary connection logs: IP address, time, the URL, and the browser. How long dem keep am na the hosting project set am, no be this code.",
+    "buildTitle": "This deployment",
+    "commitLabel": "Commit",
+    "commitMissing": "E no set for this build. For Vercel this value na VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Built",
+    "builtMissing": "E no set for this build.",
+    "refLabel": "Git ref",
+    "sourceLabel": "Source",
+    "sourceBody": "The git repository for this interface dey public.",
+    "sourceOmitted": "Source link dey show only when the git repository confirm as public. This response no fit confirm am, so the link no dey."
   }
 }

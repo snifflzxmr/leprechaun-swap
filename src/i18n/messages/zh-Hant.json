@@ -98,6 +98,16 @@
       "descriptionChains": "網路已暫時暫停 {chains} 上的交易。交易恢復後，Swap 將自動恢復運作。",
       "pausedOn": "{chain} 的交易已在 {network} 暫停。"
     },
+    "status": {
+      "title": "鏈狀態",
+      "summaryUp": "{count} 條正常",
+      "summaryPaused": "{count} 條正常 · {names} 已暫停",
+      "up": "正常",
+      "paused": "已暫停",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} 和 {b}"
+    },
     "luckyTagline": "每次兌換，都帶一點運氣",
     "switchDirection": "對調發送與接收",
     "toast": {
@@ -352,16 +362,6 @@
       "evm": "EVM",
       "poison": "這個地址是貼上的。請把開頭和結尾與你複製的地址比對。仿冒地址是常見的手法。",
       "checkLabel": "核對開頭和結尾"
-    },
-    "status": {
-      "title": "鏈狀態",
-      "summaryUp": "{count} 條正常",
-      "summaryPaused": "{count} 條正常 · {names} 已暫停",
-      "up": "正常",
-      "paused": "已暫停",
-      "thor": "THORChain",
-      "maya": "Maya",
-      "and": "{a} 和 {b}"
     }
   },
   "send": {
@@ -650,6 +650,7 @@
     "derivationPath": "衍生路徑",
     "selectAccountType": "選擇帳戶類型",
     "index": "索引",
+    "hardwareGap": "{wallet} 無法在此瀏覽器為 {chains} 簽名。",
     "ledgerUnlockHint": "連接前請確保您的Ledger已解鎖且{app}應用已開啟。",
     "trezorUnlockHint": "請確保您的 Trezor 已連接並解鎖，然後在 Trezor Connect 彈出視窗中和您的裝置上確認。",
     "correspondingApp": "對應的",
@@ -702,8 +703,7 @@
     "externalWalletAssetUnsupported": "外部錢包模式僅支援 Layer 1 資產。ERC20 代幣需要錢包授權，無法使用此選項。",
     "close": "關閉",
     "send": "發送",
-    "sendToken": "發送{ticker}",
-    "hardwareGap": "{wallet} 無法在此瀏覽器為 {chains} 簽名。"
+    "sendToken": "發送{ticker}"
   },
   "home": {
     "heroEyebrow": "無需帳戶 · 無需 KYC · 金鑰在你手中",
@@ -814,6 +814,18 @@
   },
   "tx": {
     "title": "歷史記錄",
+    "keepHistory": "在此裝置上保留歷史",
+    "clearHistory": "清除歷史",
+    "empty": "此裝置上沒有保存的紀錄。",
+    "receipt": "回執",
+    "notify": "兌換完成時通知我",
+    "notifyOn": "此瀏覽器會通知你",
+    "notifyBlocked": "此瀏覽器已封鎖通知",
+    "notifyTitle": "兌換已完成",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram 聊天 ID",
+    "pingNostr": "Nostr 公鑰",
+    "pingHint": "只保存在此裝置上。通知只寫出交易對。",
     "today": "今天",
     "yesterday": "昨天",
     "onlyCreatorModify": "只有原兌換建立者才能修改",
@@ -846,19 +858,7 @@
       "send": "發送{ticker}",
       "privateRoute": "以私密方式轉送 {ticker}",
       "swap": "將{from}兌換為{to}"
-    },
-    "keepHistory": "在此裝置上保留歷史",
-    "clearHistory": "清除歷史",
-    "empty": "此裝置上沒有保存的紀錄。",
-    "receipt": "回執",
-    "notify": "兌換完成時通知我",
-    "notifyOn": "此瀏覽器會通知你",
-    "notifyBlocked": "此瀏覽器已封鎖通知",
-    "notifyTitle": "兌換已完成",
-    "notifyBody": "{amount} {from} → {to}",
-    "pingTelegram": "Telegram 聊天 ID",
-    "pingNostr": "Nostr 公鑰",
-    "pingHint": "只保存在此裝置上。通知只寫出交易對。"
+    }
   },
   "privacy": {
     "title": "路線",
@@ -930,33 +930,6 @@
     "later": "稍後再說",
     "unavailable": "此瀏覽器尚未提供安裝提示。提供之後，這個按鈕會開啟它。你也可以從瀏覽器選單安裝。"
   },
-  "proof": {
-    "title": "隱私證明",
-    "description": "本站處理哪些資訊，以及部署的是哪一次建置。",
-    "intro": "本頁說明這個網站處理什麼，以及部署的是哪一次建置。它描述的是軟體本身，不是法律意見。",
-    "doesNotTitle": "本站不會做的事",
-    "noAccount": "它不會要求你建立帳戶。",
-    "noKyc": "它不會要求你的姓名、身分證件或任何其他身分核驗。",
-    "noAnalytics": "頁面不會載入分析標籤、廣告像素或工作階段回放工具。",
-    "noLog": "本站自己的程式不會把你的 IP 位址、瀏覽器或錢包地址寫入紀錄或資料庫。",
-    "doesTitle": "它會處理的內容",
-    "cookie": "一個語言 cookie 會記住你選擇的語言。",
-    "device": "此瀏覽器會在這台裝置上保存你連接的錢包、最近的兌換、主題、是否開啟 Stealth、已關閉的公告，以及你開啟推薦連結時的推薦碼。這些資訊不會被複製到帳戶資料庫。",
-    "quotes": "你輸入的地址和金額會傳送給頁面使用的兌換服務，以便定價並建立兌換。本站轉送的請求不包含你的 IP 位址、瀏覽器、所在頁面或 cookie。",
-    "rateLimit": "速率限制會把 IP 的加鹽雜湊保存在記憶體中，最多十分鐘，然後丟棄。原始位址不會被儲存。",
-    "host": "本站託管在 Vercel。和大多數主機一樣，Vercel 可以保留一般的連線紀錄：IP 位址、時間、URL 和瀏覽器。這些紀錄保留多久由託管專案設定，而不是由這段程式設定。",
-    "buildTitle": "這次部署",
-    "commitLabel": "提交",
-    "commitMissing": "這次建置未設定。在 Vercel 上，這個值是 VERCEL_GIT_COMMIT_SHA。",
-    "builtLabel": "建置時間",
-    "builtMissing": "這次建置未設定。",
-    "refLabel": "Git 參照",
-    "sourceLabel": "原始碼",
-    "sourceBody": "此介面的 git 儲存庫是公開的。",
-    "sourceOmitted": "只有在確認 git 儲存庫為公開時才會顯示原始碼連結。這次回應未能確認，因此省略了連結。",
-    "historyControl": "兌換歷史只留在此瀏覽器。你可以關閉它或清除它。它不會送到伺服器。",
-    "alerts": "完成的兌換可以通知此瀏覽器。這個選擇留在裝置上。只有營運者設定了金鑰時才會送出 Telegram 或 Nostr 通知，伺服器不保留聊天、金鑰、地址或交易編號。"
-  },
   "receipt": {
     "download": "下載",
     "copy": "複製圖片",
@@ -973,5 +946,32 @@
     "receive": "你將收到",
     "thor": "THORChain",
     "maya": "Maya"
+  },
+  "proof": {
+    "title": "隱私證明",
+    "description": "本站處理哪些資訊，以及部署的是哪一次建置。",
+    "intro": "本頁說明這個網站處理什麼，以及部署的是哪一次建置。它描述的是軟體本身，不是法律意見。",
+    "doesNotTitle": "本站不會做的事",
+    "noAccount": "它不會要求你建立帳戶。",
+    "noKyc": "它不會要求你的姓名、身分證件或任何其他身分核驗。",
+    "noAnalytics": "頁面不會載入分析標籤、廣告像素或工作階段回放工具。",
+    "noLog": "本站自己的程式不會把你的 IP 位址、瀏覽器或錢包地址寫入紀錄或資料庫。",
+    "doesTitle": "它會處理的內容",
+    "cookie": "一個語言 cookie 會記住你選擇的語言。",
+    "device": "此瀏覽器會在這台裝置上保存你連接的錢包、最近的兌換、主題、是否開啟 Stealth、已關閉的公告，以及你開啟推薦連結時的推薦碼。這些資訊不會被複製到帳戶資料庫。",
+    "historyControl": "兌換歷史只留在此瀏覽器。你可以關閉它或清除它。它不會送到伺服器。",
+    "alerts": "完成的兌換可以通知此瀏覽器。這個選擇留在裝置上。只有營運者設定了金鑰時才會送出 Telegram 或 Nostr 通知，伺服器不保留聊天、金鑰、地址或交易編號。",
+    "quotes": "你輸入的地址和金額會傳送給頁面使用的兌換服務，以便定價並建立兌換。本站轉送的請求不包含你的 IP 位址、瀏覽器、所在頁面或 cookie。",
+    "rateLimit": "速率限制會把 IP 的加鹽雜湊保存在記憶體中，最多十分鐘，然後丟棄。原始位址不會被儲存。",
+    "host": "本站託管在 Vercel。和大多數主機一樣，Vercel 可以保留一般的連線紀錄：IP 位址、時間、URL 和瀏覽器。這些紀錄保留多久由託管專案設定，而不是由這段程式設定。",
+    "buildTitle": "這次部署",
+    "commitLabel": "提交",
+    "commitMissing": "這次建置未設定。在 Vercel 上，這個值是 VERCEL_GIT_COMMIT_SHA。",
+    "builtLabel": "建置時間",
+    "builtMissing": "這次建置未設定。",
+    "refLabel": "Git 參照",
+    "sourceLabel": "原始碼",
+    "sourceBody": "此介面的 git 儲存庫是公開的。",
+    "sourceOmitted": "只有在確認 git 儲存庫為公開時才會顯示原始碼連結。這次回應未能確認，因此省略了連結。"
   }
 }

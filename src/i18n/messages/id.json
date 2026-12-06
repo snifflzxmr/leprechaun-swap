@@ -98,6 +98,16 @@
       "descriptionChains": "Jaringan untuk sementara menghentikan perdagangan di {chains}. Swap akan otomatis dilanjutkan setelah perdagangan dipulihkan.",
       "pausedOn": "Perdagangan {chain} dijeda di {network}."
     },
+    "status": {
+      "title": "Status rantai",
+      "summaryUp": "{count} jalan",
+      "summaryPaused": "{count} jalan · {names} dijeda",
+      "up": "Jalan",
+      "paused": "Dijeda",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} dan {b}"
+    },
     "luckyTagline": "sedikit keberuntungan di setiap swap",
     "switchDirection": "Tukar kirim dan terima",
     "toast": {
@@ -352,16 +362,6 @@
       "evm": "EVM",
       "poison": "Alamat ini ditempel. Bandingkan awal dan akhirnya dengan alamat yang Anda salin. Alamat yang mirip adalah trik yang umum.",
       "checkLabel": "Periksa awal dan akhir"
-    },
-    "status": {
-      "title": "Status rantai",
-      "summaryUp": "{count} jalan",
-      "summaryPaused": "{count} jalan · {names} dijeda",
-      "up": "Jalan",
-      "paused": "Dijeda",
-      "thor": "THORChain",
-      "maya": "Maya",
-      "and": "{a} dan {b}"
     }
   },
   "send": {
@@ -650,6 +650,7 @@
     "derivationPath": "Derivation Path",
     "selectAccountType": "Pilih tipe akun",
     "index": "Indeks",
+    "hardwareGap": "{wallet} tidak menandatangani {chains} di peramban ini.",
     "ledgerUnlockHint": "Pastikan Ledger Anda tidak terkunci dan aplikasi {app} terbuka sebelum menghubungkan.",
     "trezorUnlockHint": "Pastikan Trezor Anda terhubung dan tidak terkunci, lalu konfirmasi di popup Trezor Connect dan di perangkat Anda.",
     "correspondingApp": "yang sesuai",
@@ -702,8 +703,7 @@
     "externalWalletAssetUnsupported": "Mode Dompet Eksternal hanya tersedia untuk aset Layer 1. Token ERC20 memerlukan persetujuan dompet dan tidak dapat digunakan dengan opsi ini.",
     "close": "Tutup",
     "send": "Kirim",
-    "sendToken": "Kirim {ticker}",
-    "hardwareGap": "{wallet} tidak menandatangani {chains} di peramban ini."
+    "sendToken": "Kirim {ticker}"
   },
   "home": {
     "heroEyebrow": "Tanpa akun · Tanpa KYC · Kunci Anda",
@@ -814,6 +814,18 @@
   },
   "tx": {
     "title": "Riwayat",
+    "keepHistory": "Simpan riwayat di perangkat ini",
+    "clearHistory": "Hapus riwayat",
+    "empty": "Tidak ada yang tersimpan di perangkat ini.",
+    "receipt": "Tanda terima",
+    "notify": "Beri tahu saat penukaran selesai",
+    "notifyOn": "Peramban ini akan memberi tahu Anda",
+    "notifyBlocked": "Notifikasi diblokir di peramban ini",
+    "notifyTitle": "Penukaran selesai",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Id obrolan Telegram",
+    "pingNostr": "Kunci publik Nostr",
+    "pingHint": "Hanya tersimpan di perangkat ini. Pemberitahuan hanya menyebut pasangan.",
     "today": "Hari ini",
     "yesterday": "Kemarin",
     "onlyCreatorModify": "Hanya pembuat swap asli yang dapat mengubah",
@@ -846,19 +858,7 @@
       "send": "Kirim {ticker}",
       "privateRoute": "Rutekan {ticker} secara privat",
       "swap": "Tukar {from} ke {to}"
-    },
-    "keepHistory": "Simpan riwayat di perangkat ini",
-    "clearHistory": "Hapus riwayat",
-    "empty": "Tidak ada yang tersimpan di perangkat ini.",
-    "receipt": "Tanda terima",
-    "notify": "Beri tahu saat penukaran selesai",
-    "notifyOn": "Peramban ini akan memberi tahu Anda",
-    "notifyBlocked": "Notifikasi diblokir di peramban ini",
-    "notifyTitle": "Penukaran selesai",
-    "notifyBody": "{amount} {from} → {to}",
-    "pingTelegram": "Id obrolan Telegram",
-    "pingNostr": "Kunci publik Nostr",
-    "pingHint": "Hanya tersimpan di perangkat ini. Pemberitahuan hanya menyebut pasangan."
+    }
   },
   "privacy": {
     "title": "Rute",
@@ -930,33 +930,6 @@
     "later": "Nanti saja",
     "unavailable": "Peramban ini belum menawarkan pemasangan. Saat menawarkannya, tombol ini membukanya. Anda juga bisa memasang dari menu peramban."
   },
-  "proof": {
-    "title": "Bukti privasi",
-    "description": "Apa yang ditangani situs ini, dan build mana yang dipasang.",
-    "intro": "Halaman ini menjelaskan apa yang ditangani situs ini dan build mana yang dipasang. Ini deskripsi perangkat lunak. Ini bukan pendapat hukum.",
-    "doesNotTitle": "Yang tidak dilakukan situs ini",
-    "noAccount": "Situs ini tidak meminta Anda membuat akun.",
-    "noKyc": "Situs ini tidak meminta nama, dokumen identitas, atau pemeriksaan identitas lain.",
-    "noAnalytics": "Halaman tidak memuat tag analitik, piksel iklan, atau alat pemutaran ulang sesi.",
-    "noLog": "Kode situs ini sendiri tidak menulis alamat IP, peramban, atau alamat dompet Anda ke log atau basis data.",
-    "doesTitle": "Yang ditanganinya",
-    "cookie": "Cookie bahasa mengingat bahasa yang Anda pilih.",
-    "device": "Peramban ini menyimpan, di perangkat ini, dompet yang terhubung, swap terbaru, tema, apakah Stealth menyala, pengumuman yang ditutup, dan kode rujukan jika Anda membuka tautan rujukan. Informasi itu tidak disalin ke basis data akun.",
-    "quotes": "Alamat dan jumlah yang Anda ketik dikirim ke layanan swap yang dipakai halaman, agar kutipan dihitung dan swap disusun. Permintaan yang diteruskan situs ini tidak memuat alamat IP, peramban, halaman yang Anda buka, atau cookie.",
-    "rateLimit": "Batas laju menyimpan hash IP yang diberi garam di memori paling lama sepuluh menit, lalu membuangnya. Alamat mentah tidak disimpan.",
-    "host": "Situs dihosting di Vercel. Seperti kebanyakan host, Vercel dapat menyimpan log koneksi biasa: alamat IP, waktu, URL, dan peramban. Berapa lama log itu disimpan diatur di proyek hosting, bukan di kode ini.",
-    "buildTitle": "Pemasangan ini",
-    "commitLabel": "Commit",
-    "commitMissing": "Tidak diisi pada build ini. Di Vercel nilai ini adalah VERCEL_GIT_COMMIT_SHA.",
-    "builtLabel": "Dibangun",
-    "builtMissing": "Tidak diisi pada build ini.",
-    "refLabel": "Ref git",
-    "sourceLabel": "Sumber",
-    "sourceBody": "Repositori git antarmuka ini bersifat publik.",
-    "sourceOmitted": "Tautan sumber hanya ditampilkan jika repositori git dipastikan publik. Respons ini tidak dapat memastikannya, jadi tautan tidak ada.",
-    "historyControl": "Riwayat tetap di peramban ini. Anda bisa mematikannya atau menghapusnya. Riwayat tidak dikirim ke server.",
-    "alerts": "Penukaran yang selesai bisa memberi tahu peramban ini. Pilihan itu tetap di perangkat. Pesan Telegram atau Nostr terkirim hanya jika operator memasang kunci, dan server tidak menyimpan obrolan, kunci, alamat, atau id transaksi."
-  },
   "receipt": {
     "download": "Unduh",
     "copy": "Salin gambar",
@@ -973,5 +946,32 @@
     "receive": "Anda menerima",
     "thor": "THORChain",
     "maya": "Maya"
+  },
+  "proof": {
+    "title": "Bukti privasi",
+    "description": "Apa yang ditangani situs ini, dan build mana yang dipasang.",
+    "intro": "Halaman ini menjelaskan apa yang ditangani situs ini dan build mana yang dipasang. Ini deskripsi perangkat lunak. Ini bukan pendapat hukum.",
+    "doesNotTitle": "Yang tidak dilakukan situs ini",
+    "noAccount": "Situs ini tidak meminta Anda membuat akun.",
+    "noKyc": "Situs ini tidak meminta nama, dokumen identitas, atau pemeriksaan identitas lain.",
+    "noAnalytics": "Halaman tidak memuat tag analitik, piksel iklan, atau alat pemutaran ulang sesi.",
+    "noLog": "Kode situs ini sendiri tidak menulis alamat IP, peramban, atau alamat dompet Anda ke log atau basis data.",
+    "doesTitle": "Yang ditanganinya",
+    "cookie": "Cookie bahasa mengingat bahasa yang Anda pilih.",
+    "device": "Peramban ini menyimpan, di perangkat ini, dompet yang terhubung, swap terbaru, tema, apakah Stealth menyala, pengumuman yang ditutup, dan kode rujukan jika Anda membuka tautan rujukan. Informasi itu tidak disalin ke basis data akun.",
+    "historyControl": "Riwayat tetap di peramban ini. Anda bisa mematikannya atau menghapusnya. Riwayat tidak dikirim ke server.",
+    "alerts": "Penukaran yang selesai bisa memberi tahu peramban ini. Pilihan itu tetap di perangkat. Pesan Telegram atau Nostr terkirim hanya jika operator memasang kunci, dan server tidak menyimpan obrolan, kunci, alamat, atau id transaksi.",
+    "quotes": "Alamat dan jumlah yang Anda ketik dikirim ke layanan swap yang dipakai halaman, agar kutipan dihitung dan swap disusun. Permintaan yang diteruskan situs ini tidak memuat alamat IP, peramban, halaman yang Anda buka, atau cookie.",
+    "rateLimit": "Batas laju menyimpan hash IP yang diberi garam di memori paling lama sepuluh menit, lalu membuangnya. Alamat mentah tidak disimpan.",
+    "host": "Situs dihosting di Vercel. Seperti kebanyakan host, Vercel dapat menyimpan log koneksi biasa: alamat IP, waktu, URL, dan peramban. Berapa lama log itu disimpan diatur di proyek hosting, bukan di kode ini.",
+    "buildTitle": "Pemasangan ini",
+    "commitLabel": "Commit",
+    "commitMissing": "Tidak diisi pada build ini. Di Vercel nilai ini adalah VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Dibangun",
+    "builtMissing": "Tidak diisi pada build ini.",
+    "refLabel": "Ref git",
+    "sourceLabel": "Sumber",
+    "sourceBody": "Repositori git antarmuka ini bersifat publik.",
+    "sourceOmitted": "Tautan sumber hanya ditampilkan jika repositori git dipastikan publik. Respons ini tidak dapat memastikannya, jadi tautan tidak ada."
   }
 }

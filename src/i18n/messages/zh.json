@@ -98,6 +98,16 @@
       "descriptionChains": "网络已暂时暂停 {chains} 上的交易。交易恢复后，兑换将自动继续。",
       "pausedOn": "{chain} 的交易已在 {network} 暂停。"
     },
+    "status": {
+      "title": "链状态",
+      "summaryUp": "{count} 条正常",
+      "summaryPaused": "{count} 条正常 · {names} 已暂停",
+      "up": "正常",
+      "paused": "已暂停",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} 和 {b}"
+    },
     "luckyTagline": "每次兑换，都带一点运气",
     "switchDirection": "对调发送与接收",
     "toast": {
@@ -352,16 +362,6 @@
       "evm": "EVM",
       "poison": "这个地址是粘贴进来的。请把开头和结尾与你复制的地址对比。仿冒地址是常见的手法。",
       "checkLabel": "核对开头和结尾"
-    },
-    "status": {
-      "title": "链状态",
-      "summaryUp": "{count} 条正常",
-      "summaryPaused": "{count} 条正常 · {names} 已暂停",
-      "up": "正常",
-      "paused": "已暂停",
-      "thor": "THORChain",
-      "maya": "Maya",
-      "and": "{a} 和 {b}"
     }
   },
   "send": {
@@ -650,6 +650,7 @@
     "derivationPath": "派生路径",
     "selectAccountType": "选择账户类型",
     "index": "索引",
+    "hardwareGap": "{wallet} 无法在此浏览器为 {chains} 签名。",
     "ledgerUnlockHint": "连接前请确保您的Ledger已解锁且{app}应用已打开。",
     "trezorUnlockHint": "请确保您的 Trezor 已连接并解锁，然后在 Trezor Connect 弹窗中和您的设备上确认。",
     "correspondingApp": "对应的",
@@ -702,8 +703,7 @@
     "externalWalletAssetUnsupported": "外部钱包模式仅支持 Layer 1 资产。ERC20 代币需要钱包授权，无法使用此选项。",
     "close": "关闭",
     "send": "发送",
-    "sendToken": "发送{ticker}",
-    "hardwareGap": "{wallet} 无法在此浏览器为 {chains} 签名。"
+    "sendToken": "发送{ticker}"
   },
   "home": {
     "heroEyebrow": "无需账户 · 无需 KYC · 密钥在你手中",
@@ -814,6 +814,18 @@
   },
   "tx": {
     "title": "历史记录",
+    "keepHistory": "在此设备上保留历史",
+    "clearHistory": "清除历史",
+    "empty": "此设备上没有保存的记录。",
+    "receipt": "回执",
+    "notify": "兑换完成时通知我",
+    "notifyOn": "此浏览器会通知你",
+    "notifyBlocked": "此浏览器已阻止通知",
+    "notifyTitle": "兑换已完成",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram 聊天 ID",
+    "pingNostr": "Nostr 公钥",
+    "pingHint": "只保存在此设备上。通知只写出交易对。",
     "today": "今天",
     "yesterday": "昨天",
     "onlyCreatorModify": "只有原兑换创建者才能修改",
@@ -846,19 +858,7 @@
       "send": "发送{ticker}",
       "privateRoute": "私密路由 {ticker}",
       "swap": "将{from}兑换为{to}"
-    },
-    "keepHistory": "在此设备上保留历史",
-    "clearHistory": "清除历史",
-    "empty": "此设备上没有保存的记录。",
-    "receipt": "回执",
-    "notify": "兑换完成时通知我",
-    "notifyOn": "此浏览器会通知你",
-    "notifyBlocked": "此浏览器已阻止通知",
-    "notifyTitle": "兑换已完成",
-    "notifyBody": "{amount} {from} → {to}",
-    "pingTelegram": "Telegram 聊天 ID",
-    "pingNostr": "Nostr 公钥",
-    "pingHint": "只保存在此设备上。通知只写出交易对。"
+    }
   },
   "privacy": {
     "title": "路线",
@@ -930,33 +930,6 @@
     "later": "以后再说",
     "unavailable": "此浏览器尚未提供安装提示。提供之后，这个按钮会打开它。你也可以从浏览器菜单安装。"
   },
-  "proof": {
-    "title": "隐私证明",
-    "description": "本站处理哪些信息，以及部署的是哪一次构建。",
-    "intro": "本页说明这个网站处理什么，以及部署的是哪一次构建。它描述的是软件本身，不是法律意见。",
-    "doesNotTitle": "本站不会做的事",
-    "noAccount": "它不会要求你创建账户。",
-    "noKyc": "它不会要求你的姓名、身份证件或任何其他身份核验。",
-    "noAnalytics": "页面不会加载分析标签、广告像素或会话回放工具。",
-    "noLog": "本站自己的代码不会把你的 IP 地址、浏览器或钱包地址写入日志或数据库。",
-    "doesTitle": "它会处理的内容",
-    "cookie": "一个语言 cookie 会记住你选择的语言。",
-    "device": "此浏览器会在这台设备上保存你连接的钱包、最近的兑换、主题、是否开启 Stealth、已关闭的公告，以及你打开推荐链接时的推荐码。这些信息不会被复制到账户数据库。",
-    "quotes": "你输入的地址和金额会发送给页面使用的兑换服务，以便定价并生成兑换。本站转发的请求不包含你的 IP 地址、浏览器、所在页面或 cookie。",
-    "rateLimit": "速率限制会把 IP 的加盐哈希保存在内存中，最多十分钟，然后丢弃。原始地址不会被存储。",
-    "host": "本站托管在 Vercel。和大多数主机一样，Vercel 可以保留普通的连接日志：IP 地址、时间、URL 和浏览器。这些日志保留多久由托管项目设置，而不是由这段代码设置。",
-    "buildTitle": "本次部署",
-    "commitLabel": "提交",
-    "commitMissing": "此次构建未设置。在 Vercel 上，这个值是 VERCEL_GIT_COMMIT_SHA。",
-    "builtLabel": "构建时间",
-    "builtMissing": "此次构建未设置。",
-    "refLabel": "Git 引用",
-    "sourceLabel": "源代码",
-    "sourceBody": "此界面的 git 仓库是公开的。",
-    "sourceOmitted": "只有在确认 git 仓库为公开时才会显示源代码链接。这次响应未能确认，因此省略了链接。",
-    "historyControl": "兑换历史只留在此浏览器。你可以关闭它或清除它。它不会发到服务器。",
-    "alerts": "完成的兑换可以通知此浏览器。这个选择留在设备上。只有运营者设置了密钥时才会发送 Telegram 或 Nostr 通知，服务器不保留聊天、密钥、地址或交易编号。"
-  },
   "receipt": {
     "download": "下载",
     "copy": "复制图片",
@@ -973,5 +946,32 @@
     "receive": "你将收到",
     "thor": "THORChain",
     "maya": "Maya"
+  },
+  "proof": {
+    "title": "隐私证明",
+    "description": "本站处理哪些信息，以及部署的是哪一次构建。",
+    "intro": "本页说明这个网站处理什么，以及部署的是哪一次构建。它描述的是软件本身，不是法律意见。",
+    "doesNotTitle": "本站不会做的事",
+    "noAccount": "它不会要求你创建账户。",
+    "noKyc": "它不会要求你的姓名、身份证件或任何其他身份核验。",
+    "noAnalytics": "页面不会加载分析标签、广告像素或会话回放工具。",
+    "noLog": "本站自己的代码不会把你的 IP 地址、浏览器或钱包地址写入日志或数据库。",
+    "doesTitle": "它会处理的内容",
+    "cookie": "一个语言 cookie 会记住你选择的语言。",
+    "device": "此浏览器会在这台设备上保存你连接的钱包、最近的兑换、主题、是否开启 Stealth、已关闭的公告，以及你打开推荐链接时的推荐码。这些信息不会被复制到账户数据库。",
+    "historyControl": "兑换历史只留在此浏览器。你可以关闭它或清除它。它不会发到服务器。",
+    "alerts": "完成的兑换可以通知此浏览器。这个选择留在设备上。只有运营者设置了密钥时才会发送 Telegram 或 Nostr 通知，服务器不保留聊天、密钥、地址或交易编号。",
+    "quotes": "你输入的地址和金额会发送给页面使用的兑换服务，以便定价并生成兑换。本站转发的请求不包含你的 IP 地址、浏览器、所在页面或 cookie。",
+    "rateLimit": "速率限制会把 IP 的加盐哈希保存在内存中，最多十分钟，然后丢弃。原始地址不会被存储。",
+    "host": "本站托管在 Vercel。和大多数主机一样，Vercel 可以保留普通的连接日志：IP 地址、时间、URL 和浏览器。这些日志保留多久由托管项目设置，而不是由这段代码设置。",
+    "buildTitle": "本次部署",
+    "commitLabel": "提交",
+    "commitMissing": "此次构建未设置。在 Vercel 上，这个值是 VERCEL_GIT_COMMIT_SHA。",
+    "builtLabel": "构建时间",
+    "builtMissing": "此次构建未设置。",
+    "refLabel": "Git 引用",
+    "sourceLabel": "源代码",
+    "sourceBody": "此界面的 git 仓库是公开的。",
+    "sourceOmitted": "只有在确认 git 仓库为公开时才会显示源代码链接。这次响应未能确认，因此省略了链接。"
   }
 }

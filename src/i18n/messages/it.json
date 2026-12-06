@@ -98,6 +98,16 @@
       "descriptionChains": "La rete ha sospeso temporaneamente il trading su {chains}. Gli swap riprenderanno automaticamente al ripristino del trading.",
       "pausedOn": "Gli scambi di {chain} sono in pausa su {network}."
     },
+    "status": {
+      "title": "Stato delle chain",
+      "summaryUp": "{count} attive",
+      "summaryPaused": "{count} attive · {names} in pausa",
+      "up": "Attiva",
+      "paused": "In pausa",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} e {b}"
+    },
     "luckyTagline": "un po' di fortuna in ogni swap",
     "switchDirection": "Inverti invio e ricezione",
     "toast": {
@@ -352,16 +362,6 @@
       "evm": "EVM",
       "poison": "Questo indirizzo è stato incollato. Confronta l'inizio e la fine con l'indirizzo che hai copiato. Gli indirizzi simili sono un trucco comune.",
       "checkLabel": "Controlla l'inizio e la fine"
-    },
-    "status": {
-      "title": "Stato delle chain",
-      "summaryUp": "{count} attive",
-      "summaryPaused": "{count} attive · {names} in pausa",
-      "up": "Attiva",
-      "paused": "In pausa",
-      "thor": "THORChain",
-      "maya": "Maya",
-      "and": "{a} e {b}"
     }
   },
   "send": {
@@ -650,6 +650,7 @@
     "derivationPath": "Percorso di derivazione",
     "selectAccountType": "Seleziona il tipo di account",
     "index": "Indice",
+    "hardwareGap": "{wallet} non firma {chains} in questo browser.",
     "ledgerUnlockHint": "Assicurati che il tuo Ledger sia sbloccato e che l'app {app} sia aperta prima di connetterti.",
     "trezorUnlockHint": "Assicurati che il tuo Trezor sia collegato e sbloccato, quindi conferma nel popup di Trezor Connect e sul tuo dispositivo.",
     "correspondingApp": "corrispondente",
@@ -702,8 +703,7 @@
     "externalWalletAssetUnsupported": "La modalità Wallet Esterno è disponibile solo per gli asset Layer 1. I token ERC20 richiedono l'approvazione del wallet e non possono essere utilizzati con questa opzione.",
     "close": "Chiudi",
     "send": "Invia",
-    "sendToken": "Invia {ticker}",
-    "hardwareGap": "{wallet} non firma {chains} in questo browser."
+    "sendToken": "Invia {ticker}"
   },
   "home": {
     "heroEyebrow": "Nessun account · Nessun KYC · Le tue chiavi",
@@ -814,6 +814,18 @@
   },
   "tx": {
     "title": "Cronologia",
+    "keepHistory": "Tieni la cronologia su questo dispositivo",
+    "clearHistory": "Cancella cronologia",
+    "empty": "Niente di salvato su questo dispositivo.",
+    "receipt": "Ricevuta",
+    "notify": "Avvisami quando uno scambio finisce",
+    "notifyOn": "Questo browser ti avviserà",
+    "notifyBlocked": "Le notifiche sono bloccate in questo browser",
+    "notifyTitle": "Scambio concluso",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Id chat Telegram",
+    "pingNostr": "Chiave pubblica Nostr",
+    "pingHint": "Salvato solo su questo dispositivo. L’avviso indica solo la coppia.",
     "today": "Oggi",
     "yesterday": "Ieri",
     "onlyCreatorModify": "Solo il creatore originale dello swap può modificarlo",
@@ -846,19 +858,7 @@
       "send": "Invia {ticker}",
       "privateRoute": "Instrada {ticker} privatamente",
       "swap": "Scambia {from} con {to}"
-    },
-    "keepHistory": "Tieni la cronologia su questo dispositivo",
-    "clearHistory": "Cancella cronologia",
-    "empty": "Niente di salvato su questo dispositivo.",
-    "receipt": "Ricevuta",
-    "notify": "Avvisami quando uno scambio finisce",
-    "notifyOn": "Questo browser ti avviserà",
-    "notifyBlocked": "Le notifiche sono bloccate in questo browser",
-    "notifyTitle": "Scambio concluso",
-    "notifyBody": "{amount} {from} → {to}",
-    "pingTelegram": "Id chat Telegram",
-    "pingNostr": "Chiave pubblica Nostr",
-    "pingHint": "Salvato solo su questo dispositivo. L’avviso indica solo la coppia."
+    }
   },
   "privacy": {
     "title": "Percorsi",
@@ -930,33 +930,6 @@
     "later": "Non ora",
     "unavailable": "Questo browser non ha ancora offerto l’installazione. Quando lo farà, questo pulsante la apre. Puoi installarla anche dal menu del browser."
   },
-  "proof": {
-    "title": "Prova di privacy",
-    "description": "Cosa tratta questo sito e quale build è pubblicata.",
-    "intro": "Questa pagina descrive cosa tratta questo sito e quale build è pubblicata. È una descrizione del software. Non è un parere legale.",
-    "doesNotTitle": "Cosa questo sito non fa",
-    "noAccount": "Non ti chiede di creare un account.",
-    "noKyc": "Non chiede il tuo nome, un documento d'identità o un altro controllo di identità.",
-    "noAnalytics": "Le pagine non caricano un tag di analisi, un pixel pubblicitario o uno strumento di replay della sessione.",
-    "noLog": "Il codice di questo sito non scrive il tuo indirizzo IP, il browser o l'indirizzo del portafoglio in un registro o in un database.",
-    "doesTitle": "Cosa tratta",
-    "cookie": "Un cookie di lingua ricorda la lingua scelta.",
-    "device": "Questo browser conserva, su questo dispositivo, il portafoglio collegato, gli scambi recenti, il tema, se Stealth è attivo, un avviso chiuso e un codice di invito se hai aperto un link di invito. Quelle informazioni non vengono copiate in un database di account.",
-    "quotes": "Gli indirizzi e gli importi che scrivi sono inviati ai servizi di scambio usati dalla pagina, per calcolare un prezzo e preparare uno scambio. La richiesta inoltrata da questo sito non include il tuo IP, il browser, la pagina in cui eri o i cookie.",
-    "rateLimit": "Un limite di uso tiene in memoria un hash salato dell'IP per al massimo dieci minuti e poi lo scarta. L'indirizzo in chiaro non viene conservato.",
-    "host": "Il sito è ospitato su Vercel. Come la maggior parte degli host, Vercel può conservare registri ordinari di connessione: IP, ora, URL e browser. Per quanto tempo restano lo decide il progetto di hosting, non questo codice.",
-    "buildTitle": "Questa distribuzione",
-    "commitLabel": "Commit",
-    "commitMissing": "Non impostato in questa build. Su Vercel questo valore è VERCEL_GIT_COMMIT_SHA.",
-    "builtLabel": "Compilato",
-    "builtMissing": "Non impostato in questa build.",
-    "refLabel": "Ref git",
-    "sourceLabel": "Sorgente",
-    "sourceBody": "Il repository git di questa interfaccia è pubblico.",
-    "sourceOmitted": "Il link al codice compare solo se il repository git è confermato pubblico. Questa risposta non ha potuto confermarlo, quindi il link non c’è.",
-    "historyControl": "La cronologia resta in questo browser. Puoi spegnerla o cancellarla. Non viene inviata a un server.",
-    "alerts": "Uno scambio concluso può avvisare questo browser. Quella scelta resta sul dispositivo. Un avviso Telegram o Nostr parte solo se chi gestisce il sito ha impostato una chiave, e il server non conserva la chat, la chiave, un indirizzo o un id di transazione."
-  },
   "receipt": {
     "download": "Scarica",
     "copy": "Copia immagine",
@@ -973,5 +946,32 @@
     "receive": "Ricevi",
     "thor": "THORChain",
     "maya": "Maya"
+  },
+  "proof": {
+    "title": "Prova di privacy",
+    "description": "Cosa tratta questo sito e quale build è pubblicata.",
+    "intro": "Questa pagina descrive cosa tratta questo sito e quale build è pubblicata. È una descrizione del software. Non è un parere legale.",
+    "doesNotTitle": "Cosa questo sito non fa",
+    "noAccount": "Non ti chiede di creare un account.",
+    "noKyc": "Non chiede il tuo nome, un documento d'identità o un altro controllo di identità.",
+    "noAnalytics": "Le pagine non caricano un tag di analisi, un pixel pubblicitario o uno strumento di replay della sessione.",
+    "noLog": "Il codice di questo sito non scrive il tuo indirizzo IP, il browser o l'indirizzo del portafoglio in un registro o in un database.",
+    "doesTitle": "Cosa tratta",
+    "cookie": "Un cookie di lingua ricorda la lingua scelta.",
+    "device": "Questo browser conserva, su questo dispositivo, il portafoglio collegato, gli scambi recenti, il tema, se Stealth è attivo, un avviso chiuso e un codice di invito se hai aperto un link di invito. Quelle informazioni non vengono copiate in un database di account.",
+    "historyControl": "La cronologia resta in questo browser. Puoi spegnerla o cancellarla. Non viene inviata a un server.",
+    "alerts": "Uno scambio concluso può avvisare questo browser. Quella scelta resta sul dispositivo. Un avviso Telegram o Nostr parte solo se chi gestisce il sito ha impostato una chiave, e il server non conserva la chat, la chiave, un indirizzo o un id di transazione.",
+    "quotes": "Gli indirizzi e gli importi che scrivi sono inviati ai servizi di scambio usati dalla pagina, per calcolare un prezzo e preparare uno scambio. La richiesta inoltrata da questo sito non include il tuo IP, il browser, la pagina in cui eri o i cookie.",
+    "rateLimit": "Un limite di uso tiene in memoria un hash salato dell'IP per al massimo dieci minuti e poi lo scarta. L'indirizzo in chiaro non viene conservato.",
+    "host": "Il sito è ospitato su Vercel. Come la maggior parte degli host, Vercel può conservare registri ordinari di connessione: IP, ora, URL e browser. Per quanto tempo restano lo decide il progetto di hosting, non questo codice.",
+    "buildTitle": "Questa distribuzione",
+    "commitLabel": "Commit",
+    "commitMissing": "Non impostato in questa build. Su Vercel questo valore è VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Compilato",
+    "builtMissing": "Non impostato in questa build.",
+    "refLabel": "Ref git",
+    "sourceLabel": "Sorgente",
+    "sourceBody": "Il repository git di questa interfaccia è pubblico.",
+    "sourceOmitted": "Il link al codice compare solo se il repository git è confermato pubblico. Questa risposta non ha potuto confermarlo, quindi il link non c’è."
   }
 }
