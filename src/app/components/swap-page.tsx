@@ -18,6 +18,7 @@ export async function SwapPage() {
         <GroveLight />
         <div className="stage-copy">
           <section className="hero mx-auto flex w-full max-w-[860px] flex-col items-center px-4 pt-10 pb-1 text-center md:pt-20">
+            <div className="monero-mark" aria-hidden="true" />
             <p className="eyebrow">{t('heroEyebrow')}</p>
             <h1 className="hero-title text-txt-high-contrast mt-5 text-[clamp(2.35rem,8vw,5.5rem)] leading-[0.9] font-medium tracking-[-0.045em]">
               {t('heroLead')} <span className="text-gold-emerald whitespace-nowrap">{t('heroAccent')}</span> {t('heroTail')}

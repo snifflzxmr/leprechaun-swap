@@ -1,10 +1,10 @@
 // Blocking script for the root document. It runs before paint and applies the
-// same rules as next-themes: localStorage key `theme`, class `light`, `dark`,
-// `plasma`, or `tor` on <html>, and `color-scheme`. A saved light, dark,
-// plasma, or tor choice wins. Missing or `system` follows the OS (green and
-// gold), except on a .onion host or in Tor Browser, where the first visit
-// uses the Tor theme and stores that choice so next-themes does not replace
-// it. The widget embed overwrites this a moment later with the host theme
+// same rules as next-themes: localStorage key `theme`, class `dark`, `plasma`,
+// `tor`, or `monero` on <html>, and `color-scheme`. The forest (dark) theme is
+// the default. A saved `light` or `system` choice is rewritten to `dark`, and
+// the OS color scheme is ignored. A missing choice on a .onion host or in Tor
+// Browser still starts on Tor and stores that choice so next-themes does not
+// replace it. The widget embed overwrites this a moment later
 // (src/app/widget/theme.ts).
 //
 // Tor detection matches src/lib/tor-context.ts: onion hostname, a Tor Browser
@@ -16,7 +16,8 @@
 
 export const themeInitScript = `(function(){try{
 var saved=localStorage.getItem('theme');
-var known=saved==='dark'||saved==='light'||saved==='plasma'||saved==='tor';
+if(saved==='light'||saved==='system'){saved='dark';try{localStorage.setItem('theme','dark')}catch(e){}}
+var known=saved==='dark'||saved==='plasma'||saved==='tor'||saved==='monero';
 var host=(location.hostname||'').replace(/\\.$/,'').toLowerCase();
 var ua=navigator.userAgent||'';
 var w=window;
@@ -26,10 +27,9 @@ var tor=host.endsWith('.onion')||ua.indexOf('TorBrowser')!==-1||ua.indexOf('Tor 
 var m;
 if(known)m=saved;
 else if(tor){m='tor';try{localStorage.setItem('theme','tor')}catch(e){}}
-else m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-if(m!=='dark'&&m!=='light'&&m!=='plasma'&&m!=='tor')m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+else m='dark';
 var e=document.documentElement;
-e.classList.remove('light','dark','plasma','tor');
+e.classList.remove('light','dark','plasma','tor','monero');
 e.classList.add(m);
-e.style.colorScheme=m==='light'?'light':'dark'
+e.style.colorScheme='dark'
 }catch(e){}})();`

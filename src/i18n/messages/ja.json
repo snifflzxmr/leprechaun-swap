@@ -24,12 +24,11 @@
     "history": "履歴",
     "colorTheme": "色テーマを切り替える",
     "switchToDark": "ダークテーマに切り替え",
-    "switchToLight": "ライトテーマに切り替え",
     "themeMenu": "色のテーマ",
-    "themeLight": "ライト",
     "themeForest": "フォレスト",
     "themePlasma": "プラズマ",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Onionサイト",
@@ -59,7 +58,8 @@
     "support": "サポート",
     "torTrademark": "Tor および Tor のオニオンロゴは The Tor Project, Inc. の商標です。Leprechaun Swap は The Tor Project とは関係ありません。",
     "privacyProof": "プライバシーの証明",
-    "installApp": "アプリをインストール"
+    "installApp": "アプリをインストール",
+    "moneroNote": "Monero と Monero のロゴは The Monero Project の商標です。Leprechaun Swap は The Monero Project とは関係ありません。"
   },
   "swap": {
     "tab": {

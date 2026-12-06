@@ -24,12 +24,11 @@
     "history": "تاریخچه",
     "colorTheme": "تغییر تم رنگی",
     "switchToDark": "رفتن به تم تیره",
-    "switchToLight": "رفتن به تم روشن",
     "themeMenu": "پوسته رنگ",
-    "themeLight": "روشن",
     "themeForest": "جنگل",
     "themePlasma": "پلاسما",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "سایت Onion",
@@ -59,7 +58,8 @@
     "support": "پشتیبانی",
     "torTrademark": "Tor و نشان پیاز Tor علائم تجاری The Tor Project, Inc. هستند. Leprechaun Swap وابسته به The Tor Project نیست.",
     "privacyProof": "اثبات حریم خصوصی",
-    "installApp": "نصب برنامه"
+    "installApp": "نصب برنامه",
+    "moneroNote": "Monero و نشان Monero علائم تجاری The Monero Project هستند. Leprechaun Swap با The Monero Project وابسته نیست."
   },
   "swap": {
     "tab": {

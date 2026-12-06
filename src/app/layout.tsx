@@ -35,6 +35,7 @@ export const metadata: Metadata = {
     title: AppConfig.appName,
     statusBarStyle: 'black-translucent'
   },
+  themeColor: '#06110d',
   openGraph: {
     title: AppConfig.title,
     description: AppConfig.description,
@@ -165,7 +166,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ReferralCapture />
         <ReactQueryProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <ThemeProvider attribute="class" defaultTheme="system" enableSystem themes={['light', 'dark', 'plasma', 'tor']} storageKey="theme">
+            <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero']} storageKey="theme">
               {children}
               <OnionDialogHost />
               <PwaRegister />

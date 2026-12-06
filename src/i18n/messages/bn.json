@@ -24,12 +24,11 @@
     "history": "ইতিহাস",
     "colorTheme": "রঙের থিম বদলান",
     "switchToDark": "ডার্ক থিমে যান",
-    "switchToLight": "লাইট থিমে যান",
     "themeMenu": "রঙের থিম",
-    "themeLight": "হালকা",
     "themeForest": "বন",
     "themePlasma": "প্লাজমা",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Onion সাইট",
@@ -59,7 +58,8 @@
     "support": "সহায়তা",
     "torTrademark": "Tor এবং Tor পেঁয়াজ লোগো The Tor Project, Inc.-এর ট্রেডমার্ক। Leprechaun Swap, The Tor Project-এর সঙ্গে যুক্ত নয়।",
     "privacyProof": "গোপনীয়তার প্রমাণ",
-    "installApp": "অ্যাপ ইনস্টল করুন"
+    "installApp": "অ্যাপ ইনস্টল করুন",
+    "moneroNote": "Monero এবং Monero লোগো The Monero Project-এর ট্রেডমার্ক। Leprechaun Swap, The Monero Project-এর সঙ্গে যুক্ত নয়।"
   },
   "swap": {
     "tab": {

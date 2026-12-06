@@ -24,12 +24,11 @@
     "history": "Geçmiş",
     "colorTheme": "Renk temasını değiştir",
     "switchToDark": "Koyu temaya geç",
-    "switchToLight": "Açık temaya geç",
     "themeMenu": "Renk teması",
-    "themeLight": "Açık",
     "themeForest": "Orman",
     "themePlasma": "Plazma",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Onion sitesi",
@@ -59,7 +58,8 @@
     "support": "Destek",
     "torTrademark": "Tor ve Tor soğan logosu, The Tor Project, Inc. ticari markalarıdır. Leprechaun Swap, The Tor Project ile bağlantılı değildir.",
     "privacyProof": "Gizlilik kanıtı",
-    "installApp": "Uygulamayı yükle"
+    "installApp": "Uygulamayı yükle",
+    "moneroNote": "Monero ve Monero logosu The Monero Project’in ticari markalarıdır. Leprechaun Swap, The Monero Project ile bağlantılı değildir."
   },
   "swap": {
     "tab": {

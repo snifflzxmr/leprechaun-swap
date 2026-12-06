@@ -24,12 +24,11 @@
     "history": "Cronologia",
     "colorTheme": "Cambia tema colore",
     "switchToDark": "Passa al tema scuro",
-    "switchToLight": "Passa al tema chiaro",
     "themeMenu": "Tema colore",
-    "themeLight": "Chiaro",
     "themeForest": "Foresta",
     "themePlasma": "Plasma",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Sito Onion",
@@ -59,7 +58,8 @@
     "support": "Supporto",
     "torTrademark": "Tor e il logo della cipolla Tor sono marchi di The Tor Project, Inc. Leprechaun Swap non è affiliato a The Tor Project.",
     "privacyProof": "Prova di privacy",
-    "installApp": "Installa l'app"
+    "installApp": "Installa l'app",
+    "moneroNote": "Monero e il logo Monero sono marchi del Monero Project. Leprechaun Swap non è affiliato al Monero Project."
   },
   "swap": {
     "tab": {

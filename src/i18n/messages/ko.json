@@ -24,12 +24,11 @@
     "history": "내역",
     "colorTheme": "색상 테마 전환",
     "switchToDark": "어두운 테마로 전환",
-    "switchToLight": "밝은 테마로 전환",
     "themeMenu": "색 테마",
-    "themeLight": "라이트",
     "themeForest": "포레스트",
     "themePlasma": "플라즈마",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Onion 사이트",
@@ -59,7 +58,8 @@
     "support": "지원",
     "torTrademark": "Tor와 Tor 양파 로고는 The Tor Project, Inc.의 상표입니다. Leprechaun Swap은 The Tor Project와 관련이 없습니다.",
     "privacyProof": "프라이버시 증명",
-    "installApp": "앱 설치"
+    "installApp": "앱 설치",
+    "moneroNote": "Monero와 Monero 로고는 The Monero Project의 상표입니다. Leprechaun Swap은 The Monero Project와 제휴하지 않았습니다."
   },
   "swap": {
     "tab": {

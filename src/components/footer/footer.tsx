@@ -86,7 +86,10 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
     }
   ]
   const trademark = (
-    <p className="max-w-3xl text-[11px] leading-relaxed text-[var(--ink-muted)]">{t('torTrademark')}</p>
+    <div className="flex max-w-3xl flex-col gap-1">
+      <p className="text-[11px] leading-relaxed text-[var(--ink-muted)]">{t('torTrademark')}</p>
+      <p className="monero-note text-[11px] leading-relaxed text-[var(--ink-muted)]">{t('moneroNote')}</p>
+    </div>
   )
   if (minimal) {
     return (

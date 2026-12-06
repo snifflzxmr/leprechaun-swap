@@ -8,20 +8,21 @@ import { resolveLookup } from '../src/lib/swap-status-model.ts'
 const layout = readFileSync(new URL('../src/app/layout.tsx', import.meta.url), 'utf8')
 const csp = readFileSync(new URL('../src/lib/security-headers.ts', import.meta.url), 'utf8')
 
-test('theme script follows the system unless a choice is saved', () => {
+test('theme script defaults to forest and keeps a saved choice', () => {
   assert.match(themeInitScript, /localStorage\.getItem\('theme'\)/)
-  assert.match(themeInitScript, /prefers-color-scheme: dark/)
-  assert.match(themeInitScript, /classList\.remove\('light','dark','plasma','tor'\)/)
+  assert.match(themeInitScript, /classList\.remove\('light','dark','plasma','tor','monero'\)/)
   assert.match(themeInitScript, /'plasma'/)
   assert.match(themeInitScript, /'tor'/)
+  assert.match(themeInitScript, /'monero'/)
   assert.match(themeInitScript, /colorScheme/)
   assert.equal(themeInitScript.includes('nonce'), false)
+  assert.equal(themeInitScript.includes('prefers-color-scheme'), false)
 })
 
 test('the root layout boots that script and remembers a choice via next-themes', () => {
   assert.match(layout, /id="theme-init"/)
-  assert.match(layout, /defaultTheme="system"/)
-  assert.match(layout, /enableSystem/)
+  assert.match(layout, /defaultTheme="dark"/)
+  assert.match(layout, /enableSystem=\{false\}/)
   assert.match(layout, /storageKey="theme"/)
   assert.equal(layout.includes('disableTransitionOnChange'), false)
 })
@@ -82,10 +83,18 @@ test('a saved forest theme wins on Tor Browser', () => {
   assert.equal(result.saved, 'dark')
 })
 
-test('clearnet with no choice follows the system', () => {
+test('clearnet with no choice uses the forest theme even when the OS is light', () => {
   const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: chrome, rtc: true, dark: false })
-  assert.deepEqual(result.classes, ['light'])
+  assert.deepEqual(result.classes, ['dark'])
   assert.equal(result.saved, null)
+  assert.equal(result.colorScheme, 'dark')
+})
+
+test('a saved light theme is rewritten to forest', () => {
+  const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: chrome, rtc: true, saved: 'light', dark: false })
+  assert.deepEqual(result.classes, ['dark'])
+  assert.equal(result.saved, 'dark')
+  assert.equal(result.colorScheme, 'dark')
 })
 
 test('a short non-hash on auto is a format error, not a private lookup', () => {

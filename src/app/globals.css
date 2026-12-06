@@ -1,9 +1,10 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *, .plasma *, .tor *));
+@custom-variant dark (&:is(.dark *, .plasma *, .tor *, .monero *));
 @custom-variant plasma (&:is(.plasma *));
 @custom-variant tor (&:is(.tor *));
+@custom-variant monero (&:is(.monero *));
 
 @theme inline {
   --font-sans: var(--font-dm), var(--font-runic), ui-sans-serif, system-ui, sans-serif;
@@ -419,6 +420,7 @@
     --sidebar-ring: var(--lp-gold-deep);
   }
 
+  :root,
   .dark {
     --surface-top: rgba(18, 52, 40, 0.92);
     --surface-bot: rgba(8, 26, 20, 0.94);
@@ -704,12 +706,13 @@
    untouched below. */
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html.dark,
 html.plasma,
-html.tor {
+html.tor,
+html.monero {
   color-scheme: dark;
 }
 
@@ -717,12 +720,8 @@ html.tor {
   display: none;
 }
 
-html.light .theme-icon-light,
-html:not(.light):not(.dark):not(.plasma):not(.tor) .theme-icon-light {
-  display: block;
-}
-
-html.dark .theme-icon-dark {
+html.dark .theme-icon-dark,
+html:not(.plasma):not(.tor):not(.monero) .theme-icon-dark {
   display: block;
 }
 
@@ -731,6 +730,10 @@ html.plasma .theme-icon-plasma {
 }
 
 html.tor .theme-icon-tor {
+  display: block;
+}
+
+html.monero .theme-icon-monero {
   display: block;
 }
 
@@ -1242,7 +1245,7 @@ button.btn-ghost:not(:disabled) {
 }
 
 .text-gold-emerald {
-  background-image: linear-gradient(105deg, #8a6414, #0c6e42 58%, #1c8f58);
+  background-image: linear-gradient(100deg, #f0c85a, #3ee6a2);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -2260,6 +2263,211 @@ html.tor .bg-menu-canvas {
     radial-gradient(26rem 20rem at 100% 0, rgba(89, 49, 107, 0.35), transparent 68%);
 }
 
+/* Monero. Charcoal and the project's orange, cleaner than plasma's molten field.
+   Text on #141414 is #f4f4f4 / #d0d0d0. Text on #FF6600 is #1a1a1a. */
+html.monero {
+  --body: #141414;
+  --background: #141414;
+  --foreground: #f4f4f4;
+  --lp-night: #141414;
+  --lp-night-card: #1e1e1e;
+  --lp-night-inset: #262626;
+  --lp-ink: #f4f4f4;
+  --lp-gold: #ff6600;
+  --lp-gold-deep: #f26822;
+  --lp-gold-bright: #ff8533;
+  --lp-emerald: #ff6600;
+  --lp-emerald-deep: #e45c00;
+  --lp-emerald-bright: #ff6600;
+  --lp-emerald-sheen: #ff8533;
+  --lp-on-emerald: #1a1a1a;
+  --lp-on-bright: #1a1a1a;
+  --surface-top: #2a2a2a;
+  --surface-bot: #1c1c1c;
+  --surface-border: rgba(255, 102, 0, 0.45);
+  --surface-border-hover: rgba(255, 102, 0, 0.75);
+  --surface-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+  --surface-shadow-hover: 0 0 36px rgba(255, 102, 0, 0.28);
+  --inset: #242424;
+  --hairline: rgba(76, 76, 76, 0.85);
+  --ink-muted: #d0d0d0;
+  --eyebrow: #ff8533;
+  --footer: #101010;
+  --glow-a: rgba(255, 102, 0, 0.22);
+  --glow-b: rgba(76, 76, 76, 0.45);
+  --glow-floor: rgba(255, 102, 0, 0.08);
+  --aurora-a: rgba(255, 102, 0, 0.28);
+  --aurora-b: rgba(76, 76, 76, 0.55);
+  --aurora-c: rgba(242, 104, 34, 0.16);
+  --pot: rgba(255, 102, 0, 0.42);
+  --spark: #ff6600;
+  --grid-line: transparent;
+  --cta-disabled-bg: #2e2e2e;
+  --cta-disabled-fg: #bdbdbd;
+  --toggle-bg: #242424;
+  --gold-edge: #ff6600;
+  --gold-line: #ff6600;
+  --tab-active: #ff8533;
+  --card-border-strong: #ff6600;
+  --card-border-soft: #4c4c4c;
+  --btn-emerald-start: #ff8533;
+  --btn-emerald-end: #f26822;
+  --glow-emerald: rgba(255, 102, 0, 0.4);
+  --glow-gold: rgba(255, 102, 0, 0.35);
+  --glow-emerald-solid: rgba(255, 102, 0, 0.65);
+  --menu-gold: #ff6600;
+  --menu-canvas: #141414;
+  --menu-tile: #242424;
+  --menu-tile-hover: #333333;
+  --menu-tile-border: #4c4c4c;
+  --menu-glow: rgba(255, 102, 0, 0.45);
+  --tyler: #141414;
+  --lawrence: #1e1e1e;
+  --blade: #4c4c4c;
+  --abraham: #1e1e1e;
+  --andy: #d0d0d0;
+  --leah: #f4f4f4;
+  --jacob: #ff8533;
+  --lucian: #ff8a80;
+  --modal: #1e1e1e;
+  --swap-bloc: #242424;
+  --swap-global: #141414;
+  --sub-container-modal: #262626;
+  --green-contrast: #ffd2b8;
+  --green-default: #ff6600;
+  --green-hover: #ff8533;
+  --txt-green-default: #1a1a1a;
+  --txt-green-hover: #1a1a1a;
+  --txt-high-contrast: #f4f4f4;
+  --txt-med-contrast: #e6e6e6;
+  --txt-label-small: #d0d0d0;
+  --txt-text-modal: #d0d0d0;
+  --txt-title-modal: #f4f4f4;
+  --txt-amount: #f4f4f4;
+  --txt-contrast-1-default: #f4f4f4;
+  --txt-contrast-2: #d0d0d0;
+  --txt-contrast-modal: #f4f4f4;
+  --txt-dropdown-default: #f4f4f4;
+  --txt-dropdown-hover: #ffd2b8;
+  --txt-btn-small-default: #f4f4f4;
+  --txt-btn-small-hover: #1a1a1a;
+  --txt-btn-small-focus: #1a1a1a;
+  --txt-btn-small-inactive: #9a9a9a;
+  --txt-btn-animated-default: #f4f4f4;
+  --txt-btn-animated-hover: #1a1a1a;
+  --txt-btn-animated-inactive: #d0d0d0;
+  --btn-small-default: #2a2a2a;
+  --btn-small-hover: #ff6600;
+  --btn-small-focus: #ff8533;
+  --btn-small-inactive: #2e2e2e;
+  --btn-small-darker: #1a1a1a;
+  --btn-animated-default: #2a2a2a;
+  --btn-animated-dots: #d0d0d0;
+  --btn-animated-hover: #f4f4f4;
+  --btn-animated-inactive: #2e2e2e;
+  --border: rgba(76, 76, 76, 0.9);
+  --input: rgba(76, 76, 76, 0.9);
+  --ring: #ff6600;
+  --card: #1e1e1e;
+  --card-foreground: #f4f4f4;
+  --popover: #1e1e1e;
+  --popover-foreground: #f4f4f4;
+  --primary: #ff6600;
+  --primary-foreground: #1a1a1a;
+  --secondary: #262626;
+  --secondary-foreground: #f4f4f4;
+  --muted: #262626;
+  --muted-foreground: #d0d0d0;
+  --accent: #333333;
+  --accent-foreground: #f4f4f4;
+  --dropdown-default: #262626;
+  --dropdown-hover: #333333;
+  --input-modal-bg: #242424;
+  --input-modal-bg-active: #333333;
+  --input-modal-border-active: #ff6600;
+  --input-modal-text-high: #f4f4f4;
+  --stroke-swap-bloc: #4c4c4c;
+  --stroke-low-contrast: #4c4c4c;
+  --border-sub-container-modal: #4c4c4c;
+  --border-sub-container-modal-hover: #ff6600;
+  --contrast-1-default: #141414;
+  --contrast-1-hover: #f4f4f4;
+  --contrast-2: #2a2a2a;
+}
+
+html.monero body.bg-body,
+html.monero main.bg-body {
+  background-color: #141414;
+  background-image:
+    radial-gradient(ellipse 62% 40% at 50% -8%, rgba(255, 102, 0, 0.32), transparent 62%),
+    radial-gradient(ellipse 36% 28% at 100% 100%, rgba(76, 76, 76, 0.55), transparent 70%),
+    radial-gradient(ellipse 28% 24% at 0% 80%, rgba(242, 104, 34, 0.12), transparent 68%),
+    linear-gradient(#141414, #141414);
+  background-repeat: no-repeat;
+}
+
+html.monero .swap-card,
+html.monero .bg-modal.rounded-20,
+html.monero .bg-modal.rounded-2xl {
+  background-color: #1c1c1c;
+  background-image: linear-gradient(180deg, #2c2c2c, #1a1a1a);
+  border-color: rgba(255, 102, 0, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(76, 76, 76, 0.9),
+    0 28px 60px -30px rgba(255, 102, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html.monero .text-gold-emerald {
+  background-image: linear-gradient(100deg, #ff8533, #ff6600);
+}
+
+html.monero button.swap-cta:not(:disabled),
+html.monero button.swap-cta.swap-cta-loading {
+  background-image: linear-gradient(135deg, #ff8533, #ff6600 55%, #f26822);
+  background-color: #ff6600;
+  color: #1a1a1a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 190, 0.45),
+    0 12px 28px -12px rgba(255, 102, 0, 0.7);
+}
+
+html.monero button.bg-green-default:not(.swap-cta),
+html.monero a.bg-green-default:not(.menu-launch) {
+  background-image: linear-gradient(105deg, #f26822 0%, #ff8533 46%, #ff6600 100%);
+  color: #1a1a1a;
+  box-shadow:
+    0 0 0 1px rgba(255, 102, 0, 0.8),
+    0 10px 24px -12px rgba(255, 102, 0, 0.65);
+}
+
+html.monero .bg-menu-canvas {
+  background-color: #141414;
+  background-image:
+    radial-gradient(34rem 26rem at 12% -4rem, rgba(255, 102, 0, 0.28), transparent 70%),
+    radial-gradient(24rem 18rem at 100% 0, rgba(76, 76, 76, 0.55), transparent 68%);
+}
+
+.monero-mark {
+  display: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 auto 0.85rem;
+  background: url('/monero-symbol.svg') center / contain no-repeat;
+}
+
+html.monero .monero-mark {
+  display: block;
+}
+
+.monero-note {
+  display: none;
+}
+
+html.monero .monero-note {
+  display: block;
+}
+
 /* Display type, jewel lighting, and chrome. Tokens above carry each theme.
    No grid. Motion lives in the reduced-motion queries further up. */
 
@@ -2692,6 +2900,17 @@ h2 {
     animation-duration: 32s;
   }
 
+  html.monero .aurora-a,
+  html.monero .aurora-b,
+  html.monero .aurora-c {
+    animation-duration: 36s;
+  }
+
+  html.monero .swap-card::after {
+    animation: sheen-spin 7s linear infinite;
+    opacity: 1;
+  }
+
   .pot-glow {
     animation: pot-breathe 7.5s ease-in-out infinite;
   }
@@ -2703,6 +2922,10 @@ h2 {
   @media (min-width: 768px) {
     .swap-card::after {
       animation: sheen-spin 9s linear infinite;
+    }
+
+    html.monero .swap-card::after {
+      animation-duration: 7s;
     }
 
     .swap-card:hover::after,

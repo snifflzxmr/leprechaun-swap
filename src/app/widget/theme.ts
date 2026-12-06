@@ -5,13 +5,12 @@ export type WidgetTheme = 'light' | 'dark' | 'system'
 export const parseWidgetTheme = (value: string | string[] | undefined): WidgetTheme | undefined =>
   value === 'light' || value === 'dark' || value === 'system' ? value : undefined
 
-// Runs after next-themes' own inline script and before the first paint, so an embed on a dark
-// site never flashes the light theme while React hydrates.
+// Runs after next-themes' own inline script and before the first paint. The site no longer
+// has a light theme, so an embed always paints the forest theme.
 export const widgetThemeScript = (theme: WidgetTheme) => `(function(t){try{
-var m=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t
 var e=document.documentElement
-e.classList.remove('light','dark','plasma','tor')
-if(m==='dark'||m==='light')e.classList.add(m)
-e.style.colorScheme=m==='dark'?'dark':'light'
-localStorage.setItem('theme',t)
+e.classList.remove('light','dark','plasma','tor','monero')
+e.classList.add('dark')
+e.style.colorScheme='dark'
+localStorage.setItem('theme','dark')
 }catch(e){}})(${JSON.stringify(theme)})`
