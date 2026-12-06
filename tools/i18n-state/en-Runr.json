@@ -21,9 +21,7 @@
   "header.history": ["History", "ᚺᛁᛊᛏᛟᚱᛁ"],
   "header.colorTheme": ["Switch color theme", "ᛊᚹᛁᛏᚲᚺ ᚲᛟᛚᛟᚱ ᚦᛖᛗᛖ"],
   "header.switchToDark": ["Switch to dark theme", "ᛊᚹᛁᛏᚲᚺ ᛏᛟ ᛞᚨᚱᚲ ᚦᛖᛗᛖ"],
-  "header.switchToLight": ["Switch to light theme", "ᛊᚹᛁᛏᚲᚺ ᛏᛟ ᛚᛁᚷᚺᛏ ᚦᛖᛗᛖ"],
   "header.themeMenu": ["Color theme", "ᚲᛟᛚᛟᚱ ᛏᚺᛖᛗᛖ"],
-  "header.themeLight": ["Light", "ᛚᛁᚷᚺᛏ"],
   "header.themeForest": ["Forest", "ᚠᛟᚱᛖᛊᛏ"],
   "header.themePlasma": ["Plasma", "ᛈᛚᚨᛊᛗᚨ"],
   "header.themeTor": ["Tor", "ᛏᛟᚱ"],
@@ -778,5 +776,7 @@
   "proof.refLabel": ["Git ref", "ᚷᛁᛏ ᚱᛖᚠ"],
   "proof.sourceLabel": ["Source", "ᛊᛟᚢᚱᚲᛖ"],
   "proof.sourceBody": ["The git repository for this interface is public.", "ᛏᚺᛖ ᚷᛁᛏ ᚱᛖᛈᛟᛊᛁᛏᛟᚱᛃ ᚠᛟᚱ ᛏᚺᛁᛊ ᛁᚾᛏᛖᚱᚠᚨᚲᛖ ᛁᛊ ᛈᚢᛒᛚᛁᚲ."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ᚨ ᛊᛟᚢᚱᚲᛖ ᛚᛁᚾᚲ ᛁᛊ ᛊᚺᛟᚹᚾ ᛟᚾᛚᛃ ᚹᚺᛖᚾ ᛏᚺᛖ ᚷᛁᛏ ᚱᛖᛈᛟᛊᛁᛏᛟᚱᛃ ᛁᛊ ᚲᛟᚾᚠᛁᚱᛗᛖᛞ ᛈᚢᛒᛚᛁᚲ. ᛏᚺᛁᛊ ᚱᛖᛊᛈᛟᚾᛊᛖ ᚲᛟᚢᛚᛞ ᚾᛟᛏ ᚲᛟᚾᚠᛁᚱᛗ ᛏᚺᚨᛏ, ᛊᛟ ᛏᚺᛖ ᛚᛁᚾᚲ ᛁᛊ ᛚᛖᚠᛏ ᛟᚢᛏ."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ᚨ ᛊᛟᚢᚱᚲᛖ ᛚᛁᚾᚲ ᛁᛊ ᛊᚺᛟᚹᚾ ᛟᚾᛚᛃ ᚹᚺᛖᚾ ᛏᚺᛖ ᚷᛁᛏ ᚱᛖᛈᛟᛊᛁᛏᛟᚱᛃ ᛁᛊ ᚲᛟᚾᚠᛁᚱᛗᛖᛞ ᛈᚢᛒᛚᛁᚲ. ᛏᚺᛁᛊ ᚱᛖᛊᛈᛟᚾᛊᛖ ᚲᛟᚢᛚᛞ ᚾᛟᛏ ᚲᛟᚾᚠᛁᚱᛗ ᛏᚺᚨᛏ, ᛊᛟ ᛏᚺᛖ ᛚᛁᚾᚲ ᛁᛊ ᛚᛖᚠᛏ ᛟᚢᛏ."],
+  "header.themeMonero": ["Monero", "Monero"],
+  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project."]
 }

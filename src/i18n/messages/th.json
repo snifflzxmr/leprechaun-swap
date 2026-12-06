@@ -24,12 +24,11 @@
     "history": "ประวัติ",
     "colorTheme": "สลับธีมสี",
     "switchToDark": "สลับเป็นธีมมืด",
-    "switchToLight": "สลับเป็นธีมสว่าง",
     "themeMenu": "ธีมสี",
-    "themeLight": "สว่าง",
     "themeForest": "ป่า",
     "themePlasma": "พลาสมา",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "ไซต์ Onion",
@@ -59,7 +58,8 @@
     "support": "ฝ่ายสนับสนุน",
     "torTrademark": "Tor และโลโก้หัวหอม Tor เป็นเครื่องหมายการค้าของ The Tor Project, Inc. Leprechaun Swap ไม่ได้เกี่ยวข้องกับ The Tor Project",
     "privacyProof": "หลักฐานความเป็นส่วนตัว",
-    "installApp": "ติดตั้งแอป"
+    "installApp": "ติดตั้งแอป",
+    "moneroNote": "Monero และโลโก้ Monero เป็นเครื่องหมายการค้าของ The Monero Project Leprechaun Swap ไม่มีส่วนเกี่ยวข้องกับ The Monero Project"
   },
   "swap": {
     "tab": {

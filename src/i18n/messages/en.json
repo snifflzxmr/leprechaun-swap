@@ -24,12 +24,11 @@
     "history": "History",
     "colorTheme": "Switch color theme",
     "switchToDark": "Switch to dark theme",
-    "switchToLight": "Switch to light theme",
     "themeMenu": "Color theme",
-    "themeLight": "Light",
     "themeForest": "Forest",
     "themePlasma": "Plasma",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Onion site",
@@ -59,7 +58,8 @@
     "support": "Support",
     "torTrademark": "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.",
     "privacyProof": "Proof of privacy",
-    "installApp": "Install app"
+    "installApp": "Install app",
+    "moneroNote": "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project."
   },
   "swap": {
     "tab": {

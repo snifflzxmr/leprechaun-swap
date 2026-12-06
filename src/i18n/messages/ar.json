@@ -24,12 +24,11 @@
     "history": "السجل",
     "colorTheme": "تبديل سمة الألوان",
     "switchToDark": "التبديل إلى السمة الداكنة",
-    "switchToLight": "التبديل إلى السمة الفاتحة",
     "themeMenu": "سمة اللون",
-    "themeLight": "فاتح",
     "themeForest": "غابة",
     "themePlasma": "بلازما",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "موقع Onion",
@@ -59,7 +58,8 @@
     "support": "الدعم",
     "torTrademark": "Tor وشعار بصلة Tor علامتان تجاريتان لـ The Tor Project, Inc. وLeprechaun Swap غير تابع لـ The Tor Project.",
     "privacyProof": "إثبات الخصوصية",
-    "installApp": "ثبّت التطبيق"
+    "installApp": "ثبّت التطبيق",
+    "moneroNote": "Monero وشعار Monero علامتان تجاريتان لمشروع Monero. Leprechaun Swap غير تابع لمشروع Monero."
   },
   "swap": {
     "tab": {

@@ -4,6 +4,7 @@ import { Footer } from '@/components/footer/footer'
 import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { CoinMarquee } from '@/components/home/coin-marquee'
+import { GroveLight } from '@/components/home/grove-light'
 import { HomePitch, NetworkStat } from '@/components/home/home-pitch'
 import { Swap } from '@/components/swap/swap'
 
@@ -13,16 +14,22 @@ export async function SwapPage() {
   return (
     <main className="home min-h-screen">
       <Header />
-      <section className="mx-auto flex w-full max-w-[560px] flex-col items-center px-4 pt-6 pb-1 text-center md:pt-10">
-        <p className="eyebrow">{t('heroEyebrow')}</p>
-        <h1 className="text-txt-high-contrast mt-3 text-[clamp(32px,5vw,56px)] leading-[1.05] font-bold tracking-tight">
-          {t('heroLead')} <span className="text-gold-emerald">{t('heroAccent')}</span> {t('heroTail')}
-        </h1>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">{t('heroSub')}</p>
-      </section>
-      <Suspense>
-        <Swap />
-      </Suspense>
+      <div className="stage">
+        <GroveLight />
+        <div className="stage-copy">
+          <section className="hero mx-auto flex w-full max-w-[860px] flex-col items-center px-4 pt-10 pb-1 text-center md:pt-20">
+            <div className="monero-mark" aria-hidden="true" />
+            <p className="eyebrow">{t('heroEyebrow')}</p>
+            <h1 className="hero-title text-txt-high-contrast mt-5 text-[clamp(2.35rem,8vw,5.5rem)] leading-[0.9] font-medium tracking-[-0.045em]">
+              {t('heroLead')} <span className="text-gold-emerald whitespace-nowrap">{t('heroAccent')}</span> {t('heroTail')}
+            </h1>
+            <p className="hero-sub mt-5 max-w-lg text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">{t('heroSub')}</p>
+          </section>
+          <Suspense>
+            <Swap />
+          </Suspense>
+        </div>
+      </div>
       <div className="mx-auto w-full max-w-6xl px-4 pt-2 pb-4">
         <CoinMarquee />
       </div>

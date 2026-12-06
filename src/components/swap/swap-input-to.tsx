@@ -48,7 +48,7 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
     if (!wasLoading.current || !quote) return
     wasLoading.current = false
     setLanded(true)
-    const id = window.setTimeout(() => setLanded(false), 700)
+    const id = window.setTimeout(() => setLanded(false), 820)
     return () => window.clearTimeout(id)
   }, [isLoading, quote])
 

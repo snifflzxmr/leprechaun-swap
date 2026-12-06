@@ -24,12 +24,11 @@
     "history": "Riwayat",
     "colorTheme": "Ganti tema warna",
     "switchToDark": "Beralih ke tema gelap",
-    "switchToLight": "Beralih ke tema terang",
     "themeMenu": "Tema warna",
-    "themeLight": "Terang",
     "themeForest": "Hutan",
     "themePlasma": "Plasma",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Situs Onion",
@@ -59,7 +58,8 @@
     "support": "Dukungan",
     "torTrademark": "Tor dan logo bawang Tor adalah merek dagang The Tor Project, Inc. Leprechaun Swap tidak berafiliasi dengan The Tor Project.",
     "privacyProof": "Bukti privasi",
-    "installApp": "Pasang aplikasi"
+    "installApp": "Pasang aplikasi",
+    "moneroNote": "Monero dan logo Monero adalah merek dagang The Monero Project. Leprechaun Swap tidak berafiliasi dengan The Monero Project."
   },
   "swap": {
     "tab": {

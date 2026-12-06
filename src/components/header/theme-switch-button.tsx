@@ -6,18 +6,10 @@ import { useTranslations } from 'next-intl'
 import { TorOnionLogo } from '@/components/tor-onion-logo'
 import { cn } from '@/lib/utils'
 
-const THEMES = ['light', 'dark', 'plasma', 'tor'] as const
+const THEMES = ['dark', 'plasma', 'tor', 'monero'] as const
 type ThemeName = (typeof THEMES)[number]
 
-function ThemeGlyph({ name }: { name: ThemeName }) {
-  if (name === 'light') {
-    return (
-      <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-        <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
-        <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      </svg>
-    )
-  }
+function ThemeGlyph({ name }: { name: Exclude<ThemeName, 'monero'> }) {
   if (name === 'plasma') {
     return (
       <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
@@ -26,8 +18,6 @@ function ThemeGlyph({ name }: { name: ThemeName }) {
     )
   }
   if (name === 'tor') {
-    // The closed toggle stays a glyph. The official onion mark is only the
-    // picker’s Tor row, so it does not sit next to the same mark on the onion pill.
     return (
       <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
         <circle cx="12" cy="12" r="2.4" fill="currentColor" />
@@ -41,6 +31,10 @@ function ThemeGlyph({ name }: { name: ThemeName }) {
       <path d="M16.5 14.2A6.2 6.2 0 0 1 9.8 6 6.4 6.4 0 1 0 16.5 14.2Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
     </svg>
   )
+}
+
+function MoneroMark({ className }: { className?: string }) {
+  return <img src="/monero-symbol.svg" alt="" width={20} height={20} className={cn('size-5', className)} />
 }
 
 export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'onDark' }) => {
@@ -70,7 +64,7 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
 
   const current: ThemeName = mounted && (THEMES as readonly string[]).includes(theme ?? '') ? (theme as ThemeName) : 'dark'
   const labelFor = (name: ThemeName) =>
-    name === 'light' ? t('themeLight') : name === 'plasma' ? t('themePlasma') : name === 'tor' ? t('themeTor') : t('themeForest')
+    name === 'plasma' ? t('themePlasma') : name === 'tor' ? t('themeTor') : name === 'monero' ? t('themeMonero') : t('themeForest')
 
   return (
     <div className="relative" ref={root}>
@@ -87,9 +81,6 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
         aria-expanded={open}
         onClick={() => setOpen(value => !value)}
       >
-        <span className="theme-icon theme-icon-light">
-          <ThemeGlyph name="light" />
-        </span>
         <span className="theme-icon theme-icon-dark">
           <ThemeGlyph name="dark" />
         </span>
@@ -99,12 +90,15 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
         <span className="theme-icon theme-icon-tor">
           <ThemeGlyph name="tor" />
         </span>
+        <span className="theme-icon theme-icon-monero">
+          <MoneroMark />
+        </span>
       </button>
       {open && (
         <ul
           role="listbox"
           aria-label={t('themeMenu')}
-          className="bg-modal absolute end-0 z-50 mt-2 w-44 rounded-2xl border p-1 shadow-lg"
+          className="theme-menu bg-modal absolute end-0 z-50 mt-2 w-44 rounded-2xl border p-1.5 shadow-lg"
         >
           {THEMES.map(name => (
             <li key={name}>
@@ -121,7 +115,7 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
                   setOpen(false)
                 }}
               >
-                {name === 'tor' ? <TorOnionLogo className="h-[18px] w-auto" /> : <ThemeGlyph name={name} />}
+                {name === 'tor' ? <TorOnionLogo className="h-[18px] w-auto" /> : name === 'monero' ? <MoneroMark /> : <ThemeGlyph name={name} />}
                 {labelFor(name)}
               </button>
             </li>

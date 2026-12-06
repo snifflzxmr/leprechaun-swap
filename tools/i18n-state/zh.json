@@ -21,9 +21,7 @@
   "header.history": ["History", "历史记录"],
   "header.colorTheme": ["Switch color theme", "切换颜色主题"],
   "header.switchToDark": ["Switch to dark theme", "切换到深色主题"],
-  "header.switchToLight": ["Switch to light theme", "切换到浅色主题"],
   "header.themeMenu": ["Color theme", "颜色主题"],
-  "header.themeLight": ["Light", "浅色"],
   "header.themeForest": ["Forest", "森林"],
   "header.themePlasma": ["Plasma", "等离子"],
   "header.themeTor": ["Tor", "Tor"],
@@ -778,5 +776,7 @@
   "proof.refLabel": ["Git ref", "Git 引用"],
   "proof.sourceLabel": ["Source", "源代码"],
   "proof.sourceBody": ["The git repository for this interface is public.", "此界面的 git 仓库是公开的。"],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "只有在确认 git 仓库为公开时才会显示源代码链接。这次响应未能确认，因此省略了链接。"]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "只有在确认 git 仓库为公开时才会显示源代码链接。这次响应未能确认，因此省略了链接。"],
+  "header.themeMonero": ["Monero", "Monero"],
+  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero 与 Monero 标志是 The Monero Project 的商标。Leprechaun Swap 与 The Monero Project 没有关联。"]
 }

@@ -24,12 +24,11 @@
     "history": "ᚺᛁᛊᛏᛟᚱᛁ",
     "colorTheme": "ᛊᚹᛁᛏᚲᚺ ᚲᛟᛚᛟᚱ ᚦᛖᛗᛖ",
     "switchToDark": "ᛊᚹᛁᛏᚲᚺ ᛏᛟ ᛞᚨᚱᚲ ᚦᛖᛗᛖ",
-    "switchToLight": "ᛊᚹᛁᛏᚲᚺ ᛏᛟ ᛚᛁᚷᚺᛏ ᚦᛖᛗᛖ",
     "themeMenu": "ᚲᛟᛚᛟᚱ ᛏᚺᛖᛗᛖ",
-    "themeLight": "ᛚᛁᚷᚺᛏ",
     "themeForest": "ᚠᛟᚱᛖᛊᛏ",
     "themePlasma": "ᛈᛚᚨᛊᛗᚨ",
-    "themeTor": "ᛏᛟᚱ"
+    "themeTor": "ᛏᛟᚱ",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "ᛟᚾᛁᛟᚾ ᛊᛁᛏᛖ",
@@ -59,7 +58,8 @@
     "support": "ᛊᚢᛈᛈᛟᚱᛏ",
     "torTrademark": "ᛏᛟᚱ ᚨᚾᛞ ᛏᚺᛖ ᛏᛟᚱ ᛟᚾᛁᛟᚾ ᛚᛟᚷᛟ ᚨᚱᛖ ᛏᚱᚨᛞᛖᛗᚨᚱᚲᛊ ᛟᚠ ᛏᚺᛖ ᛏᛟᚱ ᛈᚱᛟᛃᛖᚲᛏ, ᛁᚾᚲ. ᛚᛖᛈᚱᛖᚲᚺᚨᚢᚾ ᛊᚹᚨᛈ ᛁᛊ ᚾᛟᛏ ᚨᚠᚠᛁᛚᛁᚨᛏᛖᛞ ᚹᛁᛏᚺ ᛏᚺᛖ ᛏᛟᚱ ᛈᚱᛟᛃᛖᚲᛏ.",
     "privacyProof": "ᛈᚱᛟᛟᚠ ᛟᚠ ᛈᚱᛁᚢᚨᚲᛃ",
-    "installApp": "ᛁᚾᛊᛏᚨᛚᛚ ᚨᛈᛈ"
+    "installApp": "ᛁᚾᛊᛏᚨᛚᛚ ᚨᛈᛈ",
+    "moneroNote": "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project."
   },
   "swap": {
     "tab": {

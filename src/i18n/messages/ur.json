@@ -24,12 +24,11 @@
     "history": "تاریخ",
     "colorTheme": "رنگ کی تھیم بدلیں",
     "switchToDark": "ڈارک تھیم پر جائیں",
-    "switchToLight": "لائٹ تھیم پر جائیں",
     "themeMenu": "رنگ کی تھیم",
-    "themeLight": "ہلکی",
     "themeForest": "جنگل",
     "themePlasma": "پلازما",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Onion سائٹ",
@@ -59,7 +58,8 @@
     "support": "سپورٹ",
     "torTrademark": "Tor اور Tor پیاز کا لوگو The Tor Project, Inc. کے ٹریڈ مارک ہیں۔ Leprechaun Swap کا The Tor Project سے تعلق نہیں۔",
     "privacyProof": "رازداری کا ثبوت",
-    "installApp": "ایپ نصب کریں"
+    "installApp": "ایپ نصب کریں",
+    "moneroNote": "Monero اور Monero لوگو The Monero Project کے ٹریڈ مارک ہیں۔ Leprechaun Swap، The Monero Project سے وابستہ نہیں۔"
   },
   "swap": {
     "tab": {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { USwapNumber } from '@tcswap/core'
 import { useTranslations } from 'next-intl'
 import { Icon } from '@/components/icons'
@@ -12,7 +12,17 @@ export const SwapToggleAssets = () => {
   const [isFlipped, setIsFlipped] = useState(false)
   const { quote } = useQuote()
 
-  const handleToggle = () => {
+  const handleToggle = (event: MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget
+    button.classList.remove('is-turning')
+    void button.offsetWidth
+    button.classList.add('is-turning')
+    const card = button.closest('.swap-card')
+    if (card) {
+      card.classList.remove('is-flipping')
+      void (card as HTMLElement).offsetWidth
+      card.classList.add('is-flipping')
+    }
     setIsFlipped(prev => !prev)
     const amount = quote && new USwapNumber(quote.expectedBuyAmount).toSignificant()
     swapAssets(amount)

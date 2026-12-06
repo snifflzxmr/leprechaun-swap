@@ -82,7 +82,7 @@ function SectionTitle({ eyebrow, title, id }: { eyebrow: string; title: string; 
   return (
     <div>
       <p className="eyebrow">{eyebrow}</p>
-      <h2 id={id} className="text-txt-high-contrast mt-2 text-2xl font-semibold">
+      <h2 id={id} className="text-txt-high-contrast mt-2 text-[1.65rem] leading-tight font-medium md:text-3xl">
         {title}
       </h2>
     </div>
@@ -96,7 +96,7 @@ export async function HomePitch({ children }: { children?: React.ReactNode }) {
   return (
     <div>
       <Reveal>
-        <section aria-labelledby="why-title" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-10 md:py-16">
+        <section aria-labelledby="why-title" className="pitch-section mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-12 md:py-20">
           <SectionTitle id="why-title" eyebrow={t('trustEyebrow')} title={t('whyLabel')} />
           <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {points.map(key => (
@@ -114,7 +114,7 @@ export async function HomePitch({ children }: { children?: React.ReactNode }) {
       </Reveal>
 
       <Reveal>
-        <section id="how" aria-labelledby="how-title" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-10 md:py-16">
+        <section id="how" aria-labelledby="how-title" className="pitch-section pitch-how mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-12 md:py-20">
           <SectionTitle id="how-title" eyebrow={t('howEyebrow')} title={t('how.title')} />
           <div className="relative mt-8">
             <div

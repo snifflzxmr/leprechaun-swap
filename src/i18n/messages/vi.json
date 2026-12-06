@@ -24,12 +24,11 @@
     "history": "Lịch sử",
     "colorTheme": "Đổi chủ đề màu",
     "switchToDark": "Chuyển sang chủ đề tối",
-    "switchToLight": "Chuyển sang chủ đề sáng",
     "themeMenu": "Chủ đề màu",
-    "themeLight": "Sáng",
     "themeForest": "Rừng",
     "themePlasma": "Plasma",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Trang Onion",
@@ -59,7 +58,8 @@
     "support": "Hỗ trợ",
     "torTrademark": "Tor và logo củ hành Tor là nhãn hiệu của The Tor Project, Inc. Leprechaun Swap không liên kết với The Tor Project.",
     "privacyProof": "Bằng chứng về quyền riêng tư",
-    "installApp": "Cài ứng dụng"
+    "installApp": "Cài ứng dụng",
+    "moneroNote": "Monero và logo Monero là nhãn hiệu của The Monero Project. Leprechaun Swap không liên kết với The Monero Project."
   },
   "swap": {
     "tab": {

@@ -24,12 +24,11 @@
     "history": "История",
     "colorTheme": "Сменить цветовую тему",
     "switchToDark": "Переключить на тёмную тему",
-    "switchToLight": "Переключить на светлую тему",
     "themeMenu": "Цветовая тема",
-    "themeLight": "Светлая",
     "themeForest": "Лес",
     "themePlasma": "Плазма",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Сайт Onion",
@@ -59,7 +58,8 @@
     "support": "Поддержка",
     "torTrademark": "Tor и логотип луковицы Tor — товарные знаки The Tor Project, Inc. Leprechaun Swap не связан с The Tor Project.",
     "privacyProof": "Доказательство приватности",
-    "installApp": "Установить приложение"
+    "installApp": "Установить приложение",
+    "moneroNote": "Monero и логотип Monero — товарные знаки The Monero Project. Leprechaun Swap не связан с The Monero Project."
   },
   "swap": {
     "tab": {

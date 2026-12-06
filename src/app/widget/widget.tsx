@@ -13,7 +13,7 @@ function useHostTheme(initial?: WidgetTheme) {
   const { setTheme } = useTheme()
 
   useEffect(() => {
-    if (initial) setTheme(initial)
+    if (initial) setTheme('dark')
   }, [initial, setTheme])
 
   useEffect(() => {
@@ -27,7 +27,7 @@ function useHostTheme(initial?: WidgetTheme) {
         return
       }
       if (data.type !== 'theme') return
-      if (data.theme === 'light' || data.theme === 'dark' || data.theme === 'system') setTheme(data.theme)
+      if (data.theme === 'light' || data.theme === 'dark' || data.theme === 'system') setTheme('dark')
     }
 
     window.addEventListener('message', onMessage)

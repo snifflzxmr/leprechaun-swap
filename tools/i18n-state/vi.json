@@ -21,9 +21,7 @@
   "header.history": ["History", "Lịch sử"],
   "header.colorTheme": ["Switch color theme", "Đổi chủ đề màu"],
   "header.switchToDark": ["Switch to dark theme", "Chuyển sang chủ đề tối"],
-  "header.switchToLight": ["Switch to light theme", "Chuyển sang chủ đề sáng"],
   "header.themeMenu": ["Color theme", "Chủ đề màu"],
-  "header.themeLight": ["Light", "Sáng"],
   "header.themeForest": ["Forest", "Rừng"],
   "header.themePlasma": ["Plasma", "Plasma"],
   "header.themeTor": ["Tor", "Tor"],
@@ -778,5 +776,7 @@
   "proof.refLabel": ["Git ref", "Tham chiếu git"],
   "proof.sourceLabel": ["Source", "Mã nguồn"],
   "proof.sourceBody": ["The git repository for this interface is public.", "Kho git của giao diện này là công khai."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ."],
+  "header.themeMonero": ["Monero", "Monero"],
+  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero và logo Monero là nhãn hiệu của The Monero Project. Leprechaun Swap không liên kết với The Monero Project."]
 }

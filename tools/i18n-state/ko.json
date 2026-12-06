@@ -21,9 +21,7 @@
   "header.history": ["History", "내역"],
   "header.colorTheme": ["Switch color theme", "색상 테마 전환"],
   "header.switchToDark": ["Switch to dark theme", "어두운 테마로 전환"],
-  "header.switchToLight": ["Switch to light theme", "밝은 테마로 전환"],
   "header.themeMenu": ["Color theme", "색 테마"],
-  "header.themeLight": ["Light", "라이트"],
   "header.themeForest": ["Forest", "포레스트"],
   "header.themePlasma": ["Plasma", "플라즈마"],
   "header.themeTor": ["Tor", "Tor"],
@@ -778,5 +776,7 @@
   "proof.refLabel": ["Git ref", "Git 참조"],
   "proof.sourceLabel": ["Source", "소스"],
   "proof.sourceBody": ["The git repository for this interface is public.", "이 화면의 git 저장소는 공개되어 있습니다."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다."],
+  "header.themeMonero": ["Monero", "Monero"],
+  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero와 Monero 로고는 The Monero Project의 상표입니다. Leprechaun Swap은 The Monero Project와 제휴하지 않았습니다."]
 }

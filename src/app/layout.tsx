@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { DM_Sans, Noto_Sans_Runic } from 'next/font/google'
+import { DM_Sans, Fraunces, Noto_Sans_Runic } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
@@ -35,6 +35,7 @@ export const metadata: Metadata = {
     title: AppConfig.appName,
     statusBarStyle: 'black-translucent'
   },
+  themeColor: '#06110d',
   openGraph: {
     title: AppConfig.title,
     description: AppConfig.description,
@@ -126,6 +127,14 @@ const dmSans = DM_Sans({
   weight: ['400', '500', '600', '700']
 })
 
+// Display serif, self-hosted by next/font (no runtime request to a font host).
+const fraunces = Fraunces({
+  variable: '--font-fraunces',
+  display: 'swap',
+  subsets: ['latin'],
+  weight: ['500', '600', '700']
+})
+
 const notoRunic = Noto_Sans_Runic({
   variable: '--font-runic',
   display: 'swap',
@@ -144,7 +153,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script id="onion-host" dangerouslySetInnerHTML={{ __html: torInitScript }} />
         <script id="reveal-ready" dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('reveal-ready')` }} />
       </head>
-      <body className={`${dmSans.variable} ${notoRunic.variable} bg-body font-sans antialiased`}>
+      <body className={`${dmSans.variable} ${fraunces.variable} ${notoRunic.variable} bg-body font-sans antialiased`}>
         {/* Agent discovery links; React hoists them into <head>. */}
         <link rel="mcp-server-card" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json" />
         <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
@@ -157,7 +166,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ReferralCapture />
         <ReactQueryProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <ThemeProvider attribute="class" defaultTheme="system" enableSystem themes={['light', 'dark', 'plasma', 'tor']} storageKey="theme">
+            <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero']} storageKey="theme">
               {children}
               <OnionDialogHost />
               <PwaRegister />

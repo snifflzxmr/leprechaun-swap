@@ -25,7 +25,7 @@ export function Header() {
     <>
       <ReplacementOrderWatcher />
       <AnnouncementBanner />
-      <header className="sticky inset-x-0 top-0 z-50 flex h-[68px] items-center border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_78%,transparent)] backdrop-blur-xl md:h-[96px]">
+      <header className="site-header sticky inset-x-0 top-0 z-50 flex h-[68px] items-center border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_74%,transparent)] backdrop-blur-xl md:h-[96px]">
         <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-2 px-4">
           <a
             href={AppConfig.logoLink || '/'}
@@ -46,9 +46,7 @@ export function Header() {
               priority
               className="size-12 shrink-0 object-cover object-top md:size-[72px]"
             />
-            <span className="text-txt-high-contrast hidden text-base leading-none font-semibold tracking-[0.04em] sm:inline md:text-lg">
-              Leprechaun Swap
-            </span>
+            <span className="footer-name text-txt-high-contrast hidden text-lg leading-none sm:inline md:text-xl">Leprechaun Swap</span>
           </a>
 
           <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2 sm:gap-3">

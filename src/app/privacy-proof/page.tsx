@@ -16,8 +16,8 @@ export default async function PrivacyProofPage() {
   const source = await publicSourceRepo()
 
   return (
-    <>
-      <div className="mx-auto max-w-2xl px-6 pt-6 pb-28">
+    <main className="bg-body min-h-screen">
+      <div className="proof-sheet mx-auto mt-6 mb-28 w-[min(42rem,calc(100%-2rem))] px-6 py-8 md:mt-12 md:px-10 md:py-12">
         <h1 className="text-txt-high-contrast text-3xl font-semibold">{t('title')}</h1>
         <p className="mt-4 text-sm leading-relaxed text-[var(--ink-muted)]">{t('intro')}</p>
 
@@ -81,6 +81,6 @@ export default async function PrivacyProofPage() {
         </dl>
       </div>
       <Footer minimal />
-    </>
+    </main>
   )
 }

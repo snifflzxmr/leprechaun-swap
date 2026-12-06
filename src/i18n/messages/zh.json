@@ -24,12 +24,11 @@
     "history": "历史记录",
     "colorTheme": "切换颜色主题",
     "switchToDark": "切换到深色主题",
-    "switchToLight": "切换到浅色主题",
     "themeMenu": "颜色主题",
-    "themeLight": "浅色",
     "themeForest": "森林",
     "themePlasma": "等离子",
-    "themeTor": "Tor"
+    "themeTor": "Tor",
+    "themeMonero": "Monero"
   },
   "onion": {
     "button": "Onion 站点",
@@ -59,7 +58,8 @@
     "support": "支持",
     "torTrademark": "Tor 和 Tor 洋葱标志是 The Tor Project, Inc. 的商标。Leprechaun Swap 与 The Tor Project 没有隶属关系。",
     "privacyProof": "隐私证明",
-    "installApp": "安装应用"
+    "installApp": "安装应用",
+    "moneroNote": "Monero 与 Monero 标志是 The Monero Project 的商标。Leprechaun Swap 与 The Monero Project 没有关联。"
   },
   "swap": {
     "tab": {

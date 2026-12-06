@@ -86,7 +86,10 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
     }
   ]
   const trademark = (
-    <p className="max-w-3xl text-[11px] leading-relaxed text-[var(--ink-muted)]">{t('torTrademark')}</p>
+    <div className="flex max-w-3xl flex-col gap-1">
+      <p className="text-[11px] leading-relaxed text-[var(--ink-muted)]">{t('torTrademark')}</p>
+      <p className="monero-note text-[11px] leading-relaxed text-[var(--ink-muted)]">{t('moneroNote')}</p>
+    </div>
   )
   if (minimal) {
     return (
@@ -99,7 +102,17 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
 
   return (
     <footer className="site-footer">
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-2 md:py-14 lg:grid-cols-4">
+      <div className="footer-brand mx-auto flex w-full max-w-6xl items-center gap-3 px-4 pt-12">
+        <Image
+          src={AppConfig.logo}
+          alt=""
+          width={1152}
+          height={1712}
+          className="size-14 shrink-0 rounded-2xl object-cover object-top shadow-[0_12px_28px_-16px_rgba(0,0,0,0.55)]"
+        />
+        <p className="footer-name text-txt-high-contrast text-2xl leading-none">Leprechaun Swap</p>
+      </div>
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-8 px-4 py-10 sm:grid-cols-2 md:py-12 lg:grid-cols-4">
         {columns.map(column => (
           <div key={column.title}>
             <h2 className="eyebrow">{column.title}</h2>
