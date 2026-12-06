@@ -25,6 +25,7 @@
   "header.themeForest": ["Forest", "포레스트"],
   "header.themePlasma": ["Plasma", "플라즈마"],
   "header.themeTor": ["Tor", "Tor"],
+  "header.themeMonero": ["Monero", "Monero"],
   "onion.button": ["Onion site", "Onion 사이트"],
   "onion.buttonLabel": ["Onion site. Browse this site over Tor.", "Onion 사이트. Tor로 이 사이트를 봅니다."],
   "onion.badge": ["You are on the onion site", "Onion 사이트에 있습니다"],
@@ -49,6 +50,7 @@
   "footer.torTrademark": ["Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.", "Tor와 Tor 양파 로고는 The Tor Project, Inc.의 상표입니다. Leprechaun Swap은 The Tor Project와 관련이 없습니다."],
   "footer.privacyProof": ["Proof of privacy", "프라이버시 증명"],
   "footer.installApp": ["Install app", "앱 설치"],
+  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero와 Monero 로고는 The Monero Project의 상표입니다. Leprechaun Swap은 The Monero Project와 제휴하지 않았습니다."],
   "swap.tab.swap": ["Swap", "스왑"],
   "swap.tab.limit": ["Limit", "지정가"],
   "swap.tab.private": ["Private", "프라이빗"],
@@ -776,7 +778,5 @@
   "proof.refLabel": ["Git ref", "Git 참조"],
   "proof.sourceLabel": ["Source", "소스"],
   "proof.sourceBody": ["The git repository for this interface is public.", "이 화면의 git 저장소는 공개되어 있습니다."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다."],
-  "header.themeMonero": ["Monero", "Monero"],
-  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero와 Monero 로고는 The Monero Project의 상표입니다. Leprechaun Swap은 The Monero Project와 제휴하지 않았습니다."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다."]
 }

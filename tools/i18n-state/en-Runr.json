@@ -25,6 +25,7 @@
   "header.themeForest": ["Forest", "ᚠᛟᚱᛖᛊᛏ"],
   "header.themePlasma": ["Plasma", "ᛈᛚᚨᛊᛗᚨ"],
   "header.themeTor": ["Tor", "ᛏᛟᚱ"],
+  "header.themeMonero": ["Monero", "Monero"],
   "onion.button": ["Onion site", "ᛟᚾᛁᛟᚾ ᛊᛁᛏᛖ"],
   "onion.buttonLabel": ["Onion site. Browse this site over Tor.", "ᛟᚾᛁᛟᚾ ᛊᛁᛏᛖ. ᛒᚱᛟᚹᛊᛖ ᚦᛁᛊ ᛊᛁᛏᛖ ᛟᚹᛖᚱ ᛏᛟᚱ."],
   "onion.badge": ["You are on the onion site", "ᛁᛟᚢ ᚨᚱᛖ ᛟᚾ ᚦᛖ ᛟᚾᛁᛟᚾ ᛊᛁᛏᛖ"],
@@ -49,6 +50,7 @@
   "footer.torTrademark": ["Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.", "ᛏᛟᚱ ᚨᚾᛞ ᛏᚺᛖ ᛏᛟᚱ ᛟᚾᛁᛟᚾ ᛚᛟᚷᛟ ᚨᚱᛖ ᛏᚱᚨᛞᛖᛗᚨᚱᚲᛊ ᛟᚠ ᛏᚺᛖ ᛏᛟᚱ ᛈᚱᛟᛃᛖᚲᛏ, ᛁᚾᚲ. ᛚᛖᛈᚱᛖᚲᚺᚨᚢᚾ ᛊᚹᚨᛈ ᛁᛊ ᚾᛟᛏ ᚨᚠᚠᛁᛚᛁᚨᛏᛖᛞ ᚹᛁᛏᚺ ᛏᚺᛖ ᛏᛟᚱ ᛈᚱᛟᛃᛖᚲᛏ."],
   "footer.privacyProof": ["Proof of privacy", "ᛈᚱᛟᛟᚠ ᛟᚠ ᛈᚱᛁᚢᚨᚲᛃ"],
   "footer.installApp": ["Install app", "ᛁᚾᛊᛏᚨᛚᛚ ᚨᛈᛈ"],
+  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project."],
   "swap.tab.swap": ["Swap", "ᛊᚹᚨᛈ"],
   "swap.tab.limit": ["Limit", "ᛚᛁᛗᛁᛏ"],
   "swap.tab.private": ["Private", "ᛈᚱᛁᚹᚨᛏᛖ"],
@@ -776,7 +778,5 @@
   "proof.refLabel": ["Git ref", "ᚷᛁᛏ ᚱᛖᚠ"],
   "proof.sourceLabel": ["Source", "ᛊᛟᚢᚱᚲᛖ"],
   "proof.sourceBody": ["The git repository for this interface is public.", "ᛏᚺᛖ ᚷᛁᛏ ᚱᛖᛈᛟᛊᛁᛏᛟᚱᛃ ᚠᛟᚱ ᛏᚺᛁᛊ ᛁᚾᛏᛖᚱᚠᚨᚲᛖ ᛁᛊ ᛈᚢᛒᛚᛁᚲ."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ᚨ ᛊᛟᚢᚱᚲᛖ ᛚᛁᚾᚲ ᛁᛊ ᛊᚺᛟᚹᚾ ᛟᚾᛚᛃ ᚹᚺᛖᚾ ᛏᚺᛖ ᚷᛁᛏ ᚱᛖᛈᛟᛊᛁᛏᛟᚱᛃ ᛁᛊ ᚲᛟᚾᚠᛁᚱᛗᛖᛞ ᛈᚢᛒᛚᛁᚲ. ᛏᚺᛁᛊ ᚱᛖᛊᛈᛟᚾᛊᛖ ᚲᛟᚢᛚᛞ ᚾᛟᛏ ᚲᛟᚾᚠᛁᚱᛗ ᛏᚺᚨᛏ, ᛊᛟ ᛏᚺᛖ ᛚᛁᚾᚲ ᛁᛊ ᛚᛖᚠᛏ ᛟᚢᛏ."],
-  "header.themeMonero": ["Monero", "Monero"],
-  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ᚨ ᛊᛟᚢᚱᚲᛖ ᛚᛁᚾᚲ ᛁᛊ ᛊᚺᛟᚹᚾ ᛟᚾᛚᛃ ᚹᚺᛖᚾ ᛏᚺᛖ ᚷᛁᛏ ᚱᛖᛈᛟᛊᛁᛏᛟᚱᛃ ᛁᛊ ᚲᛟᚾᚠᛁᚱᛗᛖᛞ ᛈᚢᛒᛚᛁᚲ. ᛏᚺᛁᛊ ᚱᛖᛊᛈᛟᚾᛊᛖ ᚲᛟᚢᛚᛞ ᚾᛟᛏ ᚲᛟᚾᚠᛁᚱᛗ ᛏᚺᚨᛏ, ᛊᛟ ᛏᚺᛖ ᛚᛁᚾᚲ ᛁᛊ ᛚᛖᚠᛏ ᛟᚢᛏ."]
 }

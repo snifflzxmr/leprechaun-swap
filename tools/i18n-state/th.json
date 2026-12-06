@@ -25,6 +25,7 @@
   "header.themeForest": ["Forest", "ป่า"],
   "header.themePlasma": ["Plasma", "พลาสมา"],
   "header.themeTor": ["Tor", "Tor"],
+  "header.themeMonero": ["Monero", "Monero"],
   "onion.button": ["Onion site", "ไซต์ Onion"],
   "onion.buttonLabel": ["Onion site. Browse this site over Tor.", "ไซต์ Onion เปิดไซต์นี้ผ่าน Tor"],
   "onion.badge": ["You are on the onion site", "คุณอยู่บนไซต์ Onion"],
@@ -49,6 +50,7 @@
   "footer.torTrademark": ["Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.", "Tor และโลโก้หัวหอม Tor เป็นเครื่องหมายการค้าของ The Tor Project, Inc. Leprechaun Swap ไม่ได้เกี่ยวข้องกับ The Tor Project"],
   "footer.privacyProof": ["Proof of privacy", "หลักฐานความเป็นส่วนตัว"],
   "footer.installApp": ["Install app", "ติดตั้งแอป"],
+  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero และโลโก้ Monero เป็นเครื่องหมายการค้าของ The Monero Project Leprechaun Swap ไม่มีส่วนเกี่ยวข้องกับ The Monero Project"],
   "swap.tab.swap": ["Swap", "แลกเปลี่ยน"],
   "swap.tab.limit": ["Limit", "Limit"],
   "swap.tab.private": ["Private", "ส่วนตัว"],
@@ -776,7 +778,5 @@
   "proof.refLabel": ["Git ref", "อ้างอิง git"],
   "proof.sourceLabel": ["Source", "ซอร์ส"],
   "proof.sourceBody": ["The git repository for this interface is public.", "ที่เก็บ git ของอินเทอร์เฟซนี้เป็นสาธารณะ"],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ลิงก์ซอร์สแสดงเมื่อยืนยันว่าที่เก็บ git เป็นสาธารณะเท่านั้น การตอบนี้ยืนยันไม่ได้ จึงไม่มีลิงก์"],
-  "header.themeMonero": ["Monero", "Monero"],
-  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero และโลโก้ Monero เป็นเครื่องหมายการค้าของ The Monero Project Leprechaun Swap ไม่มีส่วนเกี่ยวข้องกับ The Monero Project"]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ลิงก์ซอร์สแสดงเมื่อยืนยันว่าที่เก็บ git เป็นสาธารณะเท่านั้น การตอบนี้ยืนยันไม่ได้ จึงไม่มีลิงก์"]
 }

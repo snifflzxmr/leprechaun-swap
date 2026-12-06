@@ -25,6 +25,7 @@
   "header.themeForest": ["Forest", "वन"],
   "header.themePlasma": ["Plasma", "प्लाज़्मा"],
   "header.themeTor": ["Tor", "Tor"],
+  "header.themeMonero": ["Monero", "Monero"],
   "onion.button": ["Onion site", "Onion साइट"],
   "onion.buttonLabel": ["Onion site. Browse this site over Tor.", "Onion साइट. इस साइट को Tor से खोलें."],
   "onion.badge": ["You are on the onion site", "आप Onion साइट पर हैं"],
@@ -49,6 +50,7 @@
   "footer.torTrademark": ["Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.", "Tor और Tor प्याज लोगो The Tor Project, Inc. के ट्रेडमार्क हैं। Leprechaun Swap का The Tor Project से कोई संबंध नहीं है।"],
   "footer.privacyProof": ["Proof of privacy", "गोपनीयता का प्रमाण"],
   "footer.installApp": ["Install app", "ऐप इंस्टॉल करें"],
+  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero और Monero लोगो The Monero Project के ट्रेडमार्क हैं। Leprechaun Swap, The Monero Project से संबद्ध नहीं है।"],
   "swap.tab.swap": ["Swap", "स्वैप"],
   "swap.tab.limit": ["Limit", "लिमिट"],
   "swap.tab.private": ["Private", "निजी"],
@@ -776,7 +778,5 @@
   "proof.refLabel": ["Git ref", "Git रेफ"],
   "proof.sourceLabel": ["Source", "स्रोत"],
   "proof.sourceBody": ["The git repository for this interface is public.", "इस इंटरफ़ेस का git रिपॉज़िटरी सार्वजनिक है।"],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "स्रोत लिंक तभी दिखता है जब git रिपॉज़िटरी सार्वजनिक पुष्टि हो। यह उत्तर पुष्टि नहीं कर सका, इसलिए लिंक नहीं है।"],
-  "header.themeMonero": ["Monero", "Monero"],
-  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero और Monero लोगो The Monero Project के ट्रेडमार्क हैं। Leprechaun Swap, The Monero Project से संबद्ध नहीं है।"]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "स्रोत लिंक तभी दिखता है जब git रिपॉज़िटरी सार्वजनिक पुष्टि हो। यह उत्तर पुष्टि नहीं कर सका, इसलिए लिंक नहीं है।"]
 }

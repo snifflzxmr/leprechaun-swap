@@ -25,6 +25,7 @@
   "header.themeForest": ["Forest", "森林"],
   "header.themePlasma": ["Plasma", "電漿"],
   "header.themeTor": ["Tor", "Tor"],
+  "header.themeMonero": ["Monero", "Monero"],
   "onion.button": ["Onion site", "Onion 站點"],
   "onion.buttonLabel": ["Onion site. Browse this site over Tor.", "Onion 站點。透過 Tor 瀏覽本站。"],
   "onion.badge": ["You are on the onion site", "你正在 Onion 站點上"],
@@ -49,6 +50,7 @@
   "footer.torTrademark": ["Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.", "Tor 與 Tor 洋蔥標誌是 The Tor Project, Inc. 的商標。Leprechaun Swap 與 The Tor Project 沒有從屬關係。"],
   "footer.privacyProof": ["Proof of privacy", "隱私證明"],
   "footer.installApp": ["Install app", "安裝應用程式"],
+  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero 與 Monero 標誌是 The Monero Project 的商標。Leprechaun Swap 與 The Monero Project 沒有關聯。"],
   "swap.tab.swap": ["Swap", "兌換"],
   "swap.tab.limit": ["Limit", "限價"],
   "swap.tab.private": ["Private", "隱私"],
@@ -776,7 +778,5 @@
   "proof.refLabel": ["Git ref", "Git 參照"],
   "proof.sourceLabel": ["Source", "原始碼"],
   "proof.sourceBody": ["The git repository for this interface is public.", "此介面的 git 儲存庫是公開的。"],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "只有在確認 git 儲存庫為公開時才會顯示原始碼連結。這次回應未能確認，因此省略了連結。"],
-  "header.themeMonero": ["Monero", "Monero"],
-  "footer.moneroNote": ["Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.", "Monero 與 Monero 標誌是 The Monero Project 的商標。Leprechaun Swap 與 The Monero Project 沒有關聯。"]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "只有在確認 git 儲存庫為公開時才會顯示原始碼連結。這次回應未能確認，因此省略了連結。"]
 }
