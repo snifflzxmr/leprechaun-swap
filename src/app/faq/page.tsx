@@ -6,6 +6,7 @@ import { Header } from '@/components/header/header'
 import { AppConfig } from '@/config'
 import { FaqList } from '@/components/home/faq-list'
 import { faqEntries, faqJsonLd } from '@/lib/faq'
+import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
 export default function FaqPage() {
   return (
     <main lang="en" className="bg-body min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForInlineScript(faqJsonLd()) }} />
+      <NonceScript type="application/ld+json" html={jsonForInlineScript(faqJsonLd())} />
       <Header />
       <article className="mx-auto w-full max-w-2xl px-4 py-10 pb-28 text-center">
         <h1 className="text-txt-high-contrast text-3xl font-bold">FAQ</h1>

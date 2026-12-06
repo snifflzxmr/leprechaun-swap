@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { NonceScript } from '@/components/nonce-script'
 import { Widget } from './widget'
 import { parseWidgetTheme, widgetThemeScript } from './theme'
 
@@ -21,7 +22,7 @@ export default async function WidgetPage({ searchParams }: WidgetPageProps) {
 
   return (
     <>
-      {theme && <script dangerouslySetInnerHTML={{ __html: widgetThemeScript(theme) }} />}
+      {theme && <NonceScript html={widgetThemeScript(theme)} />}
       <Widget apiKey={apiKey} theme={theme} />
     </>
   )

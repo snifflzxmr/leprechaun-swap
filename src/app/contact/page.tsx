@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Footer } from '@/components/footer/footer'
 import { AppConfig } from '@/config'
+import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ export default function ContactPage() {
           </Link>
         </div>
       </header>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForInlineScript(contactJsonLd) }} />
+      <NonceScript type="application/ld+json" html={jsonForInlineScript(contactJsonLd)} />
       <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">Contact Leprechaun Swap</h1>
         <div className="text-txt-med-contrast mt-6 space-y-8 text-sm leading-relaxed">

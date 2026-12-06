@@ -10,9 +10,9 @@
 // Tor detection matches src/lib/tor-context.ts: onion hostname, a Tor Browser
 // token, or Firefox with no WebRTC. No canvas, font, or screen probe.
 //
-// Inline on purpose. The Content-Security-Policy already allows 'unsafe-inline'
-// scripts because Next, JSON-LD, and next-themes inject them. This does not add
-// a host or a nonce, and it does not change that policy.
+// Inline on purpose, so it can run before paint. The root layout puts the
+// per-request CSP nonce on this tag. The script body itself stays free of
+// that word so a saved theme still applies with no extra lookup.
 
 export const themeInitScript = `(function(){try{
 var saved=localStorage.getItem('theme');

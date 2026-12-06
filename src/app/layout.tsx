@@ -14,6 +14,8 @@ import { WalletStoreHydration } from '@/components/wallet-store-hydration'
 import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig } from '@/config'
 import { OnionDialogHost } from '@/components/onion-site'
+import { headers } from 'next/headers'
+import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { themeInitScript } from '@/lib/theme-init'
 import { torInitScript } from '@/lib/tor-context'
@@ -144,15 +146,16 @@ const notoRunic = Noto_Sans_Runic({
 })
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const locale = (await getLocale()) as Locale
-  const messages = await getMessages()
+  // headers() opts the tree into dynamic rendering, which a per-request nonce requires.
+  const [locale, messages, headerList] = await Promise.all([getLocale(), getMessages(), headers()])
+  const nonce = headerList.get('x-nonce') ?? undefined
 
   return (
-    <html lang={locale} dir={getLangDir(locale)} data-brand={AppConfig.id} suppressHydrationWarning>
+    <html lang={locale as Locale} dir={getLangDir(locale as Locale)} data-brand={AppConfig.id} suppressHydrationWarning>
       <head>
-        <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script id="onion-host" dangerouslySetInnerHTML={{ __html: torInitScript }} />
-        <script id="reveal-ready" dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('reveal-ready')` }} />
+        <NonceScript id="theme-init" html={themeInitScript} />
+        <NonceScript id="onion-host" html={torInitScript} />
+        <NonceScript id="reveal-ready" html={`document.documentElement.classList.add('reveal-ready')`} />
       </head>
       <body className={`${dmSans.variable} ${fraunces.variable} ${notoRunic.variable} bg-body font-sans antialiased`}>
         {/* Agent discovery links; React hoists them into <head>. */}
@@ -160,14 +163,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
         <link rel="ard" type="application/json" href="/.well-known/ard.json" />
         <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForInlineScript(structuredData) }} />
+        <NonceScript type="application/ld+json" html={jsonForInlineScript(structuredData)} />
         <WebMcpTools />
         <WalletStoreHydration />
         <ForgetRetiredStorage />
         <ReferralCapture />
         <ReactQueryProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero']} storageKey="theme">
+            <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero']} storageKey="theme">
               {children}
               <OnionDialogHost />
               <PwaRegister />

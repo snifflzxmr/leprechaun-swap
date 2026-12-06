@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
 import { onionUrl } from '@/lib/onion'
-import { documentSecurityHeaders } from '@/lib/security-headers'
+import { contentSecurityPolicy, documentSecurityHeaders } from '@/lib/security-headers'
 import { agentModeJson, agentModeMarkdown } from '@/lib/agent/agent-mode'
 import { discoveryFiles } from '@/lib/agent/discovery-files'
 import { markdownForPage, markdownForSuffixPath } from '@/lib/agent/markdown-pages'
@@ -26,16 +26,51 @@ function prefersMarkdown(req: NextRequest) {
   return markdownQ > 0 && markdownQ >= htmlQ
 }
 
+function allowsFraming(pathname: string) {
+  return pathname === '/widget' || pathname.startsWith('/widget/')
+}
+
+function requestNonce() {
+  return Buffer.from(crypto.randomUUID()).toString('base64')
+}
+
 // next.config headers are not applied to a response this proxy returns itself.
-function withSecurityHeaders(response: NextResponse, pathname: string) {
-  const allowFraming = pathname === '/widget'
-  for (const header of documentSecurityHeaders(allowFraming)) response.headers.set(header.key, header.value)
-  // next.config headers are not applied to a response this proxy returns itself.
+function withSecurityHeaders(response: NextResponse, pathname: string, nonce: string) {
+  for (const header of documentSecurityHeaders(allowsFraming(pathname), nonce)) response.headers.set(header.key, header.value)
   response.headers.set('Onion-Location', onionUrl(pathname))
   return response
 }
 
+function isPrefetch(req: NextRequest) {
+  if (req.headers.has('next-router-prefetch')) return true
+  const purpose = `${req.headers.get('purpose') || ''} ${req.headers.get('sec-purpose') || ''}`
+  return purpose.includes('prefetch')
+}
+
+function sendsCorp(pathname: string) {
+  // /widget is framed by other sites. /widget.js is the loader those sites fetch.
+  if (allowsFraming(pathname) || pathname === '/widget.js') return false
+  return true
+}
+
+// Next reads the CSP on the request and stamps that nonce onto its own scripts.
+// Prefetches are left alone: a nonce baked into a prefetch would not match the
+// document that is actually shown.
+function nextWithNonce(req: NextRequest) {
+  if (isPrefetch(req)) return NextResponse.next()
+  const nonce = requestNonce()
+  const csp = contentSecurityPolicy(allowsFraming(req.nextUrl.pathname), nonce)
+  const requestHeaders = new Headers(req.headers)
+  requestHeaders.set('x-nonce', nonce)
+  requestHeaders.set('Content-Security-Policy', csp)
+  const response = NextResponse.next({ request: { headers: requestHeaders } })
+  response.headers.set('Content-Security-Policy', csp)
+  if (sendsCorp(req.nextUrl.pathname)) response.headers.set('Cross-Origin-Resource-Policy', 'same-origin')
+  return response
+}
+
 export async function proxy(req: NextRequest) {
+  const nonce = requestNonce()
   if (MCP_ENDPOINT_ALIASES.has(req.nextUrl.pathname)) {
     if (req.method === 'GET' || req.method === 'HEAD') return coreMcpServerCardResponse(req.method)
     return redirectToCoreMcp()
@@ -52,7 +87,7 @@ export async function proxy(req: NextRequest) {
       if (req.nextUrl.pathname === '/.well-known/api-catalog') {
         headers.Link = `<${AppConfig.baseUrl}/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"`
       }
-      return withSecurityHeaders(new NextResponse(req.method === 'HEAD' ? null : file.body, { headers }), req.nextUrl.pathname)
+      return withSecurityHeaders(new NextResponse(req.method === 'HEAD' ? null : file.body, { headers }), req.nextUrl.pathname, nonce)
     }
 
     // Markdown twin for any content page: appending .md to a page URL returns
@@ -64,13 +99,16 @@ export async function proxy(req: NextRequest) {
         new NextResponse(req.method === 'HEAD' ? null : twin, {
           headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
         }),
-        req.nextUrl.pathname
+        req.nextUrl.pathname,
+        nonce
       )
     }
   }
 
   const host = (req.headers.get('host') || '').split(':')[0]
-  if (host !== PRIMARY_HOST && !host.endsWith('.thorchain.org')) return NextResponse.next()
+  // A non-primary host skips the subdomain redirects below. It still needs the
+  // per-request nonce, or Next renders the document without one.
+  if (host !== PRIMARY_HOST && !host.endsWith('.thorchain.org')) return nextWithNonce(req)
 
   const { pathname, search } = req.nextUrl
 
@@ -86,7 +124,8 @@ export async function proxy(req: NextRequest) {
           'Cache-Control': 'no-store'
         }
       }),
-      pathname
+      pathname,
+      nonce
     )
   }
 
@@ -104,7 +143,8 @@ export async function proxy(req: NextRequest) {
           'x-markdown-tokens': String(Math.ceil(negotiated.split(/\s+/).length * 1.35))
         }
       }),
-      pathname
+      pathname,
+      nonce
     )
   }
 
@@ -119,7 +159,7 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(`https://${PRIMARY_HOST}${pathname}${search}`)
   }
 
-  return NextResponse.next()
+  return nextWithNonce(req)
 }
 
 export const config = {
