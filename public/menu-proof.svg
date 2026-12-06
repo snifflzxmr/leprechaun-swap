@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="proof-shield" x1="60" y1="30" x2="200" y2="230">
+      <stop offset="0" stop-color="#8ef6c9"/>
+      <stop offset="0.5" stop-color="#12a468"/>
+      <stop offset="1" stop-color="#075c36"/>
+    </linearGradient>
+    <linearGradient id="proof-check" x1="80" y1="90" x2="180" y2="180">
+      <stop offset="0" stop-color="#fff6d4"/>
+      <stop offset="1" stop-color="#f0c85a"/>
+    </linearGradient>
+  </defs>
+  <path d="M128 36l72 28v62c0 48-30 78-72 94-42-16-72-46-72-94V64l72-28z" fill="url(#proof-shield)"/>
+  <path d="M96 128l22 22 44-48" fill="none" stroke="url(#proof-check)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

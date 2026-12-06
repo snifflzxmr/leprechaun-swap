@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Clover } from '@/components/clover'
+import { MoneroMark } from '@/components/monero-mark'
 import { useQuote } from '@/hooks/use-quote'
 import type { PrivacyFactor } from '@/lib/privacy-score'
 import { percentBelowBest } from '@/lib/privacy-score'
@@ -14,6 +14,7 @@ function factorText(t: (key: string, values?: Record<string, string | number>) =
 
 export function SwapRoutes() {
   const t = useTranslations('privacy')
+  const markNote = useTranslations('footer')('moneroNote')
   const { ranked, stealth, setStealth } = useQuote()
   if (!ranked?.ordered.length || !ranked.selected) return null
 
@@ -49,9 +50,13 @@ export function SwapRoutes() {
           return (
             <li key={`${item.kind}-${index}`} className={cn('rounded-xl border p-3', active ? 'border-[var(--gold-line)]' : 'border-transparent bg-sub-container-modal/60')}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-0.5" aria-label={t('grade', { grade: item.privacy.grade })}>
+                <span className="inline-flex items-center gap-0.5" aria-label={t('grade', { grade: item.privacy.grade })} title={markNote}>
                   {Array.from({ length: 5 }, (_, index) => (
-                    <Clover key={index} className={cn('size-3.5', index < item.privacy.clovers ? 'text-green-contrast' : 'text-txt-label-small opacity-35')} />
+                    <MoneroMark
+                      key={index}
+                      filled={index < item.privacy.clovers}
+                      className={index < item.privacy.clovers ? undefined : 'text-txt-label-small'}
+                    />
                   ))}
                 </span>
                 <span className="text-txt-high-contrast text-sm font-semibold">{item.privacy.grade}</span>

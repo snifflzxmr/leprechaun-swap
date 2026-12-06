@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import { Dialog, DialogPortal } from '@/components/ui/dialog'
 import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
+import { LanguageSwitchButton } from '@/components/header/language-switch-button'
 import { OnionSiteButton } from '@/components/onion-site'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
 
@@ -14,7 +15,7 @@ const SOCIAL_LINKS = [
   {
     label: AppConfig.xHandle,
     href: AppConfig.xUrl,
-    icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.8014 0H18.867L12.136 8.06273L20 19H13.8287L8.997 12.3535L3.46551 19H0.399867L7.53082 10.3764L0 0H6.32456L10.6898 6.07159L15.8014 0ZM14.7284 17.107H16.4279L5.43152 1.82288H3.60546L14.7284 17.107Z" fill="#FAFAFA"/></svg>`
+    icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.8014 0H18.867L12.136 8.06273L20 19H13.8287L8.997 12.3535L3.46551 19H0.399867L7.53082 10.3764L0 0H6.32456L10.6898 6.07159L15.8014 0ZM14.7284 17.107H16.4279L5.43152 1.82288H3.60546L14.7284 17.107Z" fill="currentColor"/></svg>`
   }
 ]
 
@@ -40,38 +41,29 @@ interface TileProps {
   imageSrc: string
   href: string
   onClick?: () => void
+  delay: number
 }
 
-// Original illustrated marks, one file per tile, both a 256 square so they
-// render at the same size: 64px below md, 144px from md up. Served as SVG
-// images rather than next/image so the vectors are not resampled.
-// icon.png still backs the favicon and logo.png is the header lockup.
-const menuMarkClass = 'size-full object-contain'
-
-function MenuMark({ imageSrc }: Pick<TileProps, 'imageSrc'>) {
-  return <img src={imageSrc} alt="" width={256} height={256} className={menuMarkClass} />
-}
-
-function MenuTile({ label, imageSrc, href, onClick }: TileProps) {
+function MenuTile({ label, imageSrc, href, onClick, delay }: TileProps) {
   return (
     <a
       href={href}
       onClick={onClick}
+      style={{ animationDelay: `${delay}ms` }}
       className={cn(
-        'flex size-full items-center gap-5 border-b border-menu-tile-border py-5 text-left transition-[background-color,border-color,box-shadow] duration-150',
-        'md:rounded-15 md:flex-col md:items-start md:gap-0 md:border md:border-menu-tile-border md:bg-menu-tile md:px-5 md:py-6.25',
-        'cursor-pointer hover:bg-menu-tile-hover md:hover:border-menu-gold md:hover:shadow-[0_0_32px_-8px_var(--menu-glow)]'
+        'menu-tile group flex min-h-16 items-center gap-4 rounded-2xl border border-menu-tile-border bg-menu-tile px-4 py-3 text-left',
+        'transition-[background-color,border-color,box-shadow,transform] duration-150',
+        'hover:-translate-y-0.5 hover:border-menu-gold hover:bg-menu-tile-hover hover:shadow-[0_0_32px_-10px_var(--menu-glow)]',
+        'focus-visible:border-menu-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]',
+        'md:min-h-0 md:flex-col md:items-start md:gap-3 md:px-4 md:py-4'
       )}
     >
-      <span className="text-fluid-30 font-medium text-white">{label}</span>
-      <div className="hidden w-full grow items-center justify-center md:flex">
-        <div className="size-36 overflow-hidden">
-          <MenuMark imageSrc={imageSrc} />
-        </div>
-      </div>
-      <div className="-order-1 size-16 shrink-0 overflow-hidden md:hidden">
-        <MenuMark imageSrc={imageSrc} />
-      </div>
+      <span className="text-base font-medium text-white md:text-lg">{label}</span>
+      <span className="ms-auto size-11 shrink-0 md:ms-0 md:size-16">
+        {/* SVG marks stay unoptimized so the vectors are not resampled. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imageSrc} alt="" width={256} height={256} className="size-full object-contain" />
+      </span>
     </a>
   )
 }
@@ -99,12 +91,25 @@ function resolveHref(path: string): string {
 
 export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
   const t = useTranslations('menu')
+  const home = useTranslations('home')
+  const footer = useTranslations('footer')
 
   const closeMenu = () => onOpenChange(false)
 
   const tiles: TileProps[] = [
-    { label: t('swap'), imageSrc: '/menu-swap.svg', href: resolveHref('/'), onClick: closeMenu },
-    { label: 'About', imageSrc: '/menu-about.svg', href: '/leprechaun', onClick: closeMenu }
+    { label: t('swap'), imageSrc: '/menu-swap.svg', href: resolveHref('/'), onClick: closeMenu, delay: 40 },
+    { label: t('track'), imageSrc: '/menu-track.svg', href: '/status', onClick: closeMenu, delay: 80 },
+    { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: '/swap', onClick: closeMenu, delay: 120 },
+    { label: home('aboutEyebrow'), imageSrc: '/menu-about.svg', href: '/leprechaun', onClick: closeMenu, delay: 160 },
+    { label: t('faq'), imageSrc: '/menu-faq.svg', href: '/faq', onClick: closeMenu, delay: 200 },
+    { label: footer('privacyProof'), imageSrc: '/menu-proof.svg', href: '/privacy-proof', onClick: closeMenu, delay: 240 },
+    { label: footer('developers'), imageSrc: '/menu-dev.svg', href: '/developers', onClick: closeMenu, delay: 280 }
+  ]
+
+  const legal = [
+    { href: '/privacy', label: 'Privacy' },
+    { href: '/terms', label: 'Terms' },
+    { href: '/contact', label: 'Contact' }
   ]
 
   return (
@@ -113,8 +118,6 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
         <DialogPrimitive.Content
           className={cn(
             'bg-menu-canvas fixed inset-0 z-50 overflow-y-auto text-white subpixel-antialiased',
-            'scrollbar-none pr-3.75 [&::-webkit-scrollbar]:hidden',
-            'outline-none [&_*]:outline-none',
             'data-[state=open]:animate-in data-[state=closed]:animate-out',
             'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
             'duration-200'
@@ -125,16 +128,14 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
           </VisuallyHidden>
 
           <div className="flex min-h-full flex-col">
-            {/* Header — fixed, overlaying the content */}
             <div className="menu-header fixed top-0 left-0 z-10 flex w-full items-center justify-between gap-4">
               <a
                 href={AppConfig.logoLink || '/'}
-                className="flex items-center gap-2.5"
+                className="flex items-center gap-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]"
                 rel="noopener noreferrer"
                 target={AppConfig.logoLink ? '_blank' : '_self'}
                 aria-label="Leprechaun Swap"
               >
-                {/* Same top-square crop as the site header. The wordmark is the text. */}
                 <Image
                   src={AppConfig.logo}
                   alt=""
@@ -150,36 +151,27 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
               </a>
 
               <div className="flex items-center gap-2.5">
-                <ThemeSwitchButton tone="onDark" />
                 <a
                   href={resolveHref('/')}
                   onClick={closeMenu}
-                  className="group menu-launch bg-green-default h-menu-launch desktop:px-6 desktop:py-5 flex items-center gap-2.5 rounded-full border border-black p-3.75 text-base font-medium text-black transition-colors hover:bg-white"
+                  className="group menu-launch bg-green-default h-menu-launch desktop:px-6 desktop:py-5 flex items-center gap-2.5 rounded-full border border-black p-3.75 text-base font-medium text-black transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <RollingText text={t('launchApp')} />
-                  {/* Arrow appears from 992px up */}
                   <span className="desktop:flex relative hidden size-4.25 shrink-0 items-center justify-center overflow-hidden rounded-full border border-black transition-all duration-300 group-hover:scale-150 group-hover:bg-black">
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex size-full items-center justify-center fill-current transition-transform duration-300 group-hover:translate-x-full group-hover:-translate-y-full [&>svg]:size-full"
-                    >
+                    <span aria-hidden="true" className="inline-flex size-full items-center justify-center fill-current transition-transform duration-300 group-hover:translate-x-full group-hover:-translate-y-full [&>svg]:size-full">
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">
                         <path d="M11.945 11.055c0 .26-.14.4-.395.405l-.32.01c-.27.01-.41-.13-.405-.396L10.85 7.7l-.04-.02-4.505 4.506c-.185.185-.385.185-.57 0l-.29-.29c-.185-.185-.18-.38.005-.566l4.505-4.505-.02-.04-3.37.03C6.3 6.82 6.16 6.68 6.17 6.41l.005-.325c.01-.26.15-.39.405-.395l5.365.005z" />
                       </svg>
                     </span>
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 inline-flex size-full -translate-x-full translate-y-full items-center justify-center fill-white transition-transform duration-300 group-hover:translate-x-0 group-hover:translate-y-0 [&>svg]:size-full"
-                    >
+                    <span aria-hidden="true" className="absolute inset-0 inline-flex size-full -translate-x-full translate-y-full items-center justify-center fill-white transition-transform duration-300 group-hover:translate-x-0 group-hover:translate-y-0 [&>svg]:size-full">
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">
                         <path d="M11.945 11.055c0 .26-.14.4-.395.405l-.32.01c-.27.01-.41-.13-.405-.396L10.85 7.7l-.04-.02-4.505 4.506c-.185.185-.385.185-.57 0l-.29-.29c-.185-.185-.18-.38.005-.566l4.505-4.505-.02-.04-3.37.03C6.3 6.82 6.16 6.68 6.17 6.41l.005-.325c.01-.26.15-.39.405-.395l5.365.005z" />
                       </svg>
                     </span>
                   </span>
                 </a>
-                {/* Two crossed bars rather than an X glyph, so hover can straighten them into a dash */}
                 <DialogPrimitive.Close
-                  className="group size-menu-close desktop:bg-white relative cursor-pointer rounded-full focus:outline-none"
+                  className="group size-menu-close desktop:bg-white relative cursor-pointer rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   aria-label="Close"
                 >
                   {['rotate-45', '-rotate-45'].map(rotation => (
@@ -189,8 +181,6 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                       className={cn(
                         'desktop:bg-black desktop:h-0.75 absolute top-1/2 left-1/2 h-0.5 w-5.5 origin-center -translate-x-1/2 rounded-full bg-white',
                         'transition-all duration-300 ease-[cubic-bezier(0.65,0,0.35,1)]',
-                        // Hover only: Radix focuses this on open, so a focus variant would
-                        // straighten the bars before the X is ever seen.
                         'group-hover:rotate-0',
                         rotation
                       )}
@@ -200,62 +190,53 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
               </div>
             </div>
 
-            {/* Main content */}
-            <div className="menu-content px-menu-gutter 3xl:px-37.5 flex flex-1 flex-wrap items-start justify-center gap-x-10 gap-y-10">
-              {/* Tiles nav. Width follows the tiles so the row can sit in the middle
-                  and wrap instead of running off the right edge. */}
-              <nav className="menu-nav shrink-0">
-                <ul className="flex w-full flex-col md:w-auto md:flex-row md:gap-5">
-                  {tiles.map(tile => (
-                    <li key={tile.label} className="md:size-55">
-                      <MenuTile
-                        label={tile.label}
-                        imageSrc={tile.imageSrc}
-                        href={tile.href}
-                        onClick={tile.onClick}
-                      />
-                    </li>
-                  ))}
-                </ul>
+            <div className="flex flex-1 flex-col pt-24 md:pt-32">
+            <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-4 py-6 md:px-8 lg:flex-row lg:items-center">
+              <nav aria-label="Navigation Menu" className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {tiles.map(tile => (
+                  <MenuTile key={tile.href} {...tile} />
+                ))}
               </nav>
 
-              <div className="flex w-full flex-col gap-7.5 md:w-auto md:max-w-xs md:shrink-0 md:gap-16 md:pt-1">
+              <aside className="flex w-full flex-col gap-4 rounded-3xl border border-white/10 bg-black/25 p-4 lg:w-64 lg:shrink-0">
                 <OnionSiteButton tone="menu" beforeOpen={closeMenu} />
-                <a href="/faq" onClick={closeMenu} className="w-fit text-base font-medium text-white/80 transition-colors hover:text-white">
-                  {t('faq')}
-                </a>
-                <a href="/status" onClick={closeMenu} className="w-fit text-base font-medium text-white/80 transition-colors hover:text-white">
-                  {t('track')}
-                </a>
-                <a href="/swap" onClick={closeMenu} className="w-fit text-base font-medium text-white/80 transition-colors hover:text-white">
-                  {t('pairs')}
-                </a>
-                {/* Single official social: X @LeprechaunSwap. Always show icon + label so one item doesn't sit in a 6-col icon grid. */}
-                <div className="gap-fluid-socials flex flex-col">
-                  <span className="text-fluid-20 font-medium text-white">{t('socials')}</span>
-                  <ul className="flex w-fit flex-col gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <ThemeSwitchButton tone="onDark" />
+                  <LanguageSwitchButton />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <span className="text-sm font-medium text-white/70">{t('socials')}</span>
+                  <ul>
                     {SOCIAL_LINKS.map(link => (
                       <li key={link.label}>
                         <a
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group flex min-h-6 items-center gap-3 transition-all duration-150 hover:translate-x-2.5"
+                          className="inline-flex min-h-11 items-center gap-3 text-base font-medium text-white/80 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]"
                         >
-                          <span
-                            className="inline-flex h-6 w-5 shrink-0 items-center justify-center [&_svg]:size-full"
-                            dangerouslySetInnerHTML={{ __html: link.icon }}
-                          />
-                          <span className="text-base leading-[1.2] font-medium text-[#808080] transition-colors group-hover:text-white">
-                            {link.label}
-                          </span>
+                          <span className="inline-flex size-5 items-center justify-center [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: link.icon }} />
+                          {link.label}
                         </a>
                       </li>
                     ))}
                   </ul>
                 </div>
-
-              </div>
+                <ul className="flex flex-wrap gap-x-4 gap-y-2">
+                  {legal.map(link => (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        onClick={closeMenu}
+                        className="inline-flex min-h-11 items-center text-sm text-white/70 underline-offset-2 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            </div>
             </div>
           </div>
         </DialogPrimitive.Content>

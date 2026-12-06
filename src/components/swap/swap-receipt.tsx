@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { drawReceipt, receiptCaption, RECEIPT_HEIGHT, RECEIPT_WIDTH, type ReceiptParts } from '@/lib/receipt-card'
+import { loadMascot } from '@/lib/site-logo'
 
 export function SwapReceipt({ amount, from, to, minutes }: { amount: string; from: string; to: string; minutes?: number }) {
   const t = useTranslations('receipt')
@@ -20,9 +21,21 @@ export function SwapReceipt({ amount, from, to, minutes }: { amount: string; fro
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx) return
-    drawReceipt(ctx, parts)
+    if (!canvas) return
+    let cancel = false
+    const paint = (mascot: HTMLCanvasElement | null) => {
+      if (cancel) return
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      canvas.width = RECEIPT_WIDTH * 2
+      canvas.height = RECEIPT_HEIGHT * 2
+      drawReceipt(ctx, parts, mascot)
+    }
+    paint(null)
+    loadMascot().then(mascot => paint(mascot), () => paint(null))
+    return () => {
+      cancel = true
+    }
     // The translated fragments are the picture. `parts` is a fresh object each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [amount, from, to, minutes, parts.kyc, parts.minutes])
@@ -61,7 +74,7 @@ export function SwapReceipt({ amount, from, to, minutes }: { amount: string; fro
 
   return (
     <div className="space-y-2">
-      <canvas ref={canvasRef} width={RECEIPT_WIDTH} height={RECEIPT_HEIGHT} role="img" aria-label={caption} className="h-auto w-full rounded-xl" />
+      <canvas ref={canvasRef} role="img" aria-label={caption} className="h-auto w-full rounded-xl" style={{ aspectRatio: `${RECEIPT_WIDTH} / ${RECEIPT_HEIGHT}` }} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="rounded-full border px-3 py-1 text-xs font-semibold" onClick={() => void download()}>
           {t('download')}
