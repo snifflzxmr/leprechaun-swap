@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Tor を検出",
-    "badgeHint": "オニオンサイトで開いているか、このブラウザは Tor Browser に見えます。ステルスはオンから始まります。許可するまで分析、チャット、WalletConnect は読み込まれません。",
     "tip": "より強い使い方は、Tor Browser でオニオンサイトを開くことです。",
     "tipAction": "オニオンアドレスを表示",
     "thirdPartyTitle": "このウォレットは別のサービスに接続します",

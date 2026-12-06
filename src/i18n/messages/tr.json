@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Tor algılandı",
-    "badgeHint": "Soğan sitesinde açıldı ya da bu tarayıcı Tor Browser gibi görünüyor. Gizlilik açık başlar. İzin verene kadar analiz, sohbet ve WalletConnect yüklenmez.",
     "tip": "Daha güçlü kurulum, Tor Browser içinde soğan sitesidir.",
     "tipAction": "Soğan adresini göster",
     "thirdPartyTitle": "Bu cüzdan başka bir hizmete bağlanır",

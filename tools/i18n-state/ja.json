@@ -726,8 +726,6 @@
   "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "メモがないため、送付トランザクションは受取アドレスを公開しません。"],
   "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "取引は多くのオンチェーン記録に分割されます。"],
   "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "経路は {count} ホップあり、より多くの場所がその一部を見ます。"],
-  "tor.badge": ["Tor detected", "Tor を検出"],
-  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "オニオンサイトで開いているか、このブラウザは Tor Browser に見えます。ステルスはオンから始まります。許可するまで分析、チャット、WalletConnect は読み込まれません。"],
   "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "より強い使い方は、Tor Browser でオニオンサイトを開くことです。"],
   "tor.tipAction": ["Show the onion address", "オニオンアドレスを表示"],
   "tor.thirdPartyTitle": ["This wallet contacts another service", "このウォレットは別のサービスに接続します"],

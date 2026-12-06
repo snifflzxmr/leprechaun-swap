@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Tor détecté",
-    "badgeHint": "Ouvert sur le site onion, ou ce navigateur ressemble à Tor Browser. Discrétion démarre activée. Mesures, chat et WalletConnect restent coupés tant que vous ne les autorisez pas.",
     "tip": "Une configuration plus forte est le site onion dans Tor Browser.",
     "tipAction": "Afficher l’adresse onion",
     "thirdPartyTitle": "Ce portefeuille contacte un autre service",

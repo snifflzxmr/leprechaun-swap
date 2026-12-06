@@ -737,24 +737,6 @@ html.monero .theme-icon-monero {
   display: block;
 }
 
-.tor-badge {
-  display: none;
-}
-
-html[data-tor] .tor-badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  border: 1px solid #c4b5fd;
-  background: rgba(91, 33, 182, 0.85);
-  color: #f5f3ff;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  padding: 6px 8px;
-}
-
 html[data-tor] .clearnet-tip,
 html[data-onion] .clearnet-tip {
   display: none;

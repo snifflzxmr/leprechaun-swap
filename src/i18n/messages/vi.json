@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Đã thấy Tor",
-    "badgeHint": "Mở trên trang onion, hoặc trình duyệt này trông như Tor Browser. Ẩn bắt đầu ở trạng thái bật. Phân tích, trò chuyện và WalletConnect không tải cho đến khi bạn cho phép.",
     "tip": "Cách kín hơn là trang onion trong Tor Browser.",
     "tipAction": "Hiện địa chỉ onion",
     "thirdPartyTitle": "Ví này liên hệ dịch vụ khác",

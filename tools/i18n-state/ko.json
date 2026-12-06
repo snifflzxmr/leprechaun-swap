@@ -726,8 +726,6 @@
   "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "메모가 없어 보내는 거래가 받는 주소를 공개하지 않습니다."],
   "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "거래가 여러 온체인 기록으로 나뉩니다."],
   "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "경로에 {count}개 홉이 있어 더 많은 곳이 일부를 봅니다."],
-  "tor.badge": ["Tor detected", "Tor 감지됨"],
-  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "어니언 사이트에서 열렸거나 이 브라우저가 Tor Browser로 보입니다. 스텔스는 켜진 상태로 시작합니다. 허용하기 전에는 분석, 채팅, WalletConnect가 로드되지 않습니다."],
   "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "더 강한 설정은 Tor Browser에서 어니언 사이트를 여는 것입니다."],
   "tor.tipAction": ["Show the onion address", "어니언 주소 보기"],
   "tor.thirdPartyTitle": ["This wallet contacts another service", "이 지갑은 다른 서비스에 연결합니다"],

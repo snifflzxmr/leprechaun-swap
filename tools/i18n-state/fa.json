@@ -726,8 +726,6 @@
   "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "یادداشتی نیست، پس تراکنش ارسال نشانی دریافت را منتشر نمی‌کند."],
   "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "تعویض به مشاهده‌های زیاد روی زنجیره تقسیم شده است."],
   "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "مسیر {count} پرش دارد، پس جاهای بیشتری تکه‌ای از آن را می‌بینند."],
-  "tor.badge": ["Tor detected", "Tor شناسایی شد"],
-  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "روی سایت پیازی باز شده، یا این مرورگر شبیه Tor Browser است. پنهان روشن شروع می‌شود. تحلیل، گفتگوی زنده و WalletConnect تا وقتی اجازه ندهید بار نمی‌شوند."],
   "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "چیدمان قوی‌تر، سایت پیازی در Tor Browser است."],
   "tor.tipAction": ["Show the onion address", "نشان دادن نشانی پیازی"],
   "tor.thirdPartyTitle": ["This wallet contacts another service", "این کیف با سرویس دیگری تماس می‌گیرد"],

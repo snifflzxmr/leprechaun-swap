@@ -726,8 +726,6 @@
   "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "Không có ghi chú, nên giao dịch gửi không công bố địa chỉ nhận."],
   "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "Giao dịch bị chia thành nhiều lần ghi trên chuỗi."],
   "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "Đường đi có {count} chặng, nên nhiều nơi thấy một phần."],
-  "tor.badge": ["Tor detected", "Đã thấy Tor"],
-  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "Mở trên trang onion, hoặc trình duyệt này trông như Tor Browser. Ẩn bắt đầu ở trạng thái bật. Phân tích, trò chuyện và WalletConnect không tải cho đến khi bạn cho phép."],
   "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "Cách kín hơn là trang onion trong Tor Browser."],
   "tor.tipAction": ["Show the onion address", "Hiện địa chỉ onion"],
   "tor.thirdPartyTitle": ["This wallet contacts another service", "Ví này liên hệ dịch vụ khác"],

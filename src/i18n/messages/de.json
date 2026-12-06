@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Tor erkannt",
-    "badgeHint": "Auf der Onion-Seite geöffnet, oder dieser Browser sieht aus wie der Tor Browser. Tarnung startet an. Analyse, Live-Chat und WalletConnect bleiben aus, bis du sie erlaubst.",
     "tip": "Eine stärkere Einrichtung ist die Onion-Seite im Tor Browser.",
     "tipAction": "Onion-Adresse zeigen",
     "thirdPartyTitle": "Dieses Wallet kontaktiert einen anderen Dienst",

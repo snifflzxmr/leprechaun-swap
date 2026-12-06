@@ -6,7 +6,6 @@ import { AnnouncementBanner } from '@/components/announcement-banner'
 import { OnionSiteButton } from '@/components/onion-site'
 import { GlobalMenuButton } from '@/components/global-menu/global-menu-button'
 import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
-import { TorOnionLogo } from '@/components/tor-onion-logo'
 import { LanguageSwitchButton } from '@/components/header/language-switch-button'
 import { TransactionHistoryButton } from '@/components/header/transaction-history-button'
 import { useDialog } from '@/components/global-dialog'
@@ -18,7 +17,6 @@ import { AppConfig } from '@/config'
 
 export function Header() {
   const t = useTranslations('header')
-  const tor = useTranslations('tor')
   const { openDialog } = useDialog()
 
   return (
@@ -54,10 +52,6 @@ export function Header() {
                 wraps out of the 68px bar and the menu button lands on the headline. */}
             <span className="max-[369px]:hidden">
               <OnionSiteButton tone="header" />
-            </span>
-            <span className="tor-badge" role="status" title={tor('badgeHint')}>
-              <TorOnionLogo className="h-3.5 w-auto" />
-              {tor('badge')}
             </span>
             <span className="max-[369px]:hidden">
               <ThemeSwitchButton />

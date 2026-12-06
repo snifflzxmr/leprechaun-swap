@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Tor detectado",
-    "badgeHint": "Abierto en el sitio onion, o este navegador parece Tor Browser. Sigilo empieza activado. Analítica, chat y WalletConnect siguen apagados hasta que lo permitas.",
     "tip": "Una configuración más fuerte es el sitio onion en Tor Browser.",
     "tipAction": "Mostrar la dirección onion",
     "thirdPartyTitle": "Esta cartera contacta otro servicio",

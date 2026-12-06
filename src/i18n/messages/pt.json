@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Tor detetado",
-    "badgeHint": "Aberto no sítio onion, ou este navegador parece o Tor Browser. O Sigilo começa ligado. Análise, chat e WalletConnect ficam desligados até permitir.",
     "tip": "Uma configuração mais forte é o sítio onion no Tor Browser.",
     "tipAction": "Mostrar o endereço onion",
     "thirdPartyTitle": "Esta carteira contacta outro serviço",

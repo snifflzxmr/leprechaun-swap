@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Tor terdeteksi",
-    "badgeHint": "Dibuka di situs onion, atau peramban ini tampak seperti Tor Browser. Sembunyi mulai menyala. Analitik, obrolan, dan WalletConnect tetap mati sampai Anda mengizinkan.",
     "tip": "Pengaturan yang lebih kuat adalah situs onion di Tor Browser.",
     "tipAction": "Tampilkan alamat onion",
     "thirdPartyTitle": "Dompet ini menghubungi layanan lain",
