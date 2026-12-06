@@ -18,6 +18,35 @@ function FooterCredit() {
         </a>
       </span>
 
+      <span className="text-[var(--ink-muted)]">·</span>
+
+      <a
+        href="https://thorchain.org"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors"
+        aria-label="Powered by THORChain"
+      >
+        <span className="text-xs">Powered by</span>
+        {/* Official THORChain lightning bolt logo */}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 267.15 306.44"
+          width="16"
+          height="18"
+          className="shrink-0"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="thor-gradient" y1="153.22" x2="267.15" y2="153.22" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#0cf" />
+              <stop offset="1" stopColor="#3f9" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#thor-gradient)" d="M0,306.44l213.93-90.1-67.67-68.63ZM78.57,79.08l67.69,68.63L267.15,0Z" />
+        </svg>
+        <span className="text-xs font-medium">THORChain</span>
+      </a>
     </div>
   )
 }
