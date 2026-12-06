@@ -931,10 +931,6 @@
     "refLabel": "Git-Ref",
     "sourceLabel": "Quelltext",
     "sourceBody": "Das Git-Repository dieser Oberfläche ist öffentlich.",
-    "sourceOmitted": "Ein Link zum Quelltext erscheint nur, wenn das Git-Repository als öffentlich bestätigt ist. Diese Antwort konnte das nicht bestätigen, deshalb fehlt der Link.",
-    "canaryTitle": "Warrant-Kanarienvogel",
-    "canaryInvalid": "Dieser Kanarienvogel ist ein Platzhalter. Er ist nicht gültig. Die Betreiber müssen den Text in der Datei ersetzen und unterschreiben, bevor er als Aussage gilt. Diese Seite fügt keine Unterschrift und keine rechtliche Schlussfolgerung hinzu.",
-    "canaryDate": "Datum in der Datei",
-    "canarySignedNote": "Die Datei ist als unterschrieben markiert. Der Text darunter steht genau so in der Datei. Diese Seite fügt keine rechtliche Schlussfolgerung hinzu."
+    "sourceOmitted": "Ein Link zum Quelltext erscheint nur, wenn das Git-Repository als öffentlich bestätigt ist. Diese Antwort konnte das nicht bestätigen, deshalb fehlt der Link."
   }
 }

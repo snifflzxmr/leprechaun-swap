@@ -931,10 +931,6 @@
     "refLabel": "Tham chiếu git",
     "sourceLabel": "Mã nguồn",
     "sourceBody": "Kho git của giao diện này là công khai.",
-    "sourceOmitted": "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ.",
-    "canaryTitle": "Chim hoàng yến về trát đòi",
-    "canaryInvalid": "Bản hoàng yến này là chữ giữ chỗ. Nó không có hiệu lực. Chủ trang phải thay chữ trong tệp và ký trước khi coi đó là một tuyên bố. Trang này không thêm chữ ký hay kết luận pháp lý.",
-    "canaryDate": "Ngày trong tệp",
-    "canarySignedNote": "Tệp được đánh dấu là đã ký. Đoạn dưới đây đúng là nội dung tệp. Trang này không thêm kết luận pháp lý."
+    "sourceOmitted": "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ."
   }
 }

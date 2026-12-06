@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "อ้างอิง git"],
   "proof.sourceLabel": ["Source", "ซอร์ส"],
   "proof.sourceBody": ["The git repository for this interface is public.", "ที่เก็บ git ของอินเทอร์เฟซนี้เป็นสาธารณะ"],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ลิงก์ซอร์สแสดงเมื่อยืนยันว่าที่เก็บ git เป็นสาธารณะเท่านั้น การตอบนี้ยืนยันไม่ได้ จึงไม่มีลิงก์"],
-  "proof.canaryTitle": ["Warrant canary", "นกขุนทองหมายค้น"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "นกขุนทองนี้เป็นข้อความแทนที่ ยังไม่สมบูรณ์ เจ้าของต้องแทนที่ข้อความในไฟล์และลงนามก่อนที่จะถือเป็นคำแถลง หน้านี้ไม่เพิ่มลายเซ็นหรือข้อสรุปทางกฎหมาย"],
-  "proof.canaryDate": ["Date in the file", "วันที่ในไฟล์"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "ไฟล์ถูกทำเครื่องหมายว่าลงนามแล้ว ข้อความด้านล่างคือเนื้อหาในไฟล์ หน้านี้ไม่เพิ่มข้อสรุปทางกฎหมาย"]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ลิงก์ซอร์สแสดงเมื่อยืนยันว่าที่เก็บ git เป็นสาธารณะเท่านั้น การตอบนี้ยืนยันไม่ได้ จึงไม่มีลิงก์"]
 }

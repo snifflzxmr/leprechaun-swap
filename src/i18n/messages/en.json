@@ -931,10 +931,6 @@
     "refLabel": "Git ref",
     "sourceLabel": "Source",
     "sourceBody": "The git repository for this interface is public.",
-    "sourceOmitted": "A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.",
-    "canaryTitle": "Warrant canary",
-    "canaryInvalid": "This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.",
-    "canaryDate": "Date in the file",
-    "canarySignedNote": "The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion."
+    "sourceOmitted": "A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out."
   }
 }

@@ -778,9 +778,5 @@
   "proof.refLabel": ["Git ref", "ᚷᛁᛏ ᚱᛖᚠ"],
   "proof.sourceLabel": ["Source", "ᛊᛟᚢᚱᚲᛖ"],
   "proof.sourceBody": ["The git repository for this interface is public.", "ᛏᚺᛖ ᚷᛁᛏ ᚱᛖᛈᛟᛊᛁᛏᛟᚱᛃ ᚠᛟᚱ ᛏᚺᛁᛊ ᛁᚾᛏᛖᚱᚠᚨᚲᛖ ᛁᛊ ᛈᚢᛒᛚᛁᚲ."],
-  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ᚨ ᛊᛟᚢᚱᚲᛖ ᛚᛁᚾᚲ ᛁᛊ ᛊᚺᛟᚹᚾ ᛟᚾᛚᛃ ᚹᚺᛖᚾ ᛏᚺᛖ ᚷᛁᛏ ᚱᛖᛈᛟᛊᛁᛏᛟᚱᛃ ᛁᛊ ᚲᛟᚾᚠᛁᚱᛗᛖᛞ ᛈᚢᛒᛚᛁᚲ. ᛏᚺᛁᛊ ᚱᛖᛊᛈᛟᚾᛊᛖ ᚲᛟᚢᛚᛞ ᚾᛟᛏ ᚲᛟᚾᚠᛁᚱᛗ ᛏᚺᚨᛏ, ᛊᛟ ᛏᚺᛖ ᛚᛁᚾᚲ ᛁᛊ ᛚᛖᚠᛏ ᛟᚢᛏ."],
-  "proof.canaryTitle": ["Warrant canary", "ᚹᚨᚱᚱᚨᚾᛏ ᚲᚨᚾᚨᚱᛃ"],
-  "proof.canaryInvalid": ["This canary is a placeholder. It is not valid. The owner has to replace the text in the canary file and sign it before it should be treated as a statement. This page does not add a signature or a legal conclusion.", "ᛏᚺᛁᛊ ᚲᚨᚾᚨᚱᛃ ᛁᛊ ᚨ ᛈᛚᚨᚲᛖᚺᛟᛚᛞᛖᚱ. ᛁᛏ ᛁᛊ ᚾᛟᛏ ᚢᚨᛚᛁᛞ. ᛏᚺᛖ ᛟᚹᚾᛖᚱ ᚺᚨᛊ ᛏᛟ ᚱᛖᛈᛚᚨᚲᛖ ᛏᚺᛖ ᛏᛖᚲᛊᛏ ᛁᚾ ᛏᚺᛖ ᚲᚨᚾᚨᚱᛃ ᚠᛁᛚᛖ ᚨᚾᛞ ᛊᛁᚷᚾ ᛁᛏ ᛒᛖᚠᛟᚱᛖ ᛁᛏ ᛊᚺᛟᚢᛚᛞ ᛒᛖ ᛏᚱᛖᚨᛏᛖᛞ ᚨᛊ ᚨ ᛊᛏᚨᛏᛖᛗᛖᚾᛏ. ᛏᚺᛁᛊ ᛈᚨᚷᛖ ᛞᛟᛖᛊ ᚾᛟᛏ ᚨᛞᛞ ᚨ ᛊᛁᚷᚾᚨᛏᚢᚱᛖ ᛟᚱ ᚨ ᛚᛖᚷᚨᛚ ᚲᛟᚾᚲᛚᚢᛊᛁᛟᚾ."],
-  "proof.canaryDate": ["Date in the file", "ᛞᚨᛏᛖ ᛁᚾ ᛏᚺᛖ ᚠᛁᛚᛖ"],
-  "proof.canarySignedNote": ["The file is marked signed. The text below is exactly what the file contains. This page does not add a legal conclusion.", "ᛏᚺᛖ ᚠᛁᛚᛖ ᛁᛊ ᛗᚨᚱᚲᛖᛞ ᛊᛁᚷᚾᛖᛞ. ᛏᚺᛖ ᛏᛖᚲᛊᛏ ᛒᛖᛚᛟᚹ ᛁᛊ ᛖᚲᛊᚨᚲᛏᛚᛃ ᚹᚺᚨᛏ ᛏᚺᛖ ᚠᛁᛚᛖ ᚲᛟᚾᛏᚨᛁᚾᛊ. ᛏᚺᛁᛊ ᛈᚨᚷᛖ ᛞᛟᛖᛊ ᚾᛟᛏ ᚨᛞᛞ ᚨ ᛚᛖᚷᚨᛚ ᚲᛟᚾᚲᛚᚢᛊᛁᛟᚾ."]
+  "proof.sourceOmitted": ["A source link is shown only when the git repository is confirmed public. This response could not confirm that, so the link is left out.", "ᚨ ᛊᛟᚢᚱᚲᛖ ᛚᛁᚾᚲ ᛁᛊ ᛊᚺᛟᚹᚾ ᛟᚾᛚᛃ ᚹᚺᛖᚾ ᛏᚺᛖ ᚷᛁᛏ ᚱᛖᛈᛟᛊᛁᛏᛟᚱᛃ ᛁᛊ ᚲᛟᚾᚠᛁᚱᛗᛖᛞ ᛈᚢᛒᛚᛁᚲ. ᛏᚺᛁᛊ ᚱᛖᛊᛈᛟᚾᛊᛖ ᚲᛟᚢᛚᛞ ᚾᛟᛏ ᚲᛟᚾᚠᛁᚱᛗ ᛏᚺᚨᛏ, ᛊᛟ ᛏᚺᛖ ᛚᛁᚾᚲ ᛁᛊ ᛚᛖᚠᛏ ᛟᚢᛏ."]
 }
