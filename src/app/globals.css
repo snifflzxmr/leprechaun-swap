@@ -266,9 +266,14 @@
     --ink-muted: #4e6056;
     --eyebrow: #6d5412;
     --footer: #ebe4d2;
-    --glow-a: rgba(12, 110, 66, 0.16);
-    --glow-b: rgba(180, 139, 44, 0.22);
-    --glow-floor: rgba(12, 110, 66, 0.07);
+    --glow-a: rgba(232, 190, 70, 0.34);
+    --glow-b: rgba(255, 214, 120, 0.28);
+    --glow-floor: rgba(12, 110, 66, 0.08);
+    --aurora-a: rgba(242, 196, 78, 0.62);
+    --aurora-b: rgba(255, 236, 190, 0.5);
+    --aurora-c: rgba(18, 130, 78, 0.18);
+    --pot: rgba(214, 164, 48, 0.48);
+    --spark: #c4962a;
     --grid-line: transparent;
     --cta-disabled-bg: #e6decc;
     --cta-disabled-fg: #3e5c4c;
@@ -426,9 +431,14 @@
     --ink-muted: #9fbfb0;
     --eyebrow: #f0c85a;
     --footer: #050e0a;
-    --glow-a: rgba(46, 168, 116, 0.24);
-    --glow-b: rgba(240, 200, 90, 0.16);
-    --glow-floor: rgba(46, 168, 116, 0.1);
+    --glow-a: rgba(36, 170, 112, 0.32);
+    --glow-b: rgba(240, 200, 90, 0.2);
+    --glow-floor: rgba(20, 90, 64, 0.16);
+    --aurora-a: rgba(42, 190, 124, 0.34);
+    --aurora-b: rgba(8, 48, 34, 0.2);
+    --aurora-c: rgba(240, 200, 90, 0.26);
+    --pot: rgba(240, 200, 90, 0.38);
+    --spark: #f0c85a;
     --grid-line: transparent;
     --cta-disabled-bg: #14382c;
     --cta-disabled-fg: #8fb5a2;
@@ -1030,7 +1040,15 @@ textarea:focus-visible {
   }
 
   .swap-field.is-landed {
-    animation: quote-land 700ms ease-out;
+    animation: quote-land 780ms cubic-bezier(0.16, 0.84, 0.28, 1);
+  }
+
+  .swap-flip.is-turning {
+    animation: flip-turn 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .swap-card.is-flipping .swap-field {
+    animation: field-exchange 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   button.swap-cta.swap-cta-loading {
@@ -1062,11 +1080,16 @@ textarea:focus-visible {
 
 @keyframes quote-land {
   0% {
+    transform: scale(0.982);
     box-shadow:
-      0 0 0 1px var(--gold-edge),
-      0 0 28px color-mix(in oklab, var(--eyebrow) 55%, transparent);
+      0 0 0 1.5px var(--gold-edge),
+      0 0 36px color-mix(in oklab, var(--eyebrow) 62%, transparent);
+  }
+  46% {
+    transform: scale(1.018);
   }
   100% {
+    transform: none;
     box-shadow: 0 0 0 1px transparent;
   }
 }
@@ -1172,6 +1195,30 @@ button.btn-ghost:not(:disabled) {
 
 .swap-flip:active {
   transform: scale(0.95);
+}
+
+@keyframes flip-turn {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  45% {
+    transform: rotate(188deg) scale(1.14);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes field-exchange {
+  0% {
+    transform: translateY(0);
+  }
+  42% {
+    transform: translateY(7px) scale(0.985);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 .quote-shimmer {
@@ -1372,15 +1419,15 @@ button.btn-ghost:not(:disabled) {
 
 html.reveal-ready .reveal:not(.is-in) {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(28px);
 }
 
 html.reveal-ready .reveal.is-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 400ms ease,
-    transform 400ms ease;
+    opacity 700ms ease,
+    transform 700ms cubic-bezier(0.16, 0.84, 0.24, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1389,11 +1436,17 @@ html.reveal-ready .reveal.is-in {
   footer.bg-body,
   .surface-card,
   .swap-card,
+  .swap-card::after,
   .text-gold-emerald,
   .swap-flip,
+  .swap-flip.is-turning,
+  .swap-card.is-flipping .swap-field,
   button.swap-cta,
   .site-header button,
   .coin-picker,
+  .aurora,
+  .pot-glow,
+  .drift,
   html.reveal-ready .reveal,
   html.reveal-ready .reveal.is-in {
     transition: none;
@@ -1898,6 +1951,13 @@ html.plasma {
   --contrast-1-default: #100c09;
   --contrast-1-hover: #fff6ee;
   --contrast-2: #3a2218;
+  --aurora-a: rgba(255, 98, 16, 0.55);
+  --aurora-b: rgba(255, 186, 64, 0.34);
+  --aurora-c: rgba(255, 48, 0, 0.28);
+  --pot: rgba(255, 102, 0, 0.55);
+  --spark: #ffb067;
+  --glow-a: rgba(255, 90, 0, 0.42);
+  --glow-b: rgba(255, 170, 40, 0.28);
 }
 
 html.plasma body.bg-body,
@@ -2111,6 +2171,13 @@ html.tor {
   --contrast-1-default: #140c1c;
   --contrast-1-hover: #f7f2fb;
   --contrast-2: #3a2450;
+  --aurora-a: rgba(150, 72, 196, 0.5);
+  --aurora-b: rgba(70, 24, 110, 0.42);
+  --aurora-c: rgba(214, 176, 236, 0.28);
+  --pot: rgba(156, 84, 198, 0.5);
+  --spark: #e7cff6;
+  --glow-a: rgba(130, 60, 180, 0.46);
+  --glow-b: rgba(90, 40, 130, 0.32);
 }
 
 html.tor body.bg-body,
@@ -2440,4 +2507,313 @@ h2 {
   border-radius: 6px;
   background: var(--inset);
   padding: 0.1em 0.35em;
+}
+
+/* Cinematic stage. Aurora layers are gradients (no blur filter). The canvas
+   paints a few coins and pauses when the stage leaves the screen. */
+
+@property --sheen {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.stage-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.grove {
+  position: absolute;
+  inset: -4% 0 auto;
+  z-index: 0;
+  height: 118%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.drift {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--px, 0) * 22px), calc(var(--py, 0) * 14px + var(--sy, 0) * -24px), 0);
+}
+
+.drift-b {
+  transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * 10px + var(--sy, 0) * -12px), 0);
+}
+
+.drift-c {
+  transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * -8px + var(--sy, 0) * -32px), 0);
+}
+
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.aurora-a {
+  top: -8%;
+  left: -12%;
+  width: 68%;
+  height: 52%;
+  background: radial-gradient(circle, var(--aurora-a), transparent 68%);
+}
+
+.aurora-b {
+  top: -14%;
+  right: -16%;
+  width: 62%;
+  height: 48%;
+  background: radial-gradient(circle, var(--aurora-b), transparent 70%);
+}
+
+.aurora-c {
+  bottom: 6%;
+  left: 18%;
+  width: 64%;
+  height: 42%;
+  background: radial-gradient(circle, var(--aurora-c), transparent 70%);
+}
+
+.pot-glow {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: min(38rem, 96%);
+  height: 22rem;
+  transform: translate(-50%, -30%);
+  background: radial-gradient(ellipse at center, var(--pot), transparent 68%);
+}
+
+.swap-shell {
+  position: relative;
+}
+
+.swap-shell::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 46%;
+  width: min(46rem, 148%);
+  height: 30rem;
+  transform: translate(-50%, -48%);
+  background: radial-gradient(ellipse at center, var(--pot), transparent 62%);
+  pointer-events: none;
+}
+
+.swap-shell > * {
+  position: relative;
+  z-index: 1;
+}
+
+.grove-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-title {
+  text-shadow: 0 1px 0 color-mix(in oklab, var(--body) 40%, transparent);
+}
+
+.swap-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--sheen), transparent 0 62%, var(--gold-edge) 80%, transparent 92%);
+  pointer-events: none;
+  opacity: 0.72;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+@media (hover: hover) {
+  .swap-card:hover,
+  .swap-card:focus-within {
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 42%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--gold-line) 78%, transparent),
+      0 0 56px -12px var(--pot),
+      var(--surface-shadow);
+  }
+}
+
+.pitch-section h2 {
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  line-height: 1.05;
+}
+
+.pitch-section .surface-card {
+  overflow: hidden;
+}
+
+.pitch-how .step-num {
+  width: 3.6rem;
+  height: 3.6rem;
+  font-size: 1.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aurora-a {
+    animation: mist-a 24s ease-in-out infinite alternate;
+  }
+
+  .aurora-b {
+    animation: mist-b 28s ease-in-out infinite alternate;
+  }
+
+  .aurora-c {
+    animation: mist-c 20s ease-in-out infinite alternate;
+  }
+
+  html.plasma .aurora-a,
+  html.plasma .pot-glow {
+    animation-duration: 12s;
+  }
+
+  html.tor .aurora-a {
+    animation-duration: 32s;
+  }
+
+  .pot-glow {
+    animation: pot-breathe 7.5s ease-in-out infinite;
+  }
+
+  .swap-shell::before {
+    animation: halo-pulse 6.5s ease-in-out infinite;
+  }
+
+  @media (min-width: 768px) {
+    .swap-card::after {
+      animation: sheen-spin 9s linear infinite;
+    }
+
+    .swap-card:hover::after,
+    .swap-card:focus-within::after {
+      animation-duration: 2.6s;
+      opacity: 1;
+    }
+  }
+
+  .reveal.is-in .pitch-section .surface-card {
+    animation: card-rise 720ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
+  }
+
+  .reveal.is-in .pitch-section .surface-card:nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .reveal.is-in .pitch-section .surface-card:nth-child(3) {
+    animation-delay: 150ms;
+  }
+
+  .reveal.is-in .pitch-section .surface-card:nth-child(4) {
+    animation-delay: 210ms;
+  }
+}
+
+@keyframes mist-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(9%, 7%, 0) scale(1.1);
+  }
+}
+
+@keyframes mist-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-8%, 5%, 0) scale(0.94);
+  }
+}
+
+@keyframes mist-c {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(6%, -8%, 0) scale(1.08);
+  }
+}
+
+@keyframes pot-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: translate(-50%, -30%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -30%) scale(1.07);
+  }
+}
+
+@keyframes halo-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes sheen-spin {
+  to {
+    --sheen: 360deg;
+  }
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grove-canvas {
+    display: none;
+  }
+
+  .drift,
+  .drift-b,
+  .drift-c {
+    transform: none;
+  }
+
+  .pot-glow {
+    transform: translate(-50%, -30%);
+  }
+
+  .swap-shell::before {
+    animation: none;
+  }
+
+  .reveal.is-in .pitch-section .surface-card {
+    opacity: 1;
+    transform: none;
+  }
 }
