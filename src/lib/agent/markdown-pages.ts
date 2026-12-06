@@ -124,6 +124,8 @@ This page describes what the website handles and which build is deployed. It is 
 
 - A language cookie remembers the language you picked.
 - This browser stores, on this device, the wallet you connected, recent swaps, the theme, whether Stealth is on, a dismissed announcement, and a referral code if you opened a referral link.
+- Swap history stays in this browser. You can turn it off or clear it. It is not sent to a server.
+- A finished swap can notify this browser. That choice stays on the device. A Telegram or Nostr ping is sent only when the operator has set a key, and the server does not keep the chat, the key, an address, or a transaction id.
 - Addresses and amounts you type are sent to the swap services the page uses so a quote can be priced and a swap can be built. The forwarded request does not include your IP address, your browser, the page you were on, or your cookies.
 - A rate limit keeps a salted hash of the IP in memory for at most ten minutes, then drops it.
 - The site is hosted on Vercel, which can keep ordinary connection logs. How long those logs are kept is set in the hosting project, not in this code.

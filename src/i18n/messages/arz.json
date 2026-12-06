@@ -95,7 +95,8 @@
     "halted": {
       "title": "التداول متوقف",
       "description": "الشبكة وقّفت التداول مؤقتًا للزوج ده. عمليات الـ Swap هتشتغل تاني لوحدها أول ما التداول يرجع.",
-      "descriptionChains": "الشبكة وقّفت التداول مؤقتًا على {chains}. عمليات الـ Swap هتشتغل تاني لوحدها أول ما التداول يرجع."
+      "descriptionChains": "الشبكة وقّفت التداول مؤقتًا على {chains}. عمليات الـ Swap هتشتغل تاني لوحدها أول ما التداول يرجع.",
+      "pausedOn": "تداول {chain} واقف على {network}."
     },
     "luckyTagline": "شوية حظ في كل تبديل",
     "switchDirection": "بدّل الإرسال والاستلام",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "العنوان ده اتلصق. قارن الأول والآخر بالعنوان اللي نسخته. العناوين المتشابهة حيلة منتشرة.",
       "checkLabel": "راجع الأول والآخر"
+    },
+    "status": {
+      "title": "حالة الشبكات",
+      "summaryUp": "{count} شغالة",
+      "summaryPaused": "{count} شغالة · {names} واقفة",
+      "up": "شغالة",
+      "paused": "واقفة",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} و{b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "وضع المحفظة الخارجية متاح بس لأصول Layer 1. توكنات ERC20 محتاجة موافقة من المحفظة ومش ممكن تستخدم مع الخيار ده.",
     "close": "إغلاق",
     "send": "إرسال",
-    "sendToken": "إرسال {ticker}"
+    "sendToken": "إرسال {ticker}",
+    "hardwareGap": "{wallet} ما بيمضيش {chains} في المتصفح ده."
   },
   "home": {
     "heroEyebrow": "من غير حساب · من غير KYC · مفاتيحك",
@@ -834,7 +846,19 @@
       "send": "إرسال {ticker}",
       "privateRoute": "وجّه {ticker} بشكل خاص",
       "swap": "تبديل {from} إلى {to}"
-    }
+    },
+    "keepHistory": "سيب السجل على الجهاز ده",
+    "clearHistory": "امسح السجل",
+    "empty": "مفيش حاجة محفوظة على الجهاز ده.",
+    "receipt": "إيصال",
+    "notify": "قولي لما المبادلة تخلص",
+    "notifyOn": "المتصفح ده هيبلغك",
+    "notifyBlocked": "الإشعارات مقفولة في المتصفح ده",
+    "notifyTitle": "المبادلة خلصت",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "معرف شات Telegram",
+    "pingNostr": "مفتاح Nostr العام",
+    "pingHint": "بيتحفظ على الجهاز ده بس. التنبيه بيقول الزوج وخلاص."
   },
   "privacy": {
     "title": "الطرق",
@@ -929,6 +953,25 @@
     "refLabel": "مرجع git",
     "sourceLabel": "المصدر",
     "sourceBody": "مستودع git للواجهة دي عام.",
-    "sourceOmitted": "لينك المصدر يظهر بس لما يتأكد إن مستودع git عام. الرد ده ما قدرش يتأكد، فاللينك مش موجود."
+    "sourceOmitted": "لينك المصدر يظهر بس لما يتأكد إن مستودع git عام. الرد ده ما قدرش يتأكد، فاللينك مش موجود.",
+    "historyControl": "السجل بيفضل في المتصفح ده. تقدر تقفله أو تمسحه. مش بيتبعت لسيرفر.",
+    "alerts": "المبادلة لما تخلص تقدر تنبه المتصفح ده. الاختيار ده بيفضل على الجهاز. رسالة Telegram أو Nostr بتتبعت بس لو المشغّل حاطط مفتاح، والسيرفر مش بيحتفظ بالشات ولا المفتاح ولا عنوان ولا رقم معاملة."
+  },
+  "receipt": {
+    "download": "تنزيل",
+    "copy": "انسخ الصورة",
+    "copied": "الصورة اتنسخت",
+    "share": "شارك على X",
+    "kyc": "من غير KYC",
+    "minutes": "{count} د"
+  },
+  "compare": {
+    "title": "THORChain وMaya",
+    "better": "ناتج أحسن",
+    "save": "بتوفر {amount} {ticker} ({usd})",
+    "saveAsset": "بتوفر {amount} {ticker}",
+    "receive": "هتستلم",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }

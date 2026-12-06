@@ -95,7 +95,8 @@
     "halted": {
       "title": "交易已暫停",
       "description": "網路已暫時暫停此交易對的交易。交易恢復後，Swap 將自動恢復運作。",
-      "descriptionChains": "網路已暫時暫停 {chains} 上的交易。交易恢復後，Swap 將自動恢復運作。"
+      "descriptionChains": "網路已暫時暫停 {chains} 上的交易。交易恢復後，Swap 將自動恢復運作。",
+      "pausedOn": "{chain} 的交易已在 {network} 暫停。"
     },
     "luckyTagline": "每次兌換，都帶一點運氣",
     "switchDirection": "對調發送與接收",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "這個地址是貼上的。請把開頭和結尾與你複製的地址比對。仿冒地址是常見的手法。",
       "checkLabel": "核對開頭和結尾"
+    },
+    "status": {
+      "title": "鏈狀態",
+      "summaryUp": "{count} 條正常",
+      "summaryPaused": "{count} 條正常 · {names} 已暫停",
+      "up": "正常",
+      "paused": "已暫停",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} 和 {b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "外部錢包模式僅支援 Layer 1 資產。ERC20 代幣需要錢包授權，無法使用此選項。",
     "close": "關閉",
     "send": "發送",
-    "sendToken": "發送{ticker}"
+    "sendToken": "發送{ticker}",
+    "hardwareGap": "{wallet} 無法在此瀏覽器為 {chains} 簽名。"
   },
   "home": {
     "heroEyebrow": "無需帳戶 · 無需 KYC · 金鑰在你手中",
@@ -834,7 +846,19 @@
       "send": "發送{ticker}",
       "privateRoute": "以私密方式轉送 {ticker}",
       "swap": "將{from}兌換為{to}"
-    }
+    },
+    "keepHistory": "在此裝置上保留歷史",
+    "clearHistory": "清除歷史",
+    "empty": "此裝置上沒有保存的紀錄。",
+    "receipt": "回執",
+    "notify": "兌換完成時通知我",
+    "notifyOn": "此瀏覽器會通知你",
+    "notifyBlocked": "此瀏覽器已封鎖通知",
+    "notifyTitle": "兌換已完成",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram 聊天 ID",
+    "pingNostr": "Nostr 公鑰",
+    "pingHint": "只保存在此裝置上。通知只寫出交易對。"
   },
   "privacy": {
     "title": "路線",
@@ -929,6 +953,25 @@
     "refLabel": "Git 參照",
     "sourceLabel": "原始碼",
     "sourceBody": "此介面的 git 儲存庫是公開的。",
-    "sourceOmitted": "只有在確認 git 儲存庫為公開時才會顯示原始碼連結。這次回應未能確認，因此省略了連結。"
+    "sourceOmitted": "只有在確認 git 儲存庫為公開時才會顯示原始碼連結。這次回應未能確認，因此省略了連結。",
+    "historyControl": "兌換歷史只留在此瀏覽器。你可以關閉它或清除它。它不會送到伺服器。",
+    "alerts": "完成的兌換可以通知此瀏覽器。這個選擇留在裝置上。只有營運者設定了金鑰時才會送出 Telegram 或 Nostr 通知，伺服器不保留聊天、金鑰、地址或交易編號。"
+  },
+  "receipt": {
+    "download": "下載",
+    "copy": "複製圖片",
+    "copied": "已複製圖片",
+    "share": "分享到 X",
+    "kyc": "無需 KYC",
+    "minutes": "{count} 分鐘"
+  },
+  "compare": {
+    "title": "THORChain 與 Maya",
+    "better": "產出更高",
+    "save": "你節省 {amount} {ticker}（{usd}）",
+    "saveAsset": "你節省 {amount} {ticker}",
+    "receive": "你將收到",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }

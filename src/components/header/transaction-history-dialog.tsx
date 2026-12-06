@@ -26,6 +26,9 @@ import { useSyncTransactions } from '@/hooks/use-sync-transactions'
 import { useAccounts, useSelectAccount } from '@/hooks/use-wallets'
 import { formatExpiration, isHoudiniProvider } from '@/lib/swap-helpers'
 import { cn, toCurrencyFixed, truncate } from '@/lib/utils'
+import { HistoryControls } from '@/components/header/history-controls'
+import { SwapReceipt } from '@/components/swap/swap-receipt'
+import { receiptMinutes } from '@/lib/receipt-card'
 import { hasDepositArrived, isTxPending, Transaction, useTransactions } from '@/store/transaction-store'
 
 interface HistoryDialogProps {
@@ -105,6 +108,8 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
 
         <ScrollArea className="flex min-h-0 flex-1 px-4 md:px-8" classNameViewport="flex-1 h-auto">
           <div className="pb-4">
+            <HistoryControls />
+            {transactions.length === 0 && <p className="text-txt-label-small px-1 pb-3 text-sm">{t('empty')}</p>}
             {transactions.map((tx, i) => {
               const txDate = new Date(tx.timestamp)
               const shouldRenderHeader = !lastDate || !isSameDay(txDate, lastDate)
@@ -308,6 +313,17 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                             )}
                           </div>
                         )}
+                      </div>
+                    )}
+
+                    {isExpanded && status === 'completed' && !isSend && (
+                      <div className="mt-3 border-t py-3">
+                        <SwapReceipt
+                          amount={amountFrom.toSignificant()}
+                          from={tx.assetFrom.ticker}
+                          to={tx.assetTo.ticker}
+                          minutes={receiptMinutes(tx.estimatedTime)}
+                        />
                       </div>
                     )}
 

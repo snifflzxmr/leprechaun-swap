@@ -95,7 +95,8 @@
     "halted": {
       "title": "Trading Don Stop",
       "description": "Di network don stop trading for dis pair small time. Swap go start again by imsef once trading come back.",
-      "descriptionChains": "Di network don stop trading for {chains} small time. Swap go start again by imsef once trading come back."
+      "descriptionChains": "Di network don stop trading for {chains} small time. Swap go start again by imsef once trading come back.",
+      "pausedOn": "{chain} trading don pause for {network}."
     },
     "luckyTagline": "small luck for every swap",
     "switchDirection": "Switch wetin you dey send and wetin you go receive",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "Dem paste this address. Compare the start and the end with the address wey you copy. Lookalike address na common trick.",
       "checkLabel": "Check the start and the end"
+    },
+    "status": {
+      "title": "Chain status",
+      "summaryUp": "{count} dey up",
+      "summaryPaused": "{count} dey up · {names} don pause",
+      "up": "E dey up",
+      "paused": "E don pause",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} and {b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "External Wallet Mode na only for Layer 1 assets. ERC20 tokens need wallet approval, so you no fit use dem with dis option.",
     "close": "Close",
     "send": "Send",
-    "sendToken": "Send {ticker}"
+    "sendToken": "Send {ticker}",
+    "hardwareGap": "{wallet} no dey sign {chains} for this browser."
   },
   "home": {
     "heroEyebrow": "No account · No KYC · Your keys",
@@ -834,7 +846,19 @@
       "send": "Send {ticker}",
       "privateRoute": "Carry {ticker} pass private road",
       "swap": "Swap {from} to {to}"
-    }
+    },
+    "keepHistory": "Keep history for this device",
+    "clearHistory": "Clear history",
+    "empty": "Nothing dey saved for this device.",
+    "receipt": "Receipt",
+    "notify": "Tell me when swap don finish",
+    "notifyOn": "This browser go tell you",
+    "notifyBlocked": "Notification dey blocked for this browser",
+    "notifyTitle": "Swap don finish",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram chat id",
+    "pingNostr": "Nostr public key",
+    "pingHint": "E dey only for this device. The ping only call the pair."
   },
   "privacy": {
     "title": "Routes",
@@ -929,6 +953,25 @@
     "refLabel": "Git ref",
     "sourceLabel": "Source",
     "sourceBody": "The git repository for this interface dey public.",
-    "sourceOmitted": "Source link dey show only when the git repository confirm as public. This response no fit confirm am, so the link no dey."
+    "sourceOmitted": "Source link dey show only when the git repository confirm as public. This response no fit confirm am, so the link no dey.",
+    "historyControl": "History dey this browser. You fit off am or clear am. E no dey go server.",
+    "alerts": "Swap wey don finish fit notify this browser. That choice dey the device. Telegram or Nostr message dey go only if the operator set key, and the server no keep the chat, the key, address, or transaction id."
+  },
+  "receipt": {
+    "download": "Download",
+    "copy": "Copy picture",
+    "copied": "Picture don copy",
+    "share": "Share for X",
+    "kyc": "no KYC",
+    "minutes": "{count} min"
+  },
+  "compare": {
+    "title": "THORChain and Maya",
+    "better": "Better amount",
+    "save": "You save {amount} {ticker} ({usd})",
+    "saveAsset": "You save {amount} {ticker}",
+    "receive": "You go receive",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }

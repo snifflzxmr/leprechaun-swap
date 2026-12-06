@@ -33,6 +33,8 @@ export default async function PrivacyProofPage() {
         <ul className="mt-3 list-disc space-y-2 ps-5 text-sm leading-relaxed text-[var(--ink-muted)]">
           <li>{t('cookie')}</li>
           <li>{t('device')}</li>
+          <li>{t('historyControl')}</li>
+          <li>{t('alerts')}</li>
           <li>{t('quotes')}</li>
           <li>{t('rateLimit')}</li>
           <li>{t('host')}</li>

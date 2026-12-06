@@ -190,6 +190,10 @@ export const getMayaMimir = async (): Promise<Record<string, number>> => {
   return mayanode.get('/mayachain/mimir').then(res => res.data)
 }
 
+export const getMayaInboundAddresses = async (): Promise<{ chain: string; halted?: boolean | string }[]> => {
+  return mayanode.get('/mayachain/inbound_addresses').then(res => res.data)
+}
+
 export interface ThorNodeInfo {
   node_address: string
   status: string

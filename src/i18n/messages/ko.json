@@ -95,7 +95,8 @@
     "halted": {
       "title": "거래가 중단됨",
       "description": "네트워크에서 이 페어의 거래를 일시적으로 중단했습니다. 거래가 복구되면 스왑이 자동으로 재개됩니다.",
-      "descriptionChains": "네트워크에서 {chains}의 거래를 일시적으로 중단했습니다. 거래가 복구되면 스왑이 자동으로 재개됩니다."
+      "descriptionChains": "네트워크에서 {chains}의 거래를 일시적으로 중단했습니다. 거래가 복구되면 스왑이 자동으로 재개됩니다.",
+      "pausedOn": "{chain} 거래가 {network}에서 일시 중지되었습니다."
     },
     "luckyTagline": "모든 스왑에 약간의 행운을",
     "switchDirection": "보내기와 받기 바꾸기",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "이 주소는 붙여 넣은 것입니다. 복사한 주소의 앞과 뒤를 비교하세요. 닮은 주소는 흔한 수법입니다.",
       "checkLabel": "앞과 뒤를 확인"
+    },
+    "status": {
+      "title": "체인 상태",
+      "summaryUp": "{count}개 정상",
+      "summaryPaused": "{count}개 정상 · {names} 중지",
+      "up": "정상",
+      "paused": "중지",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} 그리고 {b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "외부 지갑 모드는 레이어 1 자산에만 사용할 수 있습니다. ERC20 토큰은 지갑 승인이 필요하므로 이 옵션과 함께 사용할 수 없습니다.",
     "close": "닫기",
     "send": "보내기",
-    "sendToken": "{ticker} 보내기"
+    "sendToken": "{ticker} 보내기",
+    "hardwareGap": "{wallet}은 이 브라우저에서 {chains}에 서명하지 않습니다."
   },
   "home": {
     "heroEyebrow": "계정 없음 · KYC 없음 · 키는 내 것",
@@ -834,7 +846,19 @@
       "send": "{ticker} 보내기",
       "privateRoute": "{ticker} 비공개 라우팅",
       "swap": "{from}을(를) {to}(으)로 스왑"
-    }
+    },
+    "keepHistory": "이 기기에 기록 남기기",
+    "clearHistory": "기록 지우기",
+    "empty": "이 기기에 저장된 내용이 없습니다.",
+    "receipt": "영수증",
+    "notify": "스왑이 끝나면 알림",
+    "notifyOn": "이 브라우저가 알려 드립니다",
+    "notifyBlocked": "이 브라우저는 알림을 막아 두었습니다",
+    "notifyTitle": "스왑 완료",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram 채팅 ID",
+    "pingNostr": "Nostr 공개키",
+    "pingHint": "이 기기에만 저장됩니다. 알림에는 페어만 적힙니다."
   },
   "privacy": {
     "title": "경로",
@@ -929,6 +953,25 @@
     "refLabel": "Git 참조",
     "sourceLabel": "소스",
     "sourceBody": "이 화면의 git 저장소는 공개되어 있습니다.",
-    "sourceOmitted": "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다."
+    "sourceOmitted": "소스 링크는 git 저장소가 공개로 확인될 때만 보입니다. 이 응답은 확인하지 못해 링크를 뺐습니다.",
+    "historyControl": "기록은 이 브라우저에 남습니다. 끄거나 지울 수 있습니다. 서버로 보내지 않습니다.",
+    "alerts": "끝난 스왑은 이 브라우저에 알릴 수 있습니다. 그 선택은 기기에 남습니다. Telegram 또는 Nostr 알림은 운영자가 키를 넣었을 때만 보내지며, 서버는 채팅, 키, 주소, 거래 ID를 보관하지 않습니다."
+  },
+  "receipt": {
+    "download": "다운로드",
+    "copy": "이미지 복사",
+    "copied": "이미지를 복사했습니다",
+    "share": "X에 공유",
+    "kyc": "KYC 없음",
+    "minutes": "{count}분"
+  },
+  "compare": {
+    "title": "THORChain과 Maya",
+    "better": "더 나은 수량",
+    "save": "{amount} {ticker} ({usd})를 아낍니다",
+    "saveAsset": "{amount} {ticker}를 아낍니다",
+    "receive": "받는 수량",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }

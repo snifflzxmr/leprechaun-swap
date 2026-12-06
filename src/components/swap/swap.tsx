@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { AssetValue, USwapNumber } from '@tcswap/core'
 import { type MemolessAsset } from '@tcswap/helpers/api'
@@ -13,6 +13,8 @@ import { SwapDetails } from '@/components/swap/swap-details'
 import { SwapRoutes } from '@/components/swap/swap-routes'
 import { ClearnetTip } from '@/components/clearnet-tip'
 import { SwapError } from '@/components/swap/swap-error'
+import { ChainStatusStrip } from '@/components/swap/chain-status-strip'
+import { SwapCompare } from '@/components/swap/swap-compare'
 import { SwapHaltBanner } from '@/components/swap/swap-halt-banner'
 import { SwapInputFrom } from '@/components/swap/swap-input-from'
 import { SwapInputTo } from '@/components/swap/swap-input-to'
@@ -31,7 +33,9 @@ import { useSwapRates } from '@/hooks/use-rates'
 import { useResolveSource } from '@/hooks/use-resolve-source'
 import { useAssetFrom, useSetAssetFrom, useSetAssetTo, useSwap } from '@/hooks/use-swap'
 import { useTradingHalt } from '@/hooks/use-trading-halt'
-import { urlBuyAsset, useUrlParams } from '@/hooks/use-url-params'
+import { useChainStatus } from '@/hooks/use-chain-status'
+import { pickDefaultPair } from '@/lib/chain-status'
+import { urlBuyAsset, urlNamesPair, useUrlParams } from '@/hooks/use-url-params'
 import { useSelectedAccount } from '@/hooks/use-wallets'
 import { resolvePriceImpact } from '@/lib/swap-helpers'
 import { cn } from '@/lib/utils'
@@ -60,7 +64,9 @@ export const Swap = () => {
   const { assets: memolessAssets } = useMemolessAssets()
   const isMemolessHalted = useIsMemolessHalted()
   const { rateFrom, rateTo } = useSwapRates()
-  const { isHalted, chains: haltedChains } = useTradingHalt()
+  const { isHalted, chains: haltedChains, details: haltDetails } = useTradingHalt()
+  const { unusable, ready: chainsReady } = useChainStatus()
+  const autoPair = useRef<string | null>(null)
 
   const isPrivateTab = useUrlParams()
   useResolveSource()
@@ -90,6 +96,24 @@ export const Swap = () => {
     const { assetFrom, assetTo } = useSwapStore.getState()
 
     const inMode = (asset?: Asset) => !!asset && isAssetInMode(asset, isPrivateTab)
+
+    // The home page has no pair in the URL. Skip a chain every network has paused, and leave a pair
+    // the user picked (or a link named) alone so the halt message can say which network paused it.
+    if (!isPrivateTab && chainsReady && !urlNamesPair()) {
+      const key = `${assetFrom?.identifier ?? ''}>${assetTo?.identifier ?? ''}`
+      const ours = autoPair.current === null || autoPair.current === key
+      const blocked = !assetFrom || !assetTo || unusable.has(assetFrom.chain.toUpperCase()) || unusable.has(assetTo.chain.toUpperCase())
+      if (ours && blocked) {
+        const picked = pickDefaultPair(assets.filter(asset => inMode(asset)), unusable)
+        if (picked.sell && picked.buy) {
+          autoPair.current = `${picked.sell.identifier}>${picked.buy.identifier}`
+          if (picked.sell !== assetFrom) setAssetFrom(picked.sell)
+          if (picked.buy !== assetTo) setAssetTo(picked.buy)
+          return
+        }
+      }
+      if (ours) autoPair.current = key
+    }
     // Defaults before "any asset", so a fallback clashing with `other` doesn't land on the list's first entry.
     const replacement = (fallback: string, other?: Asset) => {
       const usable = (a: Asset) => inMode(a) && a.identifier !== other?.identifier
@@ -108,7 +132,7 @@ export const Swap = () => {
     if (nextTo && nextTo !== assetTo) setAssetTo(nextTo)
     // Also reruns on pair changes: a saved same-asset pair rehydrates after the first run.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPrivateTab, isPrivateSend, assets, pairKey])
+  }, [isPrivateTab, isPrivateSend, assets, pairKey, chainsReady, unusable])
 
   const memolessAsset: MemolessAsset | undefined = useMemo(() => {
     if (!memolessAssets || !assetFrom || !quote || !(quote.providers[0] === 'THORCHAIN' || quote.providers[0] === 'THORCHAIN_STREAMING')) return
@@ -170,6 +194,7 @@ export const Swap = () => {
           </div>
         </div>
 
+        {!isPrivateTab && <ChainStatusStrip />}
         <XmrBanner />
         <div className="swap-card bg-modal rounded-20 relative space-y-1.25 border p-2 sm:p-2.5">
           {isPrivateTab && <SwapPrivateMode />}
@@ -184,10 +209,11 @@ export const Swap = () => {
 
         {isHalted && !isPrivateTab && (
           <div className="pt-2">
-            <SwapHaltBanner chains={haltedChains} />
+            <SwapHaltBanner chains={haltedChains} details={haltDetails} />
           </div>
         )}
 
+        {!isPrivateTab && <SwapCompare />}
         <SwapRoutes />
         <ClearnetTip />
         <SwapDetails />

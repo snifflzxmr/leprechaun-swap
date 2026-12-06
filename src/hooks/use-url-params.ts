@@ -53,6 +53,13 @@ const readPair = (pathname: string, params: Pick<URLSearchParams, 'get'>) =>
 export const urlBuyAsset = (assets: Asset[]) =>
   resolveAsset(assets, readPair(window.location.pathname, new URLSearchParams(window.location.search)).buy, DEFAULT_BUY)
 
+// True when the address bar names a pair. The home page does not, so the default can follow chain halts.
+export function urlNamesPair() {
+  if (typeof window === 'undefined') return false
+  const { sell, buy } = readPair(window.location.pathname, new URLSearchParams(window.location.search))
+  return !!(sell || buy)
+}
+
 export const useUrlParams = () => {
   const initialized = useRef(false)
   const skipNextSync = useRef(true)

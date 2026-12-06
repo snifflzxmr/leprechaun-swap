@@ -5,18 +5,13 @@ import { useDialog } from '@/components/global-dialog'
 import { TransactionHistoryDialog } from '@/components/header/transaction-history-dialog'
 import { Icon } from '@/components/icons'
 import { GenericButton } from '@/components/generic-button'
-import { useHasTransactions, usePendingTransactions } from '@/store/transaction-store'
+import { usePendingTransactions } from '@/store/transaction-store'
 
 export const TransactionHistoryButton = () => {
   const t = useTranslations('header')
   const { openDialog } = useDialog()
 
-  const hasTransactions = useHasTransactions()
   const pendingTransactions = usePendingTransactions()
-
-  if (!hasTransactions) {
-    return null
-  }
 
   const onClick = () => {
     openDialog(TransactionHistoryDialog, {})

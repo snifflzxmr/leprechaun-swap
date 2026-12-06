@@ -95,7 +95,8 @@
     "halted": {
       "title": "Trading suspendu",
       "description": "Le réseau a temporairement suspendu le trading pour cette paire. Les swaps reprendront automatiquement dès le rétablissement du trading.",
-      "descriptionChains": "Le réseau a temporairement suspendu le trading sur {chains}. Les swaps reprendront automatiquement dès le rétablissement du trading."
+      "descriptionChains": "Le réseau a temporairement suspendu le trading sur {chains}. Les swaps reprendront automatiquement dès le rétablissement du trading.",
+      "pausedOn": "Les échanges {chain} sont en pause sur {network}."
     },
     "luckyTagline": "un peu de chance à chaque swap",
     "switchDirection": "Inverser envoi et réception",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "Cette adresse a été collée. Comparez le début et la fin avec l'adresse que vous avez copiée. Les adresses sosies sont un procédé courant.",
       "checkLabel": "Vérifiez le début et la fin"
+    },
+    "status": {
+      "title": "État des chaînes",
+      "summaryUp": "{count} ouvertes",
+      "summaryPaused": "{count} ouvertes · {names} en pause",
+      "up": "Ouverte",
+      "paused": "En pause",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} et {b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "Le mode Portefeuille externe n'est disponible que pour les actifs de couche 1. Les tokens ERC20 nécessitent une approbation du portefeuille et ne peuvent pas être utilisés avec cette option.",
     "close": "Fermer",
     "send": "Envoyer",
-    "sendToken": "Envoyer {ticker}"
+    "sendToken": "Envoyer {ticker}",
+    "hardwareGap": "{wallet} ne signe pas {chains} dans ce navigateur."
   },
   "home": {
     "heroEyebrow": "Pas de compte · Pas de KYC · Vos clés",
@@ -834,7 +846,19 @@
       "send": "Envoyer {ticker}",
       "privateRoute": "Router {ticker} en privé",
       "swap": "Échanger {from} en {to}"
-    }
+    },
+    "keepHistory": "Garder l’historique sur cet appareil",
+    "clearHistory": "Effacer l’historique",
+    "empty": "Rien n’est enregistré sur cet appareil.",
+    "receipt": "Reçu",
+    "notify": "Prévenir quand un échange se termine",
+    "notifyOn": "Ce navigateur vous préviendra",
+    "notifyBlocked": "Les notifications sont bloquées dans ce navigateur",
+    "notifyTitle": "Échange terminé",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Identifiant de chat Telegram",
+    "pingNostr": "Clé publique Nostr",
+    "pingHint": "Enregistré sur cet appareil seulement. L’alerte ne nomme que la paire."
   },
   "privacy": {
     "title": "Itinéraires",
@@ -929,6 +953,25 @@
     "refLabel": "Réf git",
     "sourceLabel": "Source",
     "sourceBody": "Le dépôt git de cette interface est public.",
-    "sourceOmitted": "Un lien vers le code n'est affiché que si le dépôt git est confirmé public. Cette réponse n'a pas pu le confirmer, donc le lien est omis."
+    "sourceOmitted": "Un lien vers le code n'est affiché que si le dépôt git est confirmé public. Cette réponse n'a pas pu le confirmer, donc le lien est omis.",
+    "historyControl": "L’historique reste dans ce navigateur. Vous pouvez le couper ou l’effacer. Il n’est pas envoyé à un serveur.",
+    "alerts": "Un échange terminé peut notifier ce navigateur. Ce choix reste sur l’appareil. Un message Telegram ou Nostr part seulement si l’opérateur a réglé une clé, et le serveur ne conserve ni le chat, ni la clé, ni une adresse, ni un identifiant de transaction."
+  },
+  "receipt": {
+    "download": "Télécharger",
+    "copy": "Copier l’image",
+    "copied": "Image copiée",
+    "share": "Partager sur X",
+    "kyc": "sans KYC",
+    "minutes": "{count} min"
+  },
+  "compare": {
+    "title": "THORChain et Maya",
+    "better": "Meilleur montant",
+    "save": "Vous économisez {amount} {ticker} ({usd})",
+    "saveAsset": "Vous économisez {amount} {ticker}",
+    "receive": "Vous recevez",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }

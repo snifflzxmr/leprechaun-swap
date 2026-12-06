@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { CopyButton } from '@/components/button-copy'
+import { SwapReceipt } from '@/components/swap/swap-receipt'
 import { FortuneButton } from '@/components/fortune-card'
 import { truncate } from '@/lib/utils'
 import type { StatusAmount, StatusLink, StatusLookup } from '@/lib/swap-status'
@@ -63,6 +64,9 @@ export async function StatusResult({ lookup }: { lookup: StatusLookup }) {
         <HashRow label={t('inbound')} link={swap.inbound} />
         <HashRow label={t('outbound')} link={swap.outbound} />
       </div>
+      {swap.status === 'completed' && swap.sent.amount && swap.sent.ticker !== '—' && swap.received.ticker !== '—' && (
+        <SwapReceipt amount={swap.sent.amount} from={swap.sent.ticker} to={swap.received.ticker} />
+      )}
       {swap.status === 'completed' && (
         <FortuneButton
           fields={{

@@ -95,7 +95,8 @@
     "halted": {
       "title": "取引が停止中です",
       "description": "ネットワークがこのペアの取引を一時的に停止しています。取引が再開されると、スワップは自動的に利用可能になります。",
-      "descriptionChains": "ネットワークが {chains} での取引を一時的に停止しています。取引が再開されると、スワップは自動的に利用可能になります。"
+      "descriptionChains": "ネットワークが {chains} での取引を一時的に停止しています。取引が再開されると、スワップは自動的に利用可能になります。",
+      "pausedOn": "{chain} の取引は {network} で停止しています。"
     },
     "luckyTagline": "すべてのスワップに、少しの幸運を",
     "switchDirection": "送る側と受け取る側を入れ替える",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "このアドレスは貼り付けられました。コピーしたアドレスの先頭と末尾を比べてください。似たアドレスはよくある手口です。",
       "checkLabel": "先頭と末尾を確認"
+    },
+    "status": {
+      "title": "チェーンの状態",
+      "summaryUp": "{count} 件が稼働中",
+      "summaryPaused": "{count} 件が稼働中 · {names} は停止",
+      "up": "稼働中",
+      "paused": "停止",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} と {b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "外部ウォレットモードはレイヤー1資産のみ対応しています。ERC20トークンはウォレットの承認が必要なため、このオプションでは利用できません。",
     "close": "閉じる",
     "send": "送信",
-    "sendToken": "{ticker} を送信"
+    "sendToken": "{ticker} を送信",
+    "hardwareGap": "{wallet} はこのブラウザで {chains} に署名できません。"
   },
   "home": {
     "heroEyebrow": "アカウント不要 · KYC 不要 · 鍵はあなたのもの",
@@ -834,7 +846,19 @@
       "send": "{ticker} を送信",
       "privateRoute": "{ticker} をプライベートにルーティング",
       "swap": "{from} を {to} にスワップ"
-    }
+    },
+    "keepHistory": "この端末に履歴を残す",
+    "clearHistory": "履歴を消去",
+    "empty": "この端末には何も保存されていません。",
+    "receipt": "レシート",
+    "notify": "スワップ完了時に通知する",
+    "notifyOn": "このブラウザが通知します",
+    "notifyBlocked": "このブラウザでは通知がブロックされています",
+    "notifyTitle": "スワップ完了",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram のチャット ID",
+    "pingNostr": "Nostr 公開鍵",
+    "pingHint": "この端末だけに保存します。通知にはペア名だけが入ります。"
   },
   "privacy": {
     "title": "経路",
@@ -929,6 +953,25 @@
     "refLabel": "Git 参照",
     "sourceLabel": "ソース",
     "sourceBody": "この画面の git リポジトリは公開されています。",
-    "sourceOmitted": "ソースへのリンクは、git リポジトリが公開だと確認できたときだけ表示します。この応答では確認できなかったため、リンクはありません。"
+    "sourceOmitted": "ソースへのリンクは、git リポジトリが公開だと確認できたときだけ表示します。この応答では確認できなかったため、リンクはありません。",
+    "historyControl": "履歴はこのブラウザに残ります。オフにも消去にもできます。サーバーには送りません。",
+    "alerts": "完了したスワップはこのブラウザに通知できます。その選択は端末に残ります。Telegram または Nostr の通知は運営者が鍵を設定したときだけ送られ、サーバーはチャット、鍵、アドレス、取引 ID を保管しません。"
+  },
+  "receipt": {
+    "download": "ダウンロード",
+    "copy": "画像をコピー",
+    "copied": "画像をコピーしました",
+    "share": "X で共有",
+    "kyc": "KYC なし",
+    "minutes": "{count} 分"
+  },
+  "compare": {
+    "title": "THORChain と Maya",
+    "better": "受取量が多い",
+    "save": "{amount} {ticker}（{usd}）お得です",
+    "saveAsset": "{amount} {ticker} お得です",
+    "receive": "受取量",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }

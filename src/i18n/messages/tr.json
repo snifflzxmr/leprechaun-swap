@@ -95,7 +95,8 @@
     "halted": {
       "title": "İşlemler Durduruldu",
       "description": "Ağ, bu çift için işlemleri geçici olarak durdurdu. İşlemler yeniden başladığında takaslar otomatik olarak devam edecek.",
-      "descriptionChains": "Ağ, {chains} üzerindeki işlemleri geçici olarak durdurdu. İşlemler yeniden başladığında takaslar otomatik olarak devam edecek."
+      "descriptionChains": "Ağ, {chains} üzerindeki işlemleri geçici olarak durdurdu. İşlemler yeniden başladığında takaslar otomatik olarak devam edecek.",
+      "pausedOn": "{chain} işlemi {network} üzerinde duraklatıldı."
     },
     "luckyTagline": "her takasta biraz şans",
     "switchDirection": "Gönderim ve alımı yer değiştir",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "Bu adres yapıştırıldı. Başı ve sonu kopyaladığınız adresle karşılaştırın. Benzeyen adresler sık görülen bir numaradır.",
       "checkLabel": "Başı ve sonu kontrol edin"
+    },
+    "status": {
+      "title": "Zincir durumu",
+      "summaryUp": "{count} açık",
+      "summaryPaused": "{count} açık · {names} duraklatıldı",
+      "up": "Açık",
+      "paused": "Duraklatıldı",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} ve {b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "Harici Cüzdan Modu yalnızca Layer 1 varlıkları için kullanılabilir. ERC20 tokenleri cüzdan onayı gerektirir ve bu seçenekle kullanılamaz.",
     "close": "Kapat",
     "send": "Gönder",
-    "sendToken": "{ticker} Gönder"
+    "sendToken": "{ticker} Gönder",
+    "hardwareGap": "{wallet} bu tarayıcıda {chains} imzalamaz."
   },
   "home": {
     "heroEyebrow": "Hesap yok · KYC yok · Anahtarlar sizde",
@@ -834,7 +846,19 @@
       "send": "{ticker} Gönder",
       "privateRoute": "{ticker} gizli olarak yönlendir",
       "swap": "{from} → {to} Takas"
-    }
+    },
+    "keepHistory": "Geçmişi bu cihazda tut",
+    "clearHistory": "Geçmişi temizle",
+    "empty": "Bu cihazda kayıtlı bir şey yok.",
+    "receipt": "Makbuz",
+    "notify": "Takas bitince haber ver",
+    "notifyOn": "Bu tarayıcı size haber verecek",
+    "notifyBlocked": "Bildirimler bu tarayıcıda kapalı",
+    "notifyTitle": "Takas bitti",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Telegram sohbet kimliği",
+    "pingNostr": "Nostr açık anahtarı",
+    "pingHint": "Yalnızca bu cihazda durur. Bildirim sadece çifti söyler."
   },
   "privacy": {
     "title": "Rotalar",
@@ -929,6 +953,25 @@
     "refLabel": "Git ref",
     "sourceLabel": "Kaynak",
     "sourceBody": "Bu arayüzün git deposu herkese açıktır.",
-    "sourceOmitted": "Kaynak bağlantısı yalnızca git deposunun herkese açık olduğu doğrulanırsa gösterilir. Bu yanıt doğrulayamadı, bu yüzden bağlantı yok."
+    "sourceOmitted": "Kaynak bağlantısı yalnızca git deposunun herkese açık olduğu doğrulanırsa gösterilir. Bu yanıt doğrulayamadı, bu yüzden bağlantı yok.",
+    "historyControl": "Geçmiş bu tarayıcıda kalır. Kapatabilir veya silebilirsiniz. Bir sunucuya gönderilmez.",
+    "alerts": "Bitmiş bir takas bu tarayıcıya haber verebilir. Bu seçim cihazda kalır. Telegram veya Nostr iletisi yalnızca işletmeci bir anahtar koyduysa gider ve sunucu sohbeti, anahtarı, bir adresi veya işlem kimliğini tutmaz."
+  },
+  "receipt": {
+    "download": "İndir",
+    "copy": "Görseli kopyala",
+    "copied": "Görsel kopyalandı",
+    "share": "X’te paylaş",
+    "kyc": "KYC yok",
+    "minutes": "{count} dk"
+  },
+  "compare": {
+    "title": "THORChain ve Maya",
+    "better": "Daha iyi miktar",
+    "save": "{amount} {ticker} ({usd}) kazançlısınız",
+    "saveAsset": "{amount} {ticker} kazançlısınız",
+    "receive": "Alacağınız",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }

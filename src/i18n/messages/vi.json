@@ -95,7 +95,8 @@
     "halted": {
       "title": "Giao dịch đã tạm dừng",
       "description": "Mạng lưới đã tạm dừng giao dịch cho cặp này. Việc hoán đổi sẽ tự động tiếp tục khi giao dịch được khôi phục.",
-      "descriptionChains": "Mạng lưới đã tạm dừng giao dịch trên {chains}. Việc hoán đổi sẽ tự động tiếp tục khi giao dịch được khôi phục."
+      "descriptionChains": "Mạng lưới đã tạm dừng giao dịch trên {chains}. Việc hoán đổi sẽ tự động tiếp tục khi giao dịch được khôi phục.",
+      "pausedOn": "Giao dịch {chain} đang tạm dừng trên {network}."
     },
     "luckyTagline": "một chút may mắn trong mỗi lần hoán đổi",
     "switchDirection": "Đổi chỗ gửi và nhận",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "Địa chỉ này được dán vào. Hãy so phần đầu và phần cuối với địa chỉ bạn đã sao chép. Địa chỉ trông giống nhau là mánh phổ biến.",
       "checkLabel": "Kiểm tra phần đầu và phần cuối"
+    },
+    "status": {
+      "title": "Trạng thái chuỗi",
+      "summaryUp": "{count} đang chạy",
+      "summaryPaused": "{count} đang chạy · {names} tạm dừng",
+      "up": "Đang chạy",
+      "paused": "Tạm dừng",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} và {b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "Chế độ Ví Ngoài chỉ khả dụng cho các tài sản Layer 1. Token ERC20 cần được ví phê duyệt nên không thể sử dụng với tùy chọn này.",
     "close": "Đóng",
     "send": "Gửi",
-    "sendToken": "Gửi {ticker}"
+    "sendToken": "Gửi {ticker}",
+    "hardwareGap": "{wallet} không ký {chains} trên trình duyệt này."
   },
   "home": {
     "heroEyebrow": "Không tài khoản · Không KYC · Khóa của bạn",
@@ -834,7 +846,19 @@
       "send": "Gửi {ticker}",
       "privateRoute": "Định tuyến {ticker} riêng tư",
       "swap": "Hoán đổi {from} sang {to}"
-    }
+    },
+    "keepHistory": "Giữ lịch sử trên thiết bị này",
+    "clearHistory": "Xóa lịch sử",
+    "empty": "Không có gì được lưu trên thiết bị này.",
+    "receipt": "Biên nhận",
+    "notify": "Báo khi một lần đổi xong",
+    "notifyOn": "Trình duyệt này sẽ báo cho bạn",
+    "notifyBlocked": "Thông báo bị chặn trên trình duyệt này",
+    "notifyTitle": "Đổi xong",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Id chat Telegram",
+    "pingNostr": "Khóa công khai Nostr",
+    "pingHint": "Chỉ lưu trên thiết bị này. Thông báo chỉ nêu cặp."
   },
   "privacy": {
     "title": "Lộ trình",
@@ -929,6 +953,25 @@
     "refLabel": "Tham chiếu git",
     "sourceLabel": "Mã nguồn",
     "sourceBody": "Kho git của giao diện này là công khai.",
-    "sourceOmitted": "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ."
+    "sourceOmitted": "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ.",
+    "historyControl": "Lịch sử ở lại trình duyệt này. Bạn có thể tắt hoặc xóa. Nó không được gửi lên máy chủ.",
+    "alerts": "Một lần đổi đã xong có thể báo trình duyệt này. Lựa chọn đó ở trên thiết bị. Tin Telegram hoặc Nostr chỉ được gửi khi người vận hành đã đặt khóa, và máy chủ không giữ cuộc trò chuyện, khóa, địa chỉ hay mã giao dịch."
+  },
+  "receipt": {
+    "download": "Tải xuống",
+    "copy": "Sao chép ảnh",
+    "copied": "Đã sao chép ảnh",
+    "share": "Chia sẻ trên X",
+    "kyc": "không KYC",
+    "minutes": "{count} phút"
+  },
+  "compare": {
+    "title": "THORChain và Maya",
+    "better": "Nhận được nhiều hơn",
+    "save": "Bạn tiết kiệm {amount} {ticker} ({usd})",
+    "saveAsset": "Bạn tiết kiệm {amount} {ticker}",
+    "receive": "Bạn nhận",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }

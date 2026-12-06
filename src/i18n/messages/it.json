@@ -95,7 +95,8 @@
     "halted": {
       "title": "Trading sospeso",
       "description": "La rete ha sospeso temporaneamente il trading per questa coppia. Gli swap riprenderanno automaticamente al ripristino del trading.",
-      "descriptionChains": "La rete ha sospeso temporaneamente il trading su {chains}. Gli swap riprenderanno automaticamente al ripristino del trading."
+      "descriptionChains": "La rete ha sospeso temporaneamente il trading su {chains}. Gli swap riprenderanno automaticamente al ripristino del trading.",
+      "pausedOn": "Gli scambi di {chain} sono in pausa su {network}."
     },
     "luckyTagline": "un po' di fortuna in ogni swap",
     "switchDirection": "Inverti invio e ricezione",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "Questo indirizzo è stato incollato. Confronta l'inizio e la fine con l'indirizzo che hai copiato. Gli indirizzi simili sono un trucco comune.",
       "checkLabel": "Controlla l'inizio e la fine"
+    },
+    "status": {
+      "title": "Stato delle chain",
+      "summaryUp": "{count} attive",
+      "summaryPaused": "{count} attive · {names} in pausa",
+      "up": "Attiva",
+      "paused": "In pausa",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} e {b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "La modalità Wallet Esterno è disponibile solo per gli asset Layer 1. I token ERC20 richiedono l'approvazione del wallet e non possono essere utilizzati con questa opzione.",
     "close": "Chiudi",
     "send": "Invia",
-    "sendToken": "Invia {ticker}"
+    "sendToken": "Invia {ticker}",
+    "hardwareGap": "{wallet} non firma {chains} in questo browser."
   },
   "home": {
     "heroEyebrow": "Nessun account · Nessun KYC · Le tue chiavi",
@@ -834,7 +846,19 @@
       "send": "Invia {ticker}",
       "privateRoute": "Instrada {ticker} privatamente",
       "swap": "Scambia {from} con {to}"
-    }
+    },
+    "keepHistory": "Tieni la cronologia su questo dispositivo",
+    "clearHistory": "Cancella cronologia",
+    "empty": "Niente di salvato su questo dispositivo.",
+    "receipt": "Ricevuta",
+    "notify": "Avvisami quando uno scambio finisce",
+    "notifyOn": "Questo browser ti avviserà",
+    "notifyBlocked": "Le notifiche sono bloccate in questo browser",
+    "notifyTitle": "Scambio concluso",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Id chat Telegram",
+    "pingNostr": "Chiave pubblica Nostr",
+    "pingHint": "Salvato solo su questo dispositivo. L’avviso indica solo la coppia."
   },
   "privacy": {
     "title": "Percorsi",
@@ -929,6 +953,25 @@
     "refLabel": "Ref git",
     "sourceLabel": "Sorgente",
     "sourceBody": "Il repository git di questa interfaccia è pubblico.",
-    "sourceOmitted": "Il link al codice compare solo se il repository git è confermato pubblico. Questa risposta non ha potuto confermarlo, quindi il link non c’è."
+    "sourceOmitted": "Il link al codice compare solo se il repository git è confermato pubblico. Questa risposta non ha potuto confermarlo, quindi il link non c’è.",
+    "historyControl": "La cronologia resta in questo browser. Puoi spegnerla o cancellarla. Non viene inviata a un server.",
+    "alerts": "Uno scambio concluso può avvisare questo browser. Quella scelta resta sul dispositivo. Un avviso Telegram o Nostr parte solo se chi gestisce il sito ha impostato una chiave, e il server non conserva la chat, la chiave, un indirizzo o un id di transazione."
+  },
+  "receipt": {
+    "download": "Scarica",
+    "copy": "Copia immagine",
+    "copied": "Immagine copiata",
+    "share": "Condividi su X",
+    "kyc": "niente KYC",
+    "minutes": "{count} min"
+  },
+  "compare": {
+    "title": "THORChain e Maya",
+    "better": "Importo migliore",
+    "save": "Risparmi {amount} {ticker} ({usd})",
+    "saveAsset": "Risparmi {amount} {ticker}",
+    "receive": "Ricevi",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }

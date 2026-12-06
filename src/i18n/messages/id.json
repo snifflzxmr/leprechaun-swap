@@ -95,7 +95,8 @@
     "halted": {
       "title": "Perdagangan Dihentikan",
       "description": "Jaringan untuk sementara menghentikan perdagangan untuk pasangan ini. Swap akan otomatis dilanjutkan setelah perdagangan dipulihkan.",
-      "descriptionChains": "Jaringan untuk sementara menghentikan perdagangan di {chains}. Swap akan otomatis dilanjutkan setelah perdagangan dipulihkan."
+      "descriptionChains": "Jaringan untuk sementara menghentikan perdagangan di {chains}. Swap akan otomatis dilanjutkan setelah perdagangan dipulihkan.",
+      "pausedOn": "Perdagangan {chain} dijeda di {network}."
     },
     "luckyTagline": "sedikit keberuntungan di setiap swap",
     "switchDirection": "Tukar kirim dan terima",
@@ -351,6 +352,16 @@
       "evm": "EVM",
       "poison": "Alamat ini ditempel. Bandingkan awal dan akhirnya dengan alamat yang Anda salin. Alamat yang mirip adalah trik yang umum.",
       "checkLabel": "Periksa awal dan akhir"
+    },
+    "status": {
+      "title": "Status rantai",
+      "summaryUp": "{count} jalan",
+      "summaryPaused": "{count} jalan · {names} dijeda",
+      "up": "Jalan",
+      "paused": "Dijeda",
+      "thor": "THORChain",
+      "maya": "Maya",
+      "and": "{a} dan {b}"
     }
   },
   "send": {
@@ -691,7 +702,8 @@
     "externalWalletAssetUnsupported": "Mode Dompet Eksternal hanya tersedia untuk aset Layer 1. Token ERC20 memerlukan persetujuan dompet dan tidak dapat digunakan dengan opsi ini.",
     "close": "Tutup",
     "send": "Kirim",
-    "sendToken": "Kirim {ticker}"
+    "sendToken": "Kirim {ticker}",
+    "hardwareGap": "{wallet} tidak menandatangani {chains} di peramban ini."
   },
   "home": {
     "heroEyebrow": "Tanpa akun · Tanpa KYC · Kunci Anda",
@@ -834,7 +846,19 @@
       "send": "Kirim {ticker}",
       "privateRoute": "Rutekan {ticker} secara privat",
       "swap": "Tukar {from} ke {to}"
-    }
+    },
+    "keepHistory": "Simpan riwayat di perangkat ini",
+    "clearHistory": "Hapus riwayat",
+    "empty": "Tidak ada yang tersimpan di perangkat ini.",
+    "receipt": "Tanda terima",
+    "notify": "Beri tahu saat penukaran selesai",
+    "notifyOn": "Peramban ini akan memberi tahu Anda",
+    "notifyBlocked": "Notifikasi diblokir di peramban ini",
+    "notifyTitle": "Penukaran selesai",
+    "notifyBody": "{amount} {from} → {to}",
+    "pingTelegram": "Id obrolan Telegram",
+    "pingNostr": "Kunci publik Nostr",
+    "pingHint": "Hanya tersimpan di perangkat ini. Pemberitahuan hanya menyebut pasangan."
   },
   "privacy": {
     "title": "Rute",
@@ -929,6 +953,25 @@
     "refLabel": "Ref git",
     "sourceLabel": "Sumber",
     "sourceBody": "Repositori git antarmuka ini bersifat publik.",
-    "sourceOmitted": "Tautan sumber hanya ditampilkan jika repositori git dipastikan publik. Respons ini tidak dapat memastikannya, jadi tautan tidak ada."
+    "sourceOmitted": "Tautan sumber hanya ditampilkan jika repositori git dipastikan publik. Respons ini tidak dapat memastikannya, jadi tautan tidak ada.",
+    "historyControl": "Riwayat tetap di peramban ini. Anda bisa mematikannya atau menghapusnya. Riwayat tidak dikirim ke server.",
+    "alerts": "Penukaran yang selesai bisa memberi tahu peramban ini. Pilihan itu tetap di perangkat. Pesan Telegram atau Nostr terkirim hanya jika operator memasang kunci, dan server tidak menyimpan obrolan, kunci, alamat, atau id transaksi."
+  },
+  "receipt": {
+    "download": "Unduh",
+    "copy": "Salin gambar",
+    "copied": "Gambar disalin",
+    "share": "Bagikan di X",
+    "kyc": "tanpa KYC",
+    "minutes": "{count} mnt"
+  },
+  "compare": {
+    "title": "THORChain dan Maya",
+    "better": "Jumlah lebih baik",
+    "save": "Anda menghemat {amount} {ticker} ({usd})",
+    "saveAsset": "Anda menghemat {amount} {ticker}",
+    "receive": "Anda menerima",
+    "thor": "THORChain",
+    "maya": "Maya"
   }
 }
