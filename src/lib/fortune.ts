@@ -2,6 +2,11 @@
 // only — there is no field for an address or a transaction id.
 
 export const FORTUNE_LINE_COUNT = 6
+export const FORTUNE_WIDTH = 900
+export const FORTUNE_HEIGHT = 1120
+export const FORTUNE_DPR = 2
+
+export type FortuneThemeName = 'forest' | 'plasma' | 'tor' | 'monero'
 
 export type FortuneCardInput = {
   amountFrom: string
@@ -13,7 +18,79 @@ export type FortuneCardInput = {
   line: string
   brand: string
   caption: string
-  theme: 'forest' | 'plasma'
+  theme: FortuneThemeName
+  mascot?: CanvasImageSource | null
+  font?: string
+  displayFont?: string
+}
+
+type Palette = {
+  top: string
+  mid: string
+  bottom: string
+  glow: string
+  glow2: string
+  border: string
+  brand: string
+  text: string
+  muted: string
+  arrow: string
+}
+
+const PALETTES: Record<FortuneThemeName, Palette> = {
+  forest: {
+    top: '#14382c',
+    mid: '#071610',
+    bottom: '#12341c',
+    glow: 'rgba(62,230,162,0.28)',
+    glow2: 'rgba(226,182,87,0.22)',
+    border: '#e2b657',
+    brand: '#e2b657',
+    text: '#f4efe4',
+    muted: '#d5ebe0',
+    arrow: '#e2b657'
+  },
+  plasma: {
+    top: '#2a1208',
+    mid: '#100c09',
+    bottom: '#3a1608',
+    glow: 'rgba(255,102,0,0.4)',
+    glow2: 'rgba(255,176,103,0.28)',
+    border: '#ffb067',
+    brand: '#ffb067',
+    text: '#fff6ee',
+    muted: '#f0d2c0',
+    arrow: '#ff6600'
+  },
+  tor: {
+    top: '#241430',
+    mid: '#100816',
+    bottom: '#1c1030',
+    glow: 'rgba(168,120,210,0.35)',
+    glow2: 'rgba(212,194,228,0.22)',
+    border: '#d4c2e4',
+    brand: '#e4d4f0',
+    text: '#f7f2fb',
+    muted: '#d4c2e4',
+    arrow: '#c9a6e0'
+  },
+  monero: {
+    top: '#2a2a2a',
+    mid: '#121212',
+    bottom: '#1c1c1c',
+    glow: 'rgba(255,102,0,0.32)',
+    glow2: 'rgba(255,102,0,0.16)',
+    border: '#ff6600',
+    brand: '#ff8533',
+    text: '#f4f4f4',
+    muted: '#d0d0d0',
+    arrow: '#ff6600'
+  }
+}
+
+export function fortuneTheme(theme: string | undefined): FortuneThemeName {
+  if (theme === 'plasma' || theme === 'tor' || theme === 'monero') return theme
+  return 'forest'
 }
 
 export function fortuneIndex(seed: string, count: number): number {
@@ -41,7 +118,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
     }
   }
   if (current) lines.push(current)
-  return lines
+  return lines.length ? lines : ['']
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -54,150 +131,90 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath()
 }
 
-// Original drawing: hat, beard, and a clover. Not traced from the site logo.
-function drawLeprechaun(ctx: CanvasRenderingContext2D, cx: number, cy: number, theme: FortuneCardInput['theme']) {
-  const hat = theme === 'plasma' ? '#ff6600' : '#1f8a4c'
-  const band = theme === 'plasma' ? '#ffd7a8' : '#f0c85a'
-  const coat = theme === 'plasma' ? '#c2410c' : '#0e6b3c'
-
-  ctx.save()
-  ctx.translate(cx, cy)
-
-  ctx.fillStyle = coat
-  roundRect(ctx, -46, 28, 92, 70, 18)
-  ctx.fill()
-
-  ctx.fillStyle = '#f3c7a4'
-  ctx.beginPath()
-  ctx.arc(0, 8, 36, 0, Math.PI * 2)
-  ctx.fill()
-
-  ctx.fillStyle = band
-  ctx.beginPath()
-  ctx.ellipse(0, 18, 34, 22, 0, 0, Math.PI)
-  ctx.fill()
-
-  ctx.fillStyle = hat
-  ctx.beginPath()
-  ctx.moveTo(-48, -8)
-  ctx.lineTo(48, -8)
-  ctx.lineTo(34, -22)
-  ctx.lineTo(-34, -22)
-  ctx.closePath()
-  ctx.fill()
-  ctx.beginPath()
-  ctx.moveTo(-28, -22)
-  ctx.quadraticCurveTo(-6, -78, 22, -22)
-  ctx.closePath()
-  ctx.fill()
-
-  ctx.fillStyle = band
-  roundRect(ctx, -30, -28, 60, 10, 4)
-  ctx.fill()
-  ctx.fillStyle = theme === 'plasma' ? '#1a0d00' : '#8a6a10'
-  roundRect(ctx, -8, -30, 16, 14, 3)
-  ctx.fill()
-
-  ctx.fillStyle = '#1a120c'
-  ctx.beginPath()
-  ctx.arc(-12, 2, 3.2, 0, Math.PI * 2)
-  ctx.arc(12, 2, 3.2, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.strokeStyle = '#8a4b32'
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.arc(0, 10, 8, 0.2, Math.PI - 0.2)
-  ctx.stroke()
-
-  ctx.strokeStyle = theme === 'plasma' ? '#ffb067' : '#3ee6a2'
-  ctx.lineWidth = 3
-  ctx.lineCap = 'round'
-  ctx.beginPath()
-  ctx.arc(-78, 62, 10, 0, Math.PI * 2)
-  ctx.moveTo(-68, 62)
-  ctx.arc(-58, 62, 10, 0, Math.PI * 2)
-  ctx.moveTo(-88, 52)
-  ctx.arc(-78, 42, 10, 0, Math.PI * 2)
-  ctx.moveTo(-88, 72)
-  ctx.arc(-78, 82, 10, 0, Math.PI * 2)
-  ctx.stroke()
-
-  ctx.restore()
-}
-
 export function paintFortuneCard(canvas: HTMLCanvasElement, input: FortuneCardInput) {
-  const width = 900
-  const height = 1200
-  const dpr = typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1)
-  canvas.width = width * dpr
-  canvas.height = height * dpr
+  const width = FORTUNE_WIDTH
+  const height = FORTUNE_HEIGHT
+  canvas.width = width * FORTUNE_DPR
+  canvas.height = height * FORTUNE_DPR
   const ctx = canvas.getContext('2d')
   if (!ctx) return
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.setTransform(FORTUNE_DPR, 0, 0, FORTUNE_DPR, 0, 0)
 
-  const plasma = input.theme === 'plasma'
+  const palette = PALETTES[input.theme]
+  const body = input.font || 'sans-serif'
+  const display = input.displayFont || body
+
   const bg = ctx.createLinearGradient(0, 0, width, height)
-  if (plasma) {
-    bg.addColorStop(0, '#2a1208')
-    bg.addColorStop(0.45, '#100c09')
-    bg.addColorStop(1, '#3a1608')
-  } else {
-    bg.addColorStop(0, '#12382c')
-    bg.addColorStop(0.5, '#071610')
-    bg.addColorStop(1, '#1a3a18')
-  }
+  bg.addColorStop(0, palette.top)
+  bg.addColorStop(0.5, palette.mid)
+  bg.addColorStop(1, palette.bottom)
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, width, height)
 
-  const glow = ctx.createRadialGradient(160, 80, 20, 200, 120, 420)
-  glow.addColorStop(0, plasma ? 'rgba(255,102,0,0.55)' : 'rgba(62,230,162,0.35)')
+  const glow = ctx.createRadialGradient(180, 120, 20, 220, 180, 380)
+  glow.addColorStop(0, palette.glow)
   glow.addColorStop(1, 'rgba(0,0,0,0)')
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, width, height)
-  const glow2 = ctx.createRadialGradient(760, 1040, 10, 740, 1000, 380)
-  glow2.addColorStop(0, plasma ? 'rgba(255,140,40,0.4)' : 'rgba(240,200,90,0.28)')
+  const glow2 = ctx.createRadialGradient(740, 980, 10, 720, 960, 320)
+  glow2.addColorStop(0, palette.glow2)
   glow2.addColorStop(1, 'rgba(0,0,0,0)')
   ctx.fillStyle = glow2
   ctx.fillRect(0, 0, width, height)
 
-  ctx.strokeStyle = plasma ? 'rgba(255,176,110,0.85)' : 'rgba(240,200,90,0.8)'
+  ctx.strokeStyle = palette.border
   ctx.lineWidth = 3
-  roundRect(ctx, 36, 36, width - 72, height - 72, 36)
+  roundRect(ctx, 32, 32, width - 64, height - 64, 32)
   ctx.stroke()
 
-  ctx.fillStyle = plasma ? '#ffb067' : '#f0c85a'
-  ctx.font = '600 28px sans-serif'
+  const mascotSize = 168
+  const mascotX = (width - mascotSize) / 2
+  const mascotY = 64
+  if (input.mascot) ctx.drawImage(input.mascot, mascotX, mascotY, mascotSize, mascotSize)
+
   ctx.textAlign = 'center'
-  ctx.fillText(input.brand.toUpperCase(), width / 2, 110)
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = palette.brand
+  ctx.font = `600 28px ${display}`
+  ctx.fillText(input.brand, width / 2, mascotY + mascotSize + 36)
 
-  drawLeprechaun(ctx, width / 2 + 20, 250, input.theme)
+  ctx.fillStyle = palette.text
+  ctx.font = `700 52px ${body}`
+  ctx.fillText(`${input.amountFrom} ${input.tickerFrom}`, width / 2, 430)
+  ctx.font = `500 24px ${body}`
+  ctx.fillStyle = palette.muted
+  ctx.fillText(input.chainFrom, width / 2, 474)
 
-  ctx.fillStyle = '#fff6ee'
-  ctx.font = '700 54px sans-serif'
-  ctx.fillText(`${input.amountFrom} ${input.tickerFrom}`, width / 2, 560)
-  ctx.font = '500 28px sans-serif'
-  ctx.fillStyle = plasma ? '#ffd7bf' : '#c5ddd0'
-  ctx.fillText(input.chainFrom, width / 2, 608)
+  ctx.fillStyle = palette.arrow
+  ctx.font = `700 32px ${body}`
+  ctx.fillText('↓', width / 2, 528)
 
-  ctx.fillStyle = plasma ? '#ff6600' : '#f0c85a'
-  ctx.font = '700 36px sans-serif'
-  ctx.fillText('↓', width / 2, 668)
+  ctx.fillStyle = palette.text
+  ctx.font = `700 52px ${body}`
+  ctx.fillText(`${input.amountTo} ${input.tickerTo}`, width / 2, 592)
+  ctx.font = `500 24px ${body}`
+  ctx.fillStyle = palette.muted
+  ctx.fillText(input.chainTo, width / 2, 636)
 
-  ctx.fillStyle = '#fff6ee'
-  ctx.font = '700 54px sans-serif'
-  ctx.fillText(`${input.amountTo} ${input.tickerTo}`, width / 2, 740)
-  ctx.font = '500 28px sans-serif'
-  ctx.fillStyle = plasma ? '#ffd7bf' : '#c5ddd0'
-  ctx.fillText(input.chainTo, width / 2, 788)
+  ctx.strokeStyle = palette.border
+  ctx.globalAlpha = 0.45
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(120, 688)
+  ctx.lineTo(width - 120, 688)
+  ctx.stroke()
+  ctx.globalAlpha = 1
 
-  ctx.font = '600 32px sans-serif'
-  ctx.fillStyle = '#fff6ee'
-  const lines = wrap(ctx, input.line, width - 180).slice(0, 5)
-  lines.forEach((line, index) => ctx.fillText(line, width / 2, 900 + index * 46))
+  ctx.font = `600 30px ${display}`
+  ctx.fillStyle = palette.text
+  const lines = wrap(ctx, input.line, width - 180).slice(0, 4)
+  const lineHeight = 42
+  const quoteTop = 748
+  lines.forEach((line, index) => ctx.fillText(line, width / 2, quoteTop + index * lineHeight))
 
-  ctx.font = '500 22px sans-serif'
-  ctx.fillStyle = plasma ? '#f0d2c0' : '#a9c8b8'
-  wrap(ctx, input.caption, width - 160)
-    .slice(0, 2)
-    .forEach((caption, index) => ctx.fillText(caption, width / 2, 1108 + index * 30))
+  ctx.font = `500 20px ${body}`
+  ctx.fillStyle = palette.muted
+  const captions = wrap(ctx, input.caption, width - 160).slice(0, 2)
+  const captionTop = height - 128
+  captions.forEach((caption, index) => ctx.fillText(caption, width / 2, captionTop + index * 28))
 }

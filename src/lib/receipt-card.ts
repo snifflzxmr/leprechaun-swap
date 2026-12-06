@@ -24,51 +24,45 @@ export function receiptMinutes(estimatedSeconds?: number): number | undefined {
 
 export const RECEIPT_WIDTH = 960
 export const RECEIPT_HEIGHT = 540
+export const RECEIPT_DPR = 2
 
-function leaf(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  ctx.beginPath()
-  ctx.arc(x, y, 16, 0, Math.PI * 2)
-  ctx.fill()
-}
+export function drawReceipt(ctx: CanvasRenderingContext2D, parts: ReceiptParts, mascot?: CanvasImageSource | null) {
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, RECEIPT_WIDTH * RECEIPT_DPR, RECEIPT_HEIGHT * RECEIPT_DPR)
+  ctx.setTransform(RECEIPT_DPR, 0, 0, RECEIPT_DPR, 0, 0)
 
-export function drawReceipt(ctx: CanvasRenderingContext2D, parts: ReceiptParts) {
   ctx.fillStyle = '#143028'
   ctx.fillRect(0, 0, RECEIPT_WIDTH, RECEIPT_HEIGHT)
 
   ctx.fillStyle = '#e2b657'
   ctx.fillRect(0, 0, RECEIPT_WIDTH, 8)
 
-  ctx.fillStyle = '#3f9a62'
-  leaf(ctx, 78, 78)
-  leaf(ctx, 108, 78)
-  leaf(ctx, 78, 108)
-  leaf(ctx, 108, 108)
-  ctx.fillStyle = '#e2b657'
-  ctx.fillRect(90, 70, 6, 52)
+  if (mascot) ctx.drawImage(mascot, 56, 36, 96, 96)
 
   ctx.fillStyle = '#f4efe4'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
   ctx.font = '600 28px sans-serif'
-  ctx.fillText(parts.host ?? HOST, 140, 92)
+  ctx.fillText(parts.host ?? HOST, mascot ? 172 : 72, 84)
 
   ctx.font = '600 64px sans-serif'
-  ctx.fillText(`${parts.amount} ${parts.from}`, 72, 230)
+  ctx.fillText(`${parts.amount} ${parts.from}`, 72, 240)
   ctx.fillStyle = '#e2b657'
-  ctx.fillText('→', 72, 310)
+  ctx.fillText('→', 72, 328)
   ctx.fillStyle = '#f4efe4'
-  const arrow = 72 + 64
-  ctx.fillText(parts.to, arrow, 310)
+  ctx.fillText(parts.to, 150, 328)
 
-  ctx.fillStyle = '#c9ddd2'
+  ctx.fillStyle = '#d5ebe0'
   ctx.font = '500 28px sans-serif'
   const meta = [parts.minutes, parts.kyc].filter(Boolean).join('  ·  ')
-  ctx.fillText(meta, 72, 420)
+  ctx.fillText(meta, 72, 430)
 
   ctx.strokeStyle = '#245443'
   ctx.lineWidth = 2
   ctx.beginPath()
-  ctx.moveTo(72, 470)
-  ctx.lineTo(888, 470)
+  ctx.moveTo(72, 486)
+  ctx.lineTo(888, 486)
   ctx.stroke()
+  ctx.restore()
 }

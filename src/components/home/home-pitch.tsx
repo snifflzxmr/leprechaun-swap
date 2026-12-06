@@ -116,13 +116,7 @@ export async function HomePitch({ children }: { children?: React.ReactNode }) {
       <Reveal>
         <section id="how" aria-labelledby="how-title" className="pitch-section pitch-how mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-12 md:py-20">
           <SectionTitle id="how-title" eyebrow={t('howEyebrow')} title={t('how.title')} />
-          <div className="relative mt-8">
-            <div
-              className="pointer-events-none absolute top-7 right-[18%] left-[18%] hidden h-px md:block"
-              style={{ background: 'linear-gradient(90deg, transparent, var(--eyebrow), transparent)' }}
-              aria-hidden="true"
-            />
-            <ol className="grid gap-4 md:grid-cols-3">
+          <ol className="how-steps mt-8 grid gap-4 md:grid-cols-3">
               {steps.map(step => (
                 <li key={step} className="surface-card relative px-5 py-5">
                   <span className="step-num">{step}</span>
@@ -130,8 +124,7 @@ export async function HomePitch({ children }: { children?: React.ReactNode }) {
                   <p className="mt-1 text-sm leading-snug text-[var(--ink-muted)]">{t(`how.step${step}Detail`)}</p>
                 </li>
               ))}
-            </ol>
-          </div>
+          </ol>
           <p className="mt-4 text-sm text-[var(--ink-muted)]">
             <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/faq">
               {t('how.more')}

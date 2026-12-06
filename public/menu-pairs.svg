@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="pairs-coin" cx="0.35" cy="0.32" r="0.7">
+      <stop offset="0" stop-color="#fff7e2"/>
+      <stop offset="0.55" stop-color="#f0c85a"/>
+      <stop offset="1" stop-color="#8a6a10"/>
+    </radialGradient>
+    <linearGradient id="pairs-arrow" x1="40" y1="40" x2="220" y2="220">
+      <stop offset="0" stop-color="#8ef6c9"/>
+      <stop offset="1" stop-color="#075c36"/>
+    </linearGradient>
+  </defs>
+  <circle cx="92" cy="108" r="52" fill="url(#pairs-coin)"/>
+  <circle cx="164" cy="148" r="52" fill="url(#pairs-coin)" stroke="#075c36" stroke-width="4"/>
+  <path d="M78 188l28-18M150 78l28 18" fill="none" stroke="url(#pairs-arrow)" stroke-width="10" stroke-linecap="round"/>
+</svg>

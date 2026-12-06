@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { fortuneIndex, fortuneSeed } from '../src/lib/fortune.ts'
+import { fortuneIndex, fortuneSeed, fortuneTheme } from '../src/lib/fortune.ts'
 
 test('fortune index stays inside the line list and ignores addresses', () => {
   const seed = fortuneSeed({
@@ -16,4 +16,12 @@ test('fortune index stays inside the line list and ignores addresses', () => {
   assert.ok(index >= 0 && index < 6)
   assert.equal(fortuneIndex(seed, 6), index)
   assert.equal(fortuneIndex('x', 1), 0)
+})
+
+test('each theme keeps its own palette', () => {
+  assert.equal(fortuneTheme('dark'), 'forest')
+  assert.equal(fortuneTheme('plasma'), 'plasma')
+  assert.equal(fortuneTheme('tor'), 'tor')
+  assert.equal(fortuneTheme('monero'), 'monero')
+  assert.equal(fortuneTheme(undefined), 'forest')
 })

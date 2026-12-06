@@ -36,7 +36,7 @@ export const LanguageSwitchButton = () => {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="bg-menu border-stroke-menu w-54 rounded-[12px] border p-2 shadow-[0px_15px_30px_0px_rgba(13,13,13,0.2)]"
+        className="bg-menu border-stroke-menu z-[80] w-54 rounded-[12px] border p-2 shadow-[0px_15px_30px_0px_rgba(13,13,13,0.2)]"
       >
         <div className="text-txt-text-modal py-[11px] pr-4.5 pl-3 text-xs leading-none font-medium">{t('language')}</div>
         <ScrollArea type="always" className="h-80">
