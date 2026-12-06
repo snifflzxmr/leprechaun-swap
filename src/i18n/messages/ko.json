@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Tor 감지됨",
-    "badgeHint": "어니언 사이트에서 열렸거나 이 브라우저가 Tor Browser로 보입니다. 스텔스는 켜진 상태로 시작합니다. 허용하기 전에는 분석, 채팅, WalletConnect가 로드되지 않습니다.",
     "tip": "더 강한 설정은 Tor Browser에서 어니언 사이트를 여는 것입니다.",
     "tipAction": "어니언 주소 보기",
     "thirdPartyTitle": "이 지갑은 다른 서비스에 연결합니다",

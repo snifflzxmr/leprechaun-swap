@@ -726,8 +726,6 @@
   "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "Aucun mémo n’est joint, la transaction d’envoi ne publie donc pas d’adresse de réception."],
   "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "L’échange est découpé en de nombreuses observations on-chain."],
   "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "Le chemin compte {count} étapes, davantage d’endroits en voient un morceau."],
-  "tor.badge": ["Tor detected", "Tor détecté"],
-  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "Ouvert sur le site onion, ou ce navigateur ressemble à Tor Browser. Discrétion démarre activée. Mesures, chat et WalletConnect restent coupés tant que vous ne les autorisez pas."],
   "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "Une configuration plus forte est le site onion dans Tor Browser."],
   "tor.tipAction": ["Show the onion address", "Afficher l’adresse onion"],
   "tor.thirdPartyTitle": ["This wallet contacts another service", "Ce portefeuille contacte un autre service"],

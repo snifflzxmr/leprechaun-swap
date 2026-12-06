@@ -726,8 +726,6 @@
   "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "ᚾᛟ ᛗᛖᛗᛟ ᛁᛊ ᚨᛏᛏᚨᚲᚺᛖᛞ, ᛊᛟ ᛏᚺᛖ ᛊᛖᚾᛞᛁᚾᚷ ᛏᚱᚨᚾᛊᚨᚲᛏᛁᛟᚾ ᛞᛟᛖᛊ ᚾᛟᛏ ᛈᚢᛒᛚᛁᛊᚺ ᚨ ᚱᛖᚲᛖᛁᚹᛁᚾᚷ ᚨᛞᛞᚱᛖᛊᛊ."],
   "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "ᛏᚺᛖ ᛏᚱᚨᛞᛖ ᛁᛊ ᛊᛈᛚᛁᛏ ᛁᚾᛏᛟ ᛗᚨᚾᛁ ᛟᚾ-ᚲᚺᚨᛁᚾ ᛟᛒᛊᛖᚱᚹᚨᛏᛁᛟᚾᛊ."],
   "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "ᛏᚺᛖ ᛈᚨᛏᚺ ᚺᚨᛊ {count} ᚺᛟᛈᛊ, ᛊᛟ ᛗᛟᚱᛖ ᚹᛖᚾᚢᛖᛊ ᛊᛖᛖ ᚨ ᛈᛁᛖᚲᛖ ᛟᚠ ᛁᛏ."],
-  "tor.badge": ["Tor detected", "ᛏᛟᚱ ᛞᛖᛏᛖᚲᛏᛖᛞ"],
-  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "ᛟᛈᛖᚾᛖᛞ ᛟᚾ ᛏᚺᛖ ᛟᚾᛁᛟᚾ ᛊᛁᛏᛖ, ᛟᚱ ᛏᚺᛁᛊ ᛒᚱᛟᚹᛊᛖᚱ ᛚᛟᛟᚲᛊ ᛚᛁᚲᛖ ᛏᛟᚱ ᛒᚱᛟᚹᛊᛖᚱ. ᛊᛏᛖᚨᛚᛏᚺ ᛊᛏᚨᚱᛏᛊ ᛟᚾ. ᚨᚾᚨᛚᛁᛏᛁᚲᛊ, ᛚᛁᚹᛖ ᚲᚺᚨᛏ, ᚨᚾᛞ ᚹᚨᛚᛚᛖᛏᚲᛟᚾᚾᛖᚲᛏ ᛊᛏᚨᛁ ᛟᚠᚠ ᚢᚾᛚᛖᛊᛊ ᛁᛟᚢ ᚨᛚᛚᛟᚹ ᛏᚺᛖᛗ."],
   "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "ᚨ ᛊᛏᚱᛟᚾᚷᛖᚱ ᛊᛖᛏᚢᛈ ᛁᛊ ᛏᚺᛖ ᛟᚾᛁᛟᚾ ᛊᛁᛏᛖ ᛁᚾ ᛏᛟᚱ ᛒᚱᛟᚹᛊᛖᚱ."],
   "tor.tipAction": ["Show the onion address", "ᛊᚺᛟᚹ ᛏᚺᛖ ᛟᚾᛁᛟᚾ ᚨᛞᛞᚱᛖᛊᛊ"],
   "tor.thirdPartyTitle": ["This wallet contacts another service", "ᛏᚺᛁᛊ ᚹᚨᛚᛚᛖᛏ ᚲᛟᚾᛏᚨᚲᛏᛊ ᚨᚾᛟᛏᚺᛖᚱ ᛊᛖᚱᚹᛁᚲᛖ"],

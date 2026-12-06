@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Tor rilevato",
-    "badgeHint": "Aperto sul sito onion, oppure questo browser sembra Tor Browser. Riservatezza parte attiva. Analisi, chat e WalletConnect restano spenti finché non li consenti.",
     "tip": "Una configurazione più forte è il sito onion in Tor Browser.",
     "tipAction": "Mostra l’indirizzo onion",
     "thirdPartyTitle": "Questo portafoglio contatta un altro servizio",

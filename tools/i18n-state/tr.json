@@ -726,8 +726,6 @@
   "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "Not yok, bu yüzden gönderim işlemi bir alıcı adresi yayımlamaz."],
   "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "Takas birçok zincir gözlemine bölünür."],
   "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "Yolda {count} adım var, daha çok yer bir parçasını görür."],
-  "tor.badge": ["Tor detected", "Tor algılandı"],
-  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "Soğan sitesinde açıldı ya da bu tarayıcı Tor Browser gibi görünüyor. Gizlilik açık başlar. İzin verene kadar analiz, sohbet ve WalletConnect yüklenmez."],
   "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "Daha güçlü kurulum, Tor Browser içinde soğan sitesidir."],
   "tor.tipAction": ["Show the onion address", "Soğan adresini göster"],
   "tor.thirdPartyTitle": ["This wallet contacts another service", "Bu cüzdan başka bir hizmete bağlanır"],

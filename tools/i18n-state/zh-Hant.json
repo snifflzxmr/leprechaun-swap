@@ -726,8 +726,6 @@
   "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "沒有備註，因此送出的交易不會公開收款地址。"],
   "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "這筆兌換被拆成許多次鏈上紀錄。"],
   "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "路徑有 {count} 跳，更多地方會看到其中一段。"],
-  "tor.badge": ["Tor detected", "已偵測到 Tor"],
-  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "目前在洋蔥站點，或此瀏覽器像 Tor Browser。隱匿預設開啟。分析、線上聊天和 WalletConnect 在你允許之前不會載入。"],
   "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "更穩妥的用法是在 Tor Browser 中開啟洋蔥站點。"],
   "tor.tipAction": ["Show the onion address", "顯示洋蔥位址"],
   "tor.thirdPartyTitle": ["This wallet contacts another service", "這個錢包會聯繫其他服務"],

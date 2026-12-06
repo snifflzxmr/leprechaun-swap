@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "Tor don show",
-    "badgeHint": "You open the onion site, or this browser look like Tor Browser. Stealth start on. Analytics, live chat, and WalletConnect no go load unless you allow am.",
     "tip": "Stronger setup na the onion site inside Tor Browser.",
     "tipAction": "Show the onion address",
     "thirdPartyTitle": "This wallet dey contact another service",

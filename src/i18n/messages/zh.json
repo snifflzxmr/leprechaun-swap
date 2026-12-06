@@ -871,8 +871,6 @@
     }
   },
   "tor": {
-    "badge": "已检测到 Tor",
-    "badgeHint": "当前在洋葱站点，或此浏览器像 Tor Browser。隐匿默认开启。分析、在线聊天和 WalletConnect 在你允许之前不会加载。",
     "tip": "更稳妥的用法是在 Tor Browser 中打开洋葱站点。",
     "tipAction": "显示洋葱地址",
     "thirdPartyTitle": "此钱包会联系其他服务",

@@ -726,8 +726,6 @@
   "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "कोई मेमो नहीं है, इसलिए भेजने वाला लेन-देन प्राप्त पता प्रकाशित नहीं करता।"],
   "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "अदला-बदली कई ऑन-चेन टिप्पणियों में बँटी है।"],
   "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "मार्ग में {count} छलांग हैं, इसलिए अधिक जगहें उसका एक भाग देखती हैं।"],
-  "tor.badge": ["Tor detected", "Tor मिला"],
-  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "प्याज साइट पर खोला गया, या यह ब्राउज़र Tor Browser जैसा है। गुप्त चालू शुरू होता है। अनुमति तक विश्लेषण, चैट और WalletConnect बंद रहते हैं।"],
   "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "अधिक मज़बूत तरीका Tor Browser में प्याज साइट है।"],
   "tor.tipAction": ["Show the onion address", "प्याज पता दिखाएँ"],
   "tor.thirdPartyTitle": ["This wallet contacts another service", "यह बटुआ दूसरी सेवा से जुड़ता है"],

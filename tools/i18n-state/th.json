@@ -726,8 +726,6 @@
   "privacy.factor.memoless": ["No memo is attached, so the sending transaction does not publish a receiving address.", "ไม่มีบันทึก ดังนั้นธุรกรรมที่ส่งไม่เผยแพร่ที่อยู่รับ"],
   "privacy.factor.streaming": ["The trade is split into many on-chain observations.", "การสลับถูกแบ่งเป็นการสังเกตบนเชนหลายครั้ง"],
   "privacy.factor.extraHops": ["The path has {count} hops, so more venues see a piece of it.", "เส้นทางมี {count} ช่วง จึงมีที่เห็นส่วนหนึ่งมากขึ้น"],
-  "tor.badge": ["Tor detected", "พบ Tor"],
-  "tor.badgeHint": ["Opened on the onion site, or this browser looks like Tor Browser. Stealth starts on. Analytics, live chat, and WalletConnect stay off unless you allow them.", "เปิดบนไซต์หัวหอม หรือเบราว์เซอร์นี้ดูเหมือน Tor Browser ซ่อนตัวเริ่มต้นเปิด การวิเคราะห์ แชท และ WalletConnect จะไม่โหลดจนกว่าคุณจะอนุญาต"],
   "tor.tip": ["A stronger setup is the onion site in Tor Browser.", "การตั้งค่าที่แน่นกว่าคือไซต์หัวหอมใน Tor Browser"],
   "tor.tipAction": ["Show the onion address", "แสดงที่อยู่หัวหอม"],
   "tor.thirdPartyTitle": ["This wallet contacts another service", "กระเป๋านี้ติดต่อบริการอื่น"],
