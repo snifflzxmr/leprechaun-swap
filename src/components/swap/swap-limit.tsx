@@ -191,6 +191,8 @@ export const SwapLimit = ({ quote }: SwapLimitProps) => {
         <div className="text-txt-label-small text-2xl font-medium">{assetTo?.ticker}</div>
       </div>
 
+      <p className="text-txt-label-small mb-3 text-xs leading-relaxed">{t('limit.how')}</p>
+
       <div className="flex items-center gap-2">
         {activePreset === 'custom' && differencePercent ? (
           <div className="flex items-center">

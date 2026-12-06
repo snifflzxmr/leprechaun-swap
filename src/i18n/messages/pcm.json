@@ -57,7 +57,9 @@
     "developers": "Developers",
     "liveChat": "Live Chat",
     "support": "Help",
-    "torTrademark": "Tor and the Tor onion logo na trademark of The Tor Project, Inc. Leprechaun Swap no dey with The Tor Project."
+    "torTrademark": "Tor and the Tor onion logo na trademark of The Tor Project, Inc. Leprechaun Swap no dey with The Tor Project.",
+    "privacyProof": "Proof of privacy",
+    "installApp": "Install the app"
   },
   "swap": {
     "tab": {
@@ -221,7 +223,8 @@
       "oneDay": "1 day",
       "threeDays": "3 days",
       "custom": "Custom",
-      "market": "Market"
+      "market": "Market",
+      "how": "The order go fill only when the price reach the target wey you set, for the amount wey that price mean. E go stay open until the time wey you choose. If e never fill by then, the deposit go return. To cancel am go return the deposit too. Network fee fit comot from that return."
     },
     "limitCancel": {
       "titleModify": "Change Limit Order",
@@ -333,6 +336,21 @@
       "disclaimer": "Private Swap dey run on <link>Houdini</link>",
       "disclaimerSend": "Private Send dey run on <link>Houdini</link>",
       "acknowledge": "I gree with di <link>Terms of Service</link>"
+    },
+    "streaming": {
+      "label": "Split this swap",
+      "hint": "E break big swap into smaller trades so the price no go move plenty.",
+      "savings": "To split am give about {amount} more {ticker} ({percent}%) than one trade for this quote.",
+      "worse": "To split am give about {amount} less {ticker} ({percent}%) than one trade for this quote.",
+      "same": "To split am match one trade for this quote.",
+      "comparing": "E dey compare this quote with one trade…",
+      "unavailable": "Comparison quote no dey, so savings number no show here."
+    },
+    "addressSafety": {
+      "wrongChain": "This address belong to {other}. This field na for {chain}.",
+      "evm": "EVM",
+      "poison": "Dem paste this address. Compare the start and the end with the address wey you copy. Lookalike address na common trick.",
+      "checkLabel": "Check the start and the end"
     }
   },
   "send": {
@@ -876,5 +894,47 @@
     "line4": "Count the coins, no be the people wey dey watch.",
     "line5": "The rainbow end where you hold the keys.",
     "line6": "Luck na cloak. You still choose the road."
+  },
+  "xmr": {
+    "readyTitle": "Monero dey available",
+    "readyBody": "You fit sell XMR or collect XMR.",
+    "flagTitle": "Monero don on",
+    "flagBody": "XMR dey for the asset list. Quote go come back once the swap service list am.",
+    "dismiss": "Close"
+  },
+  "install": {
+    "prompt": "Install Leprechaun Swap for this device. E go open for im own window and e no go create account.",
+    "action": "Install",
+    "later": "Not now",
+    "unavailable": "This browser never offer install yet. When e offer, this button go open am. You fit also install from the browser menu."
+  },
+  "proof": {
+    "title": "Proof of privacy",
+    "description": "Wetin this site dey handle, and which build dey live.",
+    "intro": "This page talk wetin this website dey handle and which build dey live. Na description of the software. No be legal opinion.",
+    "doesNotTitle": "Wetin this site no dey do",
+    "noAccount": "E no ask you to create account.",
+    "noKyc": "E no ask your name, identity paper, or any other identity check.",
+    "noAnalytics": "The pages no load analytics tag, advert pixel, or session replay tool.",
+    "noLog": "This site own code no write your IP address, browser, or wallet address for log or database.",
+    "doesTitle": "Wetin e dey handle",
+    "cookie": "Language cookie remember the language wey you pick.",
+    "device": "This browser keep, for this device, the wallet wey you connect, recent swaps, the theme, whether Stealth dey on, announcement wey you close, and referral code if you open referral link. That information no dey copy enter account database.",
+    "quotes": "Address and amount wey you type dey go the swap services wey the page use, so quote fit price and swap fit build. The request wey this site forward no get your IP address, your browser, the page wey you dey, or your cookies.",
+    "rateLimit": "Rate limit keep salted hash of the IP for memory for at most ten minutes, then e drop am. The raw address no dey store.",
+    "host": "The site dey on Vercel. Like most hosts, Vercel fit keep ordinary connection logs: IP address, time, the URL, and the browser. How long dem keep am na the hosting project set am, no be this code.",
+    "buildTitle": "This deployment",
+    "commitLabel": "Commit",
+    "commitMissing": "E no set for this build. For Vercel this value na VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Built",
+    "builtMissing": "E no set for this build.",
+    "refLabel": "Git ref",
+    "sourceLabel": "Source",
+    "sourceBody": "The git repository for this interface dey public.",
+    "sourceOmitted": "Source link dey show only when the git repository confirm as public. This response no fit confirm am, so the link no dey.",
+    "canaryTitle": "Warrant canary",
+    "canaryInvalid": "This canary na placeholder. E no valid. The owner must replace the text for the canary file and sign am before anybody treat am as statement. This page no add signature or legal conclusion.",
+    "canaryDate": "Date for the file",
+    "canarySignedNote": "The file mark as signed. The text below na exactly wetin the file get. This page no add legal conclusion."
   }
 }

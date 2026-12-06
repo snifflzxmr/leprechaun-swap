@@ -57,7 +57,9 @@
     "developers": "Desarrolladores",
     "liveChat": "Chat en vivo",
     "support": "Soporte",
-    "torTrademark": "Tor y el logotipo de la cebolla de Tor son marcas de The Tor Project, Inc. Leprechaun Swap no está afiliado a The Tor Project."
+    "torTrademark": "Tor y el logotipo de la cebolla de Tor son marcas de The Tor Project, Inc. Leprechaun Swap no está afiliado a The Tor Project.",
+    "privacyProof": "Prueba de privacidad",
+    "installApp": "Instalar la app"
   },
   "swap": {
     "tab": {
@@ -221,7 +223,8 @@
       "oneDay": "1 día",
       "threeDays": "3 días",
       "custom": "Personalizado",
-      "market": "Mercado"
+      "market": "Mercado",
+      "how": "La orden se ejecuta solo cuando el precio llega al objetivo que indicaste, por la cantidad que ese precio implica. Sigue abierta hasta el momento que elijas. Si para entonces no se ha ejecutado, el depósito se devuelve. Cancelarla también devuelve el depósito. De esa devolución se puede descontar una comisión de red."
     },
     "limitCancel": {
       "titleModify": "Modificar orden límite",
@@ -333,6 +336,21 @@
       "disclaimer": "Private Swap funciona con <link>Houdini</link>",
       "disclaimerSend": "Private Send funciona con <link>Houdini</link>",
       "acknowledge": "Acepto los <link>Términos del Servicio</link>"
+    },
+    "streaming": {
+      "label": "Dividir este intercambio",
+      "hint": "Divide un intercambio grande en operaciones más pequeñas para que el precio se mueva menos.",
+      "savings": "Dividirlo devuelve unos {amount} {ticker} más ({percent}%) que una sola operación en esta cotización.",
+      "worse": "Dividirlo devuelve unos {amount} {ticker} menos ({percent}%) que una sola operación en esta cotización.",
+      "same": "Dividirlo coincide con una sola operación en esta cotización.",
+      "comparing": "Comparando esta cotización con una sola operación…",
+      "unavailable": "No hay una cotización de comparación, así que aquí no aparece una cifra de ahorro."
+    },
+    "addressSafety": {
+      "wrongChain": "Esta dirección es de {other}. Este campo es para {chain}.",
+      "evm": "EVM",
+      "poison": "Esta dirección se pegó. Compara el inicio y el final con la dirección que copiaste. Las direcciones parecidas son un truco habitual.",
+      "checkLabel": "Revisa el inicio y el final"
     }
   },
   "send": {
@@ -876,5 +894,47 @@
     "line4": "Cuenta las monedas, no a los espectadores.",
     "line5": "El arcoíris termina donde guardas las llaves.",
     "line6": "La suerte es una capa. El camino lo eliges tú."
+  },
+  "xmr": {
+    "readyTitle": "Monero está disponible",
+    "readyBody": "Puedes vender XMR o recibir XMR.",
+    "flagTitle": "Monero está activado",
+    "flagBody": "XMR está en la lista de activos. La cotización llega cuando el servicio de intercambio lo publica.",
+    "dismiss": "Cerrar"
+  },
+  "install": {
+    "prompt": "Instala Leprechaun Swap en este dispositivo. Se abre en su propia ventana y no crea una cuenta.",
+    "action": "Instalar",
+    "later": "Ahora no",
+    "unavailable": "Este navegador aún no ha ofrecido instalar la app. Cuando lo haga, este botón lo abre. También puedes instalarla desde el menú del navegador."
+  },
+  "proof": {
+    "title": "Prueba de privacidad",
+    "description": "Qué maneja este sitio y qué compilación está desplegada.",
+    "intro": "Esta página describe qué maneja este sitio web y qué compilación está desplegada. Es una descripción del software. No es una opinión legal.",
+    "doesNotTitle": "Qué no hace este sitio",
+    "noAccount": "No te pide crear una cuenta.",
+    "noKyc": "No te pide tu nombre, un documento de identidad ni ninguna otra verificación de identidad.",
+    "noAnalytics": "Las páginas no cargan una etiqueta de analítica, un píxel publicitario ni una herramienta de repetición de sesión.",
+    "noLog": "El código propio de este sitio no escribe tu dirección IP, tu navegador ni la dirección de tu billetera en un registro ni en una base de datos.",
+    "doesTitle": "Qué sí maneja",
+    "cookie": "Una cookie de idioma recuerda el idioma que elegiste.",
+    "device": "Este navegador guarda, en este dispositivo, la billetera que conectaste, los intercambios recientes, el tema, si Stealth está activo, un aviso cerrado y un código de referido si abriste un enlace de referido. Esa información no se copia a una base de datos de cuentas.",
+    "quotes": "Las direcciones y los importes que escribes se envían a los servicios de intercambio que usa la página, para calcular una cotización y preparar un intercambio. La solicitud que reenvía este sitio no incluye tu dirección IP, tu navegador, la página en la que estabas ni tus cookies.",
+    "rateLimit": "Un límite de uso guarda un hash con sal de la IP en memoria durante diez minutos como máximo y luego lo descarta. La dirección en claro no se guarda.",
+    "host": "El sitio está alojado en Vercel. Como la mayoría de los alojamientos, Vercel puede conservar registros ordinarios de conexión: dirección IP, hora, URL y navegador. Cuánto tiempo se guardan lo define el proyecto de alojamiento, no este código.",
+    "buildTitle": "Esta implementación",
+    "commitLabel": "Commit",
+    "commitMissing": "No está definido en esta compilación. En Vercel este valor es VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Compilado",
+    "builtMissing": "No está definido en esta compilación.",
+    "refLabel": "Ref de git",
+    "sourceLabel": "Código fuente",
+    "sourceBody": "El repositorio git de esta interfaz es público.",
+    "sourceOmitted": "El enlace al código solo se muestra cuando se confirma que el repositorio git es público. Esta respuesta no pudo confirmarlo, así que el enlace no aparece.",
+    "canaryTitle": "Canario de órdenes judiciales",
+    "canaryInvalid": "Este canario es un texto de relleno. No es válido. Quien administra el sitio tiene que sustituir el texto del archivo y firmarlo antes de que se trate como una declaración. Esta página no añade una firma ni una conclusión legal.",
+    "canaryDate": "Fecha en el archivo",
+    "canarySignedNote": "El archivo está marcado como firmado. El texto de abajo es exactamente el del archivo. Esta página no añade una conclusión legal."
   }
 }

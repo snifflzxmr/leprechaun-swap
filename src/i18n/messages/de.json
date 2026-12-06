@@ -57,7 +57,9 @@
     "developers": "Entwickler",
     "liveChat": "Live-Chat",
     "support": "Support",
-    "torTrademark": "Tor und das Tor-Zwiebel-Logo sind Marken von The Tor Project, Inc. Leprechaun Swap ist nicht mit The Tor Project verbunden."
+    "torTrademark": "Tor und das Tor-Zwiebel-Logo sind Marken von The Tor Project, Inc. Leprechaun Swap ist nicht mit The Tor Project verbunden.",
+    "privacyProof": "Nachweis der Privatsphäre",
+    "installApp": "App installieren"
   },
   "swap": {
     "tab": {
@@ -221,7 +223,8 @@
       "oneDay": "1 Tag",
       "threeDays": "3 Tage",
       "custom": "Benutzerdefiniert",
-      "market": "Markt"
+      "market": "Markt",
+      "how": "Die Order wird nur ausgeführt, wenn der Preis Ihr Ziel erreicht, und zwar in der Menge, die dieser Preis bedeutet. Sie bleibt offen, bis zu der Zeit, die Sie wählen. Ist sie bis dahin nicht ausgeführt, wird die Einzahlung zurückgeschickt. Ein Abbruch schickt die Einzahlung ebenfalls zurück. Von dieser Rücksendung kann eine Netzwerkgebühr abgehen."
     },
     "limitCancel": {
       "titleModify": "Limit-Order ändern",
@@ -333,6 +336,21 @@
       "disclaimer": "Private Swap wird unterstützt von <link>Houdini</link>",
       "disclaimerSend": "Private Send wird unterstützt von <link>Houdini</link>",
       "acknowledge": "Ich akzeptiere die <link>Nutzungsbedingungen</link>"
+    },
+    "streaming": {
+      "label": "Diesen Swap stückeln",
+      "hint": "Teilt einen großen Swap in kleinere Abschlüsse, damit sich der Preis weniger bewegt.",
+      "savings": "Das Stückeln bringt bei dieser Quote etwa {amount} {ticker} mehr ({percent}%) als ein einzelner Abschluss.",
+      "worse": "Das Stückeln bringt bei dieser Quote etwa {amount} {ticker} weniger ({percent}%) als ein einzelner Abschluss.",
+      "same": "Das Stückeln entspricht bei dieser Quote einem einzelnen Abschluss.",
+      "comparing": "Diese Quote wird mit einem einzelnen Abschluss verglichen…",
+      "unavailable": "Eine Vergleichsquote ist nicht verfügbar, deshalb steht hier keine Ersparnis."
+    },
+    "addressSafety": {
+      "wrongChain": "Diese Adresse gehört zu {other}. Dieses Feld ist für {chain}.",
+      "evm": "EVM",
+      "poison": "Diese Adresse wurde eingefügt. Vergleichen Sie Anfang und Ende mit der Adresse, die Sie kopiert haben. Ähnlich aussehende Adressen sind ein üblicher Trick.",
+      "checkLabel": "Anfang und Ende prüfen"
     }
   },
   "send": {
@@ -876,5 +894,47 @@
     "line4": "Zähle die Münzen, nicht die Zuschauer.",
     "line5": "Der Regenbogen endet dort, wo du die Schlüssel hältst.",
     "line6": "Glück ist ein Mantel. Den Weg wählst du trotzdem."
+  },
+  "xmr": {
+    "readyTitle": "Monero ist verfügbar",
+    "readyBody": "Sie können XMR verkaufen oder XMR empfangen.",
+    "flagTitle": "Monero ist eingeschaltet",
+    "flagBody": "XMR steht in der Asset-Liste. Eine Quote kommt zurück, sobald der Swap-Dienst es aufführt.",
+    "dismiss": "Schließen"
+  },
+  "install": {
+    "prompt": "Installieren Sie Leprechaun Swap auf diesem Gerät. Es öffnet sich in einem eigenen Fenster und legt kein Konto an.",
+    "action": "Installieren",
+    "later": "Nicht jetzt",
+    "unavailable": "Dieser Browser hat noch kein Installationsfenster angeboten. Sobald er es tut, öffnet dieser Knopf es. Sie können die App auch über das Browsermenü installieren."
+  },
+  "proof": {
+    "title": "Nachweis der Privatsphäre",
+    "description": "Was diese Website verarbeitet und welcher Build ausgeliefert ist.",
+    "intro": "Diese Seite beschreibt, was diese Website verarbeitet und welcher Build ausgeliefert ist. Sie beschreibt die Software. Sie ist keine Rechtsmeinung.",
+    "doesNotTitle": "Was diese Website nicht tut",
+    "noAccount": "Sie verlangt kein Konto.",
+    "noKyc": "Sie verlangt nicht Ihren Namen, ein Ausweisdokument oder eine andere Identitätsprüfung.",
+    "noAnalytics": "Die Seiten laden kein Analyse-Tag, kein Werbe-Pixel und kein Sitzungs-Replay.",
+    "noLog": "Der eigene Code dieser Website schreibt Ihre IP-Adresse, Ihren Browser oder Ihre Wallet-Adresse nicht in ein Protokoll oder eine Datenbank.",
+    "doesTitle": "Was sie verarbeitet",
+    "cookie": "Ein Sprach-Cookie merkt sich die gewählte Sprache.",
+    "device": "Dieser Browser speichert auf diesem Gerät die verbundene Wallet, letzte Swaps, das Thema, ob Stealth an ist, eine geschlossene Mitteilung und einen Empfehlungscode, wenn Sie einen Empfehlungslink geöffnet haben. Diese Angaben werden nicht in eine Kontodatenbank kopiert.",
+    "quotes": "Adressen und Beträge, die Sie eingeben, gehen an die Swap-Dienste der Seite, damit eine Quote berechnet und ein Swap gebaut werden kann. Die weitergeleitete Anfrage enthält nicht Ihre IP-Adresse, Ihren Browser, die besuchte Seite oder Ihre Cookies.",
+    "rateLimit": "Eine Begrenzung hält einen gesalzenen Hash der IP höchstens zehn Minuten im Speicher und verwirft ihn dann. Die Klartextadresse wird nicht gespeichert.",
+    "host": "Die Website liegt bei Vercel. Wie die meisten Hoster kann Vercel gewöhnliche Verbindungsprotokolle behalten: IP-Adresse, Zeit, URL und Browser. Wie lange sie bleiben, legt das Hosting-Projekt fest, nicht dieser Code.",
+    "buildTitle": "Diese Auslieferung",
+    "commitLabel": "Commit",
+    "commitMissing": "In diesem Build nicht gesetzt. Bei Vercel ist dieser Wert VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Gebaut",
+    "builtMissing": "In diesem Build nicht gesetzt.",
+    "refLabel": "Git-Ref",
+    "sourceLabel": "Quelltext",
+    "sourceBody": "Das Git-Repository dieser Oberfläche ist öffentlich.",
+    "sourceOmitted": "Ein Link zum Quelltext erscheint nur, wenn das Git-Repository als öffentlich bestätigt ist. Diese Antwort konnte das nicht bestätigen, deshalb fehlt der Link.",
+    "canaryTitle": "Warrant-Kanarienvogel",
+    "canaryInvalid": "Dieser Kanarienvogel ist ein Platzhalter. Er ist nicht gültig. Die Betreiber müssen den Text in der Datei ersetzen und unterschreiben, bevor er als Aussage gilt. Diese Seite fügt keine Unterschrift und keine rechtliche Schlussfolgerung hinzu.",
+    "canaryDate": "Datum in der Datei",
+    "canarySignedNote": "Die Datei ist als unterschrieben markiert. Der Text darunter steht genau so in der Datei. Diese Seite fügt keine rechtliche Schlussfolgerung hinzu."
   }
 }

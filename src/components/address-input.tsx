@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Input } from '@/components/ui/input'
 import { WalletIcon } from '@/components/wallet-icon'
@@ -7,6 +8,7 @@ import { Icon } from '@/components/icons'
 import { GenericButton } from '@/components/generic-button'
 import { Tooltip } from '@/components/tooltip'
 import { WalletAccount } from '@/store/wallets-store'
+import { AddressSafety } from '@/components/address-safety'
 import { cn, truncate } from '@/lib/utils'
 
 interface AddressInputProps {
@@ -17,19 +19,29 @@ interface AddressInputProps {
   placeholder?: string
   invalid?: boolean
   className?: string
+  chain?: string
 }
 
-export function AddressInput({ value, onChange, options = [], placeholder, invalid, className }: AddressInputProps) {
+export function AddressInput({ value, onChange, options = [], placeholder, invalid, className, chain }: AddressInputProps) {
   const t = useTranslations('send')
+  const [pasted, setPasted] = useState(false)
   const currentOption = options.find(a => a.address.toLowerCase() === value.toLowerCase())
 
+  const change = (next: string, fromPaste = false) => {
+    if (fromPaste) setPasted(true)
+    if (!next.trim()) setPasted(false)
+    onChange(next)
+  }
+
   return (
+    <div className="flex flex-col gap-1.5">
     <div className="relative">
       <Input
         value={value}
         placeholder={placeholder}
         aria-invalid={invalid}
-        onChange={e => onChange(e.target.value)}
+        onChange={e => change(e.target.value)}
+        onPaste={() => setPasted(true)}
         className={cn('bg-input-modal-bg-active border-border-sub-container-modal-low pr-12', currentOption && 'pl-12', className)}
       />
 
@@ -44,7 +56,7 @@ export function AddressInput({ value, onChange, options = [], placeholder, inval
       )}
 
       {value.length ? (
-        <GenericButton size="small" icon={<Icon name="trash" />} className="absolute end-3 top-1/2 -translate-y-1/2" onClick={() => onChange('')} />
+        <GenericButton size="small" icon={<Icon name="trash" />} className="absolute end-3 top-1/2 -translate-y-1/2" onClick={() => change('')} />
       ) : (
         <div className="absolute end-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
           {options.map((account, index) => (
@@ -53,15 +65,20 @@ export function AddressInput({ value, onChange, options = [], placeholder, inval
                 size="small"
                 className="rounded-xl"
                 icon={<WalletIcon walletKey={account.provider.toLowerCase()} alt={account.provider} width={24} height={24} />}
-                onClick={() => onChange(account.address)}
+                onClick={() => change(account.address)}
               />
             </Tooltip>
           ))}
-          <GenericButton size="small" onClick={() => navigator.clipboard.readText().then(text => onChange(text.trim()))}>
+          <GenericButton
+            size="small"
+            onClick={() => navigator.clipboard.readText().then(text => change(text.trim(), true))}
+          >
             {t('paste')}
           </GenericButton>
         </div>
       )}
+    </div>
+      {chain && <AddressSafety address={value} chain={chain} pasted={pasted} invalid={invalid} />}
     </div>
   )
 }

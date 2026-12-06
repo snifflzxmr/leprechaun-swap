@@ -57,7 +57,9 @@
     "developers": "开发者",
     "liveChat": "在线客服",
     "support": "支持",
-    "torTrademark": "Tor 和 Tor 洋葱标志是 The Tor Project, Inc. 的商标。Leprechaun Swap 与 The Tor Project 没有隶属关系。"
+    "torTrademark": "Tor 和 Tor 洋葱标志是 The Tor Project, Inc. 的商标。Leprechaun Swap 与 The Tor Project 没有隶属关系。",
+    "privacyProof": "隐私证明",
+    "installApp": "安装应用"
   },
   "swap": {
     "tab": {
@@ -221,7 +223,8 @@
       "oneDay": "1天",
       "threeDays": "3天",
       "custom": "自定义",
-      "market": "市场价"
+      "market": "市场价",
+      "how": "只有当价格达到你设定的目标时，订单才会按该价格对应的数量成交。它会保持开放，直到你选择的时间。如果到时仍未成交，存入的资金会被退回。取消订单也会退回存款。退回时可能会扣除一笔网络费用。"
     },
     "limitCancel": {
       "titleModify": "修改限价订单",
@@ -333,6 +336,21 @@
       "disclaimer": "Private Swap 由 <link>Houdini</link> 提供支持",
       "disclaimerSend": "Private Send 由 <link>Houdini</link> 提供支持",
       "acknowledge": "我接受<link>服务条款</link>"
+    },
+    "streaming": {
+      "label": "流式兑换",
+      "hint": "把大额兑换拆成多笔较小的交易，让价格变动更小。",
+      "savings": "在此报价中，流式兑换比单笔交易大约多得到 {amount} {ticker}（{percent}%）。",
+      "worse": "在此报价中，流式兑换比单笔交易大约少得到 {amount} {ticker}（{percent}%）。",
+      "same": "在此报价中，流式兑换与单笔交易相同。",
+      "comparing": "正在把此报价与单笔交易比较…",
+      "unavailable": "没有可比较的报价，因此这里不显示节省数字。"
+    },
+    "addressSafety": {
+      "wrongChain": "这个地址属于 {other}。此栏需要 {chain} 地址。",
+      "evm": "EVM",
+      "poison": "这个地址是粘贴进来的。请把开头和结尾与你复制的地址对比。仿冒地址是常见的手法。",
+      "checkLabel": "核对开头和结尾"
     }
   },
   "send": {
@@ -876,5 +894,47 @@
     "line4": "数硬币，别数看客。",
     "line5": "彩虹的尽头是你拿着钥匙的地方。",
     "line6": "运气是一件斗篷。路仍然由你选。"
+  },
+  "xmr": {
+    "readyTitle": "门罗币已可用",
+    "readyBody": "你可以卖出 XMR，或接收 XMR。",
+    "flagTitle": "门罗币已开启",
+    "flagBody": "XMR 已在资产列表中。兑换服务列出它之后，报价就会返回。",
+    "dismiss": "关闭"
+  },
+  "install": {
+    "prompt": "在此设备上安装 Leprechaun Swap。它会在自己的窗口中打开，不会创建账户。",
+    "action": "安装",
+    "later": "以后再说",
+    "unavailable": "此浏览器尚未提供安装提示。提供之后，这个按钮会打开它。你也可以从浏览器菜单安装。"
+  },
+  "proof": {
+    "title": "隐私证明",
+    "description": "本站处理哪些信息，以及部署的是哪一次构建。",
+    "intro": "本页说明这个网站处理什么，以及部署的是哪一次构建。它描述的是软件本身，不是法律意见。",
+    "doesNotTitle": "本站不会做的事",
+    "noAccount": "它不会要求你创建账户。",
+    "noKyc": "它不会要求你的姓名、身份证件或任何其他身份核验。",
+    "noAnalytics": "页面不会加载分析标签、广告像素或会话回放工具。",
+    "noLog": "本站自己的代码不会把你的 IP 地址、浏览器或钱包地址写入日志或数据库。",
+    "doesTitle": "它会处理的内容",
+    "cookie": "一个语言 cookie 会记住你选择的语言。",
+    "device": "此浏览器会在这台设备上保存你连接的钱包、最近的兑换、主题、是否开启 Stealth、已关闭的公告，以及你打开推荐链接时的推荐码。这些信息不会被复制到账户数据库。",
+    "quotes": "你输入的地址和金额会发送给页面使用的兑换服务，以便定价并生成兑换。本站转发的请求不包含你的 IP 地址、浏览器、所在页面或 cookie。",
+    "rateLimit": "速率限制会把 IP 的加盐哈希保存在内存中，最多十分钟，然后丢弃。原始地址不会被存储。",
+    "host": "本站托管在 Vercel。和大多数主机一样，Vercel 可以保留普通的连接日志：IP 地址、时间、URL 和浏览器。这些日志保留多久由托管项目设置，而不是由这段代码设置。",
+    "buildTitle": "本次部署",
+    "commitLabel": "提交",
+    "commitMissing": "此次构建未设置。在 Vercel 上，这个值是 VERCEL_GIT_COMMIT_SHA。",
+    "builtLabel": "构建时间",
+    "builtMissing": "此次构建未设置。",
+    "refLabel": "Git 引用",
+    "sourceLabel": "源代码",
+    "sourceBody": "此界面的 git 仓库是公开的。",
+    "sourceOmitted": "只有在确认 git 仓库为公开时才会显示源代码链接。这次响应未能确认，因此省略了链接。",
+    "canaryTitle": "搜查令金丝雀",
+    "canaryInvalid": "这份金丝雀是占位文字，尚无效。站主必须更换金丝雀文件中的文字并签名之后，才应把它当作一份声明。本页不会添加签名或法律结论。",
+    "canaryDate": "文件中的日期",
+    "canarySignedNote": "该文件已标记为已签名。下面的文字就是文件中的内容。本页不会添加法律结论。"
   }
 }

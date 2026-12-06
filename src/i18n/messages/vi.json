@@ -57,7 +57,9 @@
     "developers": "Nhà phát triển",
     "liveChat": "Trò chuyện trực tiếp",
     "support": "Hỗ trợ",
-    "torTrademark": "Tor và logo củ hành Tor là nhãn hiệu của The Tor Project, Inc. Leprechaun Swap không liên kết với The Tor Project."
+    "torTrademark": "Tor và logo củ hành Tor là nhãn hiệu của The Tor Project, Inc. Leprechaun Swap không liên kết với The Tor Project.",
+    "privacyProof": "Bằng chứng về quyền riêng tư",
+    "installApp": "Cài ứng dụng"
   },
   "swap": {
     "tab": {
@@ -221,7 +223,8 @@
       "oneDay": "1 ngày",
       "threeDays": "3 ngày",
       "custom": "Tùy chỉnh",
-      "market": "Thị trường"
+      "market": "Thị trường",
+      "how": "Lệnh chỉ khớp khi giá chạm mục tiêu bạn đặt, với số lượng mà mức giá đó ngụ ý. Lệnh mở đến thời điểm bạn chọn. Nếu đến lúc đó chưa khớp, khoản gửi được trả lại. Hủy lệnh cũng trả lại khoản gửi. Phí mạng có thể bị trừ khỏi khoản trả lại."
     },
     "limitCancel": {
       "titleModify": "Sửa lệnh giới hạn",
@@ -333,6 +336,21 @@
       "disclaimer": "Private Swap được cung cấp bởi <link>Houdini</link>",
       "disclaimerSend": "Private Send được cung cấp bởi <link>Houdini</link>",
       "acknowledge": "Tôi đồng ý với <link>Điều khoản Dịch vụ</link>"
+    },
+    "streaming": {
+      "label": "Chia nhỏ lần đổi này",
+      "hint": "Chia một lần đổi lớn thành các giao dịch nhỏ hơn để giá dịch chuyển ít hơn.",
+      "savings": "Chia nhỏ mang về khoảng {amount} {ticker} nhiều hơn ({percent}%) so với một giao dịch trên báo giá này.",
+      "worse": "Chia nhỏ mang về khoảng {amount} {ticker} ít hơn ({percent}%) so với một giao dịch trên báo giá này.",
+      "same": "Chia nhỏ cho kết quả bằng một giao dịch trên báo giá này.",
+      "comparing": "Đang so báo giá này với một giao dịch…",
+      "unavailable": "Không có báo giá để so, nên không hiện con số tiết kiệm."
+    },
+    "addressSafety": {
+      "wrongChain": "Địa chỉ này thuộc {other}. Ô này dành cho {chain}.",
+      "evm": "EVM",
+      "poison": "Địa chỉ này được dán vào. Hãy so phần đầu và phần cuối với địa chỉ bạn đã sao chép. Địa chỉ trông giống nhau là mánh phổ biến.",
+      "checkLabel": "Kiểm tra phần đầu và phần cuối"
     }
   },
   "send": {
@@ -876,5 +894,47 @@
     "line4": "Đếm đồng xu, đừng đếm người xem.",
     "line5": "Cầu vồng kết thúc nơi bạn giữ chìa khóa.",
     "line6": "May là một chiếc áo choàng. Đường vẫn do bạn chọn."
+  },
+  "xmr": {
+    "readyTitle": "Monero đã có",
+    "readyBody": "Bạn có thể bán XMR hoặc nhận XMR.",
+    "flagTitle": "Monero đã được bật",
+    "flagBody": "XMR có trong danh sách tài sản. Báo giá sẽ về khi dịch vụ đổi liệt kê nó.",
+    "dismiss": "Đóng"
+  },
+  "install": {
+    "prompt": "Cài Leprechaun Swap trên thiết bị này. Ứng dụng mở trong cửa sổ riêng và không tạo tài khoản.",
+    "action": "Cài đặt",
+    "later": "Để sau",
+    "unavailable": "Trình duyệt này chưa đề nghị cài đặt. Khi có, nút này sẽ mở lời đề nghị. Bạn cũng có thể cài từ menu trình duyệt."
+  },
+  "proof": {
+    "title": "Bằng chứng về quyền riêng tư",
+    "description": "Trang này xử lý những gì, và bản dựng nào đang được triển khai.",
+    "intro": "Trang này mô tả trang web xử lý những gì và bản dựng nào đang được triển khai. Đây là mô tả phần mềm. Không phải ý kiến pháp lý.",
+    "doesNotTitle": "Những gì trang này không làm",
+    "noAccount": "Trang không yêu cầu bạn tạo tài khoản.",
+    "noKyc": "Trang không hỏi tên, giấy tờ tùy thân hay bất kỳ kiểm tra danh tính nào khác.",
+    "noAnalytics": "Các trang không tải thẻ phân tích, pixel quảng cáo hay công cụ phát lại phiên.",
+    "noLog": "Mã của trang này không ghi địa chỉ IP, trình duyệt hay địa chỉ ví của bạn vào nhật ký hoặc cơ sở dữ liệu.",
+    "doesTitle": "Những gì trang xử lý",
+    "cookie": "Một cookie ngôn ngữ nhớ ngôn ngữ bạn đã chọn.",
+    "device": "Trình duyệt này lưu, trên thiết bị này, ví bạn đã kết nối, các lần đổi gần đây, giao diện, Stealth có bật không, một thông báo đã đóng, và mã giới thiệu nếu bạn mở liên kết giới thiệu. Thông tin đó không được sao chép vào cơ sở dữ liệu tài khoản.",
+    "quotes": "Địa chỉ và số tiền bạn nhập được gửi tới dịch vụ đổi mà trang dùng, để tính báo giá và dựng một lần đổi. Yêu cầu mà trang này chuyển tiếp không gồm địa chỉ IP, trình duyệt, trang bạn đang xem hay cookie.",
+    "rateLimit": "Giới hạn tần suất giữ một hàm băm có muối của IP trong bộ nhớ tối đa mười phút rồi bỏ. Địa chỉ gốc không được lưu.",
+    "host": "Trang được lưu trữ trên Vercel. Như hầu hết nhà cung cấp, Vercel có thể giữ nhật ký kết nối thông thường: địa chỉ IP, thời gian, URL và trình duyệt. Thời gian giữ do dự án lưu trữ đặt, không phải đoạn mã này.",
+    "buildTitle": "Lần triển khai này",
+    "commitLabel": "Commit",
+    "commitMissing": "Chưa được đặt trong bản dựng này. Trên Vercel giá trị này là VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Thời điểm dựng",
+    "builtMissing": "Chưa được đặt trong bản dựng này.",
+    "refLabel": "Tham chiếu git",
+    "sourceLabel": "Mã nguồn",
+    "sourceBody": "Kho git của giao diện này là công khai.",
+    "sourceOmitted": "Liên kết mã nguồn chỉ hiện khi kho git được xác nhận là công khai. Phản hồi này không xác nhận được, nên liên kết được bỏ.",
+    "canaryTitle": "Chim hoàng yến về trát đòi",
+    "canaryInvalid": "Bản hoàng yến này là chữ giữ chỗ. Nó không có hiệu lực. Chủ trang phải thay chữ trong tệp và ký trước khi coi đó là một tuyên bố. Trang này không thêm chữ ký hay kết luận pháp lý.",
+    "canaryDate": "Ngày trong tệp",
+    "canarySignedNote": "Tệp được đánh dấu là đã ký. Đoạn dưới đây đúng là nội dung tệp. Trang này không thêm kết luận pháp lý."
   }
 }

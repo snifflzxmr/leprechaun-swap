@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Chain } from '@tcswap/core'
 import { getAddressValidator } from '@tcswap/toolboxes'
+import { isValidMoneroAddress } from '@/lib/monero-address'
+import { isXmrChain } from '@/lib/xmr'
 
 export interface AddressCheck {
   /** A valid address for the chain — an empty field counts, nothing is wrong with it yet. */
@@ -16,7 +18,7 @@ export interface AddressCheck {
  * produced for, so a field that has just changed reads as still being checked
  * instead of briefly reading as invalid.
  */
-export const useValidAddress = (address: string, chain: Chain): AddressCheck => {
+export const useValidAddress = (address: string, chain: Chain | string): AddressCheck => {
   const value = address.trim()
   const key = `${chain}:${value}`
   const [checked, setChecked] = useState({ key: '', isValid: false })
@@ -27,8 +29,13 @@ export const useValidAddress = (address: string, chain: Chain): AddressCheck => 
     let cancelled = false
     const done = (isValid: boolean) => !cancelled && setChecked({ key, isValid })
 
+    if (isXmrChain(chain)) {
+      done(isValidMoneroAddress(value))
+      return
+    }
+
     getAddressValidator()
-      .then(validateAddress => done(validateAddress({ address: value, chain })))
+      .then(validateAddress => done(validateAddress({ address: value, chain: chain as Chain })))
       .catch(() => done(false))
 
     return () => {

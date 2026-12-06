@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
+import { InstallAppButton } from '@/components/install-app'
 import { OnionSiteButton } from '@/components/onion-site'
 import { AppConfig } from '@/config'
 
@@ -17,35 +18,6 @@ function FooterCredit() {
         </a>
       </span>
 
-      <span className="text-[var(--ink-muted)]">·</span>
-
-      <a
-        href="https://thorchain.org"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors"
-        aria-label="Powered by THORChain"
-      >
-        <span className="text-xs">Powered by</span>
-        {/* Official THORChain lightning bolt logo */}
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 267.15 306.44"
-          width="16"
-          height="18"
-          className="shrink-0"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="thor-gradient" y1="153.22" x2="267.15" y2="153.22" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#0cf" />
-              <stop offset="1" stopColor="#3f9" />
-            </linearGradient>
-          </defs>
-          <path fill="url(#thor-gradient)" d="M0,306.44l213.93-90.1-67.67-68.63ZM78.57,79.08l67.69,68.63L267.15,0Z" />
-        </svg>
-        <span className="text-xs font-medium">THORChain</span>
-      </a>
     </div>
   )
 }
@@ -55,49 +27,10 @@ function MinimalFooterBar() {
     <div className="container mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 pr-16 text-xs md:pr-4">
       <FooterCredit />
       <OnionSiteButton tone="footer" />
+      <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
     </div>
   )
 }
-
-const columns = [
-  {
-    title: 'Product',
-    links: [
-      { href: '/', label: 'Swap' },
-      { href: '/swap', label: 'Pairs' },
-      { href: '/status', label: 'Track' },
-      { href: '/faq', label: 'FAQ' }
-    ]
-  },
-  {
-    title: 'Learn',
-    links: [
-      { href: '/#how', label: 'How it works' },
-      { href: '/about', label: 'About' },
-      { href: '/leprechaun', label: 'The leprechaun' },
-      { href: '/faq', label: 'FAQ' }
-    ]
-  },
-  {
-    title: 'Developers',
-    links: [
-      { href: '/developers', label: 'Developer portal' },
-      { href: '/developers/quickstart', label: 'Quickstart' },
-      { href: '/developers/api', label: 'REST API' },
-      { href: '/developers/mcp', label: 'MCP' },
-      { href: '/AGENTS.md', label: 'AGENTS.md' },
-      { href: '/llms.txt', label: 'llms.txt' }
-    ]
-  },
-  {
-    title: 'Legal',
-    links: [
-      { href: '/privacy', label: 'Privacy' },
-      { href: '/terms', label: 'Terms' },
-      { href: '/contact', label: 'Contact' }
-    ]
-  }
-] as const
 
 export function FooterContent({ className }: { className?: string }) {
   return (
@@ -112,6 +45,46 @@ export function FooterContent({ className }: { className?: string }) {
 
 export function Footer({ minimal = false }: { minimal?: boolean }) {
   const t = useTranslations('footer')
+  const columns = [
+    {
+      title: 'Product',
+      links: [
+        { href: '/', label: 'Swap' },
+        { href: '/swap', label: 'Pairs' },
+        { href: '/status', label: 'Track' },
+        { href: '/faq', label: 'FAQ' }
+      ]
+    },
+    {
+      title: 'Learn',
+      links: [
+        { href: '/#how', label: 'How it works' },
+        { href: '/about', label: 'About' },
+        { href: '/leprechaun', label: 'The leprechaun' },
+        { href: '/faq', label: 'FAQ' }
+      ]
+    },
+    {
+      title: 'Developers',
+      links: [
+        { href: '/developers', label: 'Developer portal' },
+        { href: '/developers/quickstart', label: 'Quickstart' },
+        { href: '/developers/api', label: 'REST API' },
+        { href: '/developers/mcp', label: 'MCP' },
+        { href: '/AGENTS.md', label: 'AGENTS.md' },
+        { href: '/llms.txt', label: 'llms.txt' }
+      ]
+    },
+    {
+      title: 'Legal',
+      links: [
+        { href: '/privacy', label: 'Privacy' },
+        { href: '/privacy-proof', label: t('privacyProof') },
+        { href: '/terms', label: 'Terms' },
+        { href: '/contact', label: 'Contact' }
+      ]
+    }
+  ]
   const trademark = (
     <p className="max-w-3xl text-[11px] leading-relaxed text-[var(--ink-muted)]">{t('torTrademark')}</p>
   )
@@ -149,6 +122,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
           <a href={AppConfig.xUrl} rel="noopener noreferrer" target="_blank" className="underline-offset-2 hover:underline">
             {AppConfig.xHandle}
           </a>
+          <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
           <FooterCredit />
         </div>
       </div>

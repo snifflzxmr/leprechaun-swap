@@ -19,6 +19,13 @@ const discoveryLinks = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  // Vercel does not publish a build-time variable. This is captured when `next build` loads the config.
+  env: {
+    LEPRECHAUN_BUILD_TIME: new Date().toISOString(),
+    // Captured when `next build` loads this file, which is when Vercel has set the git SHA.
+    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA || '',
+    VERCEL_GIT_COMMIT_REF: process.env.VERCEL_GIT_COMMIT_REF || ''
+  },
   async headers() {
     return [
       {

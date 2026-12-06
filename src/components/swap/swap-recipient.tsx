@@ -9,6 +9,7 @@ import { CredenzaHeader, CredenzaTitle } from '@/components/ui/credenza'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { AddressSafety } from '@/components/address-safety'
 import { chainLabel } from '@/components/connect-wallet/config'
 import { Icon } from '@/components/icons'
 import { Asset } from '@/components/swap/asset'
@@ -71,6 +72,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
   const replacementOrder = useReplacementOrder()
   const [destinationAddress, setDestinationAddress] = useState<string>(() => replacementOrder?.destination ?? '')
   const [refundAddress, setRefundAddress] = useState<string>('')
+  const [pastedField, setPastedField] = useState<{ refund: boolean; destination: boolean }>({ refund: false, destination: false })
   const [destinationMemo, setDestinationMemo] = useState('')
   const [refundAsked, setRefundAsked] = useState(false)
   const [warningChecked, setWarningChecked] = useState(false)
@@ -208,7 +210,12 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
             placeholder={t('recipient.addressPlaceholder', { chain: chainLabel(asset.chain) })}
             value={address}
             aria-invalid={isInvalid}
-            onChange={e => setAddress(e.target.value)}
+            onChange={e => {
+              const next = e.target.value
+              setAddress(next)
+              if (!next.trim()) setPastedField(current => ({ ...current, [field]: false }))
+            }}
+            onPaste={() => setPastedField(current => ({ ...current, [field]: true }))}
             enterKeyHint="done"
             readOnly={isMobile && editingField !== field}
             onPointerDown={() => setEditingField(field)}
@@ -263,7 +270,8 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
                 className="hidden md:block"
                 onClick={() => {
                   navigator.clipboard.readText().then(text => {
-                    setAddress(text)
+                    setPastedField(current => ({ ...current, [field]: true }))
+                    setAddress(text.trim())
                   })
                 }}
               >
@@ -273,7 +281,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
           )}
         </div>
 
-        {isInvalid && <div className="text-lucian text-xs font-semibold">{t('recipient.invalidAddress', { chain: chainLabel(asset.chain) })}</div>}
+        <AddressSafety address={address} chain={asset.chain} pasted={pastedField[field]} invalid={isInvalid} />
       </>
     )
   }

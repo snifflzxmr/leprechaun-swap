@@ -57,7 +57,9 @@
     "developers": "Programadores",
     "liveChat": "Chat ao Vivo",
     "support": "Suporte",
-    "torTrademark": "Tor e o logotipo da cebola Tor são marcas de The Tor Project, Inc. Leprechaun Swap não é afiliado ao The Tor Project."
+    "torTrademark": "Tor e o logotipo da cebola Tor são marcas de The Tor Project, Inc. Leprechaun Swap não é afiliado ao The Tor Project.",
+    "privacyProof": "Prova de privacidade",
+    "installApp": "Instalar o app"
   },
   "swap": {
     "tab": {
@@ -221,7 +223,8 @@
       "oneDay": "1 dia",
       "threeDays": "3 dias",
       "custom": "Personalizado",
-      "market": "Mercado"
+      "market": "Mercado",
+      "how": "A ordem só é preenchida quando o preço chega ao alvo que você definiu, na quantidade que esse preço implica. Ela fica aberta até o prazo que você escolher. Se não for preenchida até lá, o depósito é devolvido. Cancelar também devolve o depósito. Uma taxa de rede pode ser descontada dessa devolução."
     },
     "limitCancel": {
       "titleModify": "Modificar ordem limite",
@@ -333,6 +336,21 @@
       "disclaimer": "O Private Swap é fornecido por <link>Houdini</link>",
       "disclaimerSend": "O Private Send é fornecido por <link>Houdini</link>",
       "acknowledge": "Aceito os <link>Termos de Serviço</link>"
+    },
+    "streaming": {
+      "label": "Fatiar esta troca",
+      "hint": "Divide uma troca grande em operações menores para o preço mexer menos.",
+      "savings": "Fatiar devolve cerca de {amount} {ticker} a mais ({percent}%) do que uma única operação nesta cotação.",
+      "worse": "Fatiar devolve cerca de {amount} {ticker} a menos ({percent}%) do que uma única operação nesta cotação.",
+      "same": "Fatiar equivale a uma única operação nesta cotação.",
+      "comparing": "Comparando esta cotação com uma única operação…",
+      "unavailable": "Não há uma cotação de comparação, então nenhum número de economia aparece aqui."
+    },
+    "addressSafety": {
+      "wrongChain": "Este endereço é de {other}. Este campo é para {chain}.",
+      "evm": "EVM",
+      "poison": "Este endereço foi colado. Compare o começo e o fim com o endereço que você copiou. Endereços parecidos são um golpe comum.",
+      "checkLabel": "Confira o começo e o fim"
     }
   },
   "send": {
@@ -876,5 +894,47 @@
     "line4": "Conte as moedas, não os espetadores.",
     "line5": "O arco-íris acaba onde guarda as chaves.",
     "line6": "A sorte é um manto. A estrada continua a ser sua escolha."
+  },
+  "xmr": {
+    "readyTitle": "Monero está disponível",
+    "readyBody": "Você pode vender XMR ou receber XMR.",
+    "flagTitle": "Monero está ligado",
+    "flagBody": "XMR está na lista de ativos. A cotação volta quando o serviço de troca o publicar.",
+    "dismiss": "Fechar"
+  },
+  "install": {
+    "prompt": "Instale o Leprechaun Swap neste dispositivo. Ele abre na própria janela e não cria uma conta.",
+    "action": "Instalar",
+    "later": "Agora não",
+    "unavailable": "Este navegador ainda não ofereceu a instalação. Quando oferecer, este botão abre o pedido. Você também pode instalar pelo menu do navegador."
+  },
+  "proof": {
+    "title": "Prova de privacidade",
+    "description": "O que este site trata e qual build está no ar.",
+    "intro": "Esta página descreve o que este site trata e qual build está no ar. É uma descrição do software. Não é um parecer jurídico.",
+    "doesNotTitle": "O que este site não faz",
+    "noAccount": "Ele não pede que você crie uma conta.",
+    "noKyc": "Ele não pede seu nome, um documento de identidade nem qualquer outra verificação de identidade.",
+    "noAnalytics": "As páginas não carregam uma tag de análise, um pixel de anúncio nem uma ferramenta de replay de sessão.",
+    "noLog": "O código deste site não grava seu endereço IP, seu navegador nem o endereço da carteira num registro ou banco de dados.",
+    "doesTitle": "O que ele trata",
+    "cookie": "Um cookie de idioma lembra o idioma que você escolheu.",
+    "device": "Este navegador guarda, neste dispositivo, a carteira conectada, as trocas recentes, o tema, se o Stealth está ligado, um aviso dispensado e um código de indicação se você abriu um link de indicação. Essa informação não é copiada para um banco de contas.",
+    "quotes": "Endereços e valores que você digita são enviados aos serviços de troca usados pela página, para cotar e montar uma troca. O pedido encaminhado por este site não inclui seu IP, seu navegador, a página em que você estava nem seus cookies.",
+    "rateLimit": "Um limite de uso guarda um hash salgado do IP na memória por no máximo dez minutos e depois o descarta. O endereço em claro não é guardado.",
+    "host": "O site está hospedado na Vercel. Como a maioria dos provedores, a Vercel pode guardar registros comuns de conexão: IP, hora, URL e navegador. Por quanto tempo eles ficam é definido no projeto de hospedagem, não neste código.",
+    "buildTitle": "Esta implantação",
+    "commitLabel": "Commit",
+    "commitMissing": "Não definido nesta build. Na Vercel este valor é VERCEL_GIT_COMMIT_SHA.",
+    "builtLabel": "Compilado",
+    "builtMissing": "Não definido nesta build.",
+    "refLabel": "Ref git",
+    "sourceLabel": "Código-fonte",
+    "sourceBody": "O repositório git desta interface é público.",
+    "sourceOmitted": "O link do código só aparece quando o repositório git é confirmado como público. Esta resposta não conseguiu confirmar isso, então o link fica de fora.",
+    "canaryTitle": "Canário de mandado",
+    "canaryInvalid": "Este canário é um texto de preenchimento. Não é válido. Quem administra o site precisa trocar o texto do arquivo e assiná-lo antes que ele seja tratado como uma declaração. Esta página não acrescenta assinatura nem conclusão jurídica.",
+    "canaryDate": "Data no arquivo",
+    "canarySignedNote": "O arquivo está marcado como assinado. O texto abaixo é exatamente o do arquivo. Esta página não acrescenta uma conclusão jurídica."
   }
 }
