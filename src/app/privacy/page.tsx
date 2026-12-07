@@ -1,5 +1,7 @@
 import { Footer } from '@/components/footer/footer'
+import { ScanGrades } from '@/components/footer/scan-grades'
 import { AppConfig } from '@/config'
+import { SECURITY_SCANS } from '@/lib/security-scans'
 
 export default function PrivacyPage() {
   return (
@@ -52,6 +54,15 @@ export default function PrivacyPage() {
           browser. Those logs are for operating the site, and how long they are kept is set in the hosting project, not in this code. We do not add a
           separate log of wallet addresses or seed phrases.
         </p>
+
+        <h2>Public scans</h2>
+        <p>
+          Independent scanners publish a grade for this site&apos;s response headers and for its TLS configuration. The figures here were read in{' '}
+          {SECURITY_SCANS.checked}. Each link opens that scanner&apos;s live result.
+        </p>
+        <div className="not-prose">
+          <ScanGrades caption={false} />
+        </div>
 
         <h2>Contact</h2>
         <p>

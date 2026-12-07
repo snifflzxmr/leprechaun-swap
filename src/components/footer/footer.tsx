@@ -1,7 +1,9 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
+import { ScanGrades } from '@/components/footer/scan-grades'
 import { InstallAppButton } from '@/components/install-app'
 import { OnionSiteButton } from '@/components/onion-site'
 import { AppConfig } from '@/config'
@@ -53,10 +55,13 @@ function FooterCredit() {
 
 function MinimalFooterBar() {
   return (
-    <div className="container mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 pr-16 text-xs md:pr-4">
-      <FooterCredit />
-      <OnionSiteButton tone="footer" />
-      <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
+    <div className="container mx-auto flex flex-col gap-2 px-4 py-2.5 pr-16 text-xs md:pr-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <FooterCredit />
+        <OnionSiteButton tone="footer" />
+        <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
+      </div>
+      <ScanGrades />
     </div>
   )
 }
@@ -67,6 +72,7 @@ export function FooterContent({ className }: { className?: string }) {
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span>© Leprechaun Swap</span>
         <FooterCredit />
+        <ScanGrades />
       </div>
     </div>
   )
@@ -74,6 +80,20 @@ export function FooterContent({ className }: { className?: string }) {
 
 export function Footer({ minimal = false }: { minimal?: boolean }) {
   const t = useTranslations('footer')
+  const footerRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!minimal) return
+    const el = footerRef.current
+    if (!el) return
+    const apply = () => document.documentElement.style.setProperty('--fixed-footer-h', `${el.offsetHeight}px`)
+    apply()
+    const observer = new ResizeObserver(apply)
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      document.documentElement.style.removeProperty('--fixed-footer-h')
+    }
+  }, [minimal])
   const columns = [
     {
       title: 'Product',
@@ -122,7 +142,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
   )
   if (minimal) {
     return (
-      <footer className="site-footer fixed inset-x-0 bottom-0 mx-auto">
+      <footer ref={footerRef} className="site-footer fixed inset-x-0 bottom-0 mx-auto">
         <MinimalFooterBar />
         <div className="container mx-auto px-4 pb-2 pr-16 md:pr-4">{trademark}</div>
       </footer>
@@ -159,13 +179,16 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
       </div>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 pr-16 text-xs sm:flex-row sm:items-center sm:justify-between md:pr-4">
         <span>© Leprechaun Swap</span>
-        <div className="flex flex-wrap items-center gap-3">
-          <OnionSiteButton tone="footer" />
-          <a href={AppConfig.xUrl} rel="noopener noreferrer" target="_blank" className="underline-offset-2 hover:underline">
-            {AppConfig.xHandle}
-          </a>
-          <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
-          <FooterCredit />
+        <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
+          <div className="flex flex-wrap items-center gap-3">
+            <OnionSiteButton tone="footer" />
+            <a href={AppConfig.xUrl} rel="noopener noreferrer" target="_blank" className="underline-offset-2 hover:underline">
+              {AppConfig.xHandle}
+            </a>
+            <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
+            <FooterCredit />
+          </div>
+          <ScanGrades align="end" />
         </div>
       </div>
       <div className="mx-auto w-full max-w-6xl px-4 pb-6 pr-16 md:pr-4">{trademark}</div>
