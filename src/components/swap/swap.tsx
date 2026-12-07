@@ -10,6 +10,7 @@ import { Asset } from '@/components/swap/asset'
 import { SwapAddressFrom } from '@/components/swap/swap-address-from'
 import { SwapButton } from '@/components/swap/swap-button'
 import { SwapDetails } from '@/components/swap/swap-details'
+import { HopRoute } from '@/components/swap/hop-route'
 import { SwapRoutes } from '@/components/swap/swap-routes'
 import { ClearnetTip } from '@/components/clearnet-tip'
 import { SwapError } from '@/components/swap/swap-error'
@@ -214,6 +215,7 @@ export const Swap = () => {
         )}
 
         {!isPrivateTab && <SwapCompare />}
+        {!isPrivateTab && !isLimitSwap && <HopRoute />}
         <SwapRoutes />
         <ClearnetTip />
         <SwapDetails />

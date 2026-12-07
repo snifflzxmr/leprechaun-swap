@@ -2631,6 +2631,132 @@ h2 {
   text-wrap: balance;
 }
 
+.hop-route {
+  margin-top: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid color-mix(in oklab, var(--gold-line) 45%, transparent);
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--modal) 88%, transparent);
+  box-shadow: 0 0 28px -18px color-mix(in oklab, var(--gold-line) 80%, transparent);
+}
+
+.hop-chip,
+.hop-pill,
+.hop-go {
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--gold-line) 50%, transparent);
+}
+
+.hop-chip,
+.hop-go {
+  cursor: pointer;
+  background: transparent;
+  color: var(--txt-high-contrast);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+}
+
+.hop-chip.is-on,
+.hop-go {
+  background: var(--green-default);
+  color: var(--txt-green-default, #042016);
+  border-color: transparent;
+}
+
+.hop-go:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hop-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.28rem 0.6rem;
+  background: color-mix(in oklab, var(--inset) 80%, transparent);
+  color: var(--txt-high-contrast);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.hop-pill span {
+  color: var(--ink-muted);
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.hop-amount {
+  width: 5.5rem;
+  margin-top: 0;
+}
+
+.hop-input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.8rem;
+  background: var(--inset);
+  color: var(--txt-high-contrast);
+  font-size: 0.75rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.hop-deposit code {
+  display: block;
+  margin: 0.2rem 0 0.45rem;
+  word-break: break-all;
+  color: var(--txt-high-contrast);
+  font-size: 0.72rem;
+}
+
+.hop-tracker {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hop-tracker li {
+  display: grid;
+  grid-template-columns: 0.7rem 1fr auto;
+  gap: 0.45rem;
+  align-items: center;
+  color: var(--txt-high-contrast);
+  font-size: 0.75rem;
+}
+
+.hop-tracker li span {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--ink-muted);
+}
+
+.hop-tracker li[data-state='seen'] span,
+.hop-tracker li[data-state='swapping'] span,
+.hop-tracker li[data-state='sending'] span {
+  background: var(--gold-line);
+}
+
+.hop-tracker li[data-state='done'] span {
+  background: #3ee6a2;
+}
+
+.hop-tracker li[data-state='failed'] span,
+.hop-tracker li[data-state='refunded'] span {
+  background: #ff6b6b;
+}
+
+.hop-tracker em {
+  color: var(--ink-muted);
+  font-style: normal;
+  font-size: 0.68rem;
+  text-transform: lowercase;
+}
+
 .site-header {
   background-color: color-mix(in oklab, var(--body) 74%, transparent);
   box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--gold-line) 38%, transparent);
