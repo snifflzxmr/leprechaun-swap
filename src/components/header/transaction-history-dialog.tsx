@@ -370,6 +370,11 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                         />
                       </div>
                     )}
+                    {isExpanded && tx.hash && (
+                      <a className="text-green-contrast mt-2 inline-block text-xs underline" href={`/track/${encodeURIComponent(tx.hash)}`}>
+                        Track this swap
+                      </a>
+                    )}
                     {isExpanded && explorerLinks.length > 0 && (
                       <div className="flex flex-wrap justify-end gap-2 border-t pt-3">
                         {explorerLinks.map(link => (

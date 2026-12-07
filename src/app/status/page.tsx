@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
+import { NetworkHealthPanel } from '@/components/status/network-health'
 import { AppConfig } from '@/config'
 import { buildPageMetadata } from '@/lib/page-metadata'
 
@@ -18,5 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function StatusPage() {
   const t = await getTranslations('status')
-  return <p className="text-txt-label-small mt-6 text-sm leading-relaxed">{t('emptyHint')}</p>
+  return (
+    <>
+      <p className="text-txt-label-small mt-6 text-sm leading-relaxed">{t('emptyHint')}</p>
+      <NetworkHealthPanel />
+    </>
+  )
 }
