@@ -1402,6 +1402,10 @@ button.btn-ghost:not(:disabled) {
   font-size: 0.9375rem;
 }
 
+body:has(footer.site-footer.fixed) {
+  padding-bottom: var(--fixed-footer-h, 14rem);
+}
+
 .site-footer {
   background-color: var(--footer);
   background-image: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold-line) 70%, transparent), transparent);
@@ -1423,6 +1427,90 @@ button.btn-ghost:not(:disabled) {
 
 .site-footer a:hover {
   color: var(--txt-high-contrast);
+}
+
+.scan-grades {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.scan-grades-note {
+  margin: 0;
+  max-width: 28rem;
+  color: var(--ink-muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.scan-grades-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scan-grade {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  height: 1.5rem;
+  padding: 0 0.28rem 0 0.4rem;
+  border: 1px solid color-mix(in oklab, var(--gold-line) 58%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--inset) 82%, transparent);
+  color: var(--txt-high-contrast);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.scan-grade svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex: none;
+  color: var(--eyebrow);
+}
+
+.scan-grade-score {
+  display: inline-flex;
+  align-items: center;
+  height: 1.05rem;
+  padding: 0 0.32rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--gold-line) 24%, transparent);
+  color: var(--eyebrow);
+  font-variant-numeric: tabular-nums;
+}
+
+.scan-grade:hover {
+  border-color: var(--gold-line);
+  text-decoration: none;
+}
+
+.scan-grade:focus-visible {
+  outline: 2px solid var(--gold-line);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .scan-grades-end {
+    align-items: flex-end;
+  }
+
+  .scan-grades-end .scan-grades-note {
+    text-align: right;
+  }
 }
 
 html.reveal-ready .reveal:not(.is-in) {
