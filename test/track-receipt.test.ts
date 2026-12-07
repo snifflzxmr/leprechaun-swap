@@ -29,7 +29,9 @@ test('tracker stages mark a finished outbound and a refund', () => {
   })
   assert.equal(done.complete, true)
   assert.equal(done.stages.find(stage => stage.id === 'outbound_sent')?.state, 'done')
-  assert.equal(done.stages.find(stage => stage.id === 'outbound_sent')?.href?.includes('blockchair.com'), true)
+  const outbound = new URL(done.stages.find(stage => stage.id === 'outbound_sent')?.href ?? 'https://invalid.invalid/')
+  assert.equal(outbound.hostname, 'blockchair.com')
+  assert.equal(outbound.pathname, `/litecoin/transaction/${'b'.repeat(64)}`)
 
   const mid = stagesFromNode({
     tx: { id: 'c'.repeat(64), chain: 'BTC', coins: [{ asset: 'BTC.BTC', amount: '100000' }] },
