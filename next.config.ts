@@ -1,8 +1,19 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
 import { SUBDOMAIN_ROUTES } from '@/config'
+import { resolveBuildIdentity, serverActionKey } from '@/lib/build-identity'
 import { onionOrigin } from '@/lib/onion'
 import { baselineSecurityHeaders } from '@/lib/security-headers'
+
+// Commit and source date are fixed for a given commit. A wall-clock timestamp
+// here would make every rebuild's server output differ. The server-action key
+// is derived from the commit so the id embedded in the client bundle can match
+// a rebuild. It is not listed in next.config env, which would ship it to the browser.
+const buildIdentity = resolveBuildIdentity()
+if (buildIdentity.sourceDateEpoch != null && process.env.SOURCE_DATE_EPOCH == null) {
+  process.env.SOURCE_DATE_EPOCH = String(buildIdentity.sourceDateEpoch)
+}
+process.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY = serverActionKey(buildIdentity.commit)
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 const onion = onionOrigin()
@@ -19,12 +30,14 @@ const discoveryLinks = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
-  // Vercel does not publish a build-time variable. This is captured when `next build` loads the config.
+  // Stable path under /_next/static. A random id would change every build.
+  generateBuildId: async () => buildIdentity.buildId,
+  // deploymentId is intentionally unset. Vercel sets NEXT_DEPLOYMENT_ID and
+  // refuses a config value that disagrees with it. See the /verify page.
   env: {
-    LEPRECHAUN_BUILD_TIME: new Date().toISOString(),
-    // Captured when `next build` loads this file, which is when Vercel has set the git SHA.
-    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA || '',
-    VERCEL_GIT_COMMIT_REF: process.env.VERCEL_GIT_COMMIT_REF || ''
+    LEPRECHAUN_BUILD_TIME: buildIdentity.sourceDate ?? '',
+    VERCEL_GIT_COMMIT_SHA: buildIdentity.commit ?? '',
+    VERCEL_GIT_COMMIT_REF: buildIdentity.ref ?? ''
   },
   async headers() {
     return [
@@ -36,6 +49,10 @@ const nextConfig: NextConfig = {
             value: discoveryLinks
           }
         ]
+      },
+      {
+        source: '/build-manifest.json',
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }]
       },
       {
         source: '/:path*',

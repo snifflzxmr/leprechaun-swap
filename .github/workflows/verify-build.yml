@@ -1,0 +1,77 @@
+name: Verifiable build
+
+# Builds the client bundle and publishes its hash manifest for comparison
+# with a local rebuild. The manifest lists file hashes and the commit.
+# It has no environment variables.
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: verify-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  manifest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Pin npm
+        run: npm install -g npm@10.9.9
+
+      - name: Install from the lockfile
+        run: npm ci
+
+      - name: Build
+        run: |
+          export TZ=UTC
+          export LC_ALL=C
+          export NEXT_TELEMETRY_DISABLED=1
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          unset NEXT_DEPLOYMENT_ID
+          unset VERCEL_DEPLOYMENT_ID
+          unset NEXT_HASH_SALT
+          npm run build
+
+      - name: Refuse a manifest that carries a secret
+        run: |
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs'
+            import { assertManifestSafe } from './scripts/lib/build-manifest.mjs'
+            const manifest = JSON.parse(readFileSync('public/build-manifest.json', 'utf8'))
+            assertManifestSafe(manifest)
+            if ('env' in manifest) throw new Error('manifest has an env field')
+          "
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: build-manifest-${{ github.sha }}
+          path: public/build-manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish the manifest on a release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "verify-${GITHUB_SHA}" public/build-manifest.json \
+            --title "Build manifest ${GITHUB_SHA}" \
+            --notes "Client-asset SHA-256 manifest for \`${GITHUB_SHA}\`.
+
+          The file lists the commit and the hashes of the browser assets from a clean build. It contains no environment variables.
+
+          It is a third build you can compare. It does not prove what the Vercel server is running. See /verify in this commit."

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Rebuild this checkout and diff client asset hashes against the live manifest.
+# See /verify for what that comparison can and cannot prove.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+exec node scripts/verify-build.mjs "$@"
