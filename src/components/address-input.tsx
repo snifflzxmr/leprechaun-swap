@@ -9,6 +9,8 @@ import { GenericButton } from '@/components/generic-button'
 import { Tooltip } from '@/components/tooltip'
 import { WalletAccount } from '@/store/wallets-store'
 import { AddressSafety } from '@/components/address-safety'
+import { AddressScan } from '@/components/address-scan'
+import { parseAddressUri } from '@/lib/address-uri'
 import { cn, truncate } from '@/lib/utils'
 
 interface AddressInputProps {
@@ -28,9 +30,10 @@ export function AddressInput({ value, onChange, options = [], placeholder, inval
   const currentOption = options.find(a => a.address.toLowerCase() === value.toLowerCase())
 
   const change = (next: string, fromPaste = false) => {
+    const address = parseAddressUri(next).address
     if (fromPaste) setPasted(true)
-    if (!next.trim()) setPasted(false)
-    onChange(next)
+    if (!address.trim()) setPasted(false)
+    onChange(address)
   }
 
   return (
@@ -69,6 +72,7 @@ export function AddressInput({ value, onChange, options = [], placeholder, inval
               />
             </Tooltip>
           ))}
+          <AddressScan onAddress={address => change(address, true)} />
           <GenericButton
             size="small"
             onClick={() => navigator.clipboard.readText().then(text => change(text.trim(), true))}

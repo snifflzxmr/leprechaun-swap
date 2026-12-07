@@ -96,7 +96,7 @@ export function baselineSecurityHeaders(): SecurityHeader[] {
       key: 'Permissions-Policy',
       value: [
         'accelerometer=()',
-        'camera=()',
+        'camera=(self)',
         'geolocation=()',
         'gyroscope=()',
         'magnetometer=()',

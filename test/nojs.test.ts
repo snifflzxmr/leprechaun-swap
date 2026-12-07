@@ -121,6 +121,10 @@ test('stage list marks the first unfinished step as current', () => {
   assert.match(rows[1]?.detail ?? '', /40 seconds/)
 })
 
+function noScriptTag(html: string) {
+  return !html.toLowerCase().includes('<script')
+}
+
 test('form is server HTML with no script and posts to this site', () => {
   const html = renderForm({
     theme: 'plasma',
@@ -131,15 +135,18 @@ test('form is server HTML with no script and posts to this site', () => {
   assert.match(html, /method="post" action="\/nojs\/quote"/)
   assert.match(html, /Powered by/)
   assert.match(html, /THORChain/)
-  assert.doesNotMatch(html, /<script/i)
+  assert.equal(noScriptTag(html), true)
   assert.doesNotMatch(html, /XMR|Monero swap/i)
   assert.match(html, /does not offer Monero/)
 })
 
 test('quote page shows the swap warnings, memo, and inline svg', async () => {
-  const qr = await inboundQrSvg('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4')
+  const address = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'
+  const qr = inboundQrSvg(address)
   assert.match(qr, /<svg/)
-  assert.doesNotMatch(qr, /<script/i)
+  assert.match(qr, /<rect /)
+  assert.equal(qr.includes(address), false)
+  assert.equal(noScriptTag(qr), true)
   const html = renderQuote({ theme: 'forest', quote: sampleQuote(), qr })
   assert.match(html, /class="dark"/)
   assert.ok(html.includes(SEND_EXACT))
@@ -148,7 +155,7 @@ test('quote page shows the swap warnings, memo, and inline svg', async () => {
   assert.match(html, /MWEB/)
   assert.match(html, /role="img"/)
   assert.ok(html.includes('bc1qleccvault'))
-  assert.doesNotMatch(html, /<script/i)
+  assert.equal(noScriptTag(html), true)
   assert.doesNotMatch(html, /http-equiv="refresh"/)
 })
 
@@ -166,8 +173,8 @@ test('an expired quote does not show the deposit address', () => {
 test('html text is escaped', () => {
   assert.equal(escapeHtml(`<a href="x">&`), '&lt;a href=&quot;x&quot;&gt;&amp;')
   const html = renderQuote({ theme: 'forest', error: '<script>alert(1)</script>' })
-  assert.match(html, /&lt;script&gt;/)
-  assert.doesNotMatch(html, /<script>/)
+  assert.ok(html.includes('&lt;script&gt;'))
+  assert.equal(noScriptTag(html), true)
 })
 
 test('status page refreshes with meta refresh and no script', () => {
@@ -189,5 +196,5 @@ test('status page refreshes with meta refresh and no script', () => {
   assert.match(html, /http-equiv="refresh" content="20"/)
   assert.match(html, /Seen on the source chain/)
   assert.match(html, /Confirming/)
-  assert.doesNotMatch(html, /<script/i)
+  assert.equal(noScriptTag(html), true)
 })

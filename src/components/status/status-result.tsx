@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { CopyButton } from '@/components/button-copy'
+import { DownloadReceipt } from '@/components/swap/download-receipt'
 import { SwapReceipt } from '@/components/swap/swap-receipt'
 import { FortuneButton } from '@/components/fortune-card'
 import { truncate } from '@/lib/utils'
@@ -64,8 +65,29 @@ export async function StatusResult({ lookup }: { lookup: StatusLookup }) {
         <HashRow label={t('inbound')} link={swap.inbound} />
         <HashRow label={t('outbound')} link={swap.outbound} />
       </div>
+      {swap.inbound?.hash && (
+        <a className="text-green-contrast text-sm underline" href={`/track/${encodeURIComponent(swap.inbound.hash)}`}>
+          Live stages
+        </a>
+      )}
       {swap.status === 'completed' && swap.sent.amount && swap.sent.ticker !== '—' && swap.received.ticker !== '—' && (
         <SwapReceipt amount={swap.sent.amount} from={swap.sent.ticker} to={swap.received.ticker} />
+      )}
+      {swap.status === 'completed' && (
+        <DownloadReceipt
+          input={{
+            fromAsset: swap.sent.ticker,
+            fromAmount: swap.sent.amount || '',
+            toAsset: swap.received.ticker,
+            toAmount: swap.received.amount || '',
+            inbound: swap.inbound?.hash,
+            inboundUrl: swap.inbound?.url,
+            outbound: swap.outbound?.hash,
+            outboundUrl: swap.outbound?.url,
+            route: swap.via === 'maya' ? 'Maya' : 'THORChain',
+            when: ''
+          }}
+        />
       )}
       {swap.status === 'completed' && (
         <FortuneButton
