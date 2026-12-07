@@ -12,6 +12,7 @@ import { SwapButton } from '@/components/swap/swap-button'
 import { SwapDetails } from '@/components/swap/swap-details'
 import { SwapRoutes } from '@/components/swap/swap-routes'
 import { ClearnetTip } from '@/components/clearnet-tip'
+import { NoJsHint } from '@/components/swap/no-js-hint'
 import { SwapError } from '@/components/swap/swap-error'
 import { ChainStatusStrip } from '@/components/swap/chain-status-strip'
 import { SwapCompare } from '@/components/swap/swap-compare'
@@ -206,6 +207,7 @@ export const Swap = () => {
           {isPrivateTab && <SwapPrivateDisclaimer />}
           <SwapButton instantSwapSupported={instantSwapSupported} instantSwapAvailable={!memolessError} />
         </div>
+        <NoJsHint />
 
         {isHalted && !isPrivateTab && (
           <div className="pt-2">

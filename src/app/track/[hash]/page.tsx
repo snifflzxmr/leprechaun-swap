@@ -35,6 +35,11 @@ export default async function TrackHashPage({ params }: Props) {
       <Header />
       <div className="mx-auto w-full max-w-2xl px-4 py-8 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">Swap progress</h1>
+        <p className="mt-2 text-sm">
+          <a className="text-green-contrast underline underline-offset-2" href={`/nojs/status?hash=${encodeURIComponent(decoded)}`}>
+            Open this hash without JavaScript
+          </a>
+        </p>
         <div className="mt-6">
           <LiveTracker hash={decoded} />
         </div>

@@ -14,6 +14,7 @@ import {
   TAPROOT
 } from '@/lib/nojs/copy'
 import { documentPage, escapeHtml, themeLinks, type NojsTheme } from '@/lib/nojs/html'
+import { AppConfig } from '@/config'
 import type { NojsQuoteView } from '@/lib/nojs/quote'
 import type { StageRow } from '@/lib/nojs/progress'
 import type { StatusLookup } from '@/lib/swap-status'
@@ -102,7 +103,13 @@ ${error}
 </form>
 <p class="fine">The same fields are accepted as a GET query on <a href="/nojs/quote">/nojs/quote</a>. The form uses POST so the addresses stay out of the address bar.</p>
 </main>`
-  return documentPage({ title: 'Swap without JavaScript — Leprechaun Swap', theme: input.theme, body })
+  return documentPage({
+    title: 'No-JavaScript swap — Leprechaun Swap',
+    description: 'Swap native assets with JavaScript off. The quote, deposit address, memo, and QR code are server-rendered. No scripts. No cookies. No account.',
+    canonical: `${AppConfig.baseUrl}/nojs`,
+    theme: input.theme,
+    body
+  })
 }
 
 function ack(id: string, text: string): string {

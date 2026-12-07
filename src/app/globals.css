@@ -765,6 +765,41 @@ html[data-onion] .clearnet-tip {
   display: none;
 }
 
+.nojs-hint {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.nojs-hint a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+.nojs-hint a:hover {
+  color: var(--ink);
+}
+
+.nojs-hint-more {
+  display: none;
+}
+
+html[data-onion] .nojs-hint {
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--gold-edge);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+html[data-onion] .nojs-hint-more {
+  display: inline;
+}
+
 /* theme-transition: background and text ease between light and dark. */
 @media (prefers-reduced-motion: no-preference) {
   body,

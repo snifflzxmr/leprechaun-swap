@@ -53,12 +53,15 @@ function FooterCredit() {
   )
 }
 
-function MinimalFooterBar() {
+function MinimalFooterBar({ noJs }: { noJs: string }) {
   return (
     <div className="container mx-auto flex flex-col gap-2 px-4 py-2.5 pr-16 text-xs md:pr-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <FooterCredit />
         <OnionSiteButton tone="footer" />
+        <a href="/nojs" className="underline-offset-2 hover:underline">
+          {noJs}
+        </a>
         <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
       </div>
       <ScanGrades />
@@ -101,6 +104,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
         { href: '/', label: 'Swap' },
         { href: '/swap', label: 'Pairs' },
         { href: '/track', label: 'Track' },
+        { href: '/nojs', label: t('noJs') },
         { href: '/faq', label: 'FAQ' }
       ]
     },
@@ -143,7 +147,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
   if (minimal) {
     return (
       <footer ref={footerRef} className="site-footer fixed inset-x-0 bottom-0 mx-auto">
-        <MinimalFooterBar />
+        <MinimalFooterBar noJs={t('noJs')} />
         <div className="container mx-auto px-4 pb-2 pr-16 md:pr-4">{trademark}</div>
       </footer>
     )
@@ -182,6 +186,9 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
         <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-wrap items-center gap-3">
             <OnionSiteButton tone="footer" />
+            <a href="/nojs" className="underline-offset-2 hover:underline">
+              {t('noJs')}
+            </a>
             <a href={AppConfig.xUrl} rel="noopener noreferrer" target="_blank" className="underline-offset-2 hover:underline">
               {AppConfig.xHandle}
             </a>
