@@ -13,6 +13,16 @@ export const metadata: Metadata = {
 export default function TrackPage() {
   return (
     <main className="bg-body min-h-screen">
+      <noscript>
+        <div role="status" className="border-b border-[var(--gold-edge)] bg-[var(--lawrence)] px-4 py-3 text-center text-sm text-[var(--leah)]">
+          <p>JavaScript is turned off, so this tracker cannot run.</p>
+          <p className="mt-1">
+            <a className="font-semibold text-[var(--eyebrow)] underline underline-offset-2" href="/nojs/status">
+              Track a hash without JavaScript
+            </a>
+          </p>
+        </div>
+      </noscript>
       <Header />
       <div className="mx-auto w-full max-w-2xl px-4 py-8 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">Track a swap</h1>
