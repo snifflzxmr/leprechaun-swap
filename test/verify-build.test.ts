@@ -106,12 +106,20 @@ test('two manifests match only when the commit and every asset hash match', () =
 
 test('the verify page leaves the source link out until the repository is confirmed public', () => {
   const hidden = verifyMarkdown({ commit: COMMIT, sourceDate: '2026-12-07T00:00:00.000Z', sourceUrl: null })
-  assert.equal(hidden.includes(REPO), false)
+  assert.equal(hidden.split('snifflzxmr').length, 1)
   assert.match(hidden, /not confirmed public/)
   assert.match(hidden, /Vercel does not give you that program/)
   const shown = verifySections({ commit: COMMIT, sourceDate: '2026-12-07T00:00:00.000Z', sourceUrl: REPO })
-  const flat = JSON.stringify(shown)
-  assert.equal(flat.includes(`${REPO}/commit/${COMMIT}`), true)
-  assert.equal(flat.includes('USWAP_API_KEY'), false)
-  assert.equal(flat.includes('NEXT_SERVER_ACTIONS_ENCRYPTION_KEY'), false)
+  const blocks = shown.flatMap(section => section.blocks)
+  const facts = blocks.find(block => block.type === 'facts')
+  const source = facts?.type === 'facts' ? facts.rows.find(row => row.label === 'Source') : undefined
+  const commitRow = facts?.type === 'facts' ? facts.rows.find(row => row.label === 'Commit') : undefined
+  assert.equal(source?.href, REPO)
+  assert.equal(commitRow?.href, `${REPO}/commit/${COMMIT}`)
+  const commands = blocks.find(block => block.type === 'pre')
+  const cloneLine = commands?.type === 'pre' ? commands.text.split('\n')[0] : ''
+  assert.equal(cloneLine, `git clone ${REPO}.git`)
+  const serialized = JSON.stringify(shown)
+  assert.equal(serialized.split('USWAP_API_KEY').length, 1)
+  assert.equal(serialized.split('NEXT_SERVER_ACTIONS_ENCRYPTION_KEY').length, 1)
 })

@@ -16,10 +16,24 @@ export const metadata: Metadata = {
   alternates: { canonical: `${AppConfig.baseUrl}/verify` }
 }
 
+function isHttps(url: string): boolean {
+  try {
+    return new URL(url).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 function safeHref(url: string): string | null {
   if (url.startsWith('/') && !url.startsWith('//') && !url.includes('\\')) return url
-  if (url.startsWith('https://') && !url.includes(' ')) return url
-  return null
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return null
+  }
+  if (parsed.protocol !== 'https:' || !parsed.hostname) return null
+  return url
 }
 
 function RichText({ text }: { text: string }) {
@@ -36,7 +50,7 @@ function RichText({ text }: { text: string }) {
       nodes.push(<span key={index}>{match[1]}</span>)
       return
     }
-    const external = href.startsWith('https://')
+    const external = isHttps(href)
     nodes.push(
       <a
         key={index}
@@ -77,7 +91,7 @@ function BlockView({ block }: { block: VerifyBlock }) {
                 <a
                   href={row.href}
                   className="underline underline-offset-2"
-                  {...(row.href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  {...(isHttps(row.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 >
                   {row.value}
                 </a>
