@@ -108,6 +108,12 @@ export function OnionDialogHost() {
             {t('open')}
           </a>
           <p className="onion-note">{t('note')}</p>
+          <p className="onion-note">
+            {t('noJs')}{' '}
+            <a className="underline underline-offset-2" href="/nojs">
+              {t('noJsLink')}
+            </a>
+          </p>
           <DialogPrimitive.Close className="onion-close" aria-label={tCommon('close')}>
             <XIcon />
           </DialogPrimitive.Close>

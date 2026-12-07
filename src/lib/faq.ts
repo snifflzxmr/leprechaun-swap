@@ -35,6 +35,11 @@ export const faqEntries: FaqEntry[] = [
     question: 'Which wallets can I use?',
     answer:
       'You can connect MetaMask, Phantom, Trust Wallet, Brave Wallet, Rabby, Binance Wallet, Exodus, OKX, Keplr, TronLink, Vultisig, Ledger, Trezor, or a keystore. WalletConnect is listed when it is turned on for the site. You can also swap without connecting: send the amount shown to the deposit address from any wallet you control.'
+  },
+  {
+    question: 'Can I swap with JavaScript turned off?',
+    answer:
+      'Yes. /nojs is a server-rendered swap. It loads no scripts and sets no cookies. You choose the assets, the amount, and the address, and the server returns the quote: the expected output, the fees, the deposit address, the memo, and a QR code drawn in the page. Tor Browser on the Safest setting can use it. A transaction hash can be checked at /nojs/status, which reloads on its own. That page does not offer Monero swaps.'
   }
 ]
 

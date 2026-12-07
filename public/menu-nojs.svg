@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="nojs-green" x1="30" y1="20" x2="200" y2="220">
+      <stop offset="0" stop-color="#8ef6c9"/>
+      <stop offset="0.5" stop-color="#12a468"/>
+      <stop offset="1" stop-color="#075c36"/>
+    </linearGradient>
+    <linearGradient id="nojs-gold" x1="40" y1="30" x2="220" y2="230">
+      <stop offset="0" stop-color="#fff6d4"/>
+      <stop offset="0.5" stop-color="#f0c85a"/>
+      <stop offset="1" stop-color="#8a6a10"/>
+    </linearGradient>
+  </defs>
+  <rect x="58" y="44" width="140" height="168" rx="18" fill="none" stroke="url(#nojs-green)" stroke-width="14"/>
+  <path d="M92 108h72M92 140h48" fill="none" stroke="url(#nojs-gold)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M168 168l28 28" fill="none" stroke="url(#nojs-gold)" stroke-width="14" stroke-linecap="round"/>
+</svg>

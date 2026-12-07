@@ -138,6 +138,9 @@ test('form is server HTML with no script and posts to this site', () => {
   assert.equal(noScriptTag(html), true)
   assert.doesNotMatch(html, /XMR|Monero swap/i)
   assert.match(html, /does not offer Monero/)
+  assert.match(html, /property="og:title"/)
+  assert.match(html, /No scripts. No cookies/)
+  assert.match(html, /rel="canonical"/)
 })
 
 test('quote page shows the swap warnings, memo, and inline svg', async () => {

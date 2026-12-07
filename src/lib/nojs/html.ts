@@ -1,3 +1,5 @@
+import { AppConfig } from '@/config'
+
 export type NojsTheme = 'forest' | 'plasma'
 
 export function parseTheme(value: string | undefined): NojsTheme {
@@ -150,9 +152,35 @@ function themeClass(theme: NojsTheme): string {
   return theme === 'plasma' ? 'plasma' : 'dark'
 }
 
-export function documentPage(input: { title: string; theme: NojsTheme; body: string; refreshSeconds?: number; noindex?: boolean }): string {
+export function documentPage(input: {
+  title: string
+  theme: NojsTheme
+  body: string
+  refreshSeconds?: number
+  noindex?: boolean
+  description?: string
+  canonical?: string
+}): string {
   const refresh = input.refreshSeconds ? `<meta http-equiv="refresh" content="${input.refreshSeconds}">` : ''
   const robots = input.noindex ? '<meta name="robots" content="noindex">' : ''
+  const description = input.description ?? ''
+  const canonical = input.canonical ?? ''
+  const image = `${AppConfig.baseUrl}/og-image.png`
+  const social =
+    description && canonical && !input.noindex
+      ? `<meta name="description" content="${escapeHtml(description)}">
+<link rel="canonical" href="${escapeHtml(canonical)}">
+<meta property="og:title" content="${escapeHtml(input.title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${escapeHtml(canonical)}">
+<meta property="og:site_name" content="${escapeHtml(AppConfig.appName)}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="${escapeHtml(image)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(input.title)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${escapeHtml(image)}">`
+      : ''
   return `<!DOCTYPE html>
 <html lang="en" class="${themeClass(input.theme)}">
 <head>
@@ -162,6 +190,7 @@ export function documentPage(input: { title: string; theme: NojsTheme; body: str
 ${robots}
 ${refresh}
 <title>${escapeHtml(input.title)}</title>
+${social}
 <style>${CSS}</style>
 </head>
 <body>

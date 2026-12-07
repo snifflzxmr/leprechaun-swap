@@ -8,6 +8,7 @@
     "affiliate": "Affiliate",
     "faq": "FAQ",
     "track": "Track a swap",
+    "noJs": "No-JS / Tor Safest",
     "pairs": "Pairs",
     "launchApp": "Launch App",
     "socials": "Socials",
@@ -40,7 +41,9 @@
     "copied": "Copied",
     "copyFailed": "Could not copy",
     "open": "Open in Tor Browser",
-    "note": "Open this address in Tor Browser. A normal browser cannot load a .onion site."
+    "note": "Open this address in Tor Browser. A normal browser cannot load a .onion site.",
+    "noJs": "Safest blocks scripts. The no-JavaScript swap is server-rendered: no scripts and no cookies.",
+    "noJsLink": "Open the no-JavaScript swap"
   },
   "announcement": {
     "dismiss": "Dismiss"
@@ -59,6 +62,7 @@
     "torTrademark": "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.",
     "privacyProof": "Proof of privacy",
     "installApp": "Install app",
+    "noJs": "No-JS mode",
     "moneroNote": "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project."
   },
   "swap": {
@@ -67,6 +71,8 @@
       "limit": "Limit",
       "private": "Private"
     },
+    "noJsHint": "Using Tor Browser on Safest? Try the no-JavaScript swap",
+    "noJsHintOnion": "It is server-rendered: no scripts and no cookies.",
     "input": {
       "sell": "Sell",
       "buy": "Buy",
@@ -793,6 +799,7 @@
     "inbound": "Inbound transaction",
     "outbound": "Outbound transaction",
     "shareHint": "This page is the shareable link for the hash. Anyone with it can see the same public record.",
+    "noJs": "No JavaScript? Use the no-JS status page.",
     "viaMaya": "Record from Maya",
     "viaPrivate": "Private order",
     "state": {
