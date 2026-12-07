@@ -23,7 +23,7 @@ export function Header() {
     <>
       <ReplacementOrderWatcher />
       <AnnouncementBanner />
-      <header className="site-header sticky inset-x-0 top-0 z-50 flex h-[68px] items-center border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_74%,transparent)] backdrop-blur-xl md:h-[96px]">
+      <header className="site-header sticky inset-x-0 top-11 z-50 flex h-[68px] items-center border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_74%,transparent)] backdrop-blur-xl md:h-[96px]">
         <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-2 px-4">
           <a
             href={AppConfig.logoLink || '/'}

@@ -14,6 +14,7 @@ import { WalletStoreHydration } from '@/components/wallet-store-hydration'
 import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig } from '@/config'
 import { OnionDialogHost } from '@/components/onion-site'
+import { XmrTicker } from '@/components/xmr-ticker'
 import { headers } from 'next/headers'
 import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
@@ -171,6 +172,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ReactQueryProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero']} storageKey="theme">
+              <XmrTicker />
               {children}
               <OnionDialogHost />
               <PwaRegister />
