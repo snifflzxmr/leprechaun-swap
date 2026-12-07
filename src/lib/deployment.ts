@@ -24,18 +24,19 @@ export function shortCommit(commit: string): string {
   return commit.slice(0, 12)
 }
 
-/**
- * The source URL when GitHub says the repository is public, otherwise null.
- * A failed or rate-limited check leaves the link out.
- */
-export async function publicSourceRepo(): Promise<string | null> {
+const SOURCE_OK_MS = 24 * 60 * 60 * 1000
+const SOURCE_MISS_MS = 5 * 60 * 1000
+let sourceCache: { expires: number; value: string | null } | undefined
+
+async function queryPublicSourceRepo(): Promise<string | null> {
   try {
     const response = await fetch(SOURCE_REPO_API, {
       headers: {
         Accept: 'application/vnd.github+json',
         'User-Agent': AppConfig.appName
       },
-      next: { revalidate: 86_400 }
+      cache: 'no-store',
+      signal: AbortSignal.timeout(2500)
     })
     if (!response.ok) return null
     const body = (await response.json()) as { private?: boolean; visibility?: string }
@@ -44,4 +45,19 @@ export async function publicSourceRepo(): Promise<string | null> {
     return null
   }
   return null
+}
+
+/**
+ * The source URL when GitHub says the repository is public, otherwise null.
+ * A failed, rate-limited, or private response leaves the link out.
+ * SOURCE_REPO_PUBLIC=false forces the link off without calling GitHub.
+ * The result is cached in this process so a page view does not wait on GitHub again.
+ */
+export async function publicSourceRepo(): Promise<string | null> {
+  if (process.env.SOURCE_REPO_PUBLIC === 'false') return null
+  const now = Date.now()
+  if (sourceCache && sourceCache.expires > now) return sourceCache.value
+  const value = await queryPublicSourceRepo()
+  sourceCache = { expires: now + (value ? SOURCE_OK_MS : SOURCE_MISS_MS), value }
+  return value
 }

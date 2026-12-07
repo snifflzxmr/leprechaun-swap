@@ -102,6 +102,7 @@ Two-component architecture:
 - `server.json` — reference copy of the published canonical core MCP Registry record, not a second registry publication from this UI repo. Publishing
   and namespace ownership belong to `gitlab.com/thorchain/thorchain-mcp`; see `docs/agent-readiness/mcp-registry.md`.
 - `docs/agent-readiness/` — notes on agent-readiness scanners and decisions; read before changing discovery surfaces.
+- Verifiable client builds: `next.config.ts` pins the build id and the source date to the git commit (never `new Date()`), and derives the server-action key from that commit so the language switcher's id can match a rebuild. `npm run build` writes `public/build-manifest.json` (gitignored; hashes only, no env). `/verify` explains what that can and cannot prove. The footer commit link is shown only when GitHub reports the repository public (`publicSourceRepo`). Do not put the action key or any env value in `next.config`'s `env` block or the manifest.
 - `src/lib/banner.ts` + `src/app/api/banner/route.ts` + `src/hooks/use-banner.ts` — the announcement banner. It is content owned by the affiliate
   admin (`swap.thorchain-admin`, admin-only `/banner`, published at its `/api/banner`), not by this repo: this app proxies that endpoint through its
   own origin (30s cache, `BANNER_API_URL`) and each tab polls every 10 min once the browser is idle, so a banner goes up without a deploy and never

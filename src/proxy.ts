@@ -93,7 +93,7 @@ export async function proxy(req: NextRequest) {
     // Markdown twin for any content page: appending .md to a page URL returns
     // that page as markdown. Registered files above win, so /developers.md and
     // /index.md keep their canonical bodies.
-    const twin = markdownForSuffixPath(req.nextUrl.pathname)
+    const twin = await markdownForSuffixPath(req.nextUrl.pathname)
     if (twin) {
       return withSecurityHeaders(
         new NextResponse(req.method === 'HEAD' ? null : twin, {
@@ -129,7 +129,7 @@ export async function proxy(req: NextRequest) {
     )
   }
 
-  const negotiated = host === PRIMARY_HOST && prefersMarkdown(req) ? markdownForPage(pathname) : null
+  const negotiated = host === PRIMARY_HOST && prefersMarkdown(req) ? await markdownForPage(pathname) : null
   if (negotiated) {
     // no-store: these URLs serve HTML to browsers, and CDNs don't reliably
     // key their cache on Accept, so the markdown variant must never land

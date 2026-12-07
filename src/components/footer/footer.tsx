@@ -1,8 +1,7 @@
-'use client'
-
-import { useEffect, useRef } from 'react'
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
+import { BuildStamp } from '@/components/footer/build-stamp'
+import { SiteFooter } from '@/components/footer/footer-frame'
 import { ScanGrades } from '@/components/footer/scan-grades'
 import { InstallAppButton } from '@/components/install-app'
 import { OnionSiteButton } from '@/components/onion-site'
@@ -20,15 +19,17 @@ function FooterCredit() {
         </a>
       </span>
 
-      <span className="text-[var(--ink-muted)]">·</span>
-
-      <a
-        href="https://thorchain.org"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors"
-        aria-label="Powered by THORChain"
-      >
+      <span className="inline-flex items-center gap-1.5">
+        <span className="text-[var(--ink-muted)]" aria-hidden="true">
+          ·
+        </span>
+        <a
+          href="https://thorchain.org"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
+          aria-label="Powered by THORChain"
+        >
         <span className="text-xs">Powered by</span>
         {/* Official THORChain lightning bolt logo */}
         <svg
@@ -48,7 +49,8 @@ function FooterCredit() {
           <path fill="url(#thor-gradient)" d="M0,306.44l213.93-90.1-67.67-68.63ZM78.57,79.08l67.69,68.63L267.15,0Z" />
         </svg>
         <span className="text-xs font-medium">THORChain</span>
-      </a>
+        </a>
+      </span>
     </div>
   )
 }
@@ -58,6 +60,7 @@ function MinimalFooterBar({ noJs }: { noJs: string }) {
     <div className="container mx-auto flex flex-col gap-2 px-4 py-2.5 pr-16 text-xs md:pr-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <FooterCredit />
+        <BuildStamp />
         <OnionSiteButton tone="footer" />
         <a href="/nojs" className="underline-offset-2 hover:underline">
           {noJs}
@@ -75,28 +78,15 @@ export function FooterContent({ className }: { className?: string }) {
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span>© Leprechaun Swap</span>
         <FooterCredit />
+        <BuildStamp />
         <ScanGrades />
       </div>
     </div>
   )
 }
 
-export function Footer({ minimal = false }: { minimal?: boolean }) {
-  const t = useTranslations('footer')
-  const footerRef = useRef<HTMLElement>(null)
-  useEffect(() => {
-    if (!minimal) return
-    const el = footerRef.current
-    if (!el) return
-    const apply = () => document.documentElement.style.setProperty('--fixed-footer-h', `${el.offsetHeight}px`)
-    apply()
-    const observer = new ResizeObserver(apply)
-    observer.observe(el)
-    return () => {
-      observer.disconnect()
-      document.documentElement.style.removeProperty('--fixed-footer-h')
-    }
-  }, [minimal])
+export async function Footer({ minimal = false }: { minimal?: boolean }) {
+  const t = await getTranslations('footer')
   const columns = [
     {
       title: 'Product',
@@ -133,6 +123,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
       links: [
         { href: '/privacy', label: 'Privacy' },
         { href: '/privacy-proof', label: t('privacyProof') },
+        { href: '/verify', label: 'Verify build' },
         { href: '/terms', label: 'Terms' },
         { href: '/contact', label: 'Contact' }
       ]
@@ -146,15 +137,15 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
   )
   if (minimal) {
     return (
-      <footer ref={footerRef} className="site-footer fixed inset-x-0 bottom-0 mx-auto">
+      <SiteFooter minimal>
         <MinimalFooterBar noJs={t('noJs')} />
         <div className="container mx-auto px-4 pb-2 pr-16 md:pr-4">{trademark}</div>
-      </footer>
+      </SiteFooter>
     )
   }
 
   return (
-    <footer className="site-footer">
+    <SiteFooter minimal={false}>
       <div className="footer-brand mx-auto flex w-full max-w-6xl items-center gap-3 px-4 pt-12">
         <Image
           src={AppConfig.logo}
@@ -194,11 +185,12 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
             </a>
             <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
             <FooterCredit />
+            <BuildStamp />
           </div>
           <ScanGrades align="end" />
         </div>
       </div>
       <div className="mx-auto w-full max-w-6xl px-4 pb-6 pr-16 md:pr-4">{trademark}</div>
-    </footer>
+    </SiteFooter>
   )
 }

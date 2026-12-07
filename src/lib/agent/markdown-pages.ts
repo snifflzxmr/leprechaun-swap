@@ -6,7 +6,8 @@ import { homeMarkdown } from '@/lib/agent/discovery-files'
 import { faqMarkdown } from '@/lib/faq'
 import { PAIR_PAGES, pairBySlug, pairMarkdown } from '@/lib/pair-pages'
 import { aboutMarkdown, contactMarkdown } from '@/lib/agent/trust-pages'
-import { deploymentBuild, shortCommit } from '@/lib/deployment'
+import { deploymentBuild, publicSourceRepo, shortCommit } from '@/lib/deployment'
+import { verifyMarkdown } from '@/lib/verify-copy'
 
 // Markdown twins for HTML pages: appending .md to any content page URL returns
 // the markdown representation of that page (/ -> /index.md, /developers ->
@@ -141,7 +142,7 @@ A link to the git repository is included on the HTML page only when that reposit
 
 // Returns the markdown twin for a page path ('/', '/developers', a pair slug),
 // or null when the path has no markdown representation.
-export function markdownForPage(pathname: string): string | null {
+export async function markdownForPage(pathname: string): Promise<string | null> {
   if (pathname === '/' || pathname === '') return homeMarkdown
   if (pathname === '/developers') return developersMarkdown
   if (pathname === '/about') return aboutMarkdown
@@ -149,6 +150,10 @@ export function markdownForPage(pathname: string): string | null {
   if (pathname === '/faq') return faqMarkdown
   if (pathname === '/status') return statusMarkdown
   if (pathname === '/privacy-proof') return privacyProofMarkdown()
+  if (pathname === '/verify') {
+    const build = deploymentBuild()
+    return verifyMarkdown({ commit: build.commit, sourceDate: build.builtAt, sourceUrl: await publicSourceRepo() })
+  }
   if (pathname === '/swap') return swapIndexMarkdown
   if (pathname.startsWith('/swap/')) {
     const page = pairBySlug(pathname.slice('/swap/'.length))
@@ -169,7 +174,7 @@ export function markdownForPage(pathname: string): string | null {
 
 // Resolves a request path ending in .md to its page markdown. /index.md is the
 // canonical markdown URL for the site root.
-export function markdownForSuffixPath(pathname: string): string | null {
+export async function markdownForSuffixPath(pathname: string): Promise<string | null> {
   if (!pathname.endsWith('.md')) return null
 
   const base = pathname.slice(0, -'.md'.length)
