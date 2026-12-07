@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Chain } from '@tcswap/core'
 import { chainLabel } from '@/components/connect-wallet/config'
 import { useChainStatus } from '@/hooks/use-chain-status'
+import { useMimir } from '@/hooks/use-mimir'
 import { useQuote } from '@/hooks/use-quote'
 import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
 import { pausedNetworks } from '@/lib/chain-status'
@@ -28,6 +29,7 @@ export const useTradingHalt = (): TradingHalt => {
   const assetFrom = useAssetFrom()
   const assetTo = useAssetTo()
   const { rows } = useChainStatus()
+  const { mimir } = useMimir()
   const { error } = useQuote()
 
   return useMemo(() => {
@@ -39,7 +41,9 @@ export const useTradingHalt = (): TradingHalt => {
         if (!row) return undefined
         const listed = [row.thor, row.maya].filter(flag => flag !== 'absent')
         const networks = pausedNetworks(row)
-        if (listed.length === 0 || networks.length !== listed.length) return undefined
+        const signing = (mimir?.[`HALTSIGNING${code}`] ?? 0) > 0 || (mimir?.HALTSIGNING ?? 0) > 0
+        if (signing && !networks.includes('thor')) networks.push('thor')
+        if ((listed.length === 0 || networks.length !== listed.length) && !signing) return undefined
         return { chain: chainName(code), networks }
       })
       .filter((detail): detail is HaltDetail => detail !== undefined)
@@ -50,5 +54,5 @@ export const useTradingHalt = (): TradingHalt => {
       chains,
       details
     }
-  }, [assetFrom, assetTo, rows, error])
+  }, [assetFrom, assetTo, rows, error, mimir])
 }

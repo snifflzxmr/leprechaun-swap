@@ -100,7 +100,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
       links: [
         { href: '/', label: 'Swap' },
         { href: '/swap', label: 'Pairs' },
-        { href: '/status', label: 'Track' },
+        { href: '/track', label: 'Track' },
         { href: '/faq', label: 'FAQ' }
       ]
     },

@@ -98,7 +98,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
 
   const tiles: TileProps[] = [
     { label: t('swap'), imageSrc: '/menu-swap.svg', href: resolveHref('/'), onClick: closeMenu, delay: 40 },
-    { label: t('track'), imageSrc: '/menu-track.svg', href: '/status', onClick: closeMenu, delay: 80 },
+    { label: t('track'), imageSrc: '/menu-track.svg', href: '/track', onClick: closeMenu, delay: 80 },
     { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: '/swap', onClick: closeMenu, delay: 120 },
     { label: home('aboutEyebrow'), imageSrc: '/menu-about.svg', href: '/leprechaun', onClick: closeMenu, delay: 160 },
     { label: t('faq'), imageSrc: '/menu-faq.svg', href: '/faq', onClick: closeMenu, delay: 200 },
