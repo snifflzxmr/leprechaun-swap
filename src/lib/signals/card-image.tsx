@@ -8,9 +8,11 @@ export const CARD_HEIGHT = 630
 
 const LOGO_W = 168
 const LOGO_H = Math.round((LOGO_W * 1712) / 1152)
+const MONERO_SIZE = 152
 
 type Assets = {
   logo: string
+  monero: string
   medium: Buffer
   bold: Buffer
   display: Buffer
@@ -21,14 +23,16 @@ let assets: Assets | null = null
 async function loadAssets(): Promise<Assets> {
   if (assets) return assets
   const root = process.cwd()
-  const [logo, medium, bold, display] = await Promise.all([
+  const [logo, monero, medium, bold, display] = await Promise.all([
     readFile(join(root, 'public/logo.png')),
+    readFile(join(root, 'public/monero-symbol.png')),
     readFile(join(root, 'public/fonts/DMSans-Medium.ttf')),
     readFile(join(root, 'public/fonts/DMSans-Bold.ttf')),
     readFile(join(root, 'public/fonts/Fraunces-Bold.ttf'))
   ])
   assets = {
     logo: `data:image/png;base64,${logo.toString('base64')}`,
+    monero: `data:image/png;base64,${monero.toString('base64')}`,
     medium,
     bold,
     display
@@ -42,7 +46,7 @@ function sparkline(values: number[], color: string) {
   const high = Math.max(...values)
   const span = high - low || 1
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', height: 84, width: 760 }}>
+    <div style={{ display: 'flex', alignItems: 'flex-end', height: 84, width: 680 }}>
       {values.map((value, index) => {
         const height = Math.max(6, Math.round(((value - low) / span) * 78))
         return (
@@ -50,7 +54,7 @@ function sparkline(values: number[], color: string) {
             key={index}
             style={{
               display: 'flex',
-              width: 14,
+              width: 12,
               marginRight: index === values.length - 1 ? 0 : 4,
               height,
               borderRadius: 3,
@@ -64,7 +68,7 @@ function sparkline(values: number[], color: string) {
 }
 
 export async function renderSignalCard(model: CardModel, cache: string): Promise<ImageResponse> {
-  const { logo, medium, bold, display } = await loadAssets()
+  const { logo, monero, medium, bold, display } = await loadAssets()
   const palette = cardPalette(model.theme, model.signal)
   const call = model.signal === 'NONE' ? 'No data' : model.signal
   const spark = sparkline(model.spark, palette.spark)
@@ -100,7 +104,7 @@ export async function renderSignalCard(model: CardModel, cache: string): Promise
             height={LOGO_H}
             style={{ width: LOGO_W, height: LOGO_H, borderRadius: 28, objectFit: 'cover', objectPosition: 'top' }}
           />
-          <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 40, width: 880 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 36, width: 700 }}>
             <div style={{ display: 'flex', fontFamily: 'Fraunces', fontSize: 108, fontWeight: 700, color: palette.call, lineHeight: 1 }}>{call}</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', marginTop: 6 }}>
               <div style={{ display: 'flex', fontSize: 54, fontWeight: 700 }}>{model.scoreLabel}</div>
@@ -116,6 +120,15 @@ export async function renderSignalCard(model: CardModel, cache: string): Promise
             {model.setting ? <div style={{ display: 'flex', marginTop: 6, fontSize: 22, color: palette.gold }}>{model.setting}</div> : null}
             {spark ? <div style={{ display: 'flex', marginTop: 18 }}>{spark}</div> : null}
           </div>
+          {/* Official Monero press-kit mark, already stored at public/monero-symbol.png. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={monero}
+            alt=""
+            width={MONERO_SIZE}
+            height={MONERO_SIZE}
+            style={{ width: MONERO_SIZE, height: MONERO_SIZE, marginLeft: 28 }}
+          />
         </div>
         <div style={{ display: 'flex', flex: 1 }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: `1px solid ${palette.line}`, paddingTop: 16 }}>
