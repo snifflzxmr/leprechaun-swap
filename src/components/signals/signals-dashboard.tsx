@@ -277,6 +277,8 @@ function shareView(shown: SignalReading | null, prefs: Prefs, market: SignalPayl
     stale: market.stale,
     asOf: formatUtc(market.fetchedAt),
     currency: prefs.currency,
+    risk: prefs.risk,
+    timeframe: prefs.timeframe,
     riskLabel: RISK[prefs.risk].label,
     timeframeLabel: TIMEFRAME[prefs.timeframe].label
   }

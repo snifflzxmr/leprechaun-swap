@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import { headers } from 'next/headers'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { SignalsDashboard } from '@/components/signals/signals-dashboard'
@@ -7,25 +8,34 @@ import { TipJar } from '@/components/signals/tip-jar'
 import { NonceScript } from '@/components/nonce-script'
 import { AppConfig } from '@/config'
 import { jsonForInlineScript } from '@/lib/json-script'
+import { cardOrigin, cardPath, loadCardModel } from '@/lib/signals/card'
 
 const title = 'XMR signals'
 const description = 'An educational Monero reading from public prices. Not financial advice, and Leprechaun Swap cannot swap XMR.'
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${AppConfig.baseUrl}/signals` },
-  openGraph: {
-    title: 'XMR signals — educational, not advice',
+export async function generateMetadata(): Promise<Metadata> {
+  const origin = cardOrigin(await headers())
+  const model = await loadCardModel({ currency: 'usd', timeframe: 'swing', risk: 'normal', theme: 'forest', preview: null })
+  const image = cardPath(origin, { currency: 'usd', timeframe: 'swing', risk: 'normal', theme: 'forest', preview: null }, model.stamp)
+  const alt = model.signal === 'NONE' ? 'XMR signals. Educational, not financial advice.' : `XMR ${model.signal} signal. Educational, not financial advice.`
+  return {
+    title,
     description,
-    url: `${AppConfig.baseUrl}/signals`,
-    siteName: AppConfig.appName,
-    type: 'website'
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'XMR signals — educational, not advice',
-    description
+    alternates: { canonical: `${AppConfig.baseUrl}/signals` },
+    openGraph: {
+      title: 'XMR signals — educational, not advice',
+      description,
+      url: `${origin}/signals`,
+      siteName: AppConfig.appName,
+      type: 'website',
+      images: [{ url: image, width: 1200, height: 630, alt, type: 'image/png' }]
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'XMR signals — educational, not advice',
+      description,
+      images: [image]
+    }
   }
 }
 
