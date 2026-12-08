@@ -245,6 +245,11 @@ test('a short Monero feed parses without inventing items', () => {
   assert.equal(items[0]?.title, 'GUI release')
   assert.match(items[0]?.summary ?? '', /Fluorine/)
   assert.equal(parseFeed('<rss></rss>', 'none').length, 0)
+  const escaped = parseFeed(
+    '<rss><channel><item><title>A &amp;lt; B &amp;amp; C</title><link>https://example.com/a</link></item></channel></rss>',
+    'example'
+  )
+  assert.equal(escaped[0]?.title, 'A &lt; B &amp; C')
 })
 
 test('scalp falls back to daily bars when hourly history is missing', () => {

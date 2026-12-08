@@ -11,15 +11,21 @@ const FEEDS: { source: string; url: string }[] = [
 let memory: { at: number; items: NewsItem[] } | null = null
 let inflight: Promise<NewsPayload> | null = null
 
+function decodeEntity(entity: string): string {
+  if (entity === '&amp;') return '&'
+  if (entity === '&lt;') return '<'
+  if (entity === '&gt;') return '>'
+  if (entity === '&quot;') return '"'
+  if (entity === '&apos;' || entity === '&#39;') return "'"
+  return entity
+}
+
+/** One pass, so `&amp;lt;` stays `&lt;` and is not turned into a raw `<`. */
 function decode(value: string): string {
   return value
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&(?:amp|lt|gt|quot|apos|#39);/g, decodeEntity)
     .replace(/\s+/g, ' ')
     .trim()
 }
