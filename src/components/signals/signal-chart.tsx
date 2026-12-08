@@ -24,13 +24,15 @@ export function SignalChart({
   currency,
   fastPeriod,
   slowPeriod,
-  levels
+  levels,
+  sell
 }: {
   closes: number[]
   currency: Currency
   fastPeriod: number
   slowPeriod: number
   levels: SignalLevels
+  sell: boolean
 }) {
   if (closes.length < 2) {
     return <p className="text-txt-med-contrast text-sm">Not enough prices to draw a chart.</p>
@@ -52,11 +54,16 @@ export function SignalChart({
   const slow = ema(closes, Math.min(slowPeriod, closes.length))
   const toPoints = (series: Array<number | null>) => series.map((value, index) => (value === null ? null : { x: xAt(index), y: yAt(value) }))
 
-  const bands: { label: string; value: number; color: string }[] = [
-    { label: 'Stop', value: levels.stop, color: 'var(--lucian)' },
-    { label: 'Entry', value: levels.entry1, color: 'var(--eyebrow)' },
-    { label: 'Target', value: levels.tp2, color: 'var(--green-contrast)' }
-  ]
+  const bands: { label: string; value: number; color: string }[] = sell
+    ? [
+        { label: 'Stop', value: levels.stop, color: 'var(--lucian)' },
+        { label: 'Target', value: levels.tp2, color: 'var(--green-contrast)' }
+      ]
+    : [
+        { label: 'Stop', value: levels.stop, color: 'var(--lucian)' },
+        { label: 'Entry', value: levels.entry1, color: 'var(--eyebrow)' },
+        { label: 'Target', value: levels.tp2, color: 'var(--green-contrast)' }
+      ]
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Price path from ${formatPrice(low, currency)} to ${formatPrice(high, currency)}. Last ${formatPrice(last, currency)}.`} className="h-56 w-full sm:h-80">

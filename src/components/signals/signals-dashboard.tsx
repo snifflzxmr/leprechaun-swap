@@ -422,7 +422,7 @@ function Reading({
           <h2 className="text-txt-high-contrast text-lg font-semibold">Chart</h2>
           <p className="text-txt-med-contrast text-xs">Gold is price. Green is the fast average. Muted is the slow average.</p>
         </div>
-        <SignalChart closes={closes} currency={prefs.currency} fastPeriod={tf.emaFast} slowPeriod={tf.emaSlow} levels={shown.levels} />
+        <SignalChart closes={closes} currency={prefs.currency} fastPeriod={tf.emaFast} slowPeriod={tf.emaSlow} levels={shown.levels} sell={shown.signal === 'SELL'} />
         <p className="text-txt-med-contrast mt-2 text-xs">{market.note}</p>
       </section>
 

@@ -317,7 +317,7 @@ function confidenceFor(input: {
     {
       label: 'Score strength',
       points: Math.min(22, Math.round(Math.abs(input.score) * 0.22)),
-      detail: 'How far the score sits from zero. A small score stays a weak call.'
+      detail: 'How far the score sits from zero.'
     },
     {
       label: 'History',

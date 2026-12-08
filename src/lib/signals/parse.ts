@@ -212,7 +212,7 @@ export function assembleMarket(input: {
 
   const hourlySource = input.krakenHourly && input.krakenHourly.length >= 24 ? input.krakenHourly : input.geckoHourly
   const hourly = (hourlySource ?? []).slice(-200)
-  if (input.krakenHourly && hourlySource === input.krakenHourly) notes.push('The 7-day chart can use Kraken hourly candles.')
+  if (input.krakenHourly && hourlySource === input.krakenHourly) notes.push('The 7-day range uses Kraken hourly candles.')
   else if (hourly.length) notes.push('Hourly candles are closes from CoinGecko.')
 
   const span = range24(hourly, daily)
