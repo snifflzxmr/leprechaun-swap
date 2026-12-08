@@ -1,4 +1,4 @@
-import type { Currency } from '@/lib/signals/profiles'
+import type { Currency, RiskId, TimeframeId } from '@/lib/signals/profiles'
 import { currencyLabel } from '@/lib/signals/profiles'
 import type { SignalSide } from '@/lib/signals/types'
 
@@ -14,8 +14,14 @@ export type ShareView = {
   stale: boolean
   asOf: string
   currency: Currency
+  risk: RiskId
+  timeframe: TimeframeId
   riskLabel: string
   timeframeLabel: string
+}
+
+export function xPostText(view: Pick<ShareView, 'signal' | 'score' | 'regime' | 'priceLabel' | 'change24h'>, pageUrl: string): string {
+  return [`XMR signal: ${view.signal}`, `Score ${Math.round(view.score)} · ${view.regime}`, `${view.priceLabel} · 24h ${view.change24h}`, 'Educational, not financial advice.', pageUrl].join('\n')
 }
 
 export function shareLines(view: ShareView, pageUrl: string): string[] {

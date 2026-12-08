@@ -6,7 +6,8 @@ import { closeRangeProxy, ema, macd, rsi, wilderAtr } from '../src/lib/signals/i
 import { assembleMarket, candlesFromCoinGecko, candlesFromKraken, overlayOhlc } from '../src/lib/signals/parse.ts'
 import { parseAmount, planSpot } from '../src/lib/signals/planner.ts'
 import { computeSignal, readingReasonsSum } from '../src/lib/signals/score.ts'
-import { shareLines } from '../src/lib/signals/share.ts'
+import { cardOrigin, cardPath, cardStamp, fixtureCard, parseCardQuery, sparkBars } from '../src/lib/signals/card.ts'
+import { shareLines, xPostText } from '../src/lib/signals/share.ts'
 import { seriesFor } from '../src/lib/signals/series.ts'
 import { TIP_ADDRESS, TIP_URI } from '../src/lib/signals/tip.ts'
 import { qrCells } from '../src/lib/signals/tip-qr.ts'
@@ -184,6 +185,8 @@ test('share text leaves holdings out', () => {
       stale: false,
       asOf: '2026-01-01 00:00 UTC',
       currency: 'usd',
+      risk: 'normal',
+      timeframe: 'swing',
       riskLabel: 'Normal',
       timeframeLabel: 'Swing'
     },
@@ -193,6 +196,44 @@ test('share text leaves holdings out', () => {
   assert.match(text, /Not financial advice/)
   assert.match(text, /cannot swap XMR/)
   assert.equal(/holding|budget|leverage/i.test(text), false)
+  const post = xPostText(
+    { signal: 'SELL', score: -62, regime: 'Bear trend', priceLabel: '$338.50', change24h: '-3.80%' },
+    'https://www.leprechaunswap.io/signals'
+  )
+  assert.match(post, /SELL/)
+  assert.equal(/holding|budget/i.test(post), false)
+  assert.ok(post.length < 280)
+})
+
+test('the share card query is the reading, not the planner', () => {
+  const params = new URLSearchParams('currency=eur&timeframe=scalp&risk=aggressive&theme=plasma&holdings=12&budget=99&preview=sell')
+  const query = parseCardQuery(params)
+  assert.deepEqual(query, { currency: 'eur', timeframe: 'scalp', risk: 'aggressive', theme: 'plasma', preview: 'sell' })
+  assert.equal('holdings' in query, false)
+  assert.equal(fixtureCard('buy', 'forest').signal, 'BUY')
+  assert.equal(fixtureCard('sell', 'plasma').signal, 'SELL')
+  assert.equal(fixtureCard('hold', 'forest').signal, 'HOLD')
+  assert.equal(cardStamp('SELL', -62.2, 338.54), 'SELL--62-33854')
+  assert.equal(sparkBars([1, 2, 3, 4], 2).length, 2)
+  assert.equal(cardOrigin({ get: () => 'evil.example' }), 'https://www.leprechaunswap.io')
+  assert.equal(
+    cardOrigin({
+      get: name => (name === 'x-forwarded-host' ? null : name === 'host' ? 'localhost:3000' : 'http')
+    }),
+    'http://localhost:3000'
+  )
+  assert.match(cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854'), /\/signals\/card\?/)
+  const share = readFileSync(new URL('../src/components/signals/share-card.tsx', import.meta.url), 'utf8')
+  const page = readFileSync(new URL('../src/app/signals/page.tsx', import.meta.url), 'utf8')
+  assert.match(share, /navigator\.canShare/)
+  assert.match(share, /ClipboardItem/)
+  assert.match(share, /x\.com\/intent\/post/)
+  assert.equal(/holdings=|budget=/.test(share), false)
+  assert.match(share, /does not include holdings/)
+  assert.match(page, /summary_large_image/)
+  assert.match(page, /\/signals\/card/)
+  assert.match(page, /width: 1200/)
+  assert.match(page, /height: 630/)
 })
 
 test('market assembly prefers CoinGecko and does not invent a series', () => {
