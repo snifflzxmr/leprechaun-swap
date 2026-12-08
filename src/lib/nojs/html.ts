@@ -213,6 +213,7 @@ function footer(theme: NojsTheme): string {
 <div class="links">
 <a href="/nojs?theme=${theme}">No-JavaScript swap</a>
 <a href="/nojs/status?theme=${theme}">Track a transaction</a>
+<a href="/nojs/signals?theme=${theme}">Market signals</a>
 <a href="/">Main swap</a>
 <a href="/privacy">Privacy</a>
 </div>
