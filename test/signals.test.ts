@@ -1,0 +1,294 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { backtestSignals } from '../src/lib/signals/backtest.ts'
+import { closeRangeProxy, ema, macd, rsi, wilderAtr } from '../src/lib/signals/indicators.ts'
+import { assembleMarket, candlesFromCoinGecko, candlesFromKraken, overlayOhlc } from '../src/lib/signals/parse.ts'
+import { parseAmount, planSpot } from '../src/lib/signals/planner.ts'
+import { computeSignal, readingReasonsSum } from '../src/lib/signals/score.ts'
+import { shareLines } from '../src/lib/signals/share.ts'
+import { seriesFor } from '../src/lib/signals/series.ts'
+import { TIP_ADDRESS, TIP_URI } from '../src/lib/signals/tip.ts'
+import { qrCells } from '../src/lib/signals/tip-qr.ts'
+import { applyThreat, buildThreat } from '../src/lib/signals/threat.ts'
+import { parseFeed } from '../src/lib/signals/news.ts'
+import type { Candle } from '../src/lib/signals/types.ts'
+import { isValidMoneroAddress } from '../src/lib/monero-address.ts'
+
+const ORIGINAL_ADDRESS = '87ufokoq88LZ3SaqEJmKm6PxZRFzvmc4ec3HRFKyKKWKbyLPSyfEYf8jNiAo4Md17tbyJsu7P5eepXZcS1DWFPjsKESV7qb'
+
+function near(actual: number | null, expected: number, places = 6) {
+  assert.ok(actual !== null)
+  assert.ok(Math.abs(actual - expected) < 10 ** -places, `${actual} !~ ${expected}`)
+}
+
+function candles(closes: number[], volume = 100): Candle[] {
+  const day = 86_400_000
+  return closes.map((close, index) => ({
+    t: Date.UTC(2024, 0, 1) + index * day,
+    o: close,
+    h: close * 1.01,
+    l: close * 0.99,
+    c: close,
+    v: volume + index
+  }))
+}
+
+test('EMA is seeded with the simple average', () => {
+  const series = ema([1, 2, 3, 4, 5], 3)
+  assert.equal(series[0], null)
+  assert.equal(series[1], null)
+  near(series[2], 2, 8)
+  near(series[3], 3, 8)
+  near(series[4], 4, 8)
+})
+
+test('Wilder RSI matches a hand-worked window', () => {
+  const series = rsi([10, 11, 12, 11, 13, 14, 13], 3)
+  near(series[3], 66.6666666667, 6)
+  near(series[4], 83.3333333333, 6)
+  near(series[5], 87.8787878788, 6)
+  near(series[6], 62.3655913978, 6)
+  const flat = rsi(Array.from({ length: 20 }, () => 50), 14)
+  near(flat[14], 50, 8)
+})
+
+test('MACD histogram is the line minus its signal average', () => {
+  const values = [10, 10, 10, 11, 12, 12, 11, 13, 14, 13, 15, 16]
+  const points = macd(values, 3, 5, 3)
+  const last = points[points.length - 1]
+  near(last?.line ?? null, 0.72407747, 5)
+  near(last?.signal ?? null, 0.62744458, 5)
+  near(last?.histogram ?? null, 0.09663289, 5)
+})
+
+test('Wilder ATR uses true range', () => {
+  const atr = wilderAtr(
+    [
+      { h: 10, l: 10, c: 10 },
+      { h: 12, l: 9, c: 11 },
+      { h: 11, l: 8, c: 9 },
+      { h: 14, l: 9, c: 13 },
+      { h: 15, l: 12, c: 14 }
+    ],
+    3
+  )
+  near(atr, 3.4444444444, 6)
+  assert.ok(closeRangeProxy([100, 101, 100, 102, 101, 100], 5) >= 1.2)
+})
+
+test('a rising series leans buy and a falling series leans sell', () => {
+  const up = computeSignal({
+    candles: candles(Array.from({ length: 220 }, (_, index) => 100 + index * 0.8)),
+    risk: 'normal',
+    timeframe: 'swing'
+  })
+  const down = computeSignal({
+    candles: candles(Array.from({ length: 220 }, (_, index) => 300 - index * 0.8)),
+    risk: 'normal',
+    timeframe: 'swing'
+  })
+  const flat = computeSignal({
+    candles: candles(Array.from({ length: 80 }, () => 120), 0).map(candle => ({ ...candle, h: candle.c, l: candle.c, v: null })),
+    risk: 'normal',
+    timeframe: 'swing'
+  })
+  assert.ok(up)
+  assert.ok(down)
+  assert.ok(flat)
+  assert.equal(up.signal, 'BUY')
+  assert.equal(down.signal, 'SELL')
+  assert.equal(flat.signal, 'HOLD')
+  assert.equal(up.score, readingReasonsSum(up))
+  assert.equal(down.score, readingReasonsSum(down))
+  assert.ok(up.score <= 100 && down.score >= -100)
+  assert.ok(up.levels.stop < up.price && up.price < up.levels.tp1 && up.levels.tp1 < up.levels.tp2)
+  assert.ok(down.levels.stop > down.price && down.price > down.levels.tp1 && down.levels.tp1 > down.levels.tp2)
+  assert.ok(up.confidence >= 8 && up.confidence <= 90)
+  const partSum = up.confidenceParts.reduce((sum, part) => sum + part.points, 0)
+  assert.equal(up.confidence, Math.max(8, Math.min(90, partSum)))
+  assert.equal(up.reasons.some(reason => /trace|on-chain/i.test(reason.detail)), false)
+})
+
+test('threat watch is headlines and stats, and a critical buy is held', () => {
+  const up = computeSignal({
+    candles: candles(Array.from({ length: 220 }, (_, index) => 100 + index * 0.8)),
+    risk: 'aggressive',
+    timeframe: 'swing'
+  })
+  assert.ok(up)
+  const calm = buildThreat({ reading: up, news: [], newsState: 'ready', stale: false })
+  assert.equal(/trace|on-chain|blockchain analysis/i.test(JSON.stringify(calm)), false)
+  const hot = buildThreat({
+    reading: up,
+    news: [{ title: 'Kraken hot wallet exploit drains funds', link: 'https://example.com/a', source: 'Example', publishedAt: null, summary: 'Withdrawals paused' }],
+    newsState: 'ready',
+    stale: false
+  })
+  assert.ok(hot.score >= 38)
+  assert.equal(hot.level === 'Clear', false)
+  const blocked = applyThreat({ ...up, signal: 'BUY' }, { ...hot, score: 80, level: 'Critical' })
+  assert.equal(blocked.signal, 'HOLD')
+  assert.ok(blocked.confidence <= up.confidence)
+  assert.equal(blocked.score, up.score)
+  const down = buildThreat({ reading: null, news: [], newsState: 'down', stale: false })
+  assert.ok(down.flags.some(flag => flag.label.includes('did not load')))
+})
+
+test('past calls on a climb are mostly hits, and the label is not a forecast', () => {
+  const result = backtestSignals({
+    candles: candles(Array.from({ length: 180 }, (_, index) => 50 + index)),
+    risk: 'aggressive',
+    timeframe: 'swing'
+  })
+  assert.ok(result.buys > 0)
+  assert.ok((result.hitRate ?? 0) >= 70)
+  assert.equal(result.horizonLabel, '7 days')
+})
+
+test('the planner is spot only and pauses buys on a sell call', () => {
+  const sell = planSpot({ signal: 'SELL', price: 200, holdings: 2, budget: 1000, risk: 'normal', currency: 'usd' })
+  assert.equal(sell.deploy, 0)
+  assert.equal(sell.buysPaused, true)
+  assert.equal(sell.holdingsValue, 400)
+  const buy = planSpot({ signal: 'BUY', price: 200, holdings: 0, budget: 1000, risk: 'normal', currency: 'usd' })
+  assert.equal(buy.size, 0.55)
+  assert.ok(buy.size <= 1)
+  near(buy.starter + buy.ladder1 + buy.ladder2, buy.deploy, 8)
+  assert.equal(parseAmount('-1'), null)
+  assert.equal(parseAmount('1e2'), null)
+  assert.equal(parseAmount('12.5'), 12.5)
+})
+
+test('the tip address is the owner address, unchanged', () => {
+  assert.equal(TIP_ADDRESS, ORIGINAL_ADDRESS)
+  assert.equal(TIP_ADDRESS.length, 95)
+  assert.equal(isValidMoneroAddress(TIP_ADDRESS), true)
+  assert.equal(TIP_URI, `monero:${ORIGINAL_ADDRESS}`)
+  const cells = qrCells(TIP_URI)
+  assert.ok(cells.length > 20)
+  assert.ok(cells.some(row => row.some(Boolean)))
+})
+
+test('share text leaves holdings out', () => {
+  const lines = shareLines(
+    {
+      signal: 'HOLD',
+      score: 4,
+      confidence: 40,
+      regime: 'Chop / range',
+      priceLabel: '$100.00',
+      change24h: '+1.00%',
+      reasons: [{ label: 'RSI is in the middle of its range', detail: '14-bar RSI is 50.0.' }],
+      source: 'CoinGecko',
+      stale: false,
+      asOf: '2026-01-01 00:00 UTC',
+      currency: 'usd',
+      riskLabel: 'Normal',
+      timeframeLabel: 'Swing'
+    },
+    'https://www.leprechaunswap.io/signals'
+  )
+  const text = lines.join('\n')
+  assert.match(text, /Not financial advice/)
+  assert.match(text, /cannot swap XMR/)
+  assert.equal(/holding|budget|leverage/i.test(text), false)
+})
+
+test('market assembly prefers CoinGecko and does not invent a series', () => {
+  const daily = candles(Array.from({ length: 40 }, (_, index) => 100 + index))
+  const now = daily[daily.length - 1].t + 3 * 60 * 60 * 1000
+  const empty = assembleMarket({ currency: 'usd', now, geckoDaily: null, geckoHourly: null, ticker: null, krakenDaily: null, krakenHourly: null })
+  assert.equal(empty, null)
+  const market = assembleMarket({
+    currency: 'usd',
+    now,
+    geckoDaily: daily,
+    geckoHourly: null,
+    ticker: { price: 140, change24h: 1, change7d: 4, marketCap: 5_000_000_000, volume24h: 80_000_000, high24h: 141, low24h: 138 },
+    krakenDaily: null,
+    krakenHourly: null
+  })
+  assert.ok(market)
+  assert.equal(market.ok, true)
+  assert.equal(market.price, 140)
+  assert.equal(market.ohlc, false)
+  assert.match(market.note, /close-to-close/)
+  const kraken = candlesFromKraken(
+    { error: [], result: { XXMRZUSD: daily.map(candle => [candle.t / 1000, candle.o, candle.h, candle.l, candle.c, candle.c, 10, 1]) } },
+    'usd'
+  )
+  assert.equal(kraken?.length, 40)
+  const over = overlayOhlc(daily, kraken ?? [])
+  assert.ok(over.matched >= 30)
+  assert.ok(over.candles.every(candle => candle.h >= candle.c && candle.l <= candle.c))
+  const gecko = candlesFromCoinGecko({ prices: [[now, 10], [now + 86_400_000, 11]], total_volumes: [[now, 5], [now + 86_400_000, 6]] }, 'usd')
+  assert.equal(gecko?.length, 2)
+  const old = assembleMarket({
+    currency: 'usd',
+    now: daily[daily.length - 1].t + 200 * 86_400_000,
+    geckoDaily: daily,
+    geckoHourly: null,
+    ticker: null,
+    krakenDaily: null,
+    krakenHourly: null
+  })
+  assert.equal(old, null)
+})
+
+test('a short Monero feed parses without inventing items', () => {
+  const items = parseFeed(
+    `<?xml version="1.0"?><rss><channel><item><title>GUI release</title><link>https://www.getmonero.org/2026/01/01/release.html</link><pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate><description><![CDATA[<p>Fluorine</p>]]></description></item></channel></rss>`,
+    'getmonero.org'
+  )
+  assert.equal(items.length, 1)
+  assert.equal(items[0]?.title, 'GUI release')
+  assert.match(items[0]?.summary ?? '', /Fluorine/)
+  assert.equal(parseFeed('<rss></rss>', 'none').length, 0)
+  const escaped = parseFeed(
+    '<rss><channel><item><title>A &amp;lt; B &amp;amp; C</title><link>https://example.com/a</link></item></channel></rss>',
+    'example'
+  )
+  assert.equal(escaped[0]?.title, 'A &lt; B &amp; C')
+})
+
+test('scalp falls back to daily bars when hourly history is missing', () => {
+  const daily = candles(Array.from({ length: 40 }, (_, index) => 80 + index))
+  const market = assembleMarket({
+    currency: 'eur',
+    now: daily[daily.length - 1].t + 60 * 60 * 1000,
+    geckoDaily: daily,
+    geckoHourly: null,
+    ticker: null,
+    krakenDaily: null,
+    krakenHourly: null
+  })
+  assert.ok(market)
+  const series = seriesFor(market, 'scalp')
+  assert.equal(series.barHours, 24)
+  assert.match(series.note ?? '', /Hourly prices were missing/)
+})
+
+test('the page stays on our origin and keeps the disclaimer and tip', () => {
+  const dashboard = readFileSync(new URL('../src/components/signals/signals-dashboard.tsx', import.meta.url), 'utf8')
+  const page = readFileSync(new URL('../src/app/signals/page.tsx', import.meta.url), 'utf8')
+  const tip = readFileSync(new URL('../src/lib/signals/tip.ts', import.meta.url), 'utf8')
+  const footer = readFileSync(new URL('../src/components/footer/footer.tsx', import.meta.url), 'utf8')
+  const sitemap = readFileSync(new URL('../src/app/sitemap.ts', import.meta.url), 'utf8')
+  const menu = readFileSync(new URL('../src/components/global-menu/global-menu.tsx', import.meta.url), 'utf8')
+  assert.match(dashboard, /\/api\/signals\/market\?currency=/)
+  assert.match(dashboard, /\/api\/signals\/news/)
+  assert.equal(/coingecko|kraken\.com|getmonero\.org\/feed|cryptocompare|USWAP_API_KEY/i.test(dashboard), false)
+  assert.match(page, /Educational only/)
+  assert.match(page, /cannot swap XMR/)
+  assert.match(page, /Buy me a Blunt/)
+  assert.match(page, /\/nojs\/signals/)
+  assert.equal(tip.includes(ORIGINAL_ADDRESS), true)
+  assert.match(footer, /Powered by THORChain/)
+  assert.match(footer, /\/signals/)
+  assert.match(sitemap, /\/signals/)
+  assert.match(menu, /\/signals/)
+  assert.equal(/guaranteed profit|you will make|swap XMR on/i.test(page + dashboard), false)
+  assert.match(dashboard, /No leverage/)
+  assert.match(dashboard, /does not trace/)
+})

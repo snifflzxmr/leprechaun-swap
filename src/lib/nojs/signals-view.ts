@@ -1,0 +1,137 @@
+import { AppConfig } from '@/config'
+import { formatPercent, formatPrice, formatUtc } from '@/lib/signals/format'
+import { currencyLabel, TIMEFRAME, type Currency, type TimeframeId } from '@/lib/signals/profiles'
+import { qrSvg } from '@/lib/signals/tip-qr'
+import { TIP_ADDRESS, TIP_URI } from '@/lib/signals/tip'
+import type { NewsPayload, SignalMarket, SignalReading } from '@/lib/signals/types'
+import type { ThreatReport } from '@/lib/signals/threat'
+import { documentPage, escapeHtml, themeLinks, type NojsTheme } from '@/lib/nojs/html'
+
+function spark(values: number[]): string {
+  if (values.length < 2) return ''
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const span = max - min || 1
+  const width = 640
+  const height = 140
+  const d = values
+    .map((value, index) => {
+      const x = (index / (values.length - 1)) * width
+      const y = height - ((value - min) / span) * height
+      return `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`
+    })
+    .join(' ')
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Recent close prices" style="width:100%;height:auto"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`
+}
+
+function link(theme: NojsTheme, currency: Currency, timeframe: TimeframeId): string {
+  return `/nojs/signals?theme=${theme}&currency=${currency}&timeframe=${timeframe}`
+}
+
+export function renderSignalsDocument(input: {
+  theme: NojsTheme
+  currency: Currency
+  timeframe: TimeframeId
+  market: SignalMarket | null
+  marketError: string | null
+  reading: SignalReading | null
+  threat: ThreatReport | null
+  news: NewsPayload
+}): string {
+  const { theme, currency, timeframe } = input
+  const path = `/nojs/signals?currency=${currency}&timeframe=${timeframe}`
+  const switches = (['usd', 'eur', 'gbp', 'btc'] as const)
+    .map(code => `<a href="${link(theme, code, timeframe)}" ${code === currency ? 'aria-current="true"' : ''}>${currencyLabel(code)}</a>`)
+    .join(' ')
+  const frames = (['scalp', 'swing', 'position'] as const)
+    .map(id => `<a href="${link(theme, currency, id)}" ${id === timeframe ? 'aria-current="true"' : ''}>${TIMEFRAME[id].label}</a>`)
+    .join(' ')
+
+  const marketBlock = !input.market
+    ? `<div class="alert bad"><strong>No market data.</strong> ${escapeHtml(input.marketError ?? 'The public price sources did not answer.')} Nothing below is a made-up price.</div>`
+    : `<p class="amount">${escapeHtml(formatPrice(input.reading?.price ?? input.market.price, currency))}</p>
+<p class="fine">${escapeHtml(input.market.source)} · ${escapeHtml(formatUtc(input.market.fetchedAt))}${input.market.stale ? ' · stale' : ''}</p>
+<p class="fine">${escapeHtml(input.market.note)}</p>
+${spark((input.market.daily ?? []).slice(-90).map(candle => candle.c))}`
+
+  const reading = input.reading
+  const scoreBlock = !reading
+    ? '<p class="fine">No score. The history was too short, or the price feed was empty.</p>'
+    : `<div class="kv">
+<div><dt>Call</dt><dd>${escapeHtml(reading.signal)}</dd></div>
+<div><dt>Score</dt><dd>${escapeHtml(String(Math.round(reading.score)))} <span class="hint">-100 to +100</span></dd></div>
+<div><dt>Regime</dt><dd>${escapeHtml(reading.regime)}</dd></div>
+<div><dt>Confidence</dt><dd>${escapeHtml(String(Math.round(reading.confidence)))}%</dd></div>
+<div><dt>24h / 7d</dt><dd>${escapeHtml(formatPercent(reading.change24h))} / ${escapeHtml(formatPercent(reading.change7d))}</dd></div>
+<div><dt>RSI</dt><dd>${escapeHtml(reading.rsi.toFixed(1))}</dd></div>
+</div>
+<h2>Why</h2>
+${reading.reasons
+  .map(
+    reason =>
+      `<p><strong>${escapeHtml(reason.label)}</strong> <span class="hint">${reason.points > 0 ? '+' : ''}${escapeHtml(reason.points.toFixed(1))}</span><br><span class="fine">${escapeHtml(reason.detail)}</span></p>`
+  )
+  .join('')}
+<h2>Map</h2>
+<p class="fine">Volatility distances from the last price. A map, not an order. Spot only.</p>
+<div class="kv">
+<div><dt>Stop</dt><dd>${escapeHtml(formatPrice(reading.levels.stop, currency))}</dd></div>
+<div><dt>Targets</dt><dd>${escapeHtml([reading.levels.tp1, reading.levels.tp2, reading.levels.tp3].map(value => formatPrice(value, currency)).join(' · '))}</dd></div>
+<div><dt>Support / resistance</dt><dd>${escapeHtml(formatPrice(reading.levels.support, currency))} / ${escapeHtml(formatPrice(reading.levels.resistance, currency))}</dd></div>
+</div>`
+
+  const threat = input.threat
+  const threatBlock = !threat
+    ? ''
+    : `<h2>Threat watch</h2>
+<p>${escapeHtml(threat.level)} · ${escapeHtml(String(threat.score))} / 100</p>
+<p class="fine">Headlines and market stats only. This page does not trace Monero.</p>
+${threat.flags.length ? threat.flags.map(flag => `<p><strong>${escapeHtml(flag.label)}</strong><br><span class="fine">${escapeHtml(flag.detail)}</span></p>`).join('') : '<p class="fine">No flags.</p>'}`
+
+  const newsBlock = !input.news.ok
+    ? `<h2>News</h2><p class="fine">${escapeHtml(input.news.error ?? 'News feeds did not answer.')}</p>`
+    : `<h2>News</h2>
+${input.news.stale ? `<p class="fine">${escapeHtml(input.news.error ?? 'Stale headlines.')}</p>` : ''}
+${input.news.items
+  .map(item => {
+    const title = escapeHtml(item.title)
+    const meta = escapeHtml(`${item.source}${item.publishedAt ? ` · ${item.publishedAt.slice(0, 10)}` : ''}`)
+    const body = item.link
+      ? `<a href="${escapeHtml(item.link)}" rel="noreferrer">${title}</a>`
+      : `<strong>${title}</strong>`
+    return `<p>${body}<br><span class="fine">${meta}</span></p>`
+  })
+  .join('')}`
+
+  const qr = qrSvg(TIP_URI, 'Monero QR code for the tip address')
+
+  const body = `<header class="top">
+<a class="brand" href="${link(theme, currency, timeframe)}"><small>Leprechaun Swap</small><strong>XMR signals</strong></a>
+${themeLinks(theme, path)}
+</header>
+<div class="card">
+<div class="alert warn"><strong>Educational only.</strong> This is not financial advice, not a recommendation, and not a promise that a price will rise or fall. The snapshot uses the normal risk profile. Leprechaun Swap cannot swap XMR.</div>
+<h1>XMR signals</h1>
+<p class="lede">A server-rendered reading of the public Monero price. No script, no account, no holdings on this page.</p>
+<p class="themes" style="margin-top:12px">${switches}</p>
+<p class="themes">${frames}</p>
+${marketBlock}
+${scoreBlock}
+${threatBlock}
+${newsBlock}
+<h2>Buy me a Blunt</h2>
+<p class="fine">Scan the QR code or copy the Monero address below to send an XMR tip. This is not a swap deposit address.</p>
+<div class="qr">${qr}</div>
+<p class="mono">${escapeHtml(TIP_ADDRESS)}</p>
+<p class="fine">QR payload: ${escapeHtml(TIP_URI)}</p>
+<p class="fine"><a href="/signals">Open the full signals page</a> · <a href="/nojs?theme=${theme}">No-JavaScript swap</a> (that form does not swap Monero)</p>
+</div>`
+
+  return documentPage({
+    title: 'XMR signals — Leprechaun Swap',
+    theme,
+    body,
+    description: 'Educational Monero signal snapshot. Not financial advice. Leprechaun Swap cannot swap XMR.',
+    canonical: `${AppConfig.baseUrl}/nojs/signals`
+  })
+}
