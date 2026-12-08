@@ -38,12 +38,28 @@ Leprechaun Swap cannot swap XMR. This page does not place an order.
 
 - Page: ${AppConfig.baseUrl}/signals
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals
+- Swap time machine: ${AppConfig.baseUrl}/time-machine
 
 The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
 
 The threat watch reads headlines and market statistics. It does not trace Monero.
 
 A tip address for the operator is on the HTML page. It is not a swap deposit address.
+`
+
+const timeMachineMarkdown = `# Swap time machine — Leprechaun Swap
+
+Hypothetical comparison of a past swap against holding the original asset. Fees and slippage are ignored. Not financial advice.
+
+Leprechaun Swap cannot swap XMR. A link to the swap form is shown only for pairs the site can open today.
+
+- Page: ${AppConfig.baseUrl}/time-machine
+- No-JavaScript version: ${AppConfig.baseUrl}/nojs/time-machine
+- Share card: ${AppConfig.baseUrl}/time-machine/card?amount=500&from=ETH&to=XMR&date=2025-12-08
+
+The result is the query string. Nothing about the comparison is written to an application log.
+
+Prices are daily USD prints from public market data, fetched on the server. CoinGecko's public API returns about 365 days and Kraken's public candles about 720 days. Older dates use Bitfinex or Coinbase Exchange public daily closes. A day with no print is left blank.
 `
 
 const statusMarkdown = `# Track a swap — Leprechaun Swap
@@ -166,6 +182,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/faq') return faqMarkdown
   if (pathname === '/status') return statusMarkdown
   if (pathname === '/signals') return signalsMarkdown
+  if (pathname === '/time-machine') return timeMachineMarkdown
   if (pathname === '/privacy-proof') return privacyProofMarkdown()
   if (pathname === '/verify') {
     const build = deploymentBuild()

@@ -70,6 +70,10 @@ export default function SignalsPage() {
             No-JavaScript snapshot
           </a>
           <span className="text-txt-med-contrast"> · </span>
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/time-machine">
+            Swap time machine
+          </a>
+          <span className="text-txt-med-contrast"> · </span>
           <a className="text-[var(--eyebrow)] underline underline-offset-2" href="#tip">
             Buy me a Blunt
           </a>
