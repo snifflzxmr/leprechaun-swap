@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect } from 'react'
 import { useTheme } from 'next-themes'
-import { GlobalDialog } from '@/components/global-dialog'
 import { Swap } from '@/components/swap/swap'
 import { setUSwapApiKey } from '@/lib/wallets'
 import { WIDGET_MESSAGE_SOURCE, type WidgetTheme } from './theme'
@@ -48,7 +47,6 @@ export function Widget({ apiKey, theme }: { apiKey?: string; theme?: WidgetTheme
       <Suspense>
         <Swap />
       </Suspense>
-      <GlobalDialog />
     </main>
   )
 }

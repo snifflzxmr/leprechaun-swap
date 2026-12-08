@@ -47,6 +47,20 @@ The threat watch reads headlines and market statistics. It does not trace Monero
 A tip address for the operator is on the HTML page. It is not a swap deposit address.
 `
 
+const rescueMarkdown = `# Stuck swap rescue — Leprechaun Swap
+
+Paste an inbound transaction hash, or the deposit address, memo, and amount. The page reads the public THORChain record and explains the usual reasons a swap sits still.
+
+- Page: ${AppConfig.baseUrl}/rescue
+- No JavaScript: ${AppConfig.baseUrl}/nojs/rescue
+
+It covers a deposit that is not observed yet, confirmations still counting, an amount under the dust threshold or the outbound fee, a missing or unusable memo, a price-limit refund, a refund to the sending address, a halted chain, paused outbound signing, an outbound in the queue or the delay window, a streaming swap still running, a retired vault address, a refund that returned to an exchange, an Ethereum-style router deposit, and an asset with no available pool.
+
+If the record is not enough, the page says so and lists what to check. It does not hold funds, it does not move funds, and it does not charge a fee. It never asks for a seed phrase or a private key. Anyone who asks for those is a scammer.
+
+The lookup is a POST. The hash is not placed in the page address, and this site's code does not write the hash or the address to a log.
+`
+
 const timeMachineMarkdown = `# Swap time machine — Leprechaun Swap
 
 Hypothetical comparison of a past swap against holding the original asset. Fees and slippage are ignored. Not financial advice.
@@ -181,6 +195,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/contact') return contactMarkdown
   if (pathname === '/faq') return faqMarkdown
   if (pathname === '/status') return statusMarkdown
+  if (pathname === '/rescue') return rescueMarkdown
   if (pathname === '/signals') return signalsMarkdown
   if (pathname === '/time-machine') return timeMachineMarkdown
   if (pathname === '/privacy-proof') return privacyProofMarkdown()

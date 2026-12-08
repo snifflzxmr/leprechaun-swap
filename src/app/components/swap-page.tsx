@@ -1,7 +1,6 @@
 import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { Footer } from '@/components/footer/footer'
-import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { CoinMarquee } from '@/components/home/coin-marquee'
 import { GroveLight } from '@/components/home/grove-light'
@@ -103,7 +102,6 @@ export async function SwapPage() {
           </div>
         </div>
       </section>
-      <GlobalDialog />
       <Footer />
     </main>
   )

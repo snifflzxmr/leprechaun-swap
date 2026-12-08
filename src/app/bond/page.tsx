@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { Footer } from '@/components/footer/footer'
-import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { SendMemoBond } from '@/components/send-memo/send-memo-bond'
 import { buildPageMetadata } from '@/lib/page-metadata'
@@ -21,7 +20,6 @@ export default function BondPage() {
           <SendMemoBond />
         </Suspense>
       </div>
-      <GlobalDialog />
       <Footer />
     </main>
   )

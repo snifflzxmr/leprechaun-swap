@@ -14,6 +14,7 @@ import { WalletStoreHydration } from '@/components/wallet-store-hydration'
 import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig } from '@/config'
 import { OnionDialogHost } from '@/components/onion-site'
+import { GlobalDialog } from '@/components/global-dialog'
 import { XmrTicker } from '@/components/xmr-ticker'
 import { headers } from 'next/headers'
 import { NonceScript } from '@/components/nonce-script'
@@ -174,6 +175,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero']} storageKey="theme">
               <XmrTicker />
               {children}
+              {/* One host for every route. The menu, wallet, and history buttons
+                  only update a store; without this they click and nothing opens. */}
+              <GlobalDialog />
               <OnionDialogHost />
               <PwaRegister />
               <InstallPrompt />

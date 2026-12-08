@@ -1,7 +1,6 @@
 import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { Footer } from '@/components/footer/footer'
-import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { StatusLookupForm } from '@/components/status/status-lookup-form'
 
@@ -24,7 +23,6 @@ export default async function StatusLayout({ children }: { children: React.React
         </Suspense>
         {children}
       </div>
-      <GlobalDialog />
       <Footer />
     </main>
   )

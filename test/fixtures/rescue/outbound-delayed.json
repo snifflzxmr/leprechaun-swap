@@ -1,0 +1,103 @@
+{
+  "_note": "Recorded 2026-12-08 from THORNode tx status while the outbound sat in the delay window, and from queue/scheduled.",
+  "txStatus": {
+    "tx": {
+      "id": "4A3D44ECAA0FD1709D267B689BD8DE27524E928CD67DE677D1173495770DBF77",
+      "chain": "THOR",
+      "from_address": "thor182yzjr8xnuhnxmmz4usauwl72mxf7nfuh9ra6s",
+      "to_address": "thor1g98cy3n9mmjrpn0sxmn63lztelera37n8n67c0",
+      "coins": [
+        {
+          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T",
+          "amount": "5099387117100"
+        }
+      ],
+      "memo": "TRADE-:TW5bHawBxssagjdeZf9Wg2BmMAXkCW8FPT"
+    },
+    "planned_out_txs": [
+      {
+        "chain": "TRON",
+        "to_address": "TW5bHawBxssagjdeZf9Wg2BmMAXkCW8FPT",
+        "coin": {
+          "asset": "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T",
+          "amount": "5099111034100"
+        },
+        "refund": false
+      }
+    ],
+    "stages": {
+      "inbound_observed": {
+        "completed": true
+      },
+      "inbound_confirmation_counted": {
+        "remaining_confirmation_seconds": 0,
+        "completed": true
+      },
+      "inbound_finalised": {
+        "completed": true
+      },
+      "swap_status": {
+        "pending": false
+      },
+      "outbound_delay": {
+        "remaining_delay_blocks": 10,
+        "remaining_delay_seconds": 60,
+        "completed": false
+      },
+      "outbound_signed": {
+        "scheduled_outbound_height": 29011227,
+        "completed": false
+      }
+    }
+  },
+  "actions": {
+    "actions": [
+      {
+        "type": "trade",
+        "status": "success",
+        "in": [
+          {
+            "txID": "4A3D44ECAA0FD1709D267B689BD8DE27524E928CD67DE677D1173495770DBF77"
+          }
+        ]
+      }
+    ]
+  },
+  "scheduledQueue": [
+    {
+      "in_hash": "4A3D44ECAA0FD1709D267B689BD8DE27524E928CD67DE677D1173495770DBF77",
+      "chain": "TRON"
+    }
+  ],
+  "queue": {
+    "outbound": 18
+  },
+  "mimir": {
+    "HALTSIGNING": 0,
+    "HALTSIGNINGTRON": 0,
+    "HALTTRONTRADING": 0
+  },
+  "height": 29011217,
+  "pools": [
+    {
+      "asset": "BTC.BTC",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.ETH",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "status": "Available"
+    },
+    {
+      "asset": "SOL.SOL",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+      "status": "Staged"
+    }
+  ]
+}

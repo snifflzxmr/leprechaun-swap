@@ -215,6 +215,7 @@ function footer(theme: NojsTheme): string {
 <a href="/nojs/status?theme=${theme}">Track a transaction</a>
 <a href="/nojs/signals?theme=${theme}">Market signals</a>
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>
+<a href="/nojs/rescue?theme=${theme}">Stuck swap rescue</a>
 <a href="/">Main swap</a>
 <a href="/privacy">Privacy</a>
 </div>

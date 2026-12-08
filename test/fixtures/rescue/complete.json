@@ -1,0 +1,97 @@
+{
+  "_note": "Recorded 2026-12-08. Swap finalised, outbound delay done, outbound signed, real BSC transaction id.",
+  "txStatus": {
+    "tx": {
+      "id": "FFF758495D672C7CDC5160493B60800047773003B24F87EA17F42462F4837193",
+      "chain": "THOR",
+      "from_address": "thor1cpk6e5z6ahyhlsamcwz6uvtemg320zag8t9l4z",
+      "to_address": "thor1g98cy3n9mmjrpn0sxmn63lztelera37n8n67c0",
+      "coins": [
+        {
+          "asset": "THOR.RUNE",
+          "amount": "1101800000"
+        }
+      ],
+      "memo": "=:BSC.USDC:0xE0C07066e074a16ac9e0042087B73C3EE6344f41:479927283:nanogpt:0"
+    },
+    "planned_out_txs": [
+      {
+        "chain": "BSC",
+        "to_address": "0xE0C07066e074a16ac9e0042087B73C3EE6344f41",
+        "coin": {
+          "asset": "BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D",
+          "amount": "484804237"
+        },
+        "refund": false
+      }
+    ],
+    "out_txs": [
+      {
+        "id": "527842D681BC481B63EA9AF003F41B2B938F487451167DF1696875930620D1B4",
+        "chain": "BSC",
+        "from_address": "0x78a40c432cb69d9bf4ea6169c2200ee0850a63e1",
+        "to_address": "0xE0C07066e074a16ac9e0042087B73C3EE6344f41",
+        "coins": [
+          {
+            "asset": "BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D",
+            "amount": "484804237"
+          }
+        ],
+        "memo": "OUT:FFF758495D672C7CDC5160493B60800047773003B24F87EA17F42462F4837193"
+      }
+    ],
+    "stages": {
+      "inbound_observed": {
+        "completed": true
+      },
+      "inbound_confirmation_counted": {
+        "completed": true
+      },
+      "inbound_finalised": {
+        "completed": true
+      },
+      "swap_status": {
+        "pending": false
+      },
+      "swap_finalised": {
+        "completed": true
+      },
+      "outbound_delay": {
+        "completed": true
+      },
+      "outbound_signed": {
+        "completed": true
+      }
+    }
+  },
+  "actions": {
+    "actions": [
+      {
+        "type": "swap",
+        "status": "success"
+      }
+    ]
+  },
+  "pools": [
+    {
+      "asset": "BTC.BTC",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.ETH",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "status": "Available"
+    },
+    {
+      "asset": "SOL.SOL",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+      "status": "Staged"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "_note": "Recorded 2026-12-08. THORNode tx status plus Midgard refund action. Reason is the network's own string.",
+  "txStatus": {
+    "tx": {
+      "id": "EA588033CFD8C0AC43BB96F48D9610C62A2486D6D1CD1C15268DB0684303EDB9",
+      "chain": "THOR",
+      "from_address": "thor194syrcsvphg0vp07cva66jl09n9fz032cmy2u6",
+      "to_address": "thor1g98cy3n9mmjrpn0sxmn63lztelera37n8n67c0",
+      "coins": [
+        {
+          "asset": "SOL~SOL",
+          "amount": "121100000"
+        }
+      ],
+      "gas": null,
+      "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor194syrcsvphg0vp07cva66jl09n9fz032cmy2u6:7289931203/0/1"
+    },
+    "stages": {
+      "inbound_observed": {
+        "final_count": 0,
+        "completed": true
+      },
+      "inbound_confirmation_counted": {
+        "remaining_confirmation_seconds": 0,
+        "completed": true
+      },
+      "inbound_finalised": {
+        "completed": true
+      },
+      "swap_status": {
+        "pending": false
+      },
+      "swap_finalised": {
+        "completed": true
+      }
+    }
+  },
+  "actions": {
+    "actions": [
+      {
+        "type": "refund",
+        "status": "pending",
+        "in": [
+          {
+            "address": "thor194syrcsvphg0vp07cva66jl09n9fz032cmy2u6",
+            "coins": [
+              {
+                "amount": "121100000",
+                "asset": "SOL~SOL"
+              }
+            ],
+            "txID": "EA588033CFD8C0AC43BB96F48D9610C62A2486D6D1CD1C15268DB0684303EDB9"
+          }
+        ],
+        "out": [],
+        "metadata": {
+          "refund": {
+            "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor194syrcsvphg0vp07cva66jl09n9fz032cmy2u6:7289931203/0/1",
+            "reason": "emit asset 7246963000 less than price limit 7289931203",
+            "txType": "swap"
+          }
+        }
+      }
+    ]
+  },
+  "pools": [
+    {
+      "asset": "BTC.BTC",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.ETH",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "status": "Available"
+    },
+    {
+      "asset": "SOL.SOL",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+      "status": "Staged"
+    }
+  ],
+  "height": 29011217,
+  "mimir": {
+    "HALTSIGNING": 0,
+    "HALTSIGNINGTHOR": 0
+  }
+}

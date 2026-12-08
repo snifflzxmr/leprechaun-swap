@@ -1,0 +1,98 @@
+{
+  "_note": "Recorded 2026-12-08 from /thorchain/swaps/streaming and the matching tx status. One sub-swap had already failed its price check.",
+  "txStatus": {
+    "tx": {
+      "id": "000000000004D968F841AF52C15A2E3F4115B48EBCDACD660CE0475D7A8A719C",
+      "chain": "THOR",
+      "from_address": "thor1exq8zlszgmswjdse04ru2nc0pj79scdv3997qm",
+      "to_address": "thor1g98cy3n9mmjrpn0sxmn63lztelera37n8n67c0",
+      "coins": [
+        {
+          "asset": "BTC~BTC",
+          "amount": "3043041"
+        }
+      ],
+      "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor1exq8zlszgmswjdse04ru2nc0pj79scdv3997qm:144582566430/1/3"
+    },
+    "planned_out_txs": [
+      {
+        "chain": "THOR",
+        "to_address": "thor1exq8zlszgmswjdse04ru2nc0pj79scdv3997qm",
+        "coin": {
+          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T",
+          "amount": "48202136200"
+        },
+        "refund": false
+      }
+    ],
+    "out_txs": [
+      {
+        "id": "0000000000000000000000000000000000000000000000000000000000000000",
+        "chain": "THOR",
+        "to_address": "thor1exq8zlszgmswjdse04ru2nc0pj79scdv3997qm",
+        "coins": [
+          {
+            "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T",
+            "amount": "48202136200"
+          }
+        ],
+        "memo": "OUT:000000000004D968F841AF52C15A2E3F4115B48EBCDACD660CE0475D7A8A719C"
+      }
+    ],
+    "stages": {
+      "inbound_observed": {
+        "completed": true
+      },
+      "inbound_confirmation_counted": {
+        "completed": true
+      },
+      "inbound_finalised": {
+        "completed": true
+      },
+      "swap_status": {
+        "pending": false
+      },
+      "swap_finalised": {
+        "completed": true
+      }
+    }
+  },
+  "streaming": {
+    "tx_id": "000000000004D968F841AF52C15A2E3F4115B48EBCDACD660CE0475D7A8A719C",
+    "interval": 1,
+    "quantity": 3,
+    "count": 2,
+    "failed_swaps": [
+      1
+    ],
+    "failed_swap_reasons": [
+      "emit asset 48187533100 less than price limit 48190215115"
+    ]
+  },
+  "pools": [
+    {
+      "asset": "BTC.BTC",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.ETH",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "status": "Available"
+    },
+    {
+      "asset": "SOL.SOL",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+      "status": "Staged"
+    }
+  ],
+  "mimir": {
+    "HALTSIGNING": 0
+  },
+  "height": 29011217
+}

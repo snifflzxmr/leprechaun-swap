@@ -35,6 +35,11 @@ export function NetworkHealthPanel() {
 
   return (
     <section className="mt-8 space-y-4" aria-label="THORChain health">
+      <p className="text-sm">
+        <a className="text-green-contrast underline underline-offset-2" href="/rescue">
+          Chain paused or a swap stuck? Open rescue
+        </a>
+      </p>
       <div className="flex flex-wrap gap-3 text-sm">
         <span className="bg-modal rounded-full border px-3 py-1">Swap queue {health.swapQueue}</span>
         <span className="bg-modal rounded-full border px-3 py-1">Outbound queue {health.outboundQueue}</span>

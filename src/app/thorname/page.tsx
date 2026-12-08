@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { Footer } from '@/components/footer/footer'
-import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { Thorname } from '@/components/send-memo/thorname/thorname'
 import { buildPageMetadata } from '@/lib/page-metadata'
@@ -21,7 +20,6 @@ export default function ThornamePage() {
           <Thorname />
         </Suspense>
       </div>
-      <GlobalDialog />
       <Footer />
     </main>
   )
