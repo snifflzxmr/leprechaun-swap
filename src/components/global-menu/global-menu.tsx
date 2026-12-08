@@ -101,6 +101,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('track'), imageSrc: '/menu-track.svg', href: '/track', onClick: closeMenu, delay: 80 },
     { label: t('rescue'), imageSrc: '/menu-rescue.svg', href: '/rescue', onClick: closeMenu, delay: 85 },
     { label: t('signals'), imageSrc: '/menu-signals.svg', href: '/signals', onClick: closeMenu, delay: 90 },
+    { label: t('timeMachine'), imageSrc: '/menu-time.svg', href: '/time-machine', onClick: closeMenu, delay: 95 },
     { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: '/nojs', onClick: closeMenu, delay: 100 },
     { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: '/swap', onClick: closeMenu, delay: 120 },
     { label: home('aboutEyebrow'), imageSrc: '/menu-about.svg', href: '/leprechaun', onClick: closeMenu, delay: 160 },

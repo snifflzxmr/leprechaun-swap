@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { AppConfig } from '@/config'
 import { PAIR_PAGES, pairPath } from '@/lib/pair-pages'
 
-const paths = ['', '/about', '/contact', '/faq', '/leprechaun', '/nojs', '/privacy-proof', '/rescue', '/signals', '/status', '/swap', '/track', '/verify'] as const
+const paths = ['', '/about', '/contact', '/faq', '/leprechaun', '/nojs', '/privacy-proof', '/rescue', '/signals', '/status', '/swap', '/time-machine', '/track', '/verify'] as const
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const core = paths.map(path => ({
