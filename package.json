@@ -13,6 +13,7 @@
     "test:privacy": "node --experimental-strip-types --test test/privacy-score.test.ts test/stealth-choice.test.ts test/fortune.test.ts test/tor-context.test.ts test/swap-features.test.ts",
     "test:nojs": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/nojs.test.ts",
     "test:rescue": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/rescue.test.ts",
+    "test:menu": "node --experimental-strip-types --test test/menu-button.test.ts",
     "test:verify": "node --experimental-strip-types --test test/verify-build.test.ts",
     "i18n:translate": "node tools/i18n-translate.mjs",
     "i18n:check": "node tools/i18n-translate.mjs --check"
@@ -108,6 +109,7 @@
     "eslint-config-next": "16.5.0",
     "eslint-config-prettier": "^10.1.8",
     "node-polyfill-webpack-plugin": "^4.0.0",
+    "playwright-core": "^1.65.2",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.7.1",
     "tailwindcss": "^4.1.18",

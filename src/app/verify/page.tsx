@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import { Footer } from '@/components/footer/footer'
-import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { AppConfig } from '@/config'
 import { deploymentBuild, publicSourceRepo } from '@/lib/deployment'
@@ -142,7 +141,6 @@ export default async function VerifyPage() {
           ))}
         </div>
       </article>
-      <GlobalDialog />
       <Footer />
     </main>
   )

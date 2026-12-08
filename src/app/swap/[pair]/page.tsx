@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Footer } from '@/components/footer/footer'
 import { GenericButton } from '@/components/generic-button'
-import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { AppConfig } from '@/config'
 import { buildPageMetadata } from '@/lib/page-metadata'
@@ -120,7 +119,6 @@ export default async function PairLandingPage({ params }: PairRouteProps) {
           </ul>
         </section>
       </article>
-      <GlobalDialog />
       <Footer />
     </main>
   )

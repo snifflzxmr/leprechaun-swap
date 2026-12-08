@@ -3,7 +3,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Footer } from '@/components/footer/footer'
 import { GenericButton } from '@/components/generic-button'
-import { GlobalDialog } from '@/components/global-dialog'
 import { Header } from '@/components/header/header'
 import { AppConfig } from '@/config'
 
@@ -141,7 +140,6 @@ export default function LeprechaunPage() {
         </section>
       </div>
 
-      <GlobalDialog />
       <Footer />
     </main>
   )
