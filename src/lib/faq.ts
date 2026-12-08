@@ -27,6 +27,11 @@ export const faqEntries: FaqEntry[] = [
       'It depends on the chains in the route. The quote includes an estimate for that pair. A slower chain holds the swap up; a faster one finishes sooner. Treat the estimate as a guide, not a promise.'
   },
   {
+    question: 'What if a swap looks stuck?',
+    answer:
+      'Open /rescue and paste the inbound transaction hash. You can also add the deposit address, the memo, and the amount if that is all you have. The page reads the public THORChain record and explains the usual cases: not observed yet, waiting on confirmations, a dust amount or an amount under the outbound fee, a missing or unusable memo, a price-limit refund, a refund back to the sending address, a halted chain or paused signing, an outbound sitting in the queue or the delay window, a streaming swap still running, a retired vault address, a refund that went to an exchange, a router deposit on Ethereum-style chains, or an asset with no available pool. It tells you what you can do, including a message you can copy to an exchange. If the record is not enough, it says so and lists what to check. It does not hold funds, it does not move funds, and it does not charge a fee. It will never ask for a seed phrase or a private key. The same reading is at /nojs/rescue with JavaScript off.'
+  },
+  {
     question: 'What if a swap fails or needs a refund?',
     answer:
       'If the swap cannot complete, a refund goes to the refund address when the network can return the funds. Check that address before you confirm. Quotes and deposit addresses expire, so use the latest one and do not send twice. History shows whether a swap is pending, complete, or refunded. A refund takes as long as the chain it returns on.'

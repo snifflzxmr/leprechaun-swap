@@ -1,0 +1,111 @@
+{
+  "_note": "Recorded 2026-12-08. Outbound queued to ETH while HALTSIGNINGETH was 1 and the tx had been scheduled for tens of thousands of blocks.",
+  "txStatus": {
+    "tx": {
+      "id": "165CE4F068FF3B7A2861FB62265FF7A08365B257D47C238D9FF5DFF4F0D7FBA5",
+      "chain": "THOR",
+      "from_address": "thor1r9y4v5tpf84uq0h6apl49zqp4cyrwxlvykswut",
+      "to_address": "thor1g98cy3n9mmjrpn0sxmn63lztelera37n8n67c0",
+      "coins": [
+        {
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+          "amount": "2150600000000"
+        }
+      ],
+      "memo": "trade-:0x70d79e4F64A30eB2E13910BD24561692958D49Bd"
+    },
+    "planned_out_txs": [
+      {
+        "chain": "ETH",
+        "to_address": "0x70d79e4F64A30eB2E13910BD24561692958D49Bd",
+        "coin": {
+          "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+          "amount": "2150574473900"
+        },
+        "refund": false
+      }
+    ],
+    "stages": {
+      "inbound_observed": {
+        "final_count": 0,
+        "completed": true
+      },
+      "inbound_confirmation_counted": {
+        "remaining_confirmation_seconds": 0,
+        "completed": true
+      },
+      "inbound_finalised": {
+        "completed": true
+      },
+      "swap_status": {
+        "pending": false
+      },
+      "outbound_signed": {
+        "scheduled_outbound_height": 28968618,
+        "blocks_since_scheduled": 42599,
+        "completed": false
+      }
+    }
+  },
+  "actions": {
+    "actions": [
+      {
+        "type": "trade",
+        "status": "success",
+        "metadata": {},
+        "in": [
+          {
+            "address": "thor1r9y4v5tpf84uq0h6apl49zqp4cyrwxlvykswut",
+            "txID": "165CE4F068FF3B7A2861FB62265FF7A08365B257D47C238D9FF5DFF4F0D7FBA5",
+            "coins": [
+              {
+                "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+                "amount": "2150600000000"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "mimir": {
+    "HALTSIGNING": 0,
+    "HALTSIGNINGETH": 1,
+    "HALTETHTRADING": 28956940,
+    "HALTTRADING": 0
+  },
+  "height": 29011217,
+  "outboundQueue": [
+    {
+      "in_hash": "165CE4F068FF3B7A2861FB62265FF7A08365B257D47C238D9FF5DFF4F0D7FBA5",
+      "chain": "ETH"
+    }
+  ],
+  "queue": {
+    "swap": 64,
+    "outbound": 18,
+    "internal": 0
+  },
+  "pools": [
+    {
+      "asset": "BTC.BTC",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.ETH",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "status": "Available"
+    },
+    {
+      "asset": "SOL.SOL",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+      "status": "Staged"
+    }
+  ]
+}

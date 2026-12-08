@@ -1,0 +1,82 @@
+{
+  "_note": "Inactive vault in this fixture carries a router that is not the published one, so the branch can be told apart from the current router.",
+  "inbound": [
+    {
+      "chain": "ETH",
+      "address": "0xf5f4ef1edc78d91ba7ddb8be70435e3735d3a26e",
+      "router": "0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146",
+      "halted": false,
+      "chain_trading_paused": false,
+      "global_trading_paused": false,
+      "dust_threshold": "1000",
+      "outbound_fee": "15164"
+    }
+  ],
+  "vaults": [
+    {
+      "status": "ActiveVault",
+      "addresses": [
+        {
+          "chain": "BTC",
+          "address": "bc1q3hewcfsdaec9s3exunylx3pjutmg8yqfrpavqp"
+        },
+        {
+          "chain": "ETH",
+          "address": "0x3ddae0f14c1d6432226eb1ac0398ef8c0e0176dd"
+        }
+      ],
+      "routers": [
+        {
+          "chain": "ETH",
+          "router": "0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146"
+        }
+      ]
+    },
+    {
+      "status": "InactiveVault",
+      "addresses": [
+        {
+          "chain": "BTC",
+          "address": "bc1qdr0ssmsgglm66nx2k2sfhz8mxy7rmvzu6qr9s3"
+        },
+        {
+          "chain": "ETH",
+          "address": "0x7d715394d03c70675bc9309ca2d877479e6ae156"
+        }
+      ],
+      "routers": [
+        {
+          "chain": "ETH",
+          "router": "0x1111111111111111111111111111111111111111"
+        }
+      ]
+    }
+  ],
+  "pools": [
+    {
+      "asset": "BTC.BTC",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.ETH",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "status": "Available"
+    },
+    {
+      "asset": "SOL.SOL",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+      "status": "Staged"
+    }
+  ],
+  "hint": {
+    "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+    "amount": "25",
+    "destination": "0x1111111111111111111111111111111111111111"
+  }
+}

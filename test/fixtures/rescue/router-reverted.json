@@ -1,0 +1,41 @@
+{
+  "inbound": [
+    {
+      "chain": "ETH",
+      "address": "0xf5f4ef1edc78d91ba7ddb8be70435e3735d3a26e",
+      "router": "0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146",
+      "halted": false,
+      "chain_trading_paused": false,
+      "global_trading_paused": false,
+      "dust_threshold": "1000",
+      "outbound_fee": "15164"
+    }
+  ],
+  "pools": [
+    {
+      "asset": "BTC.BTC",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.ETH",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "status": "Available"
+    },
+    {
+      "asset": "SOL.SOL",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+      "status": "Staged"
+    }
+  ],
+  "hint": {
+    "hash": "0000000000000000000000000000000000000000000000000000000000000004",
+    "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+    "evmReverted": true
+  }
+}

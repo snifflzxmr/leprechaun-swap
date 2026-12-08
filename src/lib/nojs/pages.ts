@@ -101,7 +101,7 @@ ${error}
 </label>
 <button class="btn primary" type="submit">Get quote</button>
 </form>
-<p class="fine">The same fields are accepted as a GET query on <a href="/nojs/quote">/nojs/quote</a>. The form uses POST so the addresses stay out of the address bar.</p>
+<p class="fine">The same fields are accepted as a GET query on <a href="/nojs/quote">/nojs/quote</a>. The form uses POST so the addresses stay out of the address bar. A stuck swap can be read at <a href="/nojs/rescue?theme=${input.theme}">/nojs/rescue</a>.</p>
 </main>`
   return documentPage({
     title: 'No-JavaScript swap — Leprechaun Swap',
@@ -265,6 +265,15 @@ ${stageList(input.stages ?? [])}`
 </form>
 ${result}
 ${refreshNote}
+${
+  value
+    ? `<form method="post" action="/nojs/rescue">
+<input type="hidden" name="theme" value="${theme}">
+<input type="hidden" name="hash" value="${escapeHtml(value)}">
+<button class="btn" type="submit">Diagnose this hash</button>
+</form>`
+    : `<p class="fine"><a href="/nojs/rescue?theme=${theme}">Diagnose a stuck swap</a></p>`
+}
 <p class="fine">Read from Midgard and THORNode. A private order id is not looked up here.</p>
 </main>`
   return documentPage({

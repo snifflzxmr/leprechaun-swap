@@ -1,0 +1,43 @@
+{
+  "_note": "ETH.LINK was Staged, not Available, in the pool list recorded 2026-12-08. The destination is the current router and the memo is a swap memo, so this is not a plain transfer.",
+  "inbound": [
+    {
+      "chain": "ETH",
+      "address": "0xf5f4ef1edc78d91ba7ddb8be70435e3735d3a26e",
+      "router": "0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146",
+      "halted": false,
+      "chain_trading_paused": false,
+      "global_trading_paused": false,
+      "dust_threshold": "1000",
+      "outbound_fee": "15164"
+    }
+  ],
+  "pools": [
+    {
+      "asset": "BTC.BTC",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.ETH",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "status": "Available"
+    },
+    {
+      "asset": "SOL.SOL",
+      "status": "Available"
+    },
+    {
+      "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+      "status": "Staged"
+    }
+  ],
+  "hint": {
+    "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+    "amount": "1",
+    "destination": "0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146",
+    "memo": "=:BTC.BTC:bc1q0y356csjsefu3gtqe505he6p40a8dm7kd6ayht"
+  }
+}

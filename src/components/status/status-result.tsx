@@ -66,9 +66,14 @@ export async function StatusResult({ lookup }: { lookup: StatusLookup }) {
         <HashRow label={t('outbound')} link={swap.outbound} />
       </div>
       {swap.inbound?.hash && (
-        <a className="text-green-contrast text-sm underline" href={`/track/${encodeURIComponent(swap.inbound.hash)}`}>
-          Live stages
-        </a>
+        <p className="flex flex-wrap gap-4 text-sm">
+          <a className="text-green-contrast underline" href={`/track/${encodeURIComponent(swap.inbound.hash)}`}>
+            Live stages
+          </a>
+          <a className="text-green-contrast underline" href={`/rescue#${encodeURIComponent(swap.inbound.hash)}`}>
+            Diagnose a stuck swap
+          </a>
+        </p>
       )}
       {swap.status === 'completed' && swap.sent.amount && swap.sent.ticker !== '—' && swap.received.ticker !== '—' && (
         <SwapReceipt amount={swap.sent.amount} from={swap.sent.ticker} to={swap.received.ticker} />

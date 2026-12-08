@@ -8,6 +8,7 @@
     "affiliate": "Affiliate",
     "faq": "FAQ",
     "track": "Track a swap",
+    "rescue": "Stuck swap rescue",
     "signals": "XMR signals",
     "noJs": "No-JS / Tor Safest",
     "pairs": "Pairs",
@@ -213,6 +214,7 @@
       "preflightMemoless": "Failed to preflight External Wallet Mode request",
       "minAmountNoWallet": "Minimum swap amount without a connected wallet is {amount} {ticker}",
       "unknown": "Unknown Error",
+      "rescueLink": "Already sent it? Diagnose a stuck swap",
       "memolessHalted": "Swapping in External Wallet Mode is paused right now. Connect a {chain} wallet to swap."
     },
     "feeDialog": {
@@ -767,6 +769,37 @@
   },
   "common": {
     "close": "Close"
+  },
+  "rescue": {
+    "metaTitle": "Stuck swap rescue",
+    "metaDescription": "Paste a THORChain inbound hash and read why a swap is stuck, with what you can do next. No account, no keys, no fee.",
+    "title": "Stuck swap rescue",
+    "intro": "Paste the inbound transaction hash. If you only have the deposit address, the memo, or the amount, add those too. This page reads the public THORChain record and names the usual reasons a swap sits still.",
+    "noJs": "No JavaScript? Use the no-JS rescue page.",
+    "noscript": "JavaScript is turned off, so this form cannot run.",
+    "scamTitle": "Never share a seed phrase or a private key.",
+    "scamBody": "This page does not ask for them. Anyone who does is a scammer.",
+    "limitBody": "The reading below does not hold funds, does not move funds, and does not charge a fee. It is an explanation of the public record.",
+    "hashLabel": "Transaction hash",
+    "hashPlaceholder": "64 character hash, or an explorer link",
+    "hashHint": "The inbound hash from your wallet or the source-chain explorer. An outbound hash can miss the deposit.",
+    "destinationLabel": "Deposit address you sent to",
+    "destinationPlaceholder": "Optional. The address the coins went to.",
+    "assetLabel": "Asset you sent",
+    "amountLabel": "Amount you sent",
+    "memoLabel": "Memo you used",
+    "noMemo": "I sent it with no memo",
+    "exchange": "I sent this from an exchange",
+    "reverted": "The explorer shows this transaction failed or reverted",
+    "submit": "Diagnose",
+    "working": "Reading the public record…",
+    "privacy": "The lookup is sent as a POST, so the hash is not put in the page address. This site's code does not write the hash or the address to a log or a database.",
+    "errorGeneric": "The diagnosis could not be loaded. Try again in a moment.",
+    "errorEmpty": "Paste a transaction hash, or the deposit address and what you sent.",
+    "templateTitle": "Message for the exchange",
+    "copied": "Copied",
+    "copy": "Copy message",
+    "checksTitle": "What to check"
   },
   "status": {
     "title": "Track a swap",

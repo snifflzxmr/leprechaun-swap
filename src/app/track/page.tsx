@@ -29,9 +29,12 @@ export default function TrackPage() {
         <p className="text-txt-med-contrast mt-3 text-sm leading-relaxed">
           Paste the inbound transaction hash. This page polls THORChain for observation, confirmations, the swap, the outbound, and any refund. The URL is the share. Nothing is written down.
         </p>
-        <p className="mt-2 text-sm">
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <a className="text-green-contrast underline underline-offset-2" href="/nojs/status">
             Track a hash without JavaScript
+          </a>
+          <a className="text-green-contrast underline underline-offset-2" href="/rescue">
+            Diagnose a stuck swap
           </a>
         </p>
         <div className="mt-6">

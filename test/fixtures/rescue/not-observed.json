@@ -1,0 +1,40 @@
+{
+  "_note": "Recorded 2026-12-08 from THORNode tx status for an unknown hash: HTTP 200, observation not started. Midgard actions empty.",
+  "txStatus": {
+    "stages": {
+      "inbound_observed": {
+        "started": false,
+        "final_count": 0,
+        "completed": false
+      }
+    }
+  },
+  "actions": {
+    "actions": [],
+    "count": "0"
+  },
+  "inbound": [
+    {
+      "chain": "BTC",
+      "address": "bc1q0y356csjsefu3gtqe505he6p40a8dm7kd6ayht",
+      "halted": false,
+      "chain_trading_paused": false,
+      "global_trading_paused": false,
+      "dust_threshold": "1000",
+      "outbound_fee": "989"
+    },
+    {
+      "chain": "ETH",
+      "address": "0xf5f4ef1edc78d91ba7ddb8be70435e3735d3a26e",
+      "router": "0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146",
+      "halted": false,
+      "chain_trading_paused": false,
+      "global_trading_paused": false,
+      "dust_threshold": "1000",
+      "outbound_fee": "15164"
+    }
+  ],
+  "hint": {
+    "hash": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB"
+  }
+}

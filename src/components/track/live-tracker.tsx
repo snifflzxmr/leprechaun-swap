@@ -18,31 +18,42 @@ const LABELS: Record<string, string> = {
 export function LiveTracker({ hash }: { hash?: string }) {
   const router = useRouter()
   const [draft, setDraft] = useState(hash ?? '')
+  const [fragment, setFragment] = useState('')
   const [snap, setSnap] = useState<TrackSnapshot | null>(null)
   const [down, setDown] = useState(false)
+  const active = hash || fragment
 
   useEffect(() => {
-    if (!hash) return
-    let active = true
+    if (hash) return
+    const raw = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim()
+    if (/^(?:0x)?[0-9a-fA-F]{64}$/.test(raw)) {
+      setFragment(raw)
+      setDraft(raw)
+    }
+  }, [hash])
+
+  useEffect(() => {
+    if (!active) return
+    let live = true
     const pull = () => {
-      void fetch(`/api/track/${encodeURIComponent(hash)}`)
+      void fetch(`/api/track/${encodeURIComponent(active)}`)
         .then(res => (res.ok ? res.json() : null))
         .then(data => {
-          if (!active || !data) return
+          if (!live || !data) return
           setSnap(data as TrackSnapshot)
           setDown(false)
         })
         .catch(() => {
-          if (active) setDown(true)
+          if (live) setDown(true)
         })
     }
     pull()
     const timer = window.setInterval(pull, snap?.complete || snap?.refunded ? 30_000 : 8_000)
     return () => {
-      active = false
+      live = false
       window.clearInterval(timer)
     }
-  }, [hash, snap?.complete, snap?.refunded])
+  }, [active, snap?.complete, snap?.refunded])
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -72,8 +83,15 @@ export function LiveTracker({ hash }: { hash?: string }) {
         </button>
       </form>
 
-      {hash && down && <p className="text-txt-med-contrast text-sm">The status feed did not answer. This page will try again.</p>}
-      {hash && snap && !snap.found && <p className="text-txt-med-contrast text-sm">Not observed yet. The page keeps checking.</p>}
+      {active && down && <p className="text-txt-med-contrast text-sm">The status feed did not answer. This page will try again.</p>}
+      {active && snap && !snap.found && <p className="text-txt-med-contrast text-sm">Not observed yet. The page keeps checking.</p>}
+      {active && (
+        <p className="text-sm">
+          <a className="text-green-contrast underline underline-offset-2" href={`/rescue#${encodeURIComponent(active)}`}>
+            Diagnose a stuck swap
+          </a>
+        </p>
+      )}
       {snap?.found && (
         <section className="bg-modal space-y-4 rounded-2xl border p-4" aria-label="Swap progress">
           <div className="flex flex-wrap items-baseline justify-between gap-2">

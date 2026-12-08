@@ -12,6 +12,7 @@
     "test:security": "node --experimental-strip-types --test test/security-fixes.test.ts",
     "test:privacy": "node --experimental-strip-types --test test/privacy-score.test.ts test/stealth-choice.test.ts test/fortune.test.ts test/tor-context.test.ts test/swap-features.test.ts",
     "test:nojs": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/nojs.test.ts",
+    "test:rescue": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/rescue.test.ts",
     "test:verify": "node --experimental-strip-types --test test/verify-build.test.ts",
     "i18n:translate": "node tools/i18n-translate.mjs",
     "i18n:check": "node tools/i18n-translate.mjs --check"
