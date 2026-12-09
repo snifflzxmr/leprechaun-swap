@@ -2,7 +2,13 @@ import type { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: '/' },
-    sitemap: 'https://www.leprechaunswap.io/sitemap.xml',
+    rules: [
+      { userAgent: '*', allow: '/' },
+      {
+        userAgent: 'Twitterbot',
+        allow: ['/', '/signals', '/signals/card', '/time-machine', '/time-machine/card']
+      }
+    ],
+    sitemap: 'https://www.leprechaunswap.io/sitemap.xml'
   }
 }

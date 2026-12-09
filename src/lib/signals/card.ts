@@ -14,8 +14,11 @@ import {
 } from '@/lib/signals/profiles'
 import { computeSignal } from '@/lib/signals/score'
 import { seriesFor } from '@/lib/signals/series'
+import { cardStamp } from '@/lib/signals/share'
 import { applyThreat, buildThreat } from '@/lib/signals/threat'
 import type { SignalSide } from '@/lib/signals/types'
+
+export { cardStamp } from '@/lib/signals/share'
 
 export type CardTheme = 'forest' | 'plasma'
 export type CardPreview = 'buy' | 'sell' | 'hold'
@@ -100,12 +103,6 @@ export function parseCardQuery(params: URLSearchParams): CardQuery {
     theme: params.get('theme') === 'plasma' ? 'plasma' : 'forest',
     preview
   }
-}
-
-export function cardStamp(signal: string, score: number, price: number): string {
-  const scoreBit = Number.isFinite(score) ? String(Math.round(score)) : 'na'
-  const priceBit = Number.isFinite(price) ? String(Math.round(price * 100)) : 'na'
-  return `${signal}-${scoreBit}-${priceBit}`
 }
 
 export function sparkBars(values: number[], count = 42): number[] {

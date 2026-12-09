@@ -6,7 +6,7 @@ import { NonceScript } from '@/components/nonce-script'
 import { TimeMachineView } from '@/components/time-machine/time-machine-view'
 import { AppConfig } from '@/config'
 import { jsonForInlineScript } from '@/lib/json-script'
-import { DISCLAIMER, shareOrigin } from '@/lib/time-machine/format'
+import { DISCLAIMER, safeTimeStamp, shareOrigin, timeSharePage, timeShareStamp } from '@/lib/time-machine/format'
 import { failureMessage, loadComparison } from '@/lib/time-machine/load'
 import { rawFromSearch } from '@/lib/time-machine/query'
 
@@ -21,11 +21,14 @@ async function originFromHeaders(): Promise<string> {
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
-  const raw = rawFromSearch(await searchParams)
+  const search = await searchParams
+  const raw = rawFromSearch(search)
+  const requestedStamp = safeTimeStamp(Array.isArray(search.v) ? search.v[0] : search.v)
   const origin = await originFromHeaders()
   let pageTitle = title
   let pageDescription = description
   let image = `${AppConfig.baseUrl}/og-image.png`
+  let url = `${origin}/time-machine`
   if (raw) {
     const query = new URLSearchParams({ amount: raw.amount, from: raw.from, to: raw.to, date: raw.date }).toString()
     image = `${origin}/time-machine/card?${query}`
@@ -33,11 +36,20 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     if (loaded.ok) {
       pageTitle = `${loaded.from.ticker} to ${loaded.to.ticker} since ${loaded.result.date}`
       pageDescription = `${loaded.sentence} ${DISCLAIMER}`
+      const stamp =
+        requestedStamp ??
+        timeShareStamp({
+          date: loaded.result.date,
+          differencePct: loaded.result.differencePct,
+          swapUsd: loaded.result.swapUsd,
+          holdUsd: loaded.result.holdUsd
+        })
+      url = timeSharePage(origin, query, stamp)
     } else {
       pageDescription = `${failureMessage(loaded.failure)} ${DISCLAIMER}`
+      url = requestedStamp ? timeSharePage(origin, query, requestedStamp) : `${origin}/time-machine?${query}`
     }
   }
-  const url = raw ? `${origin}/time-machine?${new URLSearchParams({ amount: raw.amount, from: raw.from, to: raw.to, date: raw.date })}` : `${origin}/time-machine`
   return {
     title: pageTitle,
     description: pageDescription,

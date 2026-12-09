@@ -2,7 +2,7 @@ import { TIME_ASSETS } from '@/lib/time-machine/assets'
 import { TimeChart } from '@/components/time-machine/time-chart'
 import { CopyLink } from '@/components/time-machine/copy-link'
 import { addDays, addMonths, datePresets, formatLongDate, utcToday } from '@/lib/time-machine/dates'
-import { DISCLAIMER, LOG_NOTE, formatPct, formatQty, formatUsd, resultQuery, shareText, xShareUrl } from '@/lib/time-machine/format'
+import { DISCLAIMER, LOG_NOTE, formatPct, formatQty, formatUsd, resultQuery, shareText, timeSharePage, timeShareStamp, xShareUrl } from '@/lib/time-machine/format'
 import { failureMessage, type LoadedComparison } from '@/lib/time-machine/load'
 import type { RawQuery } from '@/lib/time-machine/query'
 
@@ -41,7 +41,18 @@ export function TimeMachineView({ origin, raw, loaded }: { origin: string; raw: 
     to: result ? result.to.ticker : form.to,
     date: result ? result.result.date : form.date
   })
-  const pageUrl = `${origin}/time-machine?${query}`
+  const pageUrl = result
+    ? timeSharePage(
+        origin,
+        query,
+        timeShareStamp({
+          date: result.result.date,
+          differencePct: result.result.differencePct,
+          swapUsd: result.result.swapUsd,
+          holdUsd: result.result.holdUsd
+        })
+      )
+    : `${origin}/time-machine?${query}`
   const cardUrl = `/time-machine/card?${query}`
   const involvesXmr = form.from === 'XMR' || form.to === 'XMR' || result?.from.ticker === 'XMR' || result?.to.ticker === 'XMR'
 

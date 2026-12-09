@@ -18,6 +18,26 @@ export type ShareView = {
   timeframe: TimeframeId
   riskLabel: string
   timeframeLabel: string
+  stamp: string
+}
+
+/** Snapshot id shared by the page query (`c`) and the card image (`v`). */
+export function cardStamp(signal: string, score: number, price: number): string {
+  const scoreBit = Number.isFinite(score) ? String(Math.round(score)) : 'na'
+  const priceBit = Number.isFinite(price) ? String(Math.round(price * 100)) : 'na'
+  return `${signal}-${scoreBit}-${priceBit}`
+}
+
+const STAMP_RE = /^(BUY|SELL|HOLD|NONE)-(-?\d+|na)-(\d+|na)$/
+
+export function safeShareStamp(value: string | null | undefined): string | null {
+  if (!value || !STAMP_RE.test(value)) return null
+  return value
+}
+
+/** A URL X has not cached. The bare /signals address stays out of share text. */
+export function sharePageUrl(origin: string, stamp: string): string {
+  return `${origin}/signals?${new URLSearchParams({ c: stamp }).toString()}`
 }
 
 export function xPostText(view: Pick<ShareView, 'signal' | 'score' | 'regime' | 'priceLabel' | 'change24h'>, pageUrl: string): string {

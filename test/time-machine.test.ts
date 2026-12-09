@@ -4,7 +4,7 @@ import test from 'node:test'
 import { findTimeAsset, swapPath } from '../src/lib/time-machine/assets.ts'
 import { chartLayout, compareSwap, samplePoints } from '../src/lib/time-machine/calc.ts'
 import { datePresets } from '../src/lib/time-machine/dates.ts'
-import { formatUsd, resultSentence, shareOrigin, shareText } from '../src/lib/time-machine/format.ts'
+import { formatUsd, resultSentence, safeTimeStamp, shareOrigin, shareText, timeSharePage, timeShareStamp } from '../src/lib/time-machine/format.ts'
 import { failureMessage } from '../src/lib/time-machine/load.ts'
 import { pricesFromBitfinex, pricesFromCoinGecko, pricesFromCoinbase, pricesFromKraken } from '../src/lib/time-machine/parse.ts'
 import { parseQuery } from '../src/lib/time-machine/query.ts'
@@ -181,6 +181,14 @@ test('share links stay on this site or a preview host', () => {
   assert.equal(shareOrigin('www.leprechaunswap.io', 'https'), 'https://www.leprechaunswap.io')
   assert.equal(shareOrigin('swap-git-branch.vercel.app', 'https'), 'https://swap-git-branch.vercel.app')
   assert.equal(shareOrigin('localhost:3000', 'http'), 'http://localhost:3000')
+  const stamp = timeShareStamp({ date: '2024-01-01', differencePct: 12.4, swapUsd: 640.2, holdUsd: 570.4 })
+  assert.equal(stamp, '2024-01-01-p124-s640-h570')
+  assert.equal(safeTimeStamp(stamp), stamp)
+  assert.equal(safeTimeStamp('javascript:alert(1)'), null)
+  const page = timeSharePage('https://www.leprechaunswap.io', 'amount=500&from=ETH&to=BTC&date=2024-01-01', stamp)
+  assert.match(page, /\/time-machine\?/)
+  assert.match(page, /v=2024-01-01-p124-s640-h570/)
+  assert.equal(page.endsWith('/time-machine'), false)
 })
 
 test('a thumbnail samples real points instead of inventing ones', () => {
@@ -206,6 +214,7 @@ test('the page does not call a price host from the browser', () => {
   assert.match(page, /Fees and slippage are left out/)
   assert.match(view, /DISCLAIMER/)
   assert.match(view, /Try this swap now/)
+  assert.match(view, /timeSharePage/)
   assert.match(footer, /Powered by THORChain/)
   assert.match(footer, /\/time-machine/)
   assert.match(menu, /\/time-machine/)

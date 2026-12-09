@@ -22,7 +22,7 @@ import {
 import { backtestSignals } from '@/lib/signals/backtest'
 import { computeSignal, readingReasonsSum } from '@/lib/signals/score'
 import { seriesFor, sliceRange } from '@/lib/signals/series'
-import type { ShareView } from '@/lib/signals/share'
+import { cardStamp, type ShareView } from '@/lib/signals/share'
 import { applyThreat, buildThreat } from '@/lib/signals/threat'
 import { isSignalMarket, type NewsPayload, type SignalPayload, type SignalReading } from '@/lib/signals/types'
 
@@ -280,7 +280,8 @@ function shareView(shown: SignalReading | null, prefs: Prefs, market: SignalPayl
     risk: prefs.risk,
     timeframe: prefs.timeframe,
     riskLabel: RISK[prefs.risk].label,
-    timeframeLabel: TIMEFRAME[prefs.timeframe].label
+    timeframeLabel: TIMEFRAME[prefs.timeframe].label,
+    stamp: cardStamp(shown.signal, shown.score, shown.price)
   }
 }
 
