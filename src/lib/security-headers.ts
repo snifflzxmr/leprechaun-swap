@@ -5,7 +5,8 @@
 // a nonce or strict-dynamic; a browser that does ignores them. script-src-attr
 // is none, so those scripts cannot be event handler attributes. Chain RPCs are
 // chosen by the wallet SDK and are not a fixed host list, so connect-src allows
-// https and wss, plus the loopback sockets Trezor Bridge and Trezor Suite use.
+// https and wss. Trezor runs in the connect.trezor.io popup, so this page does
+// not open a socket to the local bridge.
 //
 // The clearnet host sends this CSP. The onion mirror's proxy strips CSP before
 // the response reaches Tor Browser, so upgrade-insecure-requests here does not
@@ -30,15 +31,14 @@ const FRAME_HOSTS = [
 
 const CHAT_HOSTS = ['https://app.chatwoot.com', 'https://support.thorchain.org']
 
-// Trezor Connect probes the local Bridge and Trezor Suite before it opens its
-// popup. 'self' is this site, so those loopback sockets need their own sources.
-const TREZOR_BRIDGE = ['http://127.0.0.1:21325', 'http://127.0.0.1:21328', 'ws://127.0.0.1:21335']
-
 function extraOrigins(): string[] {
   const raw = process.env.NEXT_PUBLIC_CHATWOOT_BASE_URL?.trim()
   if (!raw) return []
   try {
-    return [new URL(raw).origin]
+    const url = new URL(raw)
+    // An http origin here would put an insecure scheme in script-src and frame-src.
+    if (url.protocol !== 'https:') return []
+    return [url.origin]
   } catch {
     return []
   }
@@ -72,7 +72,7 @@ export function contentSecurityPolicy(allowFraming: boolean, nonce?: string): st
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' https: wss: ${TREZOR_BRIDGE.join(' ')}`,
+    "connect-src 'self' https: wss:",
     `frame-src ${frame.join(' ')}`,
     "worker-src 'self' blob:",
     "media-src 'self' data: blob:",
