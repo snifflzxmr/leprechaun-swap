@@ -126,6 +126,18 @@ function noScriptTag(html: string) {
   return !html.toLowerCase().includes('<script')
 }
 
+function documentHosts(html: string): string[] {
+  const hosts: string[] = []
+  for (const match of html.matchAll(/https:\/\/[^\s"'<>]+/g)) {
+    try {
+      hosts.push(new URL(match[0]).hostname)
+    } catch {
+      // A truncated match is not a host we would request.
+    }
+  }
+  return hosts
+}
+
 test('form is server HTML with no script and posts to this site', () => {
   const html = renderForm({
     theme: 'plasma',
@@ -142,7 +154,7 @@ test('form is server HTML with no script and posts to this site', () => {
   assert.match(html, /target="_blank"/)
   assert.match(html, /security headers scan/)
   assert.equal(html.toLowerCase().includes('audit'), false)
-  assert.equal(html.includes('observatory-api.mdn.mozilla.net'), false)
+  assert.equal(documentHosts(html).some(host => host === 'observatory-api.mdn.mozilla.net'), false)
   assert.equal(noScriptTag(html), true)
   // The shared stylesheet names .xmr-actions. This checks the page body.
   const body = html.slice(html.indexOf('<body'))

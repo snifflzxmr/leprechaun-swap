@@ -31,12 +31,40 @@ export const SECURITY_SCANS = {
 } as const
 
 export const OBSERVATORY_HOST = 'www.leprechaunswap.io'
+export const OBSERVATORY_API_HOST = 'observatory-api.mdn.mozilla.net'
 export const OBSERVATORY_LABEL = 'Mozilla Observatory'
 export const OBSERVATORY_KIND = 'security headers scan'
 export const OBSERVATORY_FALLBACK = 'view scan'
 export const OBSERVATORY_HREF = `https://developer.mozilla.org/en-US/observatory/analyze?host=${OBSERVATORY_HOST}`
-// Latest stored scan. GET only — POST /api/v2/scan would start a new scan.
-export const OBSERVATORY_API = `https://observatory-api.mdn.mozilla.net/api/v2/analyze?host=${OBSERVATORY_HOST}`
+
+// The analyze URL is built with the URL parser and kept only when the host is
+// exactly Mozilla's API host. A suffix, a prefix, or a userinfo trick does not
+// pass. GET only — POST /api/v2/scan would start a new scan.
+export function isObservatoryAnalyzeUrl(value: string): boolean {
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    return false
+  }
+  return (
+    url.protocol === 'https:' &&
+    url.hostname === OBSERVATORY_API_HOST &&
+    url.port === '' &&
+    url.username === '' &&
+    url.password === '' &&
+    url.pathname === '/api/v2/analyze' &&
+    url.searchParams.get('host') === OBSERVATORY_HOST
+  )
+}
+
+function observatoryAnalyzeUrl(): string | null {
+  const url = new URL(`https://${OBSERVATORY_API_HOST}/api/v2/analyze`)
+  url.searchParams.set('host', OBSERVATORY_HOST)
+  return isObservatoryAnalyzeUrl(url.href) ? url.href : null
+}
+
+export const OBSERVATORY_API = observatoryAnalyzeUrl() ?? ''
 
 export const OBSERVATORY_CACHE_MS = 24 * 60 * 60 * 1000
 const OBSERVATORY_MISS_MS = 15 * 60 * 1000
@@ -138,8 +166,10 @@ export function cachedObservatoryGrade(now = Date.now()): string | null {
 }
 
 async function requestObservatoryGrade(fetchImpl: typeof fetch): Promise<string | null> {
+  const target = observatoryAnalyzeUrl()
+  if (!target) return null
   try {
-    const response = await fetchImpl(OBSERVATORY_API, {
+    const response = await fetchImpl(target, {
       headers: { accept: 'application/json', 'user-agent': 'LeprechaunSwap/observatory' },
       referrerPolicy: 'no-referrer',
       redirect: 'manual',
@@ -147,6 +177,9 @@ async function requestObservatoryGrade(fetchImpl: typeof fetch): Promise<string 
       signal: AbortSignal.timeout(4000)
     })
     if (!response.ok) return null
+    // redirect:manual should stop a 3xx, but a client that followed one still
+    // reports the final URL. An empty url is a stand-in that never went to the network.
+    if (response.url && !isObservatoryAnalyzeUrl(response.url)) return null
     return observatoryGrade(await response.json())
   } catch {
     return null

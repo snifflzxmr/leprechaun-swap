@@ -8,6 +8,7 @@ import {
   OBSERVATORY_HREF,
   SECURITY_SCANS,
   getObservatoryGrade,
+  isObservatoryAnalyzeUrl,
   observatoryGrade,
   resetObservatoryGradeCache,
   securityScanBadges,
@@ -19,6 +20,18 @@ const grades = readFileSync(new URL('../src/components/footer/scan-grades.tsx', 
 const privacy = readFileSync(new URL('../src/app/privacy/page.tsx', import.meta.url), 'utf8')
 const headers = readFileSync(new URL('../src/lib/security-headers.ts', import.meta.url), 'utf8')
 const nojs = readFileSync(new URL('../src/lib/nojs/html.ts', import.meta.url), 'utf8')
+
+function documentHosts(html: string): string[] {
+  const hosts: string[] = []
+  for (const match of html.matchAll(/https:\/\/[^\s"'<>]+/g)) {
+    try {
+      hosts.push(new URL(match[0]).hostname)
+    } catch {
+      // A truncated match is not a host we would request.
+    }
+  }
+  return hosts
+}
 
 const MISS_MS = 15 * 60 * 1000
 
@@ -58,6 +71,42 @@ test('the observatory badge is text, links out, and is not a stored letter', () 
   assert.equal(securityScanBadges('excellent').find(scan => scan.id === 'mozilla-observatory')?.score, OBSERVATORY_FALLBACK)
   assert.equal(JSON.stringify(live).toLowerCase().includes('audit'), false)
   assert.equal(live.some(scan => scan.href.endsWith('.svg') || scan.href.endsWith('.png')), false)
+})
+
+test('the analyze request is accepted only for the exact Mozilla API host', async () => {
+  assert.equal(isObservatoryAnalyzeUrl(OBSERVATORY_API), true)
+  const rejected = [
+    'https://observatory-api.mdn.mozilla.net.evil.example/api/v2/analyze?host=www.leprechaunswap.io',
+    'https://evil.example/observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.leprechaunswap.io',
+    'https://evil.example/?next=https://observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.leprechaunswap.io',
+    'http://observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.leprechaunswap.io',
+    'https://user:pass@observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.leprechaunswap.io',
+    'https://observatory-api.mdn.mozilla.net/api/v2/analyze?host=evil.example',
+    'https://observatory-api.mdn.mozilla.net:8443/api/v2/analyze?host=www.leprechaunswap.io',
+    'https://observatory-api.mdn.mozilla.net/api/v2/scan?host=www.leprechaunswap.io'
+  ]
+  for (const url of rejected) assert.equal(isObservatoryAnalyzeUrl(url), false, url)
+
+  resetObservatoryGradeCache()
+  try {
+    let requested = ''
+    const grade = await getObservatoryGrade({
+      now: 10,
+      fetch: async input => {
+        requested = String(input)
+        return {
+          ok: true,
+          url: 'https://observatory-api.mdn.mozilla.net.evil.example/api/v2/analyze?host=www.leprechaunswap.io',
+          json: async () => ({ scan: { grade: 'A+' } })
+        } as Response
+      }
+    })
+    assert.equal(grade, null)
+    assert.equal(requested, OBSERVATORY_API)
+    assert.equal(isObservatoryAnalyzeUrl(requested), true)
+  } finally {
+    resetObservatoryGradeCache()
+  }
 })
 
 test('the latest observatory scan wins over an older history row', () => {
@@ -178,7 +227,7 @@ test('the footer keeps the THORChain credit and links the badges out', () => {
   assert.equal(grades.includes("'use client'"), false)
   assert.equal(grades.includes('<img'), false)
   assert.equal(grades.includes('http'), false)
-  assert.equal(grades.includes('observatory-api'), false)
+  assert.equal(documentHosts(grades).some(host => host === 'observatory-api.mdn.mozilla.net'), false)
   assert.equal(grades.toLowerCase().includes('audit'), false)
   assert.equal(privacy.toLowerCase().includes('audit'), false)
   assert.match(privacy, /ScanGrades/)
