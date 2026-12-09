@@ -9,23 +9,30 @@ import { NonceScript } from '@/components/nonce-script'
 import { AppConfig } from '@/config'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { cardOrigin, cardPath, loadCardModel } from '@/lib/signals/card'
+import { safeShareStamp, sharePageUrl } from '@/lib/signals/share'
 
 const title = 'XMR signals'
 const description = 'An educational Monero reading from public prices. Not financial advice, and Leprechaun Swap cannot swap XMR.'
 
-export async function generateMetadata(): Promise<Metadata> {
+type Search = { c?: string | string[] }
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
+  const params = await searchParams
+  const requested = safeShareStamp(Array.isArray(params.c) ? params.c[0] : params.c)
   const origin = cardOrigin(await headers())
   const model = await loadCardModel({ currency: 'usd', timeframe: 'swing', risk: 'normal', theme: 'forest', preview: null })
-  const image = cardPath(origin, { currency: 'usd', timeframe: 'swing', risk: 'normal', theme: 'forest', preview: null }, model.stamp)
+  const stamp = requested ?? model.stamp
+  const page = sharePageUrl(origin, stamp)
+  const image = cardPath(origin, { currency: 'usd', timeframe: 'swing', risk: 'normal', theme: 'forest', preview: null }, stamp)
   const alt = model.signal === 'NONE' ? 'XMR signals. Educational, not financial advice.' : `XMR ${model.signal} signal. Educational, not financial advice.`
   return {
     title,
     description,
-    alternates: { canonical: `${AppConfig.baseUrl}/signals` },
+    alternates: { canonical: page },
     openGraph: {
       title: 'XMR signals — educational, not advice',
       description,
-      url: `${origin}/signals`,
+      url: page,
       siteName: AppConfig.appName,
       type: 'website',
       images: [{ url: image, width: 1200, height: 630, alt, type: 'image/png' }]

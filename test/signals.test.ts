@@ -7,7 +7,8 @@ import { assembleMarket, candlesFromCoinGecko, candlesFromKraken, overlayOhlc } 
 import { parseAmount, planSpot } from '../src/lib/signals/planner.ts'
 import { computeSignal, readingReasonsSum } from '../src/lib/signals/score.ts'
 import { cardOrigin, cardPath, cardStamp, fixtureCard, parseCardQuery, sparkBars } from '../src/lib/signals/card.ts'
-import { shareLines, xPostText } from '../src/lib/signals/share.ts'
+import { safeShareStamp, shareLines, sharePageUrl, xPostText } from '../src/lib/signals/share.ts'
+import { corpForPath } from '../src/lib/security-headers.ts'
 import { seriesFor } from '../src/lib/signals/series.ts'
 import { TIP_ADDRESS, TIP_URI } from '../src/lib/signals/tip.ts'
 import { qrCells } from '../src/lib/signals/tip-qr.ts'
@@ -188,7 +189,8 @@ test('share text leaves holdings out', () => {
       risk: 'normal',
       timeframe: 'swing',
       riskLabel: 'Normal',
-      timeframeLabel: 'Swing'
+      timeframeLabel: 'Swing',
+      stamp: 'HOLD-4-10000'
     },
     'https://www.leprechaunswap.io/signals'
   )
@@ -234,6 +236,20 @@ test('the share card query is the reading, not the planner', () => {
   assert.match(page, /\/signals\/card/)
   assert.match(page, /width: 1200/)
   assert.match(page, /height: 630/)
+  assert.match(page, /sharePageUrl/)
+  assert.match(share, /sharePageUrl/)
+  const shared = sharePageUrl('https://www.leprechaunswap.io', 'SELL--81-34788')
+  assert.equal(shared, 'https://www.leprechaunswap.io/signals?c=SELL--81-34788')
+  assert.equal(shared.includes('/signals?c='), true)
+  assert.equal(shared.endsWith('/signals'), false)
+  assert.equal(safeShareStamp('SELL--81-34788'), 'SELL--81-34788')
+  assert.equal(safeShareStamp('https://evil.example'), null)
+  assert.equal(corpForPath('/signals/card', false), 'cross-origin')
+  assert.equal(corpForPath('/time-machine/card', false), 'cross-origin')
+  assert.equal(corpForPath('/signals', false), 'same-origin')
+  const robots = readFileSync(new URL('../src/app/robots.ts', import.meta.url), 'utf8')
+  assert.match(robots, /Twitterbot/)
+  assert.match(robots, /\/signals\/card/)
 })
 
 test('market assembly prefers CoinGecko and does not invent a series', () => {

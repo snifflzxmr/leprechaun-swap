@@ -123,6 +123,17 @@ export function baselineSecurityHeaders(): SecurityHeader[] {
   ]
 }
 
+/** Share-card images are fetched by X and other unfurlers, which are not same-origin. */
+export function isShareCardPath(pathname: string): boolean {
+  return pathname === '/signals/card' || pathname === '/time-machine/card'
+}
+
+export function corpForPath(pathname: string, allowFraming: boolean): 'cross-origin' | 'same-origin' | null {
+  if (isShareCardPath(pathname)) return 'cross-origin'
+  if (allowFraming || pathname === '/widget.js') return null
+  return 'same-origin'
+}
+
 export function documentSecurityHeaders(allowFraming: boolean, nonce?: string): SecurityHeader[] {
   const headers: SecurityHeader[] = [...baselineSecurityHeaders(), { key: 'Content-Security-Policy', value: contentSecurityPolicy(allowFraming, nonce) }]
   if (!allowFraming) {

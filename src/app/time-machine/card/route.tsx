@@ -79,7 +79,12 @@ function card(lines: { kicker: string; title: string; detail: string; accent: st
     ),
     {
       ...size,
-      headers: { 'cache-control': 'public, max-age=300, stale-while-revalidate=3600' }
+      headers: {
+        'cache-control': 'public, max-age=600, s-maxage=600, stale-while-revalidate=86400',
+        'content-type': 'image/png',
+        'Cross-Origin-Resource-Policy': 'cross-origin',
+        'x-content-type-options': 'nosniff'
+      }
     }
   )
 }

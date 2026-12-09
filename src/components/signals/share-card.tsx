@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { AppConfig } from '@/config'
 import type { CardTheme } from '@/lib/signals/card'
-import { shareLines, xPostText, type ShareView } from '@/lib/signals/share'
+import { shareLines, sharePageUrl, xPostText, type ShareView } from '@/lib/signals/share'
 
 function themeNow(): CardTheme {
   return document.documentElement.classList.contains('plasma') ? 'plasma' : 'forest'
@@ -31,7 +31,7 @@ export function ShareActions({ view }: { view: ShareView }) {
   const [note, setNote] = useState('')
   const [theme, setTheme] = useState<CardTheme>('forest')
   const [canFileShare, setCanFileShare] = useState(false)
-  const pageUrl = `${AppConfig.baseUrl}/signals`
+  const pageUrl = sharePageUrl(AppConfig.baseUrl, view.stamp)
   const lines = shareLines(view, pageUrl)
   const post = xPostText(view, pageUrl)
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
 import { onionUrl } from '@/lib/onion'
-import { contentSecurityPolicy, documentSecurityHeaders } from '@/lib/security-headers'
+import { contentSecurityPolicy, corpForPath, documentSecurityHeaders } from '@/lib/security-headers'
 import { agentModeJson, agentModeMarkdown } from '@/lib/agent/agent-mode'
 import { discoveryFiles } from '@/lib/agent/discovery-files'
 import { markdownForPage, markdownForSuffixPath } from '@/lib/agent/markdown-pages'
@@ -47,10 +47,10 @@ function isPrefetch(req: NextRequest) {
   return purpose.includes('prefetch')
 }
 
-function sendsCorp(pathname: string) {
-  // /widget is framed by other sites. /widget.js is the loader those sites fetch.
-  if (allowsFraming(pathname) || pathname === '/widget.js') return false
-  return true
+function applyCorp(response: NextResponse, pathname: string) {
+  const corp = corpForPath(pathname, allowsFraming(pathname))
+  if (corp) response.headers.set('Cross-Origin-Resource-Policy', corp)
+  return response
 }
 
 // Next reads the CSP on the request and stamps that nonce onto its own scripts.
@@ -65,8 +65,7 @@ function nextWithNonce(req: NextRequest) {
   requestHeaders.set('Content-Security-Policy', csp)
   const response = NextResponse.next({ request: { headers: requestHeaders } })
   response.headers.set('Content-Security-Policy', csp)
-  if (sendsCorp(req.nextUrl.pathname)) response.headers.set('Cross-Origin-Resource-Policy', 'same-origin')
-  return response
+  return applyCorp(response, req.nextUrl.pathname)
 }
 
 export async function proxy(req: NextRequest) {

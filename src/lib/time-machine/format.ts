@@ -56,6 +56,25 @@ export function xShareUrl(text: string, pageUrl: string): string {
   return `https://x.com/intent/tweet?${params.toString()}`
 }
 
+/** Changes when the comparison's outcome changes, so X does not reuse an older card. */
+export function timeShareStamp(input: { date: string; differencePct: number; swapUsd: number; holdUsd: number }): string {
+  const pct = Number.isFinite(input.differencePct) ? String(Math.round(input.differencePct * 10)) : 'na'
+  const swap = Number.isFinite(input.swapUsd) ? String(Math.round(input.swapUsd)) : 'na'
+  const hold = Number.isFinite(input.holdUsd) ? String(Math.round(input.holdUsd)) : 'na'
+  return `${input.date}-p${pct}-s${swap}-h${hold}`
+}
+
+export function safeTimeStamp(value: string | null | undefined): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}-p-?\d+-s\d+-h\d+$/.test(value)) return null
+  return value
+}
+
+export function timeSharePage(origin: string, query: string, stamp: string): string {
+  const params = new URLSearchParams(query)
+  params.set('v', stamp)
+  return `${origin}/time-machine?${params.toString()}`
+}
+
 export function shareOrigin(host: string | null, proto: string | null): string {
   if (!host) return AppConfig.baseUrl
   const name = host.split(':')[0]?.toLowerCase() ?? ''
