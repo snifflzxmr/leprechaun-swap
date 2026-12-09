@@ -1583,6 +1583,12 @@ body:has(footer.site-footer.fixed) {
   font-variant-numeric: tabular-nums;
 }
 
+.scan-grade-unscored {
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
 .scan-grade:hover {
   border-color: var(--gold-line);
   text-decoration: none;

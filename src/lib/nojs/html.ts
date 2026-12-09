@@ -1,4 +1,5 @@
 import { AppConfig } from '@/config'
+import { cachedObservatoryGrade, securityScanBadges } from '@/lib/security-scans'
 
 export type NojsTheme = 'forest' | 'plasma'
 
@@ -144,6 +145,19 @@ html:has(#ack-impact):not(:has(#ack-impact:checked)) .gated {
 footer.site { margin-top: 28px; color: var(--muted); font-size: 13px; display: grid; gap: 8px; }
 footer.site a.powered { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; }
 footer.site a.powered:hover { color: var(--ink); }
+.scans { display: grid; gap: 6px; }
+.scan-row { display: flex; flex-wrap: wrap; gap: 6px; }
+a.scan {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px;
+  background: var(--inset); color: var(--ink); text-decoration: none;
+  font-size: 12px; font-weight: 650; line-height: 1.2;
+}
+a.scan span {
+  border-radius: 999px; padding: 1px 6px;
+  background: color-mix(in srgb, var(--gold) 28%, transparent); color: var(--gold);
+}
+a.scan:hover { color: var(--ink); }
 .links { display: flex; gap: 14px; flex-wrap: wrap; }
 @media (max-width: 640px) {
   .row { grid-template-columns: 1fr; }
@@ -208,6 +222,17 @@ ${footer(input.theme, input.footerNote)}
 </html>`
 }
 
+function scanRow(): string {
+  const badges = securityScanBadges(cachedObservatoryGrade())
+  const links = badges
+    .map(scan => {
+      const label = scan.id === 'mozilla-observatory' ? ` aria-label="${escapeHtml(scan.name)}"` : ''
+      return `<a class="scan" href="${escapeHtml(scan.href)}" target="_blank" rel="noopener noreferrer"${label}>${escapeHtml(scan.label)} <span>${escapeHtml(scan.score)}</span></a>`
+    })
+    .join('')
+  return `<div class="scans"><p class="fine">Security headers and TLS scans. Mozilla Observatory is a security headers scan, read on this server.</p><div class="scan-row">${links}</div></div>`
+}
+
 function footer(theme: NojsTheme, note?: string): string {
   return `<footer class="site">
 <a class="powered" href="https://thorchain.org">
@@ -216,6 +241,7 @@ function footer(theme: NojsTheme, note?: string): string {
 </svg>
 <span>Powered by</span> <strong>THORChain</strong>
 </a>
+${scanRow()}
 <div class="links">
 <a href="/nojs?theme=${theme}">No-JavaScript swap</a>
 <a href="/nojs/status?theme=${theme}">Track a transaction</a>

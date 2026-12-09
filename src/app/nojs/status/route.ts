@@ -4,11 +4,13 @@ import { htmlResponse, parseTheme } from '@/lib/nojs/html'
 import { renderStatus } from '@/lib/nojs/pages'
 import { statusRefreshes } from '@/lib/nojs/progress'
 import { lookupNojsStatus } from '@/lib/nojs/status'
+import { getObservatoryGrade } from '@/lib/security-scans'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 export async function GET(req: NextRequest) {
+  await getObservatoryGrade()
   const retryAfter = rateLimit(req, 'nojs-status', 180)
   const theme = parseTheme(req.nextUrl.searchParams.get('theme') ?? undefined)
   const hash = req.nextUrl.searchParams.get('hash') ?? ''

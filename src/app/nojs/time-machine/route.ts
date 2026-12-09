@@ -5,11 +5,13 @@ import { renderTimeMachineDocument } from '@/lib/nojs/time-machine-view'
 import { shareOrigin } from '@/lib/time-machine/format'
 import { loadComparison } from '@/lib/time-machine/load'
 import { rawFromSearch } from '@/lib/time-machine/query'
+import { getObservatoryGrade } from '@/lib/security-scans'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 export async function GET(req: NextRequest) {
+  await getObservatoryGrade()
   const theme = parseTheme(req.nextUrl.searchParams.get('theme') ?? undefined)
   const origin = shareOrigin(req.headers.get('x-forwarded-host') ?? req.headers.get('host'), req.headers.get('x-forwarded-proto'))
   const retryAfter = rateLimit(req, 'nojs-time-machine', 40)
