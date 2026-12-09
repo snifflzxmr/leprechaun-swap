@@ -4,6 +4,8 @@ import { BalanceResponse, QuoteRequest, USwapApi } from '@tcswap/helpers/api'
 import { ensureAggregatorClient, aggregatorBaseUrl } from '@/lib/aggregator'
 import { normalizeThorBankDenom } from '@/lib/swap-helpers'
 import { referralHeaders } from '@/lib/referral'
+import { moneroSwapAddressError } from '@/lib/monero-address'
+import { isXmrAssetId, quoteNeedsXmrPath } from '@/lib/xmr'
 
 // No API key here. The aggregator route attaches the server-side key.
 const uSwap = axios.create()
@@ -158,10 +160,45 @@ export const getAssetBalance = async (chain: Chain, address: string, identifier:
     })
 }
 
+async function fetchXmrQuote(
+  json: QuoteRequest & { streamingInterval?: number; streamingQuantity?: number },
+  abortController?: AbortController
+) {
+  if (isXmrAssetId(json.buyAsset) && json.destinationAddress) {
+    const problem = moneroSwapAddressError(json.destinationAddress)
+    if (problem) throw new Error(problem)
+  }
+  if (isXmrAssetId(json.sellAsset) && json.refundAddress) {
+    const problem = moneroSwapAddressError(json.refundAddress)
+    if (problem) throw new Error(problem)
+  }
+
+  const response = await fetch('/api/xmr-swaps/quote', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      sellAsset: json.sellAsset,
+      buyAsset: json.buyAsset,
+      sellAmount: json.sellAmount,
+      destinationAddress: json.destinationAddress,
+      refundAddress: json.refundAddress,
+      streamingInterval: json.streamingInterval,
+      streamingQuantity: json.streamingQuantity
+    }),
+    signal: abortController?.signal
+  })
+  const data = (await response.json().catch(() => null)) as { routes?: unknown; error?: string } | null
+  if (!response.ok || !data || !Array.isArray(data.routes)) {
+    throw new Error(data?.error || 'The quote service did not return a route.')
+  }
+  return data.routes as Awaited<ReturnType<typeof USwapApi.getSwapQuote>>['routes']
+}
+
 export const getQuotes = async (
   json: QuoteRequest & { streamingInterval?: number; streamingQuantity?: number; destinationMemo?: string },
   abortController?: AbortController
 ) => {
+  if (quoteNeedsXmrPath(json.sellAsset, json.buyAsset)) return fetchXmrQuote(json, abortController)
   ensureAggregatorClient()
   return USwapApi.getSwapQuote(json as QuoteRequest, {
     abortController,

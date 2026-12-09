@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Chain } from '@tcswap/core'
 import { getAddressValidator } from '@tcswap/toolboxes'
-import { isValidMoneroAddress } from '@/lib/monero-address'
+import { isSwapMoneroAddress } from '@/lib/monero-address'
 import { isXmrChain } from '@/lib/xmr'
 
 export interface AddressCheck {
@@ -30,7 +30,7 @@ export const useValidAddress = (address: string, chain: Chain | string): Address
     const done = (isValid: boolean) => !cancelled && setChecked({ key, isValid })
 
     if (isXmrChain(chain)) {
-      done(isValidMoneroAddress(value))
+      done(isSwapMoneroAddress(value))
       return
     }
 

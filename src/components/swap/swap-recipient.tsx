@@ -35,6 +35,8 @@ import {
   supportsHoudiniMemo
 } from '@/lib/swap-helpers'
 import { cn, truncate } from '@/lib/utils'
+import { XMR_REFUND_HINT } from '@/lib/xmr-deposit'
+import { isXmrChain, isXmrAssetId } from '@/lib/xmr'
 import { useIsLimitSwapPaused, useLimitSwapMaxAge } from '@/hooks/use-mimir'
 import { useIsLimitSwap, useLimitSwapBuyAmount, useLimitSwapExpiry } from '@/store/limit-swap-store'
 import { useReplacementOrder } from '@/store/replacement-order-store'
@@ -85,10 +87,11 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
   // Houdini pays out from its partner exchanges' wallets, not THORChain's Router, so an EIP-7702 delegated
   // address can receive it and the self-custody and LTC MWEB acknowledgements do not apply.
   const isHoudini = isHoudiniProvider(provider)
+  const sellingXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
   // Without a wallet the user names the refund address - except for Houdini, which (like its own app)
-  // needs one only when every route on offer asks for it.
-  const depositOrder = (!selectedAccount && (provider === 'NEAR' || isHoudini)) || (isHoudini && isDepositOnlyPrivateSell(true, assetFrom.chain))
-  const refundRequired = depositOrder && (!isHoudini || refundAsked)
+  // needs one only when every route on offer asks for it. XMR hides the sender, so the refund is mandatory.
+  const depositOrder = sellingXmr || (!selectedAccount && (provider === 'NEAR' || isHoudini)) || (isHoudini && isDepositOnlyPrivateSell(true, assetFrom.chain))
+  const refundRequired = sellingXmr || (depositOrder && (!isHoudini || refundAsked))
   const options = accounts.filter(a => a.network === assetTo.chain)
   const isMayachain = isMayaProvider(provider)
   const isTaprootDestination = isMayachain && assetTo.chain === Chain.Bitcoin && isTaprootAddress(destinationAddress)
@@ -312,6 +315,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
               {refundRequired && (
                 <div className="flex flex-col gap-3">
                   <div className="text-txt-label-small text-sm font-semibold">{t('recipient.enterRefundAddress')}</div>
+                  {sellingXmr && <p className="text-txt-label-small text-xs leading-relaxed">{XMR_REFUND_HINT}</p>}
                   {addressInput('refund', assetFrom, refundAddress, setRefundAddress, refundCheck, refundName.isResolving)}
                 </div>
               )}

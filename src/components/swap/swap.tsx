@@ -39,6 +39,8 @@ import { pickDefaultPair } from '@/lib/chain-status'
 import { urlBuyAsset, urlNamesPair, useUrlParams } from '@/hooks/use-url-params'
 import { useSelectedAccount } from '@/hooks/use-wallets'
 import { resolvePriceImpact } from '@/lib/swap-helpers'
+import { XMR_DEPOSITS_PAUSED } from '@/lib/xmr-deposit'
+import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { cn } from '@/lib/utils'
 import { useIsLimitSwap, useIsPrivateSend, useSetIsLimitSwap, useSetIsPrivateSwap } from '@/store/limit-swap-store'
 import { useSwapStore } from '@/store/swap-store'
@@ -135,6 +137,8 @@ export const Swap = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPrivateTab, isPrivateSend, assets, pairKey, chainsReady, unusable])
 
+  const xmrSell = !!assetFrom && (isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier))
+
   const memolessAsset: MemolessAsset | undefined = useMemo(() => {
     if (!memolessAssets || !assetFrom || !quote || !(quote.providers[0] === 'THORCHAIN' || quote.providers[0] === 'THORCHAIN_STREAMING')) return
 
@@ -142,17 +146,26 @@ export const Swap = () => {
   }, [assetFrom, memolessAssets, quote])
 
   const memolessError: Error | undefined = useMemo(() => {
+    if (xmrSell && assetFrom) {
+      // The reference that ties an XMR payment to its swap is registered the same way as any
+      // other memoless deposit. A halt there means there is no deposit to show.
+      if (isMemolessHalted) return new Error(XMR_DEPOSITS_PAUSED)
+      const minAmount = new USwapNumber(10 ** -(8 - 5))
+      if (valueFrom.lt(minAmount)) return new Error(t('error.minAmountNoWallet', { amount: minAmount.toSignificant(), ticker: assetFrom.ticker }))
+      return
+    }
     if (selectedAccount || !memolessAsset || !assetFrom) return
     // Without a wallet the deposit channel is the only route, so a HALTMEMOLESS spells out why the
     // button now asks for a wallet instead of quoting an instant swap.
     if (isMemolessHalted) return new Error(t('error.memolessHalted', { chain: chainLabel(assetFrom.chain) }))
     const minAmount = new USwapNumber(10 ** -(memolessAsset.decimals - 5))
     if (valueFrom.lt(minAmount)) return new Error(t('error.minAmountNoWallet', { amount: minAmount.toSignificant(), ticker: assetFrom.ticker }))
-  }, [memolessAsset, selectedAccount, valueFrom, isMemolessHalted, t])
+  }, [memolessAsset, selectedAccount, valueFrom, isMemolessHalted, t, xmrSell, assetFrom])
 
   // A private swap is paid into a deposit address Houdini hands out, so it needs no wallet on
-  // any chain; a native swap without a wallet needs a memoless channel for the sell asset.
-  const instantSwapSupported = isPrivateTab || (!!memolessAsset && !isMemolessHalted)
+  // any chain. XMR cannot be signed here: the deposit is the vault plus a reference in the amount.
+  // A native swap without a wallet needs a memoless channel for the sell asset.
+  const instantSwapSupported = isPrivateTab || xmrSell || (!!memolessAsset && !isMemolessHalted)
 
   const priceImpact = useMemo(() => {
     return resolvePriceImpact(quote, rateFrom, rateTo)

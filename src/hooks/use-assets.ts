@@ -4,8 +4,8 @@ import { Chain, getChainConfig, isSecuredAssetIdentifier, ProviderName } from '@
 import { USwapApi } from '@tcswap/helpers/api'
 import { Asset } from '@/components/swap/asset'
 import { AppConfig } from '@/config'
-import { getMayaMidgardPools, getMidgardPools } from '@/lib/api'
-import { isXmrAssetId, isXmrChain, readXmrFlag, syntheticXmrAsset, tokenIsXmr, xmrUiEnabled } from '@/lib/xmr'
+import { useXmrSwapsEnabled } from '@/hooks/use-xmr-swaps'
+import { isXmrAssetId, isXmrChain, syntheticXmrAsset, THOR_BASE_DECIMALS, tokenIsXmr } from '@/lib/xmr'
 import { useIsPrivateSwap } from '@/store/private-swap-store'
 
 // Chains a private (Houdini) swap may start or end on. Houdini lists more, but an asset is only
@@ -44,8 +44,10 @@ export const isAssetInMode = (asset: Asset, isPrivateSwap: boolean): boolean => 
 }
 
 export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled: boolean; xmrListed: boolean } => {
+  // Server answer. False until it arrives, so the public env var cannot list XMR.
+  const xmrEnabled = useXmrSwapsEnabled()
   const { data, isLoading } = useQuery({
-    queryKey: ['assets'],
+    queryKey: ['assets', xmrEnabled],
     queryFn: async () => {
       const providers: ProviderName[] = [...AppConfig.providers, AppConfig.privateProvider]
       // The private provider's list is a separate product: if it is down or not yet synced the
@@ -66,22 +68,16 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
         }))
       )
 
-      let xmrListed = entries.some(({ token }) => tokenIsXmr(token))
-      if (!xmrListed) {
-        const [thorPools, mayaPools] = await Promise.all([
-          getMidgardPools().catch(() => []),
-          getMayaMidgardPools().catch(() => [])
-        ])
-        xmrListed = [...thorPools, ...mayaPools].some(pool => isXmrAssetId(pool.asset))
-      }
-      const offerXmr = xmrUiEnabled(readXmrFlag(), xmrListed)
+      const offerXmr = xmrEnabled
 
       const assets = new Map<string, Asset>()
 
       for (const { token, provider } of entries) {
         const xmr = tokenIsXmr(token)
         if (!token.chain) continue
-        if (xmr && !offerXmr) continue
+        // A listed XMR token is still hidden while the server says swaps are off.
+        // Maya and the private provider are not a THORChain XMR pool.
+        if (xmr && (!offerXmr || provider !== ProviderName.THORCHAIN)) continue
         if (!xmr && !getChainConfig(token.chain).chain) continue
 
         if (token.chain === Chain.Radix || token.chain === Chain.Kujira) {
@@ -109,11 +105,12 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
           chain: token.chain,
           chainId: token.chainId,
           coingeckoId: token.coingeckoId,
-          decimals: token.decimals,
+          // THORChain quotes XMR in 1e8. A token list that reports Monero's 12 native decimals would disagree.
+          decimals: xmr ? THOR_BASE_DECIMALS : token.decimals,
           identifier,
           isSecuredAsset: isSecured || undefined,
           isTradeAsset: isTrade || undefined,
-          logoURI: token.logoURI,
+          logoURI: xmr ? token.logoURI || '/networks/xmr.svg' : token.logoURI,
           name: token.name,
           providers,
           shortCode: token.shortCode,
@@ -128,19 +125,17 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
         list.push(syntheticXmrAsset() as unknown as Asset)
       }
 
-      return { assets: list, xmrListed }
+      return { assets: list, xmrEnabled: offerXmr }
     },
     refetchOnMount: false,
     refetchOnWindowFocus: false
   })
 
-  const xmrListed = data?.xmrListed ?? false
-
   return {
     assets: data?.assets,
     isLoading,
-    xmrListed,
-    xmrEnabled: xmrUiEnabled(readXmrFlag(), xmrListed)
+    xmrListed: data?.xmrEnabled ?? false,
+    xmrEnabled
   }
 }
 

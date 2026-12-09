@@ -65,13 +65,16 @@ test('streaming savings come from the two quote amounts', () => {
   assert.equal(bestExpectedOutput(['0.5', '1.2', '0.9']), '1.2')
 })
 
-test('xmr stays hidden unless the flag is on or the service lists it', () => {
+test('xmr swaps stay hidden unless the server flag is on and the pool is open', () => {
+  const open = { available: true, halted: false }
   assert.equal(readXmrFlag({}), false)
-  assert.equal(readXmrFlag({ NEXT_PUBLIC_XMR_ENABLED: 'false' }), false)
-  assert.equal(readXmrFlag({ NEXT_PUBLIC_XMR_ENABLED: 'true' }), true)
-  assert.equal(xmrUiEnabled(false, false), false)
-  assert.equal(xmrUiEnabled(true, false), true)
-  assert.equal(xmrUiEnabled(false, true), true)
+  assert.equal(readXmrFlag({ NEXT_PUBLIC_XMR_ENABLED: 'true' }), false)
+  assert.equal(readXmrFlag({ XMR_SWAPS_ENABLED: 'false' }), false)
+  assert.equal(readXmrFlag({ XMR_SWAPS_ENABLED: 'true' }), true)
+  assert.equal(xmrUiEnabled(false, open), false)
+  assert.equal(xmrUiEnabled(true, { available: false, halted: false }), false)
+  assert.equal(xmrUiEnabled(true, { available: true, halted: true }), false)
+  assert.equal(xmrUiEnabled(true, open), true)
   assert.equal(tokenIsXmr({ chain: 'XMR', identifier: 'XMR.XMR' }), true)
   assert.equal(tokenIsXmr({ chain: 'ETH', identifier: 'ETH.ETH' }), false)
   assert.equal(isXmrAssetId('XMR.XMR'), true)

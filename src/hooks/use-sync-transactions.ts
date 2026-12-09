@@ -5,6 +5,7 @@ import { AxiosError } from 'axios'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { getTrack } from '@/lib/api'
+import { isXmrChain } from '@/lib/xmr'
 import { getTransferStatus, transferDropWindow } from '@/lib/transfer-status'
 import { SendTransaction, TxStatus, usePendingTransactions, useSetTransactionDetails, useSetTransactionStatus } from '@/store/transaction-store'
 
@@ -82,7 +83,7 @@ export const useSyncTransactions = () => {
         return getTrack({
           provider: tx.provider,
           hash: tx.hash,
-          chainId: getChainConfig(tx.assetFrom.chain).chainId,
+          chainId: isXmrChain(tx.assetFrom.chain) ? 'xmr' : getChainConfig(tx.assetFrom.chain).chainId,
           fromAsset: tx.assetFrom.identifier,
           fromAddress: tx.addressFrom,
           fromAmount: tx.amountFrom,

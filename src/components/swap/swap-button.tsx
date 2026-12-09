@@ -18,6 +18,7 @@ import { useExternalWalletMode, useSelectedAccount, useSetExternalWalletMode } f
 import { readableError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 import { isDepositOnlyPrivateSell, isMayaProvider, isPrivateSend, isTaprootAddress, waitForAllowance } from '@/lib/swap-helpers'
+import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { getUSwap } from '@/lib/wallets'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 import { useIsPrivateSwap, usePrivateSwapAcknowledged } from '@/store/private-swap-store'
@@ -131,6 +132,15 @@ export const SwapButton = ({ instantSwapSupported, instantSwapAvailable }: SwapB
 
     if (isLimitSwap && limitSwapBuyAmount === '0') {
       return { text: t('button.enterLimitPrice'), spinner: false, accent: false }
+    }
+
+    const sellingXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
+    const buyingXmr = isXmrChain(assetTo?.chain) || isXmrAssetId(assetTo?.identifier)
+    if (isLimitSwap && (sellingXmr || buyingXmr)) return { text: t('button.limitNotSupported'), spinner: false, accent: false }
+    // No wallet on this site can sign Monero. The deposit screen is the swap.
+    if (sellingXmr) {
+      if (!instantSwapSupported || !instantSwapAvailable) return { text: actionLabel, spinner: false, accent: false }
+      return { text: actionLabel, spinner: false, accent: true, onClick: () => onInstantSwap(quote) }
     }
 
     if (isDepositOnlyPrivateSell(isPrivateSwap, assetFrom.chain)) {
