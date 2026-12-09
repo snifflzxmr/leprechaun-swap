@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { buildNetworkHealth } from '@/lib/network-health'
+import { xmrSwapsLive } from '@/lib/xmr-availability'
+import { isXmrAssetId } from '@/lib/xmr'
 import { rateLimit } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
@@ -52,6 +54,8 @@ export async function GET(req: NextRequest) {
     swapQueue: count(queueRow?.swap),
     outboundQueue: count(queueRow?.outbound)
   })
+  const offered = await xmrSwapsLive()
+  if (!offered) body.pools = body.pools.filter(pool => !isXmrAssetId(pool.asset))
   if (body.chains.length) cached = { at: Date.now(), body }
   return NextResponse.json(body.chains.length ? body : (cached?.body ?? body), { headers: { 'cache-control': 'public, max-age=30' } })
 }

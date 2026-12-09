@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { X } from 'lucide-react'
 import { useAssets } from '@/hooks/use-assets'
+import { xmrLaunchBanner } from '@/lib/xmr'
 
 const STORAGE_KEY = 'xmr-launch-dismissed'
 
 export function XmrBanner() {
   const t = useTranslations('xmr')
-  const { xmrEnabled, xmrListed } = useAssets()
+  const { xmrEnabled } = useAssets()
   const [dismissed, setDismissed] = useState(true)
 
   useEffect(() => {
@@ -20,7 +21,7 @@ export function XmrBanner() {
     }
   }, [])
 
-  if (!xmrEnabled || dismissed) return null
+  if (xmrLaunchBanner(xmrEnabled) !== 'ready' || dismissed) return null
 
   const dismiss = () => {
     setDismissed(true)
@@ -37,8 +38,8 @@ export function XmrBanner() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/networks/xmr.svg" alt="" width={28} height={28} className="mt-0.5 size-7 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="text-txt-high-contrast text-sm font-semibold">{xmrListed ? t('readyTitle') : t('flagTitle')}</p>
-          <p className="text-txt-label-small mt-0.5 text-xs leading-relaxed">{xmrListed ? t('readyBody') : t('flagBody')}</p>
+          <p className="text-txt-high-contrast text-sm font-semibold">{t('readyTitle')}</p>
+          <p className="text-txt-label-small mt-0.5 text-xs leading-relaxed">{t('readyBody')}</p>
         </div>
         <button
           type="button"

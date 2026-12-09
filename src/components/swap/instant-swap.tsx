@@ -16,6 +16,8 @@ import { DepositChannel } from '@/components/swap/instant-swap-dialog'
 import { SwapAddressWarning } from '@/components/swap/swap-address-warning'
 import { useSyncTransactions } from '@/hooks/use-sync-transactions'
 import { isHoudiniProvider, toXrpXAddress } from '@/lib/swap-helpers'
+import { xmrDepositNote, xmrSendDescription } from '@/lib/xmr-deposit'
+import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { cn } from '@/lib/utils'
 import { hasDepositArrived, useTransaction } from '@/store/transaction-store'
 
@@ -66,12 +68,16 @@ export const InstantSwap = ({ assetFrom, assetTo, channel, onClose }: InstantSwa
         <CredenzaTitle>{t('instant.sendTitle', { asset: assetFrom.name || assetFrom.ticker })}</CredenzaTitle>
         <CredenzaDescription>
           {!showStatus &&
-            // Houdini settles whatever arrives at a floating rate, so neither the exact amount nor the wallet matters.
-            t.rich(isHoudiniProvider(channel.provider) ? 'instant.sendDescriptionHoudini' : 'instant.sendDescription', {
-              amount: channel.value,
-              ticker: assetFrom.ticker,
-              b: chunks => <b>{chunks}</b>
-            })}
+            (isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier) ? (
+              xmrSendDescription(channel.value, assetFrom.ticker)
+            ) : (
+              // Houdini settles whatever arrives at a floating rate, so neither the exact amount nor the wallet matters.
+              t.rich(isHoudiniProvider(channel.provider) ? 'instant.sendDescriptionHoudini' : 'instant.sendDescription', {
+                amount: channel.value,
+                ticker: assetFrom.ticker,
+                b: chunks => <b>{chunks}</b>
+              })
+            ))}
         </CredenzaDescription>
       </CredenzaHeader>
 
@@ -96,6 +102,7 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
 
   // Houdini's deposit address takes any sender, so the exact-amount / self-custody and LTC MWEB acknowledgements are skipped.
   const isHoudini = isHoudiniProvider(channel.provider)
+  const isXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
   const isLTC = !isHoudini && (assetFrom.ticker === 'LTC' || assetTo.ticker === 'LTC')
   // A Houdini deposit tag (XRP's destination tag, a TON comment) is how the venue tells this deposit from every
   // other one paid to the same address: without it the funds cannot be credited. The user confirms before seeing it.
@@ -124,6 +131,8 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
         />
       )}
 
+      {isXmr && <p className="text-txt-label-small text-xs leading-relaxed">{xmrDepositNote(channel.confirmationBlocks)}</p>}
+
       {isLTC && (
         <SwapAddressWarning
           checked={warningCheckedLTC}
@@ -149,7 +158,7 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
           <div className="text-gray border-gray rounded-full border px-1.5 text-[10px] font-semibold">{chainLabel(assetFrom.chain)}</div>
         </div>
 
-        {channel.memo && (
+        {channel.memo && !isXmr && (
           <div className="flex flex-col items-center gap-1">
             <div className="text-txt-label-small text-xs font-semibold">{isHoudini ? t('instant.tagRequired') : t('instant.memoRequired')}</div>
             <div className="flex items-center gap-2">

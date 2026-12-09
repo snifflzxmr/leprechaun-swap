@@ -19,6 +19,7 @@ import { useAssetFrom } from '@/hooks/use-swap'
 import { useWallets } from '@/hooks/use-wallets'
 import { getAssetBalance, getThorBankBalances } from '@/lib/api'
 import { thorBalanceKey } from '@/lib/swap-helpers'
+import { isXmrChain } from '@/lib/xmr'
 import { getUSwap } from '@/lib/wallets'
 
 type UseBalance = {
@@ -45,7 +46,7 @@ export const useBalance = (): UseBalance => {
   } = useQuery({
     queryKey: ['balance', assetFrom?.identifier, selected?.provider],
     queryFn: async () => {
-      if (!selected || !assetFrom) {
+      if (!selected || !assetFrom || isXmrChain(assetFrom.chain)) {
         return null
       }
 

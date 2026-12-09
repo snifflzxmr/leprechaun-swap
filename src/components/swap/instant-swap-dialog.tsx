@@ -14,6 +14,8 @@ import { GenericButton } from '@/components/generic-button'
 import { houdiniTxRates, useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
 import { quoteAddressMismatch } from '@/lib/quote-address'
+import { xmrDeposit } from '@/lib/xmr-deposit'
+import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { isHoudiniProvider, resolvePriceImpact } from '@/lib/swap-helpers'
 import { generateId } from '@/lib/utils'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
@@ -35,6 +37,8 @@ export interface DepositChannel {
   provider?: ProviderName
   // The history entry tracking this deposit, so the screen can follow its status.
   txUid?: string
+  // Set for an XMR deposit: Monero confirmations THORChain asked for. There is no memo to show.
+  confirmationBlocks?: number
 }
 
 export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwapDialogProps) => {
@@ -60,7 +64,15 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
 
   if (!assetFrom || !assetTo) return null
 
-  const createChannel = (quote: QuoteResponseRoute, qrCodeData: string, address: string, value: string, expiration?: number, memo?: string) => {
+  const createChannel = (
+    quote: QuoteResponseRoute,
+    qrCodeData: string,
+    address: string,
+    value: string,
+    expiration?: number,
+    memo?: string,
+    confirmationBlocks?: number
+  ) => {
     const uid = generateId()
     setChannel({
       qrCodeData,
@@ -69,7 +81,8 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
       expiration,
       memo,
       provider,
-      txUid: uid
+      txUid: uid,
+      confirmationBlocks
     })
 
     const sentAmount = new USwapNumber(value)
@@ -77,7 +90,7 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
     setTransaction({
       uid,
       provider,
-      chainId: getChainConfig(assetFrom.chain).chainId,
+      chainId: isXmrChain(assetFrom.chain) ? 'xmr' : getChainConfig(assetFrom.chain).chainId,
       timestamp: new Date(),
       estimatedTime: quote.estimatedTime?.total,
       assetFrom,
@@ -158,17 +171,28 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
           suggested_in_asset_amount: suggestedInAssetAmount
         }))
       })
-      .then(preflight => {
-        if (!preflight.data.qr_code_data_url || !preflight.data.inbound_address) {
-          throw new Error(t('error.preflightRequest'))
+      .then(async preflight => {
+        if (!preflight.data.inbound_address) throw new Error(t('error.preflightRequest'))
+        const sellingXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
+        const blocks = (quote as { inboundConfirmationBlocks?: number }).inboundConfirmationBlocks
+        let qr = preflight.data.qr_code_data_url
+        // XMR cannot carry the swap memo. The registered reference is the amount, and the QR is a monero: URI.
+        if (sellingXmr) {
+          const deposit = xmrDeposit(preflight.data.inbound_address, preflight.suggested_in_asset_amount, blocks)
+          if (!deposit) throw new Error(t('error.preflightRequest'))
+          const { toDataURL } = await import('qrcode')
+          qr = await toDataURL(deposit.uri, { margin: 1, errorCorrectionLevel: 'M', width: 280 })
         }
+        if (!qr) throw new Error(t('error.preflightRequest'))
 
         createChannel(
           quote,
-          preflight.data.qr_code_data_url,
+          qr,
           preflight.data.inbound_address,
           preflight.suggested_in_asset_amount,
-          preflight.data.seconds_remaining ? new Date().getTime() / 1000 + preflight.data.seconds_remaining : undefined
+          preflight.data.seconds_remaining ? new Date().getTime() / 1000 + preflight.data.seconds_remaining : undefined,
+          undefined,
+          sellingXmr ? blocks : undefined
         )
       })
       .catch(err => {

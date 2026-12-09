@@ -47,7 +47,8 @@ const EXPLORER: Record<string, string> = {
   AVAX: 'https://snowtrace.io/tx/',
   BSC: 'https://bscscan.com/tx/',
   BASE: 'https://basescan.org/tx/',
-  GAIA: 'https://www.mintscan.io/cosmos/tx/'
+  GAIA: 'https://www.mintscan.io/cosmos/tx/',
+  XMR: 'https://xmrchain.net/tx/'
 }
 
 function explorer(chain: string | undefined, hash: string | undefined) {

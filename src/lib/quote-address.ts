@@ -79,14 +79,28 @@ export function addressesMatch(expected: string, actual: string): boolean {
 // THORChain and Maya put the payout address in the third memo field
 // (`=:ASSET:ADDRESS:...`, including the limit-order `=<:` form). Other memos,
 // such as a Houdini deposit tag, are not addresses and are left alone.
-export function thorMemoDestination(memo: string | undefined): string | undefined {
+function memoAddressField(memo: string | undefined): string | undefined {
   if (!memo) return undefined
   const trimmed = memo.trim()
   if (!/^(?:=|<=|=<|<|>|SWAP):/i.test(trimmed)) return undefined
+  return trimmed.split(':')[2]?.trim()
+}
 
-  const destination = trimmed.split(':')[2]?.trim()
-  if (!destination || destination.length < 8) return undefined
+export function thorMemoDestination(memo: string | undefined): string | undefined {
+  const field = memoAddressField(memo)
+  if (!field) return undefined
+  // A refund address sits after `/` in the same field (`DEST/REFUND`). The payout is the first part.
+  const destination = field.split('/')[0]?.trim() ?? ''
+  if (destination.length < 8) return undefined
   return destination
+}
+
+/** Refund address embedded as `DEST/REFUND` in a swap memo. Absent when the sender is the refund. */
+export function thorMemoRefund(memo: string | undefined): string | undefined {
+  const field = memoAddressField(memo)
+  const refund = field?.split('/')[1]?.trim()
+  if (!refund || refund.length < 8 || refund.includes('/')) return undefined
+  return refund
 }
 
 export function quoteAddressMismatch(quote: QuoteAddressFields): QuoteAddressMismatch | null {
