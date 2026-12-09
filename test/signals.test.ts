@@ -252,6 +252,26 @@ test('the share card query is the reading, not the planner', () => {
   assert.match(robots, /\/signals\/card/)
 })
 
+test('the on-page share preview is a centered hero and the unfurl image stays 1200x630', () => {
+  const share = readFileSync(new URL('../src/components/signals/share-card.tsx', import.meta.url), 'utf8')
+  const dashboard = readFileSync(new URL('../src/components/signals/signals-dashboard.tsx', import.meta.url), 'utf8')
+  const cardImage = readFileSync(new URL('../src/lib/signals/card-image.tsx', import.meta.url), 'utf8')
+  assert.match(share, /mx-auto w-full max-w-\[480px\]/)
+  assert.match(share, /justify-center/)
+  assert.match(share, /aspect-\[1200\/630\]/)
+  assert.match(share, /width=\{1200\}/)
+  assert.match(share, /height=\{630\}/)
+  assert.equal(share.includes('h-auto w-full rounded-2xl border'), true)
+  assert.equal(share.includes('mt-4 h-auto w-full rounded-2xl'), false)
+  const hero = dashboard.indexOf('<ShareActions')
+  const data = dashboard.indexOf('<StatusLine')
+  assert.ok(hero > 0 && data > hero)
+  assert.equal(/HistoryTable[\s\S]{0,80}ShareActions/.test(dashboard), false)
+  assert.match(cardImage, /export const CARD_WIDTH = 1200/)
+  assert.match(cardImage, /export const CARD_HEIGHT = 630/)
+  assert.equal(/swaps are live|swap XMR now/i.test(share), false)
+})
+
 test('market assembly prefers CoinGecko and does not invent a series', () => {
   const daily = candles(Array.from({ length: 40 }, (_, index) => 100 + index))
   const now = daily[daily.length - 1].t + 3 * 60 * 60 * 1000
