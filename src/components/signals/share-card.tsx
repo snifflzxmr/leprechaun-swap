@@ -108,51 +108,51 @@ export function ShareActions({ view }: { view: ShareView }) {
   const preview = cardUrl(view, theme)
 
   return (
-    <section className="mt-8 rounded-3xl border border-[var(--hairline)] bg-[var(--lawrence)] p-4 sm:p-6">
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-6">
-        <div className="min-w-0">
-          <h2 className="text-txt-high-contrast text-lg font-semibold">Share the reading</h2>
-          <p className="text-txt-med-contrast mt-2 text-sm leading-relaxed">
-            The card is the call, score, price, and a price path. It does not include holdings or the cash budget.
-          </p>
-        </div>
-        {/* Same-origin PNG. The query is currency, risk, timeframe, and theme. This frame only caps the on-page preview; the file stays 1200×630. */}
-        <div className="w-full min-w-0 max-w-[480px] lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={preview}
-            alt={`${view.signal} signal card`}
-            width={1200}
-            height={630}
-            className="aspect-[1200/630] h-auto w-full rounded-2xl border border-[var(--hairline)]"
-          />
-        </div>
-        <div className="min-w-0">
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <button type="button" onClick={() => void shareImage()} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--eyebrow)] px-4 text-sm font-semibold text-black">
-              Share image
-            </button>
-            <button type="button" onClick={() => void copyImage()} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--gold-edge)] px-4 text-sm font-medium text-[var(--leah)]">
-              Copy image
-            </button>
-            <button type="button" onClick={() => void downloadImage()} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--gold-edge)] px-4 text-sm font-medium text-[var(--leah)]">
-              Download image
-            </button>
-            <button type="button" onClick={postOnX} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--gold-edge)] px-4 text-sm font-medium text-[var(--leah)]">
-              Post on X
-            </button>
-            <button type="button" onClick={() => void copyText()} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--gold-edge)] px-4 text-sm font-medium text-[var(--leah)]">
-              Copy summary
-            </button>
-          </div>
-          <p className="text-txt-med-contrast mt-3 text-sm leading-relaxed">
-            {canFileShare
-              ? 'Share image sends the PNG into apps that accept a picture, including the X app, with the text and link.'
-              : 'This browser cannot attach an image to a post. Copy or download the card, open Post on X, and paste the image into the post.'}
-          </p>
-          {note ? <p className="text-txt-med-contrast mt-2 text-sm">{note}</p> : null}
-        </div>
+    <section aria-label="Share the reading" className="mx-auto w-full max-w-[480px] text-center">
+      {/* Same-origin PNG. The query is currency, risk, timeframe, and theme. This frame only caps the on-page preview; the file stays 1200×630. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={preview}
+        alt={`${view.signal} signal card`}
+        width={1200}
+        height={630}
+        className="aspect-[1200/630] h-auto w-full rounded-2xl border border-[var(--hairline)]"
+      />
+      <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
+        <button type="button" onClick={() => void shareImage()} className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--eyebrow)] px-4 text-sm font-semibold text-black sm:w-auto">
+          Share image
+        </button>
+        <button type="button" onClick={() => void copyImage()} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--gold-edge)] px-4 text-sm font-medium text-[var(--leah)] sm:w-auto">
+          Copy image
+        </button>
+        <button type="button" onClick={() => void downloadImage()} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--gold-edge)] px-4 text-sm font-medium text-[var(--leah)] sm:w-auto">
+          Download image
+        </button>
+        <button type="button" onClick={postOnX} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--gold-edge)] px-4 text-sm font-medium text-[var(--leah)] sm:w-auto">
+          Post on X
+        </button>
+        <button type="button" onClick={() => void copyText()} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--gold-edge)] px-4 text-sm font-medium text-[var(--leah)] sm:w-auto">
+          Copy summary
+        </button>
       </div>
+      <p className="text-txt-med-contrast mt-3 text-sm leading-relaxed">
+        The card is the call, score, price, and a price path. It does not include holdings or the cash budget.
+      </p>
+      <p className="text-txt-med-contrast mt-2 text-sm leading-relaxed">
+        {canFileShare
+          ? 'Share image sends the PNG into apps that accept a picture, including the X app, with the text and link.'
+          : 'This browser cannot attach an image to a post. Copy or download the card, open Post on X, and paste the image into the post.'}
+      </p>
+      {note ? <p className="text-txt-med-contrast mt-2 text-sm">{note}</p> : null}
     </section>
+  )
+}
+
+/** Reserves the hero box until a reading exists, so the card stays at the top. */
+export function SharePreviewSlot() {
+  return (
+    <div className="mx-auto w-full max-w-[480px]" aria-hidden="true">
+      <div className="aspect-[1200/630] w-full rounded-2xl border border-dashed border-[var(--hairline)] bg-[var(--lawrence)]" />
+    </div>
   )
 }

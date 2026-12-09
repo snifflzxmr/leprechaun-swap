@@ -71,35 +71,40 @@ export default function SignalsPage() {
       <Header />
       <div className="mx-auto w-full max-w-5xl px-4 py-8 pb-28">
         <NonceScript type="application/ld+json" html={jsonForInlineScript(jsonLd)} />
-        <div className="flex items-center gap-3">
-          <Image src="/monero-symbol.png" alt="" width={36} height={36} className="h-9 w-9" />
-          <p className="text-xs font-medium tracking-[0.16em] text-[var(--eyebrow)] uppercase">Educational</p>
-        </div>
-        <h1 className="text-txt-high-contrast mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">XMR signals</h1>
-        <p className="text-txt-med-contrast mt-3 max-w-3xl text-sm leading-relaxed sm:text-base">
-          A buy, sell, or hold reading for Monero. It blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are shown, so the score can be checked.
-        </p>
-        <aside className="mt-4 rounded-2xl border border-[var(--gold-edge)] bg-[color-mix(in_oklab,var(--eyebrow)_10%,transparent)] px-4 py-3 text-sm leading-relaxed text-[var(--leah)]">
-          <strong>Educational only.</strong> This is not financial advice, not a recommendation to buy or sell, and not a promise that a price will rise or fall. The planner is spot only. Leprechaun Swap cannot swap XMR.
-        </aside>
-        <p className="mt-3 text-sm">
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/nojs/signals">
-            No-JavaScript snapshot
-          </a>
-          <span className="text-txt-med-contrast"> · </span>
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/time-machine">
-            Swap time machine
-          </a>
-          <span className="text-txt-med-contrast"> · </span>
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="#tip">
-            Buy me a Blunt
-          </a>
-          <span className="text-txt-med-contrast"> · </span>
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/signals.md">
-            Markdown
-          </a>
-        </p>
-        <SignalsDashboard />
+        <SignalsDashboard
+          lead={
+            <>
+              <div className="flex items-center gap-3">
+                <Image src="/monero-symbol.png" alt="" width={36} height={36} className="h-9 w-9" />
+                <p className="text-xs font-medium tracking-[0.16em] text-[var(--eyebrow)] uppercase">Educational</p>
+              </div>
+              <h1 className="text-txt-high-contrast mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">XMR signals</h1>
+              <p className="text-txt-med-contrast mt-3 max-w-3xl text-sm leading-relaxed sm:text-base">
+                A buy, sell, or hold reading for Monero. It blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are shown, so the score can be checked.
+              </p>
+              <aside className="mt-4 rounded-2xl border border-[var(--gold-edge)] bg-[color-mix(in_oklab,var(--eyebrow)_10%,transparent)] px-4 py-3 text-sm leading-relaxed text-[var(--leah)]">
+                <strong>Educational only.</strong> This is not financial advice, not a recommendation to buy or sell, and not a promise that a price will rise or fall. The planner is spot only. Leprechaun Swap cannot swap XMR.
+              </aside>
+              <p className="mt-3 text-sm">
+                <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/nojs/signals">
+                  No-JavaScript snapshot
+                </a>
+                <span className="text-txt-med-contrast"> · </span>
+                <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/time-machine">
+                  Swap time machine
+                </a>
+                <span className="text-txt-med-contrast"> · </span>
+                <a className="text-[var(--eyebrow)] underline underline-offset-2" href="#tip">
+                  Buy me a Blunt
+                </a>
+                <span className="text-txt-med-contrast"> · </span>
+                <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/signals.md">
+                  Markdown
+                </a>
+              </p>
+            </>
+          }
+        />
         <TipJar />
       </div>
       <Footer />

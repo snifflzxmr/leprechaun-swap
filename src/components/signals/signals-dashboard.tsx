@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { SignalChart } from '@/components/signals/signal-chart'
-import { ShareActions } from '@/components/signals/share-card'
+import { ShareActions, SharePreviewSlot } from '@/components/signals/share-card'
 import { formatCompact, formatDay, formatPercent, formatPrice, formatUtc } from '@/lib/signals/format'
 import { planSpot, parseAmount } from '@/lib/signals/planner'
 import {
@@ -109,7 +109,7 @@ function failureMessage(data: unknown, fallback: string): { error: string; failu
   return { error, failures }
 }
 
-export function SignalsDashboard() {
+export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs | null>(null)
   const [market, setMarket] = useState<SignalPayload | null>(null)
   const [news, setNews] = useState<NewsPayload | null>(null)
@@ -236,30 +236,40 @@ export function SignalsDashboard() {
   }, [model, market, prefs])
 
   if (!prefs) {
-    return <p className="text-txt-med-contrast mt-6 text-sm">Reading settings saved on this device…</p>
+    return (
+      <>
+        <SharePreviewSlot />
+        {lead ? <div className="mt-10">{lead}</div> : null}
+        <p className="text-txt-med-contrast mt-6 text-sm">Reading settings saved on this device…</p>
+      </>
+    )
   }
 
   const shown = model?.shown ?? null
   const share = shareView(shown, prefs, market)
 
   return (
-    <div className="mt-6">
-      <StatusLine market={market} loading={loading} onRefresh={() => setRefresh(value => value + 1)} />
-      <Controls prefs={prefs} onChange={update} />
-      {!market || !market.ok ? (
-        <p className="text-txt-med-contrast mt-6 text-sm leading-relaxed">
-          {market && !market.ok ? market.error : 'Loading the public XMR market…'}
-          {market && !market.ok && market.failures.length ? ` Sources: ${market.failures.join(', ')}.` : ''}
-        </p>
-      ) : !shown ? (
-        <p className="text-txt-med-contrast mt-6 text-sm">The history is too short to score. No number is being filled in.</p>
-      ) : (
-        <Reading prefs={prefs} market={market} news={news} shown={shown} model={model} history={history} share={share} onChange={update} onClearHistory={() => {
-          setHistory([])
-          storeSet('history', '[]')
-        }} />
-      )}
-    </div>
+    <>
+      {share ? <ShareActions view={share} /> : <SharePreviewSlot />}
+      {lead ? <div className="mt-10">{lead}</div> : null}
+      <div className="mt-8">
+        <StatusLine market={market} loading={loading} onRefresh={() => setRefresh(value => value + 1)} />
+        <Controls prefs={prefs} onChange={update} />
+        {!market || !market.ok ? (
+          <p className="text-txt-med-contrast mt-6 text-sm leading-relaxed">
+            {market && !market.ok ? market.error : 'Loading the public XMR market…'}
+            {market && !market.ok && market.failures.length ? ` Sources: ${market.failures.join(', ')}.` : ''}
+          </p>
+        ) : !shown ? (
+          <p className="text-txt-med-contrast mt-6 text-sm">The history is too short to score. No number is being filled in.</p>
+        ) : (
+          <Reading prefs={prefs} market={market} news={news} shown={shown} model={model} history={history} onChange={update} onClearHistory={() => {
+            setHistory([])
+            storeSet('history', '[]')
+          }} />
+        )}
+      </div>
+    </>
   )
 }
 
@@ -358,7 +368,6 @@ function Reading({
   shown,
   model,
   history,
-  share,
   onChange,
   onClearHistory
 }: {
@@ -368,7 +377,6 @@ function Reading({
   shown: SignalReading
   model: { series: ReturnType<typeof seriesFor>; threat: ReturnType<typeof buildThreat>; backtest: ReturnType<typeof backtestSignals> } | null
   history: HistoryRow[]
-  share: ShareView | null
   onChange: (patch: Partial<Prefs>) => void
   onClearHistory: () => void
 }) {
@@ -571,7 +579,6 @@ function Reading({
       </div>
 
       <HistoryTable rows={history} onClear={onClearHistory} />
-      {share ? <ShareActions view={share} /> : null}
     </>
   )
 }
