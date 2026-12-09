@@ -57,8 +57,10 @@ export default function PrivacyPage() {
 
         <h2>Public scans</h2>
         <p>
-          Independent scanners publish a grade for this site&apos;s response headers and for its TLS configuration. The figures here were read in{' '}
-          {SECURITY_SCANS.checked}. Each link opens that scanner&apos;s live result.
+          Independent scanners publish a grade for this site&apos;s response headers and for its TLS configuration. The Security Headers and SSL
+          Labs figures were read in {SECURITY_SCANS.checked}. Mozilla Observatory is a security headers scan. Its grade is read on this server from
+          Mozilla&apos;s public API and kept for about a day. Your browser does not contact Mozilla. When that read fails, the badge says view scan
+          and does not keep a letter. Each link opens that scanner&apos;s live result.
         </p>
         <div className="not-prose">
           <ScanGrades caption={false} />

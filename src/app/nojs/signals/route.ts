@@ -8,11 +8,13 @@ import { parseCurrency, parseTimeframe } from '@/lib/signals/profiles'
 import { computeSignal } from '@/lib/signals/score'
 import { seriesFor } from '@/lib/signals/series'
 import { applyThreat, buildThreat } from '@/lib/signals/threat'
+import { getObservatoryGrade } from '@/lib/security-scans'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 export async function GET(req: NextRequest) {
+  await getObservatoryGrade()
   const retryAfter = rateLimit(req, 'nojs-signals', 40)
   if (retryAfter !== null) {
     const theme = parseTheme(req.nextUrl.searchParams.get('theme') ?? undefined)

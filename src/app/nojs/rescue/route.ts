@@ -3,6 +3,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { htmlResponse, parseTheme } from '@/lib/nojs/html'
 import { renderRescueForm, renderRescueResult } from '@/lib/nojs/rescue-page'
 import { viewForBody } from '@/lib/rescue/lookup'
+import { getObservatoryGrade } from '@/lib/security-scans'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -12,6 +13,7 @@ function flag(value: string | null): boolean {
 }
 
 export async function GET(req: NextRequest) {
+  await getObservatoryGrade()
   const retryAfter = rateLimit(req, 'nojs-rescue', 60)
   const theme = parseTheme(req.nextUrl.searchParams.get('theme') ?? undefined)
   if (retryAfter !== null) {
@@ -23,6 +25,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  await getObservatoryGrade()
   const form = await req.formData()
   const theme = parseTheme(typeof form.get('theme') === 'string' ? String(form.get('theme')) : undefined)
   const retryAfter = rateLimit(req, 'nojs-rescue', 40)

@@ -7,6 +7,7 @@ import { isValidChainAddress } from '../src/lib/nojs/address.ts'
 import { toNojsAsset } from '../src/lib/nojs/assets.ts'
 import { SEND_EXACT, EXPIRED_TITLE, MEMO_REQUIRED, LOSS_OF_FUNDS } from '../src/lib/nojs/copy.ts'
 import { escapeHtml } from '../src/lib/nojs/html.ts'
+import { getObservatoryGrade, resetObservatoryGradeCache } from '../src/lib/security-scans.ts'
 import { renderForm, renderQuote, renderStatus } from '../src/lib/nojs/pages.ts'
 import { stagesFromNode } from '../src/lib/nojs/progress.ts'
 import { decimalToBase, quoteRequestBody } from '../src/lib/nojs/quote.ts'
@@ -135,8 +136,17 @@ test('form is server HTML with no script and posts to this site', () => {
   assert.match(html, /method="post" action="\/nojs\/quote"/)
   assert.match(html, /Powered by/)
   assert.match(html, /THORChain/)
+  assert.match(html, /Mozilla Observatory/)
+  assert.match(html, /https:\/\/developer\.mozilla\.org\/en-US\/observatory\/analyze\?host=www\.leprechaunswap\.io/)
+  assert.match(html, /rel="noopener noreferrer"/)
+  assert.match(html, /target="_blank"/)
+  assert.match(html, /security headers scan/)
+  assert.equal(html.toLowerCase().includes('audit'), false)
+  assert.equal(html.includes('observatory-api.mdn.mozilla.net'), false)
   assert.equal(noScriptTag(html), true)
-  assert.doesNotMatch(html, /XMR|Monero swap/i)
+  // The shared stylesheet names .xmr-actions. This checks the page body.
+  const body = html.slice(html.indexOf('<body'))
+  assert.doesNotMatch(body, /XMR|Monero swap/i)
   assert.match(html, /does not offer Monero/)
   assert.match(html, /property="og:title"/)
   assert.match(html, /No scripts. No cookies/)
@@ -171,6 +181,32 @@ test('an expired quote does not show the deposit address', () => {
   assert.match(html, new RegExp(EXPIRED_TITLE))
   assert.doesNotMatch(html, /bc1qsecretvault/)
   assert.doesNotMatch(html, /role="img"/)
+})
+
+test('the no-js observatory badge uses the cached letter or view scan', async () => {
+  resetObservatoryGradeCache()
+  try {
+    const cold = renderForm({ theme: 'forest', assets: [sell, buy] })
+    assert.match(cold, /class="dark"/)
+    assert.match(cold, /Mozilla Observatory <span>view scan<\/span>/)
+    assert.equal(noScriptTag(cold), true)
+    await getObservatoryGrade({
+      now: Date.now(),
+      fetch: async () =>
+        new Response(JSON.stringify({ history: [{ grade: 'B+', scanned_at: '2026-12-06T00:00:00.000Z' }], scan: { grade: 'A+', error: null } }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+    })
+    const hot = renderForm({ theme: 'plasma', assets: [sell, buy] })
+    assert.match(hot, /class="plasma"/)
+    assert.match(hot, /Mozilla Observatory <span>A\+<\/span>/)
+    assert.match(hot, /aria-label="Mozilla Observatory security headers scan, grade A\+"/)
+    assert.match(hot, /Powered by/)
+    assert.equal(noScriptTag(hot), true)
+  } finally {
+    resetObservatoryGradeCache()
+  }
 })
 
 test('html text is escaped', () => {

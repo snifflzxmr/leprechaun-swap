@@ -5,6 +5,7 @@ import { htmlResponse, parseTheme } from '@/lib/nojs/html'
 import { renderQuote } from '@/lib/nojs/pages'
 import { inboundQrSvg } from '@/lib/nojs/qr'
 import { quoteNojsSwap } from '@/lib/nojs/quote'
+import { getObservatoryGrade } from '@/lib/security-scans'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -28,6 +29,7 @@ function tooLong(params: URLSearchParams): boolean {
 }
 
 async function handle(req: NextRequest) {
+  await getObservatoryGrade()
   const retryAfter = rateLimit(req, 'nojs-quote', 40)
   if (retryAfter !== null) {
     const theme = parseTheme(req.nextUrl.searchParams.get('theme') ?? undefined)

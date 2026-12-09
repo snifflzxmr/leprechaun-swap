@@ -3,11 +3,13 @@ import { assessMoneroLaunch, launchCardPath, launchIntentUrl, launchShareText, l
 import { htmlResponse, parseTheme } from '@/lib/nojs/html'
 import { renderMoneroDocument } from '@/lib/nojs/monero-view'
 import { rateLimit } from '@/lib/rate-limit'
+import { getObservatoryGrade } from '@/lib/security-scans'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 export async function GET(req: NextRequest) {
+  await getObservatoryGrade()
   const theme = parseTheme(req.nextUrl.searchParams.get('theme') ?? undefined)
   const origin = moneroOrigin(req.headers.get('x-forwarded-host') ?? req.headers.get('host'), req.headers.get('x-forwarded-proto'))
   const retryAfter = rateLimit(req, 'nojs-monero', 40)
