@@ -1341,6 +1341,43 @@ button.btn-ghost:not(:disabled) {
   animation-play-state: paused;
 }
 
+.marquee-coin,
+.marquee-coin-body {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.marquee-ticker {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  color: var(--txt-high-contrast);
+}
+
+/* Muted in every theme: forest, plasma, tor, and monero all set --ink-muted. */
+.marquee-coin.is-soon {
+  opacity: 0.62;
+}
+
+.marquee-coin.is-soon .marquee-ticker {
+  color: var(--ink-muted);
+}
+
+.marquee-soon {
+  border: 1px solid color-mix(in oklab, var(--ink-muted) 70%, transparent);
+  border-radius: 999px;
+  padding: 0 0.4rem;
+  color: var(--ink-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
 .step-num {
   display: inline-flex;
   width: 3.25rem;

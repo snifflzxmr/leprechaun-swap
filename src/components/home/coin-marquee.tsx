@@ -1,42 +1,54 @@
-const coins: readonly { file: string; ticker: string }[] = [
-  { file: 'btc', ticker: 'BTC' },
-  { file: 'eth', ticker: 'ETH' },
-  { file: 'sol', ticker: 'SOL' },
-  { file: 'ltc', ticker: 'LTC' },
-  { file: 'doge', ticker: 'DOGE' },
-  { file: 'bch', ticker: 'BCH' },
-  { file: 'xrp', ticker: 'XRP' },
-  { file: 'avax', ticker: 'AVAX' },
-  { file: 'ada', ticker: 'ADA' },
-  { file: 'gaia', ticker: 'ATOM' },
-  { file: 'tron', ticker: 'TRX' },
-  { file: 'near', ticker: 'NEAR' },
-  { file: 'op', ticker: 'OP' },
-  { file: 'arb', ticker: 'ARB' },
-  { file: 'dash', ticker: 'DASH' },
-  { file: 'zec', ticker: 'ZEC' }
-]
+import { marqueeCoins, XMR_SOON_LABEL, XMR_SOON_NOTE, type MarqueeCoin } from '@/lib/coin-marquee'
+import { xmrSwapsLive } from '@/lib/xmr-availability'
 
-function CoinRow({ hidden }: { hidden?: boolean }) {
+function CoinItem({ coin }: { coin: MarqueeCoin }) {
+  if (coin.soon) {
+    return (
+      <li className="marquee-coin is-soon">
+        {/* Not a link and not a button: a click cannot select XMR or request a quote. */}
+        <span className="marquee-coin-body" title={XMR_SOON_NOTE} aria-label={`${XMR_SOON_LABEL}. ${XMR_SOON_NOTE}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={coin.src} alt="" width={28} height={28} className="size-7 rounded-full" />
+          <span className="marquee-ticker">{coin.ticker}</span>
+          <span className="marquee-soon">Soon</span>
+        </span>
+      </li>
+    )
+  }
+
+  return (
+    <li className="marquee-coin">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={coin.src} alt="" width={28} height={28} className="size-7 rounded-full" />
+      <span className="marquee-ticker">{coin.ticker}</span>
+    </li>
+  )
+}
+
+function CoinRow({ coins, hidden }: { coins: MarqueeCoin[]; hidden?: boolean }) {
   return (
     <ul className="marquee-copy flex items-center gap-6 pr-6" aria-hidden={hidden || undefined}>
       {coins.map(coin => (
-        <li key={`${hidden ? 'b' : 'a'}-${coin.ticker}`} className="flex items-center gap-2">
-          <img src={`/networks/${coin.file}.svg`} alt="" width={28} height={28} className="size-7 rounded-full" />
-          <span className="text-sm font-semibold tracking-wide text-[var(--txt-high-contrast)]">{coin.ticker}</span>
-        </li>
+        <CoinItem key={`${hidden ? 'b' : 'a'}-${coin.ticker}`} coin={coin} />
       ))}
     </ul>
   )
 }
 
-export function CoinMarquee() {
+/** Presentational strip. `xmrLive` is the swap gate, already resolved by the server. */
+export function CoinMarqueeView({ xmrLive }: { xmrLive: boolean }) {
+  const coins = marqueeCoins(xmrLive)
   return (
-    <div className="marquee py-2" aria-hidden="true">
+    <div className="marquee py-2">
       <div className="marquee-track items-center">
-        <CoinRow />
-        <CoinRow hidden />
+        <CoinRow coins={coins} />
+        <CoinRow coins={coins} hidden />
       </div>
     </div>
   )
+}
+
+export async function CoinMarquee() {
+  const xmrLive = await xmrSwapsLive().catch(() => false)
+  return <CoinMarqueeView xmrLive={xmrLive} />
 }
