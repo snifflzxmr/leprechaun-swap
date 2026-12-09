@@ -30,6 +30,19 @@ function parsePair(slug: string) {
   return { sell, buy }
 }
 
+const moneroMarkdown = `# Monero launch status — Leprechaun Swap
+
+A live reading of the public steps between THORChain v3.21.1 and XMR trading. There is no launch date. The page does not invent one.
+
+The five steps are: the v3.21.1 code (already shipped), node churning resumed (mimir HALTCHURNING clear), XMR listed on inbound addresses, an XMR.XMR pool with status Staged, and trading open. Trading is reported open only when the pool is Available, inbound is not halted, and this site's server switch is on. Until then the page does not offer a swap.
+
+- Page: ${AppConfig.baseUrl}/monero
+- No JavaScript: ${AppConfig.baseUrl}/nojs/monero
+- Share card: ${AppConfig.baseUrl}/monero/card
+
+No account, no email signup, and no identity check. The reading is cached for about a minute. A failed THORNode read is shown as status unavailable.
+`
+
 const signalsMarkdown = `# XMR signals — Leprechaun Swap
 
 Educational reading of the public Monero price. Not financial advice, and not a promise that a price will rise or fall.
@@ -196,6 +209,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/faq') return faqMarkdown
   if (pathname === '/status') return statusMarkdown
   if (pathname === '/rescue') return rescueMarkdown
+  if (pathname === '/monero') return moneroMarkdown
   if (pathname === '/signals') return signalsMarkdown
   if (pathname === '/time-machine') return timeMachineMarkdown
   if (pathname === '/privacy-proof') return privacyProofMarkdown()

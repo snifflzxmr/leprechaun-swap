@@ -125,7 +125,7 @@ export function baselineSecurityHeaders(): SecurityHeader[] {
 
 /** Share-card images are fetched by X and other unfurlers, which are not same-origin. */
 export function isShareCardPath(pathname: string): boolean {
-  return pathname === '/signals/card' || pathname === '/time-machine/card'
+  return pathname === '/signals/card' || pathname === '/time-machine/card' || pathname === '/monero/card'
 }
 
 export function corpForPath(pathname: string, allowFraming: boolean): 'cross-origin' | 'same-origin' | null {

@@ -1350,6 +1350,24 @@ button.btn-ghost:not(:disabled) {
   white-space: nowrap;
 }
 
+a.marquee-coin-body {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.marquee-coin-body:hover .marquee-ticker,
+a.marquee-coin-body:focus-visible .marquee-ticker {
+  color: var(--eyebrow);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a.marquee-coin-body:focus-visible {
+  outline: 2px solid var(--eyebrow);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
 .marquee-ticker {
   font-size: 0.875rem;
   font-weight: 600;
@@ -3403,5 +3421,216 @@ h2 {
   .reveal.is-in .pitch-section .surface-card {
     opacity: 1;
     transform: none;
+  }
+}
+
+.xmr-panel {
+  border: 1px solid var(--hairline);
+  border-radius: 1.5rem;
+  background: color-mix(in oklab, var(--lawrence) 88%, transparent);
+  padding: 1.25rem 1.15rem 1.4rem;
+}
+
+.xmr-kicker {
+  margin: 0;
+  color: var(--eyebrow);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.xmr-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.6rem;
+  border: 1px solid var(--gold-edge);
+  border-radius: 999px;
+  padding: 0 0.7rem;
+  color: var(--eyebrow);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.xmr-badge.is-live {
+  background: var(--eyebrow);
+  color: var(--lp-on-bright);
+}
+
+.xmr-facts {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.xmr-facts div {
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--inset) 70%, transparent);
+  padding: 0.85rem 1rem;
+}
+
+.xmr-facts dt,
+.xmr-state,
+.xmr-step-body p,
+.xmr-share p,
+.xmr-trademark {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.xmr-facts dd {
+  margin: 0.2rem 0;
+  color: var(--txt-high-contrast);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.xmr-facts p,
+.xmr-trademark,
+.xmr-links,
+.xmr-share p {
+  margin: 0.35rem 0 0;
+}
+
+.xmr-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.xmr-step {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  column-gap: 0.75rem;
+}
+
+.xmr-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.xmr-index {
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.xmr-step.is-done .xmr-index {
+  border-color: transparent;
+  background: var(--eyebrow);
+  color: var(--lp-on-bright);
+}
+
+.xmr-step.is-current .xmr-index {
+  border-color: var(--eyebrow);
+  color: var(--eyebrow);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--eyebrow) 18%, transparent);
+}
+
+.xmr-step.is-unknown .xmr-index {
+  border-style: dashed;
+}
+
+.xmr-line {
+  width: 1px;
+  flex: 1;
+  min-height: 0.85rem;
+  background: var(--hairline);
+}
+
+.xmr-step-body {
+  padding-bottom: 1.05rem;
+}
+
+.xmr-step-body h2,
+.xmr-state {
+  margin: 0;
+}
+
+.xmr-step-body h2 {
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.xmr-step-body p {
+  margin: 0.3rem 0 0;
+}
+
+.xmr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.xmr-cta {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--eyebrow);
+  padding: 0.7rem 1.2rem;
+  color: var(--lp-on-bright);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.xmr-cta.is-secondary {
+  border: 1px solid var(--gold-edge);
+  background: transparent;
+  color: var(--txt-high-contrast);
+}
+
+.xmr-cta:focus-visible,
+.xmr-share a:focus-visible,
+.xmr-links a:focus-visible {
+  outline: 2px solid var(--eyebrow);
+  outline-offset: 3px;
+}
+
+.xmr-share,
+.xmr-links {
+  margin-top: 1.25rem;
+}
+
+.xmr-share {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.xmr-share a,
+.xmr-links a {
+  color: var(--eyebrow);
+  font-weight: 650;
+}
+
+.xmr-share-url {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.xmr-trademark {
+  margin-top: 1rem;
+}
+
+@media (min-width: 640px) {
+  .xmr-panel {
+    padding: 1.6rem 1.5rem 1.7rem;
+  }
+
+  .xmr-facts {
+    grid-template-columns: 1fr 1fr;
   }
 }
