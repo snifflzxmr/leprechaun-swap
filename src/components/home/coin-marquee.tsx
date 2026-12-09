@@ -5,13 +5,13 @@ function CoinItem({ coin }: { coin: MarqueeCoin }) {
   if (coin.soon) {
     return (
       <li className="marquee-coin is-soon">
-        {/* Not a link and not a button: a click cannot select XMR or request a quote. */}
-        <span className="marquee-coin-body" title={XMR_SOON_NOTE} aria-label={`${XMR_SOON_LABEL}. ${XMR_SOON_NOTE}`}>
+        {/* Status only. A click does not select XMR or request a quote. */}
+        <a className="marquee-coin-body" href="/monero" title={XMR_SOON_NOTE} aria-label={`${XMR_SOON_LABEL}. ${XMR_SOON_NOTE}. Launch status.`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={coin.src} alt="" width={28} height={28} className="size-7 rounded-full" />
           <span className="marquee-ticker">{coin.ticker}</span>
           <span className="marquee-soon">Soon</span>
-        </span>
+        </a>
       </li>
     )
   }

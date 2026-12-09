@@ -135,8 +135,12 @@ html:has(#ack-impact):not(:has(#ack-impact:checked)) .gated {
 .done .mark { background: var(--accent); border-color: var(--accent); }
 .now .mark { background: var(--gold); border-color: var(--gold); }
 .now { font-weight: 700; }
-.waiting { color: var(--muted); }
+.waiting, .unknown { color: var(--muted); }
+.unknown .mark { border-style: dashed; }
 .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: 12px; color: var(--gold); }
+.anywhere { overflow-wrap: anywhere; }
+.xmr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.xmr-actions .btn { width: auto; }
 footer.site { margin-top: 28px; color: var(--muted); font-size: 13px; display: grid; gap: 8px; }
 footer.site a.powered { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; }
 footer.site a.powered:hover { color: var(--ink); }
@@ -160,12 +164,14 @@ export function documentPage(input: {
   noindex?: boolean
   description?: string
   canonical?: string
+  image?: string
+  footerNote?: string
 }): string {
   const refresh = input.refreshSeconds ? `<meta http-equiv="refresh" content="${input.refreshSeconds}">` : ''
   const robots = input.noindex ? '<meta name="robots" content="noindex">' : ''
   const description = input.description ?? ''
   const canonical = input.canonical ?? ''
-  const image = `${AppConfig.baseUrl}/og-image.png`
+  const image = input.image ?? `${AppConfig.baseUrl}/og-image.png`
   const social =
     description && canonical && !input.noindex
       ? `<meta name="description" content="${escapeHtml(description)}">
@@ -196,13 +202,13 @@ ${social}
 <body>
 <div class="wrap">
 ${input.body}
-${footer(input.theme)}
+${footer(input.theme, input.footerNote)}
 </div>
 </body>
 </html>`
 }
 
-function footer(theme: NojsTheme): string {
+function footer(theme: NojsTheme, note?: string): string {
   return `<footer class="site">
 <a class="powered" href="https://thorchain.org">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 267.15 306.44" width="16" height="18" aria-hidden="true">
@@ -214,12 +220,13 @@ function footer(theme: NojsTheme): string {
 <a href="/nojs?theme=${theme}">No-JavaScript swap</a>
 <a href="/nojs/status?theme=${theme}">Track a transaction</a>
 <a href="/nojs/signals?theme=${theme}">Market signals</a>
+<a href="/nojs/monero?theme=${theme}">Monero status</a>
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>
 <a href="/nojs/rescue?theme=${theme}">Stuck swap rescue</a>
 <a href="/">Main swap</a>
 <a href="/privacy">Privacy</a>
 </div>
-<p class="fine">No account. The addresses you type are used to build this quote and are not stored.</p>
+<p class="fine">${escapeHtml(note ?? 'No account. The addresses you type are used to build this quote and are not stored.')}</p>
 </footer>`
 }
 

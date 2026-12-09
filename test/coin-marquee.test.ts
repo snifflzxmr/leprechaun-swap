@@ -29,7 +29,8 @@ test('a closed gate cannot select XMR, and a live gate matches the other coins',
   assert.match(view, /xmrSwapsLive\(\)/)
   assert.doesNotMatch(view, /NEXT_PUBLIC_XMR_ENABLED/)
   assert.doesNotMatch(view, /<button[\s>]/)
-  assert.doesNotMatch(view, /<a[\s>]/)
+  assert.match(view, /href="\/monero"/)
+  assert.equal(view.match(/<a[\s>]/g)?.length, 1)
   assert.match(view, /aria-label=\{`\$\{XMR_SOON_LABEL\}/)
   assert.match(view, /title=\{XMR_SOON_NOTE\}/)
   assert.match(view, /marquee-coin is-soon/)
@@ -40,8 +41,9 @@ test('a closed gate cannot select XMR, and a live gate matches the other coins',
   assert.equal(XMR_SOON_NOTE, 'XMR swaps arrive when THORChain opens its Monero pool')
   assert.match(model, /XMR swaps arrive when THORChain opens its Monero pool/)
 
-  const soonBranch = view.slice(view.indexOf('if (coin.soon)'), view.indexOf('return (', view.indexOf('if (coin.soon)') + 10))
-  assert.doesNotMatch(soonBranch, /setAsset|getQuotes|href=/)
+  const soonBranch = view.slice(view.indexOf('if (coin.soon)'), view.indexOf('\n  return ('))
+  assert.match(soonBranch, /href="\/monero"/)
+  assert.doesNotMatch(soonBranch, /setAsset|getQuotes|sell-/)
 })
 
 test('the no-JavaScript swap pages do not render this carousel', () => {
