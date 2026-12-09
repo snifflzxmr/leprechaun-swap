@@ -6,11 +6,24 @@ import { safeBannerHref } from '../src/lib/banner.ts'
 import { clientIp, hashRateLimitKey } from '../src/lib/client-ip.ts'
 import { jsonForInlineScript } from '../src/lib/json-script.ts'
 import { addressesMatch, quoteAddressMismatch } from '../src/lib/quote-address.ts'
+import { trezorPopupSettings } from '../src/lib/hardware-wallets.ts'
 import { contentSecurityPolicy, documentSecurityHeaders } from '../src/lib/security-headers.ts'
 import { isAllowedSolanaRpc } from '../src/lib/solana-rpc.ts'
 import { isForbiddenUpstream } from '../src/lib/upstream.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+
+// Observatory (algorithm v6) flags an active source that starts with http: or ftp:.
+// ws: is the same class of cleartext endpoint and is rejected here too.
+// https: and wss: do not match: the colon has to follow the insecure scheme name.
+function insecureCspSources(policy: string) {
+  return policy
+    .split(';')
+    .flatMap(part => {
+      const [directive, ...sources] = part.trim().split(/\s+/).filter(Boolean)
+      return sources.filter(source => /^(?:http|ws|ftp):/.test(source)).map(source => `${directive} ${source}`)
+    })
+}
 
 test('site-key quotes drop a client affiliate and keep the per-protocol split', () => {
   const previous = {
@@ -153,7 +166,9 @@ test('security headers frame the widget only and do not preload HSTS subdomains'
     assert.equal(app.includes('ads-twitter'), false)
     assert.equal(app.includes('google-analytics'), false)
     assert.match(app, /script-src-attr 'none'/)
-    assert.match(app, /connect-src 'self' https: wss: http:\/\/127\.0\.0\.1:21325 http:\/\/127\.0\.0\.1:21328 ws:\/\/127\.0\.0\.1:21335/)
+    assert.match(app, /connect-src 'self' https: wss:(?:;|$)/)
+    assert.equal(insecureCspSources(app).length, 0)
+    assert.equal(insecureCspSources(widget).length, 0)
 
     const appHeaders = Object.fromEntries(documentSecurityHeaders(false, 'test-nonce').map(header => [header.key, header.value]))
     const widgetHeaders = Object.fromEntries(documentSecurityHeaders(true, 'test-nonce').map(header => [header.key, header.value]))
@@ -175,6 +190,68 @@ test('security headers frame the widget only and do not preload HSTS subdomains'
   } finally {
     process.env.NODE_ENV = previous
   }
+})
+
+test('csp sources stay on https and wss, including the no-nonce and widget policies', () => {
+  const previousEnv = process.env.NODE_ENV
+  const previousChat = process.env.NEXT_PUBLIC_CHATWOOT_BASE_URL
+  const policies: string[] = []
+  try {
+    for (const env of ['production', 'development']) {
+      process.env.NODE_ENV = env
+      delete process.env.NEXT_PUBLIC_CHATWOOT_BASE_URL
+      policies.push(contentSecurityPolicy(false, 'nonce'), contentSecurityPolicy(true, 'nonce'), contentSecurityPolicy(false), contentSecurityPolicy(true))
+    }
+    process.env.NODE_ENV = 'production'
+    process.env.NEXT_PUBLIC_CHATWOOT_BASE_URL = 'http://chat.example'
+    const httpChat = contentSecurityPolicy(false, 'nonce')
+    assert.equal(httpChat.includes('chat.example'), false)
+    policies.push(httpChat)
+    process.env.NEXT_PUBLIC_CHATWOOT_BASE_URL = 'ws://chat.example'
+    policies.push(contentSecurityPolicy(false, 'nonce'))
+    process.env.NEXT_PUBLIC_CHATWOOT_BASE_URL = 'https://chat.example/widget'
+    const httpsChat = contentSecurityPolicy(false, 'nonce')
+    assert.match(httpsChat, /https:\/\/chat\.example/)
+    policies.push(httpsChat)
+  } finally {
+    process.env.NODE_ENV = previousEnv
+    if (previousChat === undefined) delete process.env.NEXT_PUBLIC_CHATWOOT_BASE_URL
+    else process.env.NEXT_PUBLIC_CHATWOOT_BASE_URL = previousChat
+  }
+
+  for (const policy of policies) assert.deepEqual(insecureCspSources(policy), [])
+
+  const banner = read('../src/app/api/banner/icon/route.ts')
+  const bannerCsp = banner.match(/content-security-policy': "([^"]*)"/)?.[1] ?? ''
+  assert.equal(bannerCsp.length > 0, true)
+  assert.deepEqual(insecureCspSources(bannerCsp), [])
+
+  const headerSource = read('../src/lib/security-headers.ts')
+  assert.equal(headerSource.includes('127.0.0.1'), false)
+  assert.equal(headerSource.includes('21325'), false)
+  assert.equal(/connect-src[^']*http:/.test(headerSource), false)
+})
+
+test('trezor connect is pinned to the connect.trezor.io popup', () => {
+  const settings = trezorPopupSettings({
+    lazyLoad: true,
+    popup: false,
+    coreMode: 'auto',
+    manifest: { email: 'support@leprechaunswap.io', appUrl: 'https://www.leprechaunswap.io', appName: 'Leprechaun Swap' }
+  })
+  assert.equal(settings.popup, true)
+  assert.equal(settings.coreMode, 'popup')
+  assert.equal(settings.lazyLoad, true)
+  assert.equal(settings.manifest?.appUrl, 'https://www.leprechaunswap.io')
+
+  const loader = read('../src/lib/hardware-wallets.ts')
+  const connect = loader.slice(loader.indexOf('const connect: ConnectFn'))
+  const pin = connect.indexOf('await pinTrezorPopup()')
+  const imported = connect.indexOf("await import('@tcswap/wallets/trezor')")
+  assert.equal(pin > -1 && imported > pin, true)
+  assert.equal(loader.includes('21325'), false)
+  assert.equal(loader.includes('BridgeTransport'), false)
+  assert.equal(loader.includes('WebUsbTransport'), false)
 })
 
 test('visit trackers are gone and the privacy page says so', () => {
