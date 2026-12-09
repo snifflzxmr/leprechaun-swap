@@ -318,13 +318,14 @@ test('the launch read is cached for about a minute', async () => {
 test('the page, card, nav, and markdown stay honest and wired to the gate', async () => {
   const launch = readFileSync(new URL('../src/lib/monero-launch.ts', import.meta.url), 'utf8')
   const availability = readFileSync(new URL('../src/lib/xmr-availability.ts', import.meta.url), 'utf8')
-  const gateway = 'https://gateway.liquify.com/chain/thorchain_api/thorchain'
+  const thorBase = (source: string) => source.match(/const THORNODE = '([^']+)'/)?.[1]
   assert.match(launch, /xmrSwapsOffered\(/)
   assert.match(launch, /readXmrPool\(/)
   assert.match(launch, /readXmrFlag\(/)
   assert.match(launch, /TTL_MS = 60_000/)
-  assert.equal(launch.includes(gateway), true)
-  assert.equal(availability.includes(gateway), true)
+  const launchBase = thorBase(launch)
+  assert.equal(typeof launchBase, 'string')
+  assert.equal(launchBase, thorBase(availability))
 
   const page = readFileSync(new URL('../src/app/monero/page.tsx', import.meta.url), 'utf8')
   const tracker = readFileSync(new URL('../src/components/monero/launch-tracker.tsx', import.meta.url), 'utf8')
