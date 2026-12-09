@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { keccak256 } from 'ethers'
-import { encodeMoneroBase58, isValidMoneroAddress, moneroAddressKind } from '../src/lib/monero-address.ts'
+import { readFileSync } from 'node:fs'
+import {
+  encodeMoneroBase58,
+  INTEGRATED_MONERO_MESSAGE,
+  isSwapMoneroAddress,
+  isValidMoneroAddress,
+  moneroAddressKind,
+  moneroSwapAddressError
+} from '../src/lib/monero-address.ts'
 import { quoteAddressMismatch } from '../src/lib/quote-address.ts'
 import { parseRescueInput } from '../src/lib/rescue/input.ts'
 import { stagesFromNode } from '../src/lib/track-stages.ts'
@@ -41,7 +49,14 @@ test('monero address kinds: standard, subaddress, and integrated', () => {
   const integrated = integratedAddress()
   assert.equal(integrated.length, 106)
   assert.equal(moneroAddressKind(integrated), 'integrated')
+  assert.equal(integrated.startsWith('4'), true)
   assert.equal(isValidMoneroAddress(integrated), true)
+  assert.equal(isSwapMoneroAddress(STANDARD), true)
+  assert.equal(isSwapMoneroAddress(`  ${SUBADDRESS}  `), true)
+  assert.equal(isSwapMoneroAddress(integrated), false)
+  assert.equal(moneroSwapAddressError(integrated), INTEGRATED_MONERO_MESSAGE)
+  assert.equal(moneroSwapAddressError(STANDARD), null)
+  assert.equal(moneroSwapAddressError(SUBADDRESS), null)
   assert.equal(isValidMoneroAddress('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'), false)
 })
 
@@ -142,14 +157,34 @@ test('XMR quotes use 1e8 base units and the same THORChain affiliate pair', () =
     })
     assert.ok('error' in badDestination)
 
-    const integrated = buildXmrQuoteRequest({
+    const integratedDestination = integratedAddress()
+    const integratedBuy = buildXmrQuoteRequest({
       sellAsset: 'BTC.BTC',
       buyAsset: 'XMR.XMR',
       sellAmount: '0.1',
-      destination: integratedAddress(),
+      destination: integratedDestination,
       firm: true
     })
-    assert.ok(!('error' in integrated))
+    assert.deepEqual(integratedBuy, { error: INTEGRATED_MONERO_MESSAGE })
+    assert.equal('url' in integratedBuy, false)
+
+    const integratedRefund = buildXmrQuoteRequest({
+      sellAsset: 'XMR.XMR',
+      buyAsset: 'BTC.BTC',
+      sellAmount: '1',
+      destination: BTC,
+      refundAddress: integratedDestination,
+      firm: true
+    })
+    assert.deepEqual(integratedRefund, { error: INTEGRATED_MONERO_MESSAGE })
+
+    const integratedPreview = buildXmrQuoteRequest({
+      sellAsset: 'BTC.BTC',
+      buyAsset: 'XMR.XMR',
+      sellAmount: '0.1',
+      destination: integratedDestination
+    })
+    assert.deepEqual(integratedPreview, { error: INTEGRATED_MONERO_MESSAGE })
   } finally {
     if (previous.name === undefined) delete process.env.AFFILIATE_THOR_NAME
     else process.env.AFFILIATE_THOR_NAME = previous.name
@@ -210,6 +245,21 @@ test('a THORNode quote maps into a route, and an XMR source deposit has no memo'
   assert.match(deposit?.note ?? '', /no memo/i)
   assert.match(deposit?.note ?? '', /20/)
   assert.doesNotMatch(deposit?.note ?? '', /paste the memo/i)
+})
+
+test('the address field explains that an integrated address is not sent', () => {
+  const safety = readFileSync(new URL('../src/components/address-safety.tsx', import.meta.url), 'utf8')
+  const quote = readFileSync(new URL('../src/lib/xmr-quote.ts', import.meta.url), 'utf8')
+  const form = readFileSync(new URL('../src/hooks/use-valid-address.ts', import.meta.url), 'utf8')
+  const send = readFileSync(new URL('../src/components/send/send.tsx', import.meta.url), 'utf8')
+  const client = readFileSync(new URL('../src/lib/api.ts', import.meta.url), 'utf8')
+  assert.match(safety, /INTEGRATED_MONERO_MESSAGE/)
+  assert.match(safety, /moneroAddressKind\(address\) === 'integrated'/)
+  assert.match(quote, /moneroSwapAddressError/)
+  assert.doesNotMatch(quote, /isValidMoneroAddress/)
+  assert.match(form, /isSwapMoneroAddress/)
+  assert.match(send, /isSwapMoneroAddress\(recipient\)/)
+  assert.match(client, /moneroSwapAddressError/)
 })
 
 test('an XMR swap can be looked up by its hash on the tracker and the rescue page', () => {

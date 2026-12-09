@@ -4,7 +4,8 @@ import { BalanceResponse, QuoteRequest, USwapApi } from '@tcswap/helpers/api'
 import { ensureAggregatorClient, aggregatorBaseUrl } from '@/lib/aggregator'
 import { normalizeThorBankDenom } from '@/lib/swap-helpers'
 import { referralHeaders } from '@/lib/referral'
-import { quoteNeedsXmrPath } from '@/lib/xmr'
+import { moneroSwapAddressError } from '@/lib/monero-address'
+import { isXmrAssetId, quoteNeedsXmrPath } from '@/lib/xmr'
 
 // No API key here. The aggregator route attaches the server-side key.
 const uSwap = axios.create()
@@ -163,6 +164,15 @@ async function fetchXmrQuote(
   json: QuoteRequest & { streamingInterval?: number; streamingQuantity?: number },
   abortController?: AbortController
 ) {
+  if (isXmrAssetId(json.buyAsset) && json.destinationAddress) {
+    const problem = moneroSwapAddressError(json.destinationAddress)
+    if (problem) throw new Error(problem)
+  }
+  if (isXmrAssetId(json.sellAsset) && json.refundAddress) {
+    const problem = moneroSwapAddressError(json.refundAddress)
+    if (problem) throw new Error(problem)
+  }
+
   const response = await fetch('/api/xmr-swaps/quote', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

@@ -1,5 +1,5 @@
 import { affiliateForFamily } from '@/lib/affiliate'
-import { isValidMoneroAddress } from '@/lib/monero-address'
+import { moneroSwapAddressError } from '@/lib/monero-address'
 import { thorMemoRefund } from '@/lib/quote-address'
 import { formatBaseAmount } from '@/lib/swap-status-model'
 import { amountToThorBase, isXmrAssetId, quoteNeedsXmrPath } from '@/lib/xmr'
@@ -102,15 +102,17 @@ export function buildXmrQuoteRequest(input: XmrQuoteRequest): { url: URL } | { e
 
   const sellingXmr = isXmrAssetId(input.sellAsset)
   const buyingXmr = isXmrAssetId(input.buyAsset)
-  if (input.firm && buyingXmr && input.destination && !isValidMoneroAddress(input.destination)) {
-    return { error: 'Invalid Monero address.' }
+  // Checked before the URL is built, so an integrated address is never a query parameter.
+  if (buyingXmr && input.destination) {
+    const problem = moneroSwapAddressError(input.destination)
+    if (problem) return { error: problem }
   }
-  if (input.firm && sellingXmr) {
-    if (!input.refundAddress) return { error: 'A Monero refund address is required when you send XMR.' }
-    if (!isValidMoneroAddress(input.refundAddress)) return { error: 'Invalid Monero refund address.' }
+  if (sellingXmr && input.refundAddress) {
+    const problem = moneroSwapAddressError(input.refundAddress)
+    if (problem) return { error: problem }
   }
-  if (input.refundAddress && sellingXmr && !isValidMoneroAddress(input.refundAddress)) {
-    return { error: 'Invalid Monero refund address.' }
+  if (input.firm && sellingXmr && !input.refundAddress) {
+    return { error: 'A Monero refund address is required when you send XMR.' }
   }
 
   const url = new URL(THOR_QUOTE_URL)

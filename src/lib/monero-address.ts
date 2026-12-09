@@ -117,3 +117,20 @@ export function moneroAddressKind(address: string): MoneroAddressKind | null {
 export function isValidMoneroAddress(address: string): boolean {
   return moneroAddressKind(address) !== null
 }
+
+/** THORChain pays standard mainnet addresses (4…, 95 characters) and subaddresses (8…, 95 characters). */
+export function isSwapMoneroAddress(address: string): boolean {
+  const kind = moneroAddressKind(address)
+  return kind === 'standard' || kind === 'subaddress'
+}
+
+export const INTEGRATED_MONERO_MESSAGE =
+  "Integrated addresses aren't supported by THORChain. Use a standard (4…) or subaddress (8…)."
+
+/** Why a Monero address cannot be a swap destination or refund, or null when it can. */
+export function moneroSwapAddressError(address: string): string | null {
+  const kind = moneroAddressKind(address)
+  if (kind === 'standard' || kind === 'subaddress') return null
+  if (kind === 'integrated') return INTEGRATED_MONERO_MESSAGE
+  return 'Invalid Monero address.'
+}

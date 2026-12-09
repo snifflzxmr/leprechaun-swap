@@ -18,7 +18,7 @@ import {
   UTXOChains
 } from '@tcswap/core'
 import { getAddressValidator } from '@tcswap/toolboxes'
-import { isValidMoneroAddress } from '@/lib/monero-address'
+import { isSwapMoneroAddress } from '@/lib/monero-address'
 import { isXmrChain } from '@/lib/xmr'
 import { estimateTransactionFee } from '@tcswap/toolboxes/cosmos'
 import { LoaderCircle } from 'lucide-react'
@@ -135,7 +135,7 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
 
   useEffect(() => {
     if (recipient.length === 0) return setIsValidRecipient(true)
-    if (isXmrChain(selectedToken.balance.chain)) return setIsValidRecipient(isValidMoneroAddress(recipient))
+    if (isXmrChain(selectedToken.balance.chain)) return setIsValidRecipient(isSwapMoneroAddress(recipient))
     getAddressValidator()
       .then(validate => setIsValidRecipient(validate({ address: recipient, chain: selectedToken.balance.chain })))
       .catch(() => setIsValidRecipient(false))

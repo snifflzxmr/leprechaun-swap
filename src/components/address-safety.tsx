@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl'
 import { chainLabel } from '@/components/connect-wallet/config'
 import { emphasizeAddress } from '@/lib/address-safety'
 import { useForeignChain } from '@/hooks/use-foreign-chain'
+import { INTEGRATED_MONERO_MESSAGE, moneroAddressKind } from '@/lib/monero-address'
+import { isXmrChain } from '@/lib/xmr'
 
 export function AddressSafety({
   address,
@@ -20,9 +22,10 @@ export function AddressSafety({
   const parts = emphasizeAddress(address)
   const foreign = useForeignChain(address, chain)
   const other = foreign === 'EVM' ? t('addressSafety.evm') : foreign ? chainLabel(foreign) : ''
-  const showInvalid = invalid && !foreign
+  const integrated = isXmrChain(chain) && moneroAddressKind(address) === 'integrated'
+  const showInvalid = invalid && !foreign && !integrated
 
-  if (!parts && !foreign && !showInvalid && !(pasted && address.trim())) return null
+  if (!parts && !foreign && !integrated && !showInvalid && !(pasted && address.trim())) return null
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -36,6 +39,11 @@ export function AddressSafety({
       {foreign && (
         <p className="text-lucian text-xs font-semibold" role="alert">
           {t('addressSafety.wrongChain', { other, chain: chainLabel(chain) })}
+        </p>
+      )}
+      {integrated && (
+        <p className="text-lucian text-xs font-semibold" role="alert">
+          {INTEGRATED_MONERO_MESSAGE}
         </p>
       )}
       {showInvalid && (
