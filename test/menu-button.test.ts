@@ -24,7 +24,7 @@ test('the menu dialog host is mounted once, in the root layout', () => {
   assert.deepEqual(hosts, [])
 })
 
-const ROUTES = ['/', '/rescue', '/time-machine', '/signals', '/monero', '/track', '/status', '/verify', '/faq', '/swap', '/leprechaun']
+const ROUTES = ['/', '/rescue', '/time-machine', '/signals', '/monero', '/node', '/track', '/status', '/verify', '/faq', '/swap', '/leprechaun']
 
 test('the hamburger opens the menu on every header route', { skip: !process.env.MENU_BASE ? 'set MENU_BASE to the running site' : false }, async () => {
   const { chromium } = await import('playwright-core')

@@ -97,6 +97,7 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
         { href: '/rescue', label: 'Rescue' },
         { href: '/signals', label: 'XMR signals' },
         { href: '/monero', label: 'Monero' },
+        { href: '/node', label: t('moneroNode') },
         { href: '/time-machine', label: 'Time machine' },
         { href: '/nojs', label: t('noJs') },
         { href: '/faq', label: 'FAQ' }

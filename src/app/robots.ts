@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: '*', allow: '/' },
       {
         userAgent: 'Twitterbot',
-        allow: ['/', '/signals', '/signals/card', '/time-machine', '/time-machine/card', '/monero', '/monero/card']
+        allow: ['/', '/signals', '/signals/card', '/time-machine', '/time-machine/card', '/monero', '/monero/card', '/node']
       }
     ],
     sitemap: 'https://www.leprechaunswap.io/sitemap.xml'

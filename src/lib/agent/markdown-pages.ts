@@ -1,4 +1,5 @@
 import { AppConfig } from '@/config'
+import { MONERO_FAIL_HOME, MONERO_NODE_NAME, MONERO_NODE_ONION, MONERO_NODE_RPC_PORT, moneroNodeCli, moneroNodeStatusUrl } from '@/lib/monero-node'
 import { CORE_MCP } from '@/lib/agent/core-mcp'
 import { developerDocBySlug } from '@/lib/agent/developer-docs'
 import { developersMarkdown } from '@/lib/agent/developer-portal'
@@ -41,6 +42,30 @@ The five steps are: the v3.21.1 code (already shipped), node churning resumed (m
 - Share card: ${AppConfig.baseUrl}/monero/card
 
 No account, no email signup, and no identity check. The reading is cached for about a minute. A failed THORNode read is shown as status unavailable.
+`
+
+const nodeMarkdown = `# ${MONERO_NODE_NAME}
+
+A full, unpruned Monero node published as a Tor onion service. Leprechaun Swap does not swap Monero.
+
+- Restricted RPC: \`${MONERO_NODE_ONION}:${MONERO_NODE_RPC_PORT}\`
+- Status page: ${moneroNodeStatusUrl()}
+- Node list: ${MONERO_FAIL_HOME}
+- Page: ${AppConfig.baseUrl}/node
+- No JavaScript: ${AppConfig.baseUrl}/nojs/node
+- Launch tracker: ${AppConfig.baseUrl}/monero
+
+In the Monero GUI, open Settings, then Node, then Remote node. Use the address and port ${MONERO_NODE_RPC_PORT}, and a SOCKS5 proxy at 127.0.0.1:9050. Tor Browser uses 127.0.0.1:9150.
+
+\`\`\`
+${moneroNodeCli()}
+\`\`\`
+
+Feather Wallet can use this remote node. Point it at this address and port, and use its Tor connection or a SOCKS5 proxy at 127.0.0.1:9050.
+
+This is restricted RPC. A remote node cannot spend your funds. Running your own node is best.
+
+Live status is read on the server from monero.fail when that list includes this node. Otherwise the node's onion page has the status. No account and no email.
 `
 
 const signalsMarkdown = `# XMR signals — Leprechaun Swap
@@ -210,6 +235,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/status') return statusMarkdown
   if (pathname === '/rescue') return rescueMarkdown
   if (pathname === '/monero') return moneroMarkdown
+  if (pathname === '/node') return nodeMarkdown
   if (pathname === '/signals') return signalsMarkdown
   if (pathname === '/time-machine') return timeMachineMarkdown
   if (pathname === '/privacy-proof') return privacyProofMarkdown()
