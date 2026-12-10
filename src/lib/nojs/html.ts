@@ -1,4 +1,5 @@
 import { AppConfig } from '@/config'
+import { MONERO_NODE_NAME } from '@/lib/monero-node'
 import { cachedObservatoryGrade, securityScanBadges } from '@/lib/security-scans'
 
 export type NojsTheme = 'forest' | 'plasma'
@@ -159,6 +160,8 @@ a.scan span {
 }
 a.scan:hover { color: var(--ink); }
 .links { display: flex; gap: 14px; flex-wrap: wrap; }
+.node-head { display: flex; align-items: center; gap: 14px; }
+.node-head img { width: min(112px, 30vw); height: auto; border-radius: 18px; flex: none; background: var(--inset); }
 @media (max-width: 640px) {
   .row { grid-template-columns: 1fr; }
   .wrap { width: min(100% - 24px, 720px); padding-top: 18px; }
@@ -247,6 +250,7 @@ ${scanRow()}
 <a href="/nojs/status?theme=${theme}">Track a transaction</a>
 <a href="/nojs/signals?theme=${theme}">Market signals</a>
 <a href="/nojs/monero?theme=${theme}">Monero status</a>
+<a href="/nojs/node?theme=${theme}">${escapeHtml(MONERO_NODE_NAME)}</a>
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>
 <a href="/nojs/rescue?theme=${theme}">Stuck swap rescue</a>
 <a href="/">Main swap</a>

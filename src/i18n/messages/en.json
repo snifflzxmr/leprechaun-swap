@@ -11,6 +11,7 @@
     "rescue": "Stuck swap rescue",
     "signals": "XMR signals",
     "monero": "Monero",
+    "moneroNode": "Leprechaun Monero Node",
     "timeMachine": "Time machine",
     "noJs": "No-JS / Tor Safest",
     "pairs": "Pairs",
@@ -67,7 +68,8 @@
     "privacyProof": "Proof of privacy",
     "installApp": "Install app",
     "noJs": "No-JS mode",
-    "moneroNote": "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project."
+    "moneroNote": "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.",
+    "moneroNode": "Leprechaun Monero Node"
   },
   "swap": {
     "tab": {
