@@ -161,7 +161,7 @@ a.scan span {
 a.scan:hover { color: var(--ink); }
 .links { display: flex; gap: 14px; flex-wrap: wrap; }
 .node-head { display: flex; align-items: center; gap: 14px; }
-.node-head img { width: min(112px, 30vw); height: auto; border-radius: 18px; flex: none; background: var(--inset); }
+.node-head img { width: min(168px, 42vw); height: auto; border-radius: 18px; flex: none; background: var(--inset); }
 @media (max-width: 640px) {
   .row { grid-template-columns: 1fr; }
   .wrap { width: min(100% - 24px, 720px); padding-top: 18px; }

@@ -26,7 +26,7 @@ export function NodePanel({ status, trademark }: { status: MoneroNodeStatus | nu
         {logo ? (
           <picture>
             <source srcSet={logo.webp} type="image/webp" />
-            <img src={logo.png} alt={MONERO_NODE_LOGO_ALT} width={512} height={512} className="h-24 w-24 shrink-0 rounded-2xl sm:h-32 sm:w-32" />
+            <img src={logo.png} alt={MONERO_NODE_LOGO_ALT} width={512} height={512} className="h-32 w-32 shrink-0 rounded-2xl sm:h-40 sm:w-40" />
           </picture>
         ) : (
           <Image src="/monero-symbol.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0" />

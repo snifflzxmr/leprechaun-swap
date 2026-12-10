@@ -82,10 +82,10 @@ test('the public name is Leprechaun Monero Node', () => {
   assert.equal(panel.toLowerCase().includes('audit'), false)
 })
 
-test('the logo slot is a named public path and stays hidden until both files exist', () => {
+test('the logo slot is a named public path and needs both files', () => {
   assert.equal(MONERO_NODE_LOGO_WEBP, '/node/leprechaun-node.webp')
   assert.equal(MONERO_NODE_LOGO_PNG, '/node/leprechaun-node.png')
-  assert.equal(moneroNodeLogo(), null)
+  assert.deepEqual(moneroNodeLogo(), { webp: MONERO_NODE_LOGO_WEBP, png: MONERO_NODE_LOGO_PNG })
   const empty = mkdtempSync(join(tmpdir(), 'node-logo-'))
   assert.equal(moneroNodeLogo(empty), null)
   const root = mkdtempSync(join(tmpdir(), 'node-logo-'))
@@ -216,7 +216,9 @@ test('the no-JavaScript page carries the instructions and does not offer a swap'
   assert.match(down, /class="dark"/)
   assert.match(down, /Status unavailable/)
   assert.match(down, /Too many requests/)
-  assert.equal(down.includes(MONERO_NODE_LOGO_WEBP), false)
+  assert.match(down, /leprechaun-node\.webp/)
+  assert.match(down, /leprechaun-node\.png/)
+  assert.match(down, /LEPRECHAUN NODE/)
 })
 
 test('the page does not fetch monero.fail from the browser', () => {
