@@ -57,7 +57,13 @@ function MenuTile({ label, imageSrc, imageFallback, framed, href, onClick, delay
   ) : (
     // SVG marks stay unoptimized so the vectors are not resampled.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={imageSrc} alt="" width={256} height={256} className={cn('size-full', frame ? 'object-cover' : 'object-contain')} />
+    <img
+      src={imageSrc}
+      alt=""
+      width={256}
+      height={256}
+      className={cn('size-full', frame ? 'object-cover' : 'origin-center scale-125 object-contain')}
+    />
   )
   return (
     <a
@@ -65,22 +71,16 @@ function MenuTile({ label, imageSrc, imageFallback, framed, href, onClick, delay
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
       className={cn(
-        'menu-tile group relative flex h-16 items-center rounded-2xl border border-menu-tile-border bg-menu-tile px-4 text-left',
+        'menu-tile group flex h-24 items-center gap-3 rounded-2xl border border-menu-tile-border bg-menu-tile px-4 text-left',
         'transition-[background-color,border-color,box-shadow,transform] duration-150',
         'hover:-translate-y-0.5 hover:border-menu-gold hover:bg-menu-tile-hover hover:shadow-[0_0_32px_-10px_var(--menu-glow)]',
         'focus-visible:border-menu-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]',
-        'md:h-40 md:items-start md:px-4 md:pt-4'
+        'md:h-52 md:flex-col md:items-stretch md:gap-0 md:px-4 md:pt-4 md:pb-4'
       )}
     >
-      <span className="line-clamp-2 pe-14 text-base leading-tight font-medium text-white md:pe-2 md:text-lg">{label}</span>
-      <span
-        className={cn(
-          'absolute top-1/2 right-3 size-11 -translate-y-1/2',
-          'md:top-auto md:right-auto md:bottom-4 md:left-4 md:size-16 md:translate-y-0',
-          frame && 'overflow-hidden rounded-xl'
-        )}
-      >
-        {mark}
+      <span className="line-clamp-2 min-w-0 flex-1 text-base leading-tight font-medium text-white md:h-12 md:flex-none md:text-lg">{label}</span>
+      <span className="flex size-16 shrink-0 items-center justify-center md:size-auto md:min-h-0 md:w-full md:flex-1">
+        <span className={cn('size-16 md:size-24', frame && 'overflow-hidden rounded-xl')}>{mark}</span>
       </span>
     </a>
   )
