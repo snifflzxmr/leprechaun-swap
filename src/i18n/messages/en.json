@@ -12,6 +12,7 @@
     "signals": "XMR signals",
     "monero": "Monero",
     "moneroNode": "Leprechaun Monero Node",
+    "node": "Leprechaun Node",
     "timeMachine": "Time machine",
     "noJs": "No-JS / Tor Safest",
     "pairs": "Pairs",
