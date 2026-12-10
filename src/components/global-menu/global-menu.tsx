@@ -10,6 +10,7 @@ import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
 import { LanguageSwitchButton } from '@/components/header/language-switch-button'
 import { OnionSiteButton } from '@/components/onion-site'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
+import { MONERO_NODE_LOGO_PNG, MONERO_NODE_LOGO_WEBP } from '@/lib/monero-node'
 
 const SOCIAL_LINKS = [
   {
@@ -39,12 +40,23 @@ function RollingText({ text }: { text: string }) {
 interface TileProps {
   label: string
   imageSrc: string
+  imageFallback?: string
   href: string
   onClick?: () => void
   delay: number
 }
 
-function MenuTile({ label, imageSrc, href, onClick, delay }: TileProps) {
+function MenuTile({ label, imageSrc, imageFallback, href, onClick, delay }: TileProps) {
+  const mark = imageFallback ? (
+    <picture>
+      <source srcSet={imageSrc} type="image/webp" />
+      <img src={imageFallback} alt="" width={512} height={512} className="size-full rounded-xl object-cover" />
+    </picture>
+  ) : (
+    // SVG marks stay unoptimized so the vectors are not resampled.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={imageSrc} alt="" width={256} height={256} className="size-full object-contain" />
+  )
   return (
     <a
       href={href}
@@ -59,11 +71,7 @@ function MenuTile({ label, imageSrc, href, onClick, delay }: TileProps) {
       )}
     >
       <span className="text-base font-medium text-white md:text-lg">{label}</span>
-      <span className="ms-auto size-11 shrink-0 md:ms-0 md:size-16">
-        {/* SVG marks stay unoptimized so the vectors are not resampled. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageSrc} alt="" width={256} height={256} className="size-full object-contain" />
-      </span>
+      <span className={cn('ms-auto size-11 shrink-0 md:ms-0 md:size-16', imageFallback && 'overflow-hidden rounded-xl')}>{mark}</span>
     </a>
   )
 }
@@ -102,7 +110,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('rescue'), imageSrc: '/menu-rescue.svg', href: '/rescue', onClick: closeMenu, delay: 85 },
     { label: t('signals'), imageSrc: '/menu-signals.svg', href: '/signals', onClick: closeMenu, delay: 90 },
     { label: t('monero'), imageSrc: '/monero-symbol.svg', href: '/monero', onClick: closeMenu, delay: 92 },
-    { label: t('moneroNode'), imageSrc: '/monero-symbol.svg', href: '/node', onClick: closeMenu, delay: 93 },
+    { label: t('moneroNode'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: '/node', onClick: closeMenu, delay: 93 },
     { label: t('timeMachine'), imageSrc: '/menu-time.svg', href: '/time-machine', onClick: closeMenu, delay: 95 },
     { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: '/nojs', onClick: closeMenu, delay: 100 },
     { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: '/swap', onClick: closeMenu, delay: 120 },
