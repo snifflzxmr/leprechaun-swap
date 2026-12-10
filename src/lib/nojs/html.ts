@@ -161,7 +161,18 @@ a.scan span {
 a.scan:hover { color: var(--ink); }
 .links { display: flex; gap: 14px; flex-wrap: wrap; }
 .node-head { display: flex; align-items: center; gap: 14px; }
-.node-head img { width: min(168px, 42vw); height: auto; border-radius: 18px; flex: none; background: var(--inset); }
+.node-head picture {
+  display: flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 6.25rem; height: 6.25rem; aspect-ratio: 1;
+  padding: 8px; border-radius: 18px; background: var(--inset);
+}
+.node-head img {
+  display: block; width: 100%; height: 100%; max-width: none; aspect-ratio: 1;
+  object-fit: contain; object-position: center;
+}
+@media (min-width: 24rem) {
+  .node-head picture { width: min(168px, 42vw); height: min(168px, 42vw); }
+}
 @media (max-width: 640px) {
   .row { grid-template-columns: 1fr; }
   .wrap { width: min(100% - 24px, 720px); padding-top: 18px; }

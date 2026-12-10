@@ -24,16 +24,18 @@ export function NodePanel({ status, trademark }: { status: MoneroNodeStatus | nu
     <article className="xmr-panel">
       <div className="flex items-center gap-4">
         {logo ? (
-          <picture>
-            <source srcSet={logo.webp} type="image/webp" />
-            <img src={logo.png} alt={MONERO_NODE_LOGO_ALT} width={512} height={512} className="h-32 w-32 shrink-0 rounded-2xl sm:h-40 sm:w-40" />
-          </picture>
+          <span className="node-mark">
+            <picture>
+              <source srcSet={logo.webp} type="image/webp" />
+              <img src={logo.png} alt={MONERO_NODE_LOGO_ALT} width={512} height={512} />
+            </picture>
+          </span>
         ) : (
           <Image src="/monero-symbol.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0" />
         )}
         <div className="min-w-0">
           <p className="xmr-kicker">Full node · Tor</p>
-          <h1 className="text-txt-high-contrast mt-2 text-3xl font-medium tracking-tight sm:text-4xl">{MONERO_NODE_NAME}</h1>
+          <h1 className="text-txt-high-contrast mt-2 text-2xl font-medium tracking-tight min-[24rem]:text-3xl sm:text-4xl">{MONERO_NODE_NAME}</h1>
         </div>
       </div>
       <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
