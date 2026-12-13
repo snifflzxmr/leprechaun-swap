@@ -26,7 +26,8 @@ import { useWalletBalances } from '@/hooks/use-wallet-balances'
 import { useAccounts } from '@/hooks/use-wallets'
 import { useRates } from '@/hooks/use-rates'
 import { addDays, addYears, format } from 'date-fns'
-import { blockHeightToDate, SECONDS_PER_BLOCK } from '@/components/send-memo/send-memo-helpers'
+import { blockHeightToDate } from '@/components/send-memo/send-memo-helpers'
+import { DEFAULT_BLOCK_TIME_MS } from '@/lib/block-time'
 import { getUSwap } from '@/lib/wallets'
 import { WalletAccount } from '@/store/wallets-store'
 import { toCurrencyFixed } from '@/lib/utils'
@@ -180,7 +181,8 @@ export function ThornameRegisterDialog({ config, name: initialName, account, isO
   const t = useTranslations('send')
   const accounts = useAccounts()
   const { rate } = useTokenContext(config)
-  const { registerFee, feePerBlock } = config.useNetwork()
+  const { registerFee, feePerBlock, blockTimeMs } = config.useNetwork()
+  const blockMs = blockTimeMs ?? DEFAULT_BLOCK_TIME_MS
   const { assets, isLoading: assetsLoading } = config.usePreferredAssets()
   const { submit, submitting } = useThornameDeposit(config, account, () => onOpenChange(false))
 
@@ -210,7 +212,7 @@ export function ThornameRegisterDialog({ config, name: initialName, account, isO
   const isValidAlias = useValidAddress(payoutAlias, payoutChain)
 
   // Cost scales with the number of blocks between now and the chosen expiry.
-  const blocks = Math.max(0, Math.floor((expiry.getTime() - now.getTime()) / 1000 / SECONDS_PER_BLOCK))
+  const blocks = Math.max(0, Math.floor((expiry.getTime() - now.getTime()) / blockMs))
   const cost = registerFee + feePerBlock * blocks
   const owner = account.address
   const memo = needsPayoutAlias
@@ -311,7 +313,7 @@ export function ThornameRenewDialog({
 }: DialogBase & { expireBlockHeight: number }) {
   const t = useTranslations('send')
   const { token, rate } = useTokenContext(config)
-  const { feePerBlock, currentBlock } = config.useNetwork()
+  const { feePerBlock, currentBlock, blockTimeMs } = config.useNetwork()
   const { submit, submitting } = useThornameDeposit(config, account, () => onOpenChange(false))
 
   const [name, setName] = useState(initialName)
@@ -320,7 +322,7 @@ export function ThornameRenewDialog({
   const numeric = parseFloat(amount) || 0
   const balance = token?.amount ?? 0
   const blocks = feePerBlock > 0 ? Math.floor(numeric / feePerBlock) : 0
-  const newExpiry = blockHeightToDate(expireBlockHeight + blocks, currentBlock)
+  const newExpiry = blockHeightToDate(expireBlockHeight + blocks, currentBlock, blockTimeMs)
   const fiat = rate ? rate.mul(numeric) : undefined
 
   const memo = `~:${name}:${config.aliasChain}:${account.address}`

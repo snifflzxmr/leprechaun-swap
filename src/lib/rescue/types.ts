@@ -56,6 +56,9 @@ export type RescueBundle = {
   scheduledQueue?: unknown
   queue?: unknown
   height?: number
+  // Live THORChain block interval in milliseconds, from /thorchain/network.
+  // Absent when that read failed; diagnosis then uses mimir BLOCKTIMEMS or 6s.
+  blockTimeMs?: unknown
   hint?: RescueHint
   statusUnavailable?: boolean
   actionsUnavailable?: boolean
@@ -80,6 +83,8 @@ export type Diagnosis = {
   outboundHash?: string
   etaSeconds?: number
   etaNote?: 'confirmations' | 'delay' | 'streaming'
+  // Interval used to turn a streaming swap's remaining blocks into etaSeconds.
+  blockTimeMs?: number
   streamingCount?: number
   streamingQuantity?: number
   streamingInterval?: number

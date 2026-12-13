@@ -6,6 +6,7 @@ import { Slider } from '@/components/ui/slider'
 import { Icon } from '@/components/icons'
 import { GenericButton } from '@/components/generic-button'
 import { InfoTooltip } from '@/components/tooltip'
+import { useBlockTimeMs } from '@/hooks/use-block-time'
 import { useCustomInterval, useCustomQuantity, useSetCustomInterval, useSetCustomQuantity, useSetSlippage, useSlippage } from '@/hooks/use-swap'
 import { cn } from '@/lib/utils'
 import { INITIAL_CUSTOM_INTERVAL, INITIAL_CUSTOM_QUANTITY, INITIAL_SLIPPAGE } from '@/store/swap-store'
@@ -27,6 +28,7 @@ function sliderIndexToQuantity(index: number): number {
 
 export const SwapSettings = () => {
   const t = useTranslations('swap')
+  const blockSeconds = useBlockTimeMs() / 1000
   const slippage = useSlippage()
   const setSlippage = useSetSlippage()
   const customInterval = useCustomInterval()
@@ -178,15 +180,15 @@ export const SwapSettings = () => {
                 </div>
                 <div className="flex flex-col">
                   <span>{t('settings.blocksCount', { count: 1 })}</span>
-                  <span>{t('settings.seconds', { count: 6 })}</span>
+                  <span>{t('settings.seconds', { count: blockSeconds })}</span>
                 </div>
                 <div className="flex flex-col">
                   <span>{t('settings.blocksCount', { count: 2 })}</span>
-                  <span>{t('settings.seconds', { count: 12 })}</span>
+                  <span>{t('settings.seconds', { count: blockSeconds * 2 })}</span>
                 </div>
                 <div className="flex flex-col">
                   <span>{t('settings.blocksCount', { count: 3 })}</span>
-                  <span>{t('settings.seconds', { count: 18 })}</span>
+                  <span>{t('settings.seconds', { count: blockSeconds * 3 })}</span>
                 </div>
               </div>
             </div>

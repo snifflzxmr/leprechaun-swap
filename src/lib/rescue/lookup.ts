@@ -21,6 +21,7 @@ type RefData = {
   streaming: unknown
   queue: unknown
   height?: number
+  blockTimeMs?: unknown
 }
 
 let refCache: RefData | null = null
@@ -40,6 +41,11 @@ async function readJson(url: string): Promise<{ ok: boolean; body: unknown }> {
   }
 }
 
+function blockTimeOf(body: unknown): unknown {
+  if (!body || typeof body !== 'object') return undefined
+  return (body as { block_time_ms?: unknown }).block_time_ms
+}
+
 function heightOf(body: unknown): number | undefined {
   const rows = Array.isArray(body) ? body : body ? [body] : []
   for (const value of rows) {
@@ -53,7 +59,7 @@ function heightOf(body: unknown): number | undefined {
 
 async function loadRef(): Promise<RefData> {
   if (refCache && Date.now() - refCache.at < TTL_MS) return refCache
-  const [inbound, vaults, mimir, pools, outboundQueue, scheduledQueue, streaming, queue, lastblock] = await Promise.all([
+  const [inbound, vaults, mimir, pools, outboundQueue, scheduledQueue, streaming, queue, lastblock, network] = await Promise.all([
     readJson(`${GATEWAY}/inbound_addresses`),
     readJson(`${GATEWAY}/vaults/asgard`),
     readJson(`${GATEWAY}/mimir`),
@@ -62,7 +68,8 @@ async function loadRef(): Promise<RefData> {
     readJson(`${GATEWAY}/queue/scheduled`),
     readJson(`${GATEWAY}/swaps/streaming`),
     readJson(`${GATEWAY}/queue`),
-    readJson(`${GATEWAY}/lastblock`)
+    readJson(`${GATEWAY}/lastblock`),
+    readJson(`${GATEWAY}/network`)
   ])
   const next: RefData = {
     at: Date.now(),
@@ -74,7 +81,10 @@ async function loadRef(): Promise<RefData> {
     scheduledQueue: scheduledQueue.ok ? scheduledQueue.body : (refCache?.scheduledQueue ?? null),
     streaming: streaming.ok ? streaming.body : (refCache?.streaming ?? null),
     queue: queue.ok ? queue.body : (refCache?.queue ?? null),
-    height: heightOf(lastblock.body) ?? refCache?.height
+    height: heightOf(lastblock.body) ?? refCache?.height,
+    // A failed network read keeps the previous interval. A 200 that omits
+    // block_time_ms is an older node, and diagnosis falls back from there.
+    blockTimeMs: network.ok ? blockTimeOf(network.body) : refCache?.blockTimeMs
   }
   if (inbound.ok || refCache) refCache = next
   return next
@@ -118,6 +128,7 @@ export async function bundleForHint(hint: RescueHint): Promise<RescueBundle> {
     scheduledQueue: ref.scheduledQueue,
     queue: ref.queue,
     height: ref.height,
+    blockTimeMs: ref.blockTimeMs,
     hint,
     statusUnavailable,
     actionsUnavailable

@@ -37,7 +37,7 @@ import {
 import { cn, truncate } from '@/lib/utils'
 import { XMR_REFUND_HINT } from '@/lib/xmr-deposit'
 import { isXmrChain, isXmrAssetId } from '@/lib/xmr'
-import { useIsLimitSwapPaused, useLimitSwapMaxAge } from '@/hooks/use-mimir'
+import { useIsLimitSwapPaused, useLimitSwapMaxBlocks } from '@/hooks/use-mimir'
 import { useIsLimitSwap, useLimitSwapBuyAmount, useLimitSwapExpiry } from '@/store/limit-swap-store'
 import { useReplacementOrder } from '@/store/replacement-order-store'
 import { WalletAccount } from '@/store/wallets-store'
@@ -62,7 +62,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
   const isLimitSwap = useIsLimitSwap()
   const limitSwapBuyAmount = useLimitSwapBuyAmount()
   const limitSwapExpiry = useLimitSwapExpiry()
-  const limitSwapMaxAge = useLimitSwapMaxAge()
+  const limitSwapMaxAge = useLimitSwapMaxBlocks()
   const isLimitSwapPaused = useIsLimitSwapPaused()
 
   const { valueFrom } = useSwap()

@@ -30,7 +30,7 @@ export function ThornameView({ config }: { config: ThornameConfig }) {
   useResolveAccount(config.chain)
 
   const account = useSelectedAccount()
-  const { currentBlock } = config.useNetwork()
+  const { currentBlock, blockTimeMs } = config.useNetwork()
 
   const [search, setSearch] = useState('')
 
@@ -100,7 +100,7 @@ export function ThornameView({ config }: { config: ThornameConfig }) {
               name={found.name}
               status={account && found.owner === account.address ? 'owned' : 'taken'}
               record={found}
-              expiryDate={blockHeightToDate(found.expire_block_height, currentBlock)}
+              expiryDate={blockHeightToDate(found.expire_block_height, currentBlock, blockTimeMs)}
               onRenew={() => openRenew(found.name, found.expire_block_height)}
               onTransfer={() => openTransfer(found.name)}
               onManage={() => openAddress(found)}
@@ -119,7 +119,7 @@ export function ThornameView({ config }: { config: ThornameConfig }) {
             name={n.name}
             status="owned"
             record={n}
-            expiryDate={blockHeightToDate(n.expire_block_height, currentBlock)}
+            expiryDate={blockHeightToDate(n.expire_block_height, currentBlock, blockTimeMs)}
             onRenew={() => openRenew(n.name, n.expire_block_height)}
             onTransfer={() => openTransfer(n.name)}
             onManage={() => openAddress(n)}

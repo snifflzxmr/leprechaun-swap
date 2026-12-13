@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { BLOCKS_PER_YEAR } from '@/components/send-memo/send-memo-helpers'
+import { useBlockTimeMs } from '@/hooks/use-block-time'
 import { ThorNodeInfo, getBondProviderNodes, getLastChurnHeight, getThorNodeInfo } from '@/lib/api'
+import { blocksPerYear } from '@/lib/block-time'
 import { getThorLastBlock } from '@/lib/thorchain-api'
 
 export interface BondedNode {
@@ -31,10 +32,12 @@ export interface BondPosition {
 
 // The node's bond APR over the churn window, and what a given provider address
 // keeps of it after the operator fee.
-export function nodeAprForProvider(info: ThorNodeInfo, blocks: number, address: string) {
+export function nodeAprForProvider(info: ThorNodeInfo, blocks: number, address: string, blockTimeMs?: unknown) {
   const totalBond = parseInt(info.total_bond) / 1e8
   const award = parseInt(info.current_award) / 1e8
-  const yearly = (award / blocks) * BLOCKS_PER_YEAR
+  // current_award accrued over `blocks` real blocks. Blocks in a year follow
+  // the live interval, or the APR halves when blocks get twice as fast.
+  const yearly = (award / blocks) * blocksPerYear(blockTimeMs)
   const apr = totalBond > 0 ? yearly / totalBond : 0
   // node_operator_fee is in basis points (10000 = 100%)
   const fee = parseInt(info.bond_providers?.node_operator_fee ?? '0') / 10000
@@ -58,6 +61,7 @@ export const useBondRewardPeriod = (enabled: boolean) =>
 
 export const useBondPosition = (address: string) => {
   const trimmed = address.trim()
+  const blockTimeMs = useBlockTimeMs()
 
   const bonds = useQuery({
     queryKey: ['bond-provider-nodes', trimmed],
@@ -103,7 +107,7 @@ export const useBondPosition = (address: string) => {
       const bond = parseInt(provider?.bond ?? n.bond) / 1e8
       const totalBond = parseInt(info.total_bond) / 1e8
       const award = parseInt(info.current_award) / 1e8
-      const { apr, fee, feePaid, netApr: aprAfterFee } = nodeAprForProvider(info, period.data.blocks, trimmed)
+      const { apr, fee, feePaid, netApr: aprAfterFee } = nodeAprForProvider(info, period.data.blocks, trimmed, blockTimeMs)
       const yieldShare = (parseInt(String(provider?.bps ?? 0)) || 0) / 10000
       const share = totalBond > 0 ? bond / totalBond : 0
       const nextReward = award * share * (1 - feePaid)

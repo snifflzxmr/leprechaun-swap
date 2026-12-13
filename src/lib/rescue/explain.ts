@@ -1,3 +1,4 @@
+import { formatBlockPace } from '@/lib/block-time'
 import type { Diagnosis, RescueView } from '@/lib/rescue/types'
 
 // English reading of a diagnosis. The sentences quote only fields the
@@ -269,7 +270,7 @@ export function explainRescue(diagnosis: Diagnosis): RescueView {
       const interval = diagnosis.streamingInterval ?? 0
       paragraphs.push(`This is a streaming swap. ${count} of ${quantity} sub-swaps have run.`)
       if (interval >= 1 && wait) {
-        eta = `The remaining ${quantity - count} sub-swaps are spaced ${interval} block${interval === 1 ? '' : 's'} apart. At about 6 seconds a block, that is about ${wait} if each one lands on time. THORChain does not promise that schedule.`
+        eta = `The remaining ${quantity - count} sub-swaps are spaced ${interval} block${interval === 1 ? '' : 's'} apart. At about ${formatBlockPace(diagnosis.blockTimeMs)} a block, that is about ${wait} if each one lands on time. THORChain does not promise that schedule.`
       } else if (interval === 0) {
         paragraphs.push('The stream interval in the record is 0, so this page will not turn it into a clock.')
       }

@@ -25,6 +25,7 @@ import { useResolveAccount } from '@/hooks/use-resolve-account'
 import { useRates } from '@/hooks/use-rates'
 import { useNodeInfo } from '@/hooks/bond/use-node-info'
 import { BondPosition, nodeAprForProvider, useBondPosition, useBondRewardPeriod } from '@/hooks/bond/use-bond-position'
+import { useBlockTimeMs } from '@/hooks/use-block-time'
 import { InfoTooltip } from '@/components/tooltip'
 import { useThorName } from '@/hooks/thorname/use-thorname'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
@@ -59,6 +60,7 @@ interface BondFormProps {
 
 export function SendMemoBond({ account, initialTab = 'bond' }: BondFormProps) {
   const t = useTranslations('send')
+  const blockTimeMs = useBlockTimeMs()
   const uSwap = getUSwap()
   const queryClient = useQueryClient()
   const { openDialog } = useDialog()
@@ -165,7 +167,7 @@ export function SendMemoBond({ account, initialTab = 'bond' }: BondFormProps) {
   }, [nodeAddress])
 
   const rewardPeriod = useBondRewardPeriod(yieldTab && !!nodeInfo)
-  const netApr = nodeInfo && rewardPeriod.data ? nodeAprForProvider(nodeInfo, rewardPeriod.data.blocks, walletThorAddress).netApr : 0
+  const netApr = nodeInfo && rewardPeriod.data ? nodeAprForProvider(nodeInfo, rewardPeriod.data.blocks, walletThorAddress, blockTimeMs).netApr : 0
 
   const yieldBps = yieldPercent.trim() === '' ? undefined : Math.round(parseFloat(yieldPercent) * 100)
   // A positive share that rounds to 0 bps would disable the yield instead
