@@ -1,8 +1,6 @@
 import { Chain } from '@tcswap/core'
 import { TokenBalance } from '@/hooks/use-wallet-balances'
-
-export const SECONDS_PER_BLOCK = 6
-export const BLOCKS_PER_YEAR = (365 * 24 * 60 * 60) / SECONDS_PER_BLOCK // ≈ 5,256,000
+import { blockHeightToDate as heightToDate } from '@/lib/block-time'
 
 export function isRuneToken(t: TokenBalance): boolean {
   return t.balance.chain === Chain.THORChain && t.balance.ticker === 'RUNE'
@@ -66,7 +64,6 @@ export function composeMemo(template: string, values: Record<string, string>): s
   return parts.join(':')
 }
 
-export function blockHeightToDate(targetHeight: number, currentBlock: number): Date | null {
-  if (!targetHeight || !currentBlock) return null
-  return new Date(Date.now() + (targetHeight - currentBlock) * SECONDS_PER_BLOCK * 1000)
+export function blockHeightToDate(targetHeight: number, currentBlock: number, blockTimeMs?: unknown, now?: number): Date | null {
+  return heightToDate(targetHeight, currentBlock, blockTimeMs, now)
 }

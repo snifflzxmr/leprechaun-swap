@@ -69,6 +69,28 @@ test('confirmations, delay, and streaming quote only the timer in the record', (
   assert.equal(signing.eta, undefined)
 })
 
+test('a streaming estimate uses the live block time and falls back to 6 seconds', () => {
+  const base = load('streaming')
+  const fallback = explainRescue(diagnoseRescue(base))
+  assert.match(fallback.eta ?? '', /At about 6 seconds a block/)
+  assert.match(fallback.eta ?? '', /about 6 seconds if each/)
+  assert.equal(diagnoseRescue(base).etaSeconds, 6)
+
+  const voted = diagnoseRescue({ ...base, mimir: { BLOCKTIMEMS: 5000 } })
+  assert.equal(voted.etaSeconds, 5)
+  assert.match(explainRescue(voted).eta ?? '', /At about 5 seconds a block/)
+
+  // block_time_ms is the interval blocks are actually spaced by. The mimir
+  // value is only the voted target, so it does not override a live reading.
+  const live = diagnoseRescue({ ...base, blockTimeMs: 5000, mimir: { BLOCKTIMEMS: 2000 } })
+  assert.equal(live.etaSeconds, 5)
+  assert.equal(live.blockTimeMs, 5000)
+
+  const invalid = diagnoseRescue({ ...base, blockTimeMs: 0, mimir: { BLOCKTIMEMS: -1 } })
+  assert.equal(invalid.etaSeconds, 6)
+  assert.match(explainRescue(invalid).eta ?? '', /At about 6 seconds a block/)
+})
+
 test('a price-limit refund names the network reason and the sending address', () => {
   const view = explainRescue(diagnoseRescue(load('price-limit')))
   assert.match(view.paragraphs.join(' '), /7246963000/)

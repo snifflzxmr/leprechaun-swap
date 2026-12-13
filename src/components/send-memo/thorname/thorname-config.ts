@@ -40,6 +40,9 @@ export interface NetworkInfo {
   currentBlock: number
   registerFee: number
   feePerBlock: number
+  // THORChain's live block interval. Maya has no BLOCKTIMEMS vote, so a Maya
+  // name leaves this unset and the date math stays on the 6s default.
+  blockTimeMs?: number
 }
 
 // Everything that differs between THORName and MAYAName lives here.
@@ -88,8 +91,8 @@ export const THORNAME_CONFIG: ThornameConfig = {
   },
   useNamesOwned: useThorNamesOwned,
   useNetwork: () => {
-    const { currentBlock, registerFeeRune, feePerBlockRune } = useThorNetwork()
-    return { currentBlock, registerFee: registerFeeRune, feePerBlock: feePerBlockRune }
+    const { currentBlock, registerFeeRune, feePerBlockRune, blockTimeMs } = useThorNetwork()
+    return { currentBlock, registerFee: registerFeeRune, feePerBlock: feePerBlockRune, blockTimeMs }
   },
   usePreferredAssets: useThorPreferredAssets
 }

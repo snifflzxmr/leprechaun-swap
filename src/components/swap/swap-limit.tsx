@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { USwapNumber } from '@tcswap/core'
 import { QuoteResponseRoute } from '@tcswap/helpers/api'
@@ -9,9 +9,10 @@ import { SwapLimitExpiry } from './swap-limit-expiry'
 import { useDialog } from '@/components/global-dialog'
 import { GenericButton } from '@/components/generic-button'
 import { buttonVariants } from '@/components/theme-button'
-import { useLimitSwapMaxAge } from '@/hooks/use-mimir'
+import { useLimitSwapMaxBlocks } from '@/hooks/use-mimir'
+import { useLiveBlockCount } from '@/hooks/use-block-time'
 import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
-import { BLOCKS_PER_3_DAYS, BLOCKS_PER_DAY, BLOCKS_PER_HOUR, blocksToDuration, formatBlockDuration } from '@/lib/limit-swap'
+import { blocksPer3Days, blocksPerDay, blocksPerHour, blocksToDuration, formatBlockDuration } from '@/lib/limit-swap'
 import { cn } from '@/lib/utils'
 import {
   useLimitSwapExpiry,
@@ -35,13 +36,19 @@ export const SwapLimit = ({ quote }: SwapLimitProps) => {
   const limitSwapExpiry = useLimitSwapExpiry()
   const pendingLimitOrder = usePendingLimitOrder()
   const setPendingLimitOrder = useSetPendingLimitOrder()
-  const maxExpiryBlocks = useLimitSwapMaxAge()
+  const maxExpiryBlocks = useLimitSwapMaxBlocks()
+  const blockTimeMs = useLiveBlockCount(limitSwapExpiry > 0 ? limitSwapExpiry : undefined, setLimitSwapExpiry)
+  const hourBlocks = blocksPerHour(blockTimeMs)
+  const dayBlocks = blocksPerDay(blockTimeMs)
+  const threeDayBlocks = blocksPer3Days(blockTimeMs)
 
   const { openDialog } = useDialog()
   const [pricePerUnit, setPricePerUnit] = useState<USwapNumber | null | undefined>()
   const [inputStr, setInputStr] = useState<string | undefined>()
 
   const sellAmount = useMemo(() => (quote ? new USwapNumber(quote.sellAmount) : null), [quote])
+  const assetKey = `${assetFrom?.identifier ?? ''}\0${assetTo?.identifier ?? ''}`
+  const seenAssetKey = useRef<string | null>(null)
 
   const expectedBuyAmountPerUnit = useMemo(() => {
     if (!quote || !sellAmount || sellAmount.eq(0)) return null
@@ -49,11 +56,17 @@ export const SwapLimit = ({ quote }: SwapLimitProps) => {
   }, [quote, sellAmount])
 
   useEffect(() => {
+    const first = seenAssetKey.current === null
+    const changed = seenAssetKey.current !== assetKey
+    seenAssetKey.current = assetKey
+    // A block-time refresh keeps the duration the user already chose. Only a new
+    // pair starts the expiry over at one hour.
+    if (!first && !changed) return
     setPricePerUnit(undefined)
     setInputStr(undefined)
     setLimitSwapBuyAmount(undefined)
-    setLimitSwapExpiry(BLOCKS_PER_HOUR)
-  }, [assetFrom?.identifier, assetTo?.identifier, setLimitSwapBuyAmount, setLimitSwapExpiry])
+    setLimitSwapExpiry(blocksPerHour(blockTimeMs))
+  }, [assetKey, blockTimeMs, setLimitSwapBuyAmount, setLimitSwapExpiry])
 
   // A limit order whose expiration was changed comes back here as a fresh order to place, carrying
   // the price and the new expiry from the Modify dialog. Declared after the reset above so it wins.
@@ -120,27 +133,27 @@ export const SwapLimit = ({ quote }: SwapLimitProps) => {
 
   const activeExpiryPreset = useMemo((): ExpiryPreset => {
     if (!limitSwapExpiry) return undefined
-    if (limitSwapExpiry === BLOCKS_PER_HOUR) return '1h'
-    if (limitSwapExpiry === BLOCKS_PER_DAY) return '1d'
-    if (limitSwapExpiry === BLOCKS_PER_3_DAYS) return '3d'
+    if (limitSwapExpiry === hourBlocks) return '1h'
+    if (limitSwapExpiry === dayBlocks) return '1d'
+    if (limitSwapExpiry === threeDayBlocks) return '3d'
     return 'custom'
-  }, [limitSwapExpiry])
+  }, [limitSwapExpiry, hourBlocks, dayBlocks, threeDayBlocks])
 
   const customExpiryLabel = useMemo(() => {
     if (!limitSwapExpiry || activeExpiryPreset !== 'custom') return ''
-    return formatBlockDuration(limitSwapExpiry)
-  }, [limitSwapExpiry, activeExpiryPreset])
+    return formatBlockDuration(limitSwapExpiry, blockTimeMs)
+  }, [limitSwapExpiry, activeExpiryPreset, blockTimeMs])
 
   const applyExpiryPreset = (preset: ExpiryPreset) => {
     switch (preset) {
       case '1h':
-        return setLimitSwapExpiry(BLOCKS_PER_HOUR)
+        return setLimitSwapExpiry(hourBlocks)
       case '1d':
-        return setLimitSwapExpiry(BLOCKS_PER_DAY)
+        return setLimitSwapExpiry(dayBlocks)
       case '3d':
-        return setLimitSwapExpiry(BLOCKS_PER_3_DAYS)
+        return setLimitSwapExpiry(threeDayBlocks)
       case 'custom': {
-        const { days = 0, hours = 0, minutes = 0 } = blocksToDuration(limitSwapExpiry || 0)
+        const { days = 0, hours = 0, minutes = 0 } = blocksToDuration(limitSwapExpiry || 0, blockTimeMs)
         return openDialog(SwapLimitExpiry, {
           onApply: setLimitSwapExpiry,
           maxBlocks: maxExpiryBlocks,
@@ -167,9 +180,9 @@ export const SwapLimit = ({ quote }: SwapLimitProps) => {
               {activeExpiryPreset === 'custom' ? customExpiryLabel : activeExpiryPreset || '1h'}
             </SelectTrigger>
             <SelectContent>
-              {maxExpiryBlocks >= BLOCKS_PER_HOUR && <SelectItem value="1h">{t('limit.oneHour')}</SelectItem>}
-              {maxExpiryBlocks >= BLOCKS_PER_DAY && <SelectItem value="1d">{t('limit.oneDay')}</SelectItem>}
-              {maxExpiryBlocks >= BLOCKS_PER_3_DAYS && <SelectItem value="3d">{t('limit.threeDays')}</SelectItem>}
+              {maxExpiryBlocks >= hourBlocks && <SelectItem value="1h">{t('limit.oneHour')}</SelectItem>}
+              {maxExpiryBlocks >= dayBlocks && <SelectItem value="1d">{t('limit.oneDay')}</SelectItem>}
+              {maxExpiryBlocks >= threeDayBlocks && <SelectItem value="3d">{t('limit.threeDays')}</SelectItem>}
               <SelectItem value="custom">{t('limit.custom')}</SelectItem>
             </SelectContent>
           </Select>

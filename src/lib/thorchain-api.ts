@@ -59,6 +59,9 @@ export const getThorNamesOwned = async (address: string): Promise<string[]> => {
 export interface ThorNetwork {
   tns_register_fee_rune?: string
   tns_fee_per_block_rune?: string
+  // Live block interval in milliseconds. Absent on a node that predates the
+  // 3.22.0 field; 6000 while BLOCKTIMEMS is unset.
+  block_time_ms?: number | string
 }
 
 export const getThorNetwork = async (): Promise<ThorNetwork> => {

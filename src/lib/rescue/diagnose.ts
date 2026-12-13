@@ -1,3 +1,4 @@
+import { resolveBlockTimeMs } from '@/lib/block-time'
 import { explorerTxUrl, formatBaseAmount, parseAsset } from '@/lib/swap-status-model'
 import type { Diagnosis, EvidenceLink, RescueBundle, RescueCase, RescueHint, RouterProblem, VaultState } from '@/lib/rescue/types'
 
@@ -30,8 +31,6 @@ const GAS: Record<string, string> = {
   SOL: 'SOL',
   XRP: 'XRP'
 }
-
-const BLOCK_SECONDS = 6
 
 type Row = Record<string, unknown>
 
@@ -580,8 +579,9 @@ export function diagnoseRescue(bundle: RescueBundle): Diagnosis {
   if (streamingOpen) {
     const left = (stream?.quantity ?? 0) - (stream?.count ?? 0)
     const interval = stream?.interval ?? 0
-    const etaSeconds = interval >= 1 && left > 0 ? left * interval * BLOCK_SECONDS : undefined
-    return choose('streaming', { etaSeconds, etaNote: etaSeconds ? 'streaming' : undefined })
+    const blockTimeMs = resolveBlockTimeMs({ blockTimeMs: bundle.blockTimeMs, mimir: bundle.mimir })
+    const etaSeconds = interval >= 1 && left > 0 ? (left * interval * blockTimeMs) / 1000 : undefined
+    return choose('streaming', { etaSeconds, blockTimeMs, etaNote: etaSeconds ? 'streaming' : undefined })
   }
 
   if (paidOut && !refunding) return choose('complete')

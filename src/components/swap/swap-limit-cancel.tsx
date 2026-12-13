@@ -23,21 +23,14 @@ import { SwapLimitExpiry } from '@/components/swap/swap-limit-expiry'
 import { GenericButton } from '@/components/generic-button'
 import { buttonVariants } from '@/components/theme-button'
 import { useMemolessAssets } from '@/hooks/use-memoless-assets'
-import { useIsLimitSwapPaused, useIsMemolessHalted, useLimitSwapMaxAge } from '@/hooks/use-mimir'
+import { useIsLimitSwapPaused, useIsMemolessHalted, useLimitSwapMaxBlocks } from '@/hooks/use-mimir'
+import { useLiveBlockCount } from '@/hooks/use-block-time'
 import { useSelectedAccount } from '@/hooks/use-wallets'
 import { getInboundAddresses, getLimitSwaps, getTxStatus } from '@/lib/api'
 import { placeLimitOrder } from '@/lib/place-limit-order'
 import { readableError } from '@/lib/errors'
 import { generateId } from '@/lib/utils'
-import {
-  BLOCKS_PER_3_DAYS,
-  BLOCKS_PER_DAY,
-  BLOCKS_PER_HOUR,
-  blocksToDate,
-  blocksToDuration,
-  formatBlockDuration,
-  ORDER_POLL_MS
-} from '@/lib/limit-swap'
+import { blocksPer3Days, blocksPerDay, blocksPerHour, blocksToDate, blocksToDuration, formatBlockDuration, ORDER_POLL_MS } from '@/lib/limit-swap'
 import { createCancelLimitSwapMemo, createModifyLimitSwapMemo, createModifyLimitSwapMemoFromOrder, findLimitSwapOrder } from '@/lib/memo-helpers'
 import { cn } from '@/lib/utils'
 import { getUSwap } from '@/lib/wallets'
@@ -79,7 +72,7 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
   const { openDialog } = useDialog()
   const { assets: memolessAssets } = useMemolessAssets()
   const isMemolessHalted = useIsMemolessHalted()
-  const maxExpiryBlocks = useLimitSwapMaxAge()
+  const maxExpiryBlocks = useLimitSwapMaxBlocks()
   const isLimitSwapPaused = useIsLimitSwapPaused()
 
   // If the window is closed while waiting, the global watcher picks the replacement up instead.
@@ -103,6 +96,10 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
   const [pricePerUnit, setPricePerUnit] = useState<USwapNumber | undefined>()
   const [totalAmount, setTotalAmount] = useState<USwapNumber | undefined>()
   const [newExpiryBlocks, setNewExpiryBlocks] = useState<number | undefined>()
+  const blockTimeMs = useLiveBlockCount(newExpiryBlocks, setNewExpiryBlocks)
+  const hourBlocks = blocksPerHour(blockTimeMs)
+  const dayBlocks = blocksPerDay(blockTimeMs)
+  const threeDayBlocks = blocksPer3Days(blockTimeMs)
   // Changing the expiration destroys the order, so it takes a second, deliberate click.
   const [confirmingReplace, setConfirmingReplace] = useState(false)
   // Set once the cancel is signed: the dialog stays open and waits for the deposit to come back.
@@ -144,7 +141,7 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
   // `null` means the queue was read and the order genuinely is not in it; `undefined` means it has
   // not been read yet. Polled, because an order only enters the queue once its deposit is finalised.
   const { data: queueOrder } = useQuery({
-    queryKey: ['limit-swap-order', addressFrom, assetFrom.identifier, assetTo.identifier, limitSwapMemo],
+    queryKey: ['limit-swap-order', addressFrom, assetFrom.identifier, assetTo.identifier, limitSwapMemo, maxExpiryBlocks],
     queryFn: () => getLimitSwaps(addressFrom!).then(items => findLimitSwapOrder(items, assetFrom, assetTo, limitSwapMemo, maxExpiryBlocks) ?? null),
     enabled: isOpen && !!addressFrom && !awaitingRefund,
     refetchInterval: ORDER_POLL_MS,
@@ -236,16 +233,16 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
   const expiryUnchanged =
     newExpiryBlocks !== undefined &&
     currentExpiryBlocks !== undefined &&
-    Math.abs(newExpiryBlocks - currentExpiryBlocks) <= Math.max(60, newExpiryBlocks * 0.01)
+    Math.abs(newExpiryBlocks - currentExpiryBlocks) <= Math.max(hourBlocks / 10, newExpiryBlocks * 0.01)
 
   const isReplacing = isModify && newExpiryBlocks !== undefined && !expiryUnchanged
   const cancelsOnWire = mode === 'cancel' || isReplacing
 
   const expiryPreset = ((): ExpiryPreset | undefined => {
     if (newExpiryBlocks === undefined) return undefined
-    if (newExpiryBlocks === BLOCKS_PER_HOUR) return '1h'
-    if (newExpiryBlocks === BLOCKS_PER_DAY) return '1d'
-    if (newExpiryBlocks === BLOCKS_PER_3_DAYS) return '3d'
+    if (newExpiryBlocks === hourBlocks) return '1h'
+    if (newExpiryBlocks === dayBlocks) return '1d'
+    if (newExpiryBlocks === threeDayBlocks) return '3d'
     return 'custom'
   })()
 
@@ -253,13 +250,13 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
     setConfirmingReplace(false)
     switch (preset) {
       case '1h':
-        return setNewExpiryBlocks(BLOCKS_PER_HOUR)
+        return setNewExpiryBlocks(hourBlocks)
       case '1d':
-        return setNewExpiryBlocks(BLOCKS_PER_DAY)
+        return setNewExpiryBlocks(dayBlocks)
       case '3d':
-        return setNewExpiryBlocks(BLOCKS_PER_3_DAYS)
+        return setNewExpiryBlocks(threeDayBlocks)
       case 'custom': {
-        const { days = 0, hours = 0, minutes = 0 } = blocksToDuration(shownExpiryBlocks ?? 0)
+        const { days = 0, hours = 0, minutes = 0 } = blocksToDuration(shownExpiryBlocks ?? 0, blockTimeMs)
         return openDialog(SwapLimitExpiry, {
           onApply: setNewExpiryBlocks,
           maxBlocks: maxExpiryBlocks,
@@ -630,14 +627,14 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
                       <div className="text-txt-label-small text-xs font-medium">{t('limitCancel.expiration')}</div>
                       <div className="text-txt-high-contrast flex items-center gap-2 text-lg font-semibold">
                         {isReplacing && currentExpiryBlocks !== undefined && (
-                          <span className="text-txt-label-small line-through">{formatBlockDuration(currentExpiryBlocks)}</span>
+                          <span className="text-txt-label-small line-through">{formatBlockDuration(currentExpiryBlocks, blockTimeMs)}</span>
                         )}
-                        <span>{shownExpiryBlocks === undefined ? '—' : formatBlockDuration(shownExpiryBlocks)}</span>
+                        <span>{shownExpiryBlocks === undefined ? '—' : formatBlockDuration(shownExpiryBlocks, blockTimeMs)}</span>
                       </div>
                       {expiryUnchanged && <div className="text-txt-label-small text-xs font-medium">{t('limitCancel.expiryUnchanged')}</div>}
                       {shownExpiryBlocks !== undefined && (
                         <div className="text-txt-label-small text-xs font-medium">
-                          {blocksToDate(shownExpiryBlocks).toLocaleString(undefined, {
+                          {blocksToDate(shownExpiryBlocks, blockTimeMs).toLocaleString(undefined, {
                             month: 'short',
                             day: 'numeric',
                             hour: '2-digit',
@@ -656,9 +653,9 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
                           {t('limitCancel.changeExpiration')}
                         </SelectTrigger>
                         <SelectContent>
-                          {maxExpiryBlocks >= BLOCKS_PER_HOUR && <SelectItem value="1h">{t('limit.oneHour')}</SelectItem>}
-                          {maxExpiryBlocks >= BLOCKS_PER_DAY && <SelectItem value="1d">{t('limit.oneDay')}</SelectItem>}
-                          {maxExpiryBlocks >= BLOCKS_PER_3_DAYS && <SelectItem value="3d">{t('limit.threeDays')}</SelectItem>}
+                          {maxExpiryBlocks >= hourBlocks && <SelectItem value="1h">{t('limit.oneHour')}</SelectItem>}
+                          {maxExpiryBlocks >= dayBlocks && <SelectItem value="1d">{t('limit.oneDay')}</SelectItem>}
+                          {maxExpiryBlocks >= threeDayBlocks && <SelectItem value="3d">{t('limit.threeDays')}</SelectItem>}
                           <SelectItem value="custom">{t('limit.custom')}</SelectItem>
                         </SelectContent>
                       </Select>

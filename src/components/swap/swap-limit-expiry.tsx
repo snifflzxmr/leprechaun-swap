@@ -4,13 +4,15 @@ import { AlertTriangle, X } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { GenericButton } from '@/components/generic-button'
 import { Input } from '@/components/ui/input'
-import { BLOCKS_PER_DAY, BLOCKS_PER_HOUR, BLOCKS_PER_MINUTE, DEFAULT_LIMIT_SWAP_MAX_AGE, formatBlockDuration, MIN_LIMIT_SWAP_MAX_AGE } from '@/lib/limit-swap'
+import { useBlockTimeMs } from '@/hooks/use-block-time'
+import { blocksPerDay, blocksPerHour, blocksPerMinute, formatBlockDuration } from '@/lib/limit-swap'
 
 type SwapExpiryDialogProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   onApply: (totalBlocks: number) => void
-  maxBlocks?: number
+  // Cap in blocks of the live interval. The parent scales the stored mimir value.
+  maxBlocks: number
   initialDays?: string
   initialHours?: string
   initialMinutes?: string
@@ -20,12 +22,14 @@ export const SwapLimitExpiry = ({
   isOpen,
   onOpenChange,
   onApply,
-  maxBlocks = DEFAULT_LIMIT_SWAP_MAX_AGE,
+  maxBlocks,
   initialDays = '',
   initialHours = '',
   initialMinutes = ''
 }: SwapExpiryDialogProps) => {
   const t = useTranslations('swap')
+  const blockTimeMs = useBlockTimeMs()
+  const minBlocks = blocksPerMinute(blockTimeMs)
   const [customDays, setCustomDays] = useState(initialDays)
   const [customHours, setCustomHours] = useState(initialHours)
   const [customMinutes, setCustomMinutes] = useState(initialMinutes)
@@ -34,15 +38,15 @@ export const SwapLimitExpiry = ({
     const days = parseFloat(customDays) || 0
     const hours = parseFloat(customHours) || 0
     const minutes = parseFloat(customMinutes) || 0
-    return Math.round(days * BLOCKS_PER_DAY + hours * BLOCKS_PER_HOUR + minutes * BLOCKS_PER_MINUTE)
-  }, [customDays, customHours, customMinutes])
+    return Math.round(days * blocksPerDay(blockTimeMs) + hours * blocksPerHour(blockTimeMs) + minutes * blocksPerMinute(blockTimeMs))
+  }, [customDays, customHours, customMinutes, blockTimeMs])
 
   const exceedsMax = totalBlocks > maxBlocks
   // An order this short would expire about as soon as it is queued - the same cutoff that pauses limit swaps.
-  const belowMin = totalBlocks > 0 && totalBlocks <= MIN_LIMIT_SWAP_MAX_AGE
+  const belowMin = totalBlocks > 0 && totalBlocks <= minBlocks
 
   const handleApply = () => {
-    if (totalBlocks > MIN_LIMIT_SWAP_MAX_AGE) onApply(totalBlocks)
+    if (totalBlocks > minBlocks) onApply(totalBlocks)
     onOpenChange(false)
   }
 
@@ -90,13 +94,13 @@ export const SwapLimitExpiry = ({
 
         {belowMin && (
           <div className="mb-4 flex items-center gap-2 rounded-xl bg-jacob/10 px-4 py-3 text-sm text-jacob">
-            <AlertTriangle className="size-4 shrink-0" /> {t('expiry.minExpiryDuration', { duration: formatBlockDuration(MIN_LIMIT_SWAP_MAX_AGE) })}
+            <AlertTriangle className="size-4 shrink-0" /> {t('expiry.minExpiryDuration', { duration: formatBlockDuration(minBlocks, blockTimeMs) })}
           </div>
         )}
 
         {exceedsMax && (
           <div className="mb-4 flex items-center gap-2 rounded-xl bg-jacob/10 px-4 py-3 text-sm text-jacob">
-            <AlertTriangle className="size-4 shrink-0" /> {t('expiry.maxExpiryDuration', { duration: formatBlockDuration(maxBlocks) })}
+            <AlertTriangle className="size-4 shrink-0" /> {t('expiry.maxExpiryDuration', { duration: formatBlockDuration(maxBlocks, blockTimeMs) })}
           </div>
         )}
 
