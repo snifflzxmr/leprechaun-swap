@@ -6,6 +6,7 @@ import { X } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useBanner } from '@/hooks/use-banner'
 import { bannerCopy, bannerIcon, safeBannerHref } from '@/lib/banner'
+import { inPagePath } from '@/lib/onion'
 
 // Published from the affiliate admin and polled at runtime — see docs/banner.md.
 const STORAGE_KEY = 'announcement-dismissed'
@@ -13,14 +14,7 @@ const STORAGE_KEY = 'announcement-dismissed'
 // The admin can point the banner anywhere: our own routes navigate in place,
 // external sites open in a new tab. Returns the path for an internal href, null otherwise.
 function internalHref(href: string): string | null {
-  if (href.startsWith('/') && !href.startsWith('//')) return href
-  try {
-    const url = new URL(href, window.location.origin)
-    if (url.origin === window.location.origin) return url.pathname + url.search + url.hash
-  } catch {
-    // Not a parseable URL: treat as external and let the browser sort it out.
-  }
-  return null
+  return inPagePath(href)
 }
 
 function BannerLink({ href, className, children }: { href: string; className: string; children: React.ReactNode }) {

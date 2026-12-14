@@ -10,6 +10,7 @@ import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
 import { LanguageSwitchButton } from '@/components/header/language-switch-button'
 import { OnionSiteButton } from '@/components/onion-site'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
+import { logoHref } from '@/lib/onion'
 import { MONERO_NODE_LOGO_PNG, MONERO_NODE_LOGO_WEBP } from '@/lib/monero-node'
 
 const SOCIAL_LINKS = [
@@ -154,10 +155,8 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
           <div className="flex min-h-full flex-col">
             <div className="menu-header fixed top-0 left-0 z-10 flex w-full items-center justify-between gap-4">
               <a
-                href={AppConfig.logoLink || '/'}
+                href={logoHref()}
                 className="flex items-center gap-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]"
-                rel="noopener noreferrer"
-                target={AppConfig.logoLink ? '_blank' : '_self'}
                 aria-label="Leprechaun Swap"
               >
                 <Image

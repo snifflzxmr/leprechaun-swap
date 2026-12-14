@@ -16,23 +16,26 @@ import {
   moneroOrigin,
   safeLaunchStamp
 } from '@/lib/monero-launch'
+import { browsingOrigin } from '@/lib/onion'
 
 export const dynamic = 'force-dynamic'
 
 type Search = { s?: string | string[] }
 
-async function originFromHeaders(): Promise<string> {
+async function originsFromHeaders(): Promise<{ canonical: string; browsing: string }> {
   const headerList = await headers()
-  return moneroOrigin(headerList.get('x-forwarded-host') ?? headerList.get('host'), headerList.get('x-forwarded-proto'))
+  const host = headerList.get('x-forwarded-host') ?? headerList.get('host')
+  const canonical = moneroOrigin(host, headerList.get('x-forwarded-proto'))
+  return { canonical, browsing: browsingOrigin(host, canonical) }
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
   const params = await searchParams
   const requested = safeLaunchStamp(Array.isArray(params.s) ? params.s[0] : params.s)
-  const [origin, report] = await Promise.all([originFromHeaders(), loadMoneroLaunch()])
+  const [{ canonical }, report] = await Promise.all([originsFromHeaders(), loadMoneroLaunch()])
   const stamp = requested ?? report.stamp
-  const page = launchShareUrl(origin, stamp)
-  const image = launchCardPath(origin, stamp, 'forest')
+  const page = launchShareUrl(canonical, stamp)
+  const image = launchCardPath(canonical, stamp, 'forest')
   const title = report.headline
   const description = report.lede
   const alt = report.live ? 'Monero swaps are live on Leprechaun Swap.' : report.ok ? 'Monero is not live yet. No launch date.' : 'Monero status unavailable. No launch date.'
@@ -58,18 +61,19 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 export default async function MoneroPage() {
-  const [report, origin, trademark] = await Promise.all([
+  const [report, origins, trademark] = await Promise.all([
     loadMoneroLaunch(),
-    originFromHeaders(),
+    originsFromHeaders(),
     getTranslations('footer').then(t => t('moneroNote'))
   ])
-  const shareUrl = launchShareUrl(origin, report.stamp)
-  const intentUrl = launchIntentUrl(launchShareText(report, shareUrl))
+  const shareUrl = launchShareUrl(origins.browsing, report.stamp)
+  const canonicalShare = launchShareUrl(origins.canonical, report.stamp)
+  const intentUrl = launchIntentUrl(launchShareText(report, canonicalShare))
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: report.headline,
-    url: shareUrl,
+    url: canonicalShare,
     description: report.lede,
     isPartOf: { '@id': `${AppConfig.baseUrl}/#website` }
   }

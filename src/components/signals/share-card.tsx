@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { AppConfig } from '@/config'
+import { browsingOrigin } from '@/lib/onion'
 import type { CardTheme } from '@/lib/signals/card'
 import { shareLines, sharePageUrl, xPostText, type ShareView } from '@/lib/signals/share'
 
@@ -27,13 +28,19 @@ async function cardFile(view: ShareView, theme: CardTheme): Promise<File> {
   return new File([png], 'xmr-signal.png', { type: 'image/png' })
 }
 
+function copiedPageUrl(stamp: string): string {
+  const origin = typeof window === 'undefined' ? AppConfig.baseUrl : browsingOrigin(window.location.host, AppConfig.baseUrl)
+  return sharePageUrl(origin, stamp)
+}
+
+function postedPageUrl(stamp: string): string {
+  return sharePageUrl(AppConfig.baseUrl, stamp)
+}
+
 export function ShareActions({ view }: { view: ShareView }) {
   const [note, setNote] = useState('')
   const [theme, setTheme] = useState<CardTheme>('forest')
   const [canFileShare, setCanFileShare] = useState(false)
-  const pageUrl = sharePageUrl(AppConfig.baseUrl, view.stamp)
-  const lines = shareLines(view, pageUrl)
-  const post = xPostText(view, pageUrl)
 
   useEffect(() => {
     const read = () => setTheme(themeNow())
@@ -56,7 +63,7 @@ export function ShareActions({ view }: { view: ShareView }) {
         setNote('This browser cannot attach the image. Copy or download it, then paste it into the post.')
         return
       }
-      await navigator.share({ files: [file], title: `XMR ${view.signal}`, text: post })
+      await navigator.share({ files: [file], title: `XMR ${view.signal}`, text: xPostText(view, postedPageUrl(view.stamp)) })
       setNote('Shared the card image. Holdings are not in it.')
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return
@@ -91,14 +98,14 @@ export function ShareActions({ view }: { view: ShareView }) {
 
   function postOnX() {
     const intent = new URL('https://x.com/intent/post')
-    intent.searchParams.set('text', post)
+    intent.searchParams.set('text', xPostText(view, postedPageUrl(view.stamp)))
     window.open(intent.toString(), '_blank', 'noopener,noreferrer')
     setNote(canFileShare ? 'The X app can take the image from Share image.' : 'X’s website cannot attach the image. Paste the copied or downloaded card into the post.')
   }
 
   async function copyText() {
     try {
-      await navigator.clipboard.writeText(lines.join('\n'))
+      await navigator.clipboard.writeText(shareLines(view, copiedPageUrl(view.stamp)).join('\n'))
       setNote('Summary copied. It does not include the planner.')
     } catch {
       setNote('Copy failed. The summary is on this page.')

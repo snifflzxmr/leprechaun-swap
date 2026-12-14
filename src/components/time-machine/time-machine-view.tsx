@@ -24,7 +24,17 @@ function options(selected: string) {
   )
 }
 
-export function TimeMachineView({ origin, raw, loaded }: { origin: string; raw: RawQuery | null; loaded: LoadedComparison | null }) {
+export function TimeMachineView({
+  origin,
+  linkOrigin = origin,
+  raw,
+  loaded
+}: {
+  origin: string
+  linkOrigin?: string
+  raw: RawQuery | null
+  loaded: LoadedComparison | null
+}) {
   const today = utcToday()
   const form = {
     amount: raw ? raw.amount : '500',
@@ -41,18 +51,16 @@ export function TimeMachineView({ origin, raw, loaded }: { origin: string; raw: 
     to: result ? result.to.ticker : form.to,
     date: result ? result.result.date : form.date
   })
-  const pageUrl = result
-    ? timeSharePage(
-        origin,
-        query,
-        timeShareStamp({
-          date: result.result.date,
-          differencePct: result.result.differencePct,
-          swapUsd: result.result.swapUsd,
-          holdUsd: result.result.holdUsd
-        })
-      )
-    : `${origin}/time-machine?${query}`
+  const stamp = result
+    ? timeShareStamp({
+        date: result.result.date,
+        differencePct: result.result.differencePct,
+        swapUsd: result.result.swapUsd,
+        holdUsd: result.result.holdUsd
+      })
+    : ''
+  const pageUrl = result ? timeSharePage(linkOrigin, query, stamp) : `${linkOrigin}/time-machine?${query}`
+  const unfurlUrl = result ? timeSharePage(origin, query, stamp) : `${origin}/time-machine?${query}`
   const cardUrl = `/time-machine/card?${query}`
   const involvesXmr = form.from === 'XMR' || form.to === 'XMR' || result?.from.ticker === 'XMR' || result?.to.ticker === 'XMR'
 
@@ -161,7 +169,7 @@ export function TimeMachineView({ origin, raw, loaded }: { origin: string; raw: 
             <img src={cardUrl} alt="Share card for this comparison" width={1200} height={630} className="mt-4 h-auto w-full rounded-2xl border border-[var(--hairline)]" />
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <a
-                href={xShareUrl(shareText(result.sentence, result.result.differencePct), pageUrl)}
+                href={xShareUrl(shareText(result.sentence, result.result.differencePct), unfurlUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--eyebrow)] px-4 text-sm font-semibold text-[#1a1204]"

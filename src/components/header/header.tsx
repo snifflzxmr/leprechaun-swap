@@ -14,6 +14,7 @@ import { Icon } from '@/components/icons'
 import { WalletSidebar } from '@/components/wallet-sidebar/wallet-sidebar'
 import { ReplacementOrderWatcher } from '@/components/swap/replacement-order-watcher'
 import { AppConfig } from '@/config'
+import { logoHref } from '@/lib/onion'
 
 export function Header() {
   const t = useTranslations('header')
@@ -25,12 +26,7 @@ export function Header() {
       <AnnouncementBanner />
       <header className="site-header sticky inset-x-0 top-11 z-50 flex h-[68px] items-center border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_74%,transparent)] backdrop-blur-xl md:h-[96px]">
         <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-2 px-4">
-          <a
-            href={AppConfig.logoLink || '/'}
-            className="flex shrink-0 items-center gap-2.5"
-            rel="noopener noreferrer"
-            target={AppConfig.logoLink ? '_blank' : '_self'}
-          >
+          <a href={logoHref()} className="flex shrink-0 items-center gap-2.5">
             {/* The file is the full poster (mascot plus wordmark, 1152×1712).
                 The bar shows the top square — the mascot — so the face matches
                 the control size. The name sits beside it as text. */}
