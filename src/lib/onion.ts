@@ -60,11 +60,25 @@ export function browsingOrigin(hostHeader: string | null | undefined, fallback: 
   return fallback
 }
 
-// In-page target. Paths stay paths. An absolute URL of this site — clearnet
-// or the onion — becomes a path so the visitor stays on the host they are
-// already on. Anything else is not an in-page link.
-export function inPagePath(href: string, currentHost?: string | null): string | null {
-  if (href.startsWith('/') && !href.startsWith('//')) return href
+function isAllowlistedSiteHost(hostname: string): boolean {
+  return hostname === onionHost() || CLEARNET_SITE_HOSTS.has(hostname)
+}
+
+// A path the browser can open on the current host. Rejects a second slash,
+// a backslash, or userinfo, which would leave this origin.
+function allowlistedPath(url: URL): string | null {
+  if (url.username || url.password) return null
+  const path = url.pathname
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return null
+  if (url.search.includes('\\') || url.hash.includes('\\')) return null
+  return `${path}${url.search}${url.hash}`
+}
+
+// In-page target. A path stays a path. An absolute URL is in-page only when
+// its hostname is exactly the onion mirror or a clearnet site name. The
+// result is that path, never the request host and never the original URL.
+export function inPagePath(href: string): string | null {
+  if (href.startsWith('/') && !href.startsWith('//') && !href.includes('\\')) return href
   let url: URL
   try {
     url = new URL(href)
@@ -73,10 +87,8 @@ export function inPagePath(href: string, currentHost?: string | null): string | 
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
   const host = url.hostname.replace(/\.$/, '').toLowerCase()
-  const here = requestHostname(currentHost)
-  const ours = host === here || host === onionHost() || CLEARNET_SITE_HOSTS.has(host)
-  if (!ours) return null
-  return `${url.pathname}${url.search}${url.hash}` || '/'
+  if (!isAllowlistedSiteHost(host)) return null
+  return allowlistedPath(url)
 }
 
 // Same script as src/lib/tor-context.ts. Kept as a copy so this module stays

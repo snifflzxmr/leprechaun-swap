@@ -14,8 +14,7 @@ const STORAGE_KEY = 'announcement-dismissed'
 // The admin can point the banner anywhere: our own routes navigate in place,
 // external sites open in a new tab. Returns the path for an internal href, null otherwise.
 function internalHref(href: string): string | null {
-  if (typeof window === 'undefined') return href.startsWith('/') && !href.startsWith('//') ? href : null
-  return inPagePath(href, window.location.host)
+  return inPagePath(href)
 }
 
 function BannerLink({ href, className, children }: { href: string; className: string; children: React.ReactNode }) {
