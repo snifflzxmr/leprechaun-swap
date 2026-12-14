@@ -11,13 +11,61 @@ import { safeShareStamp, shareLines, sharePageUrl, xPostText } from '../src/lib/
 import { corpForPath } from '../src/lib/security-headers.ts'
 import { seriesFor } from '../src/lib/signals/series.ts'
 import { TIP_ADDRESS, TIP_URI } from '../src/lib/signals/tip.ts'
-import { qrCells } from '../src/lib/signals/tip-qr.ts'
+import { qrCells, qrSvg } from '../src/lib/signals/tip-qr.ts'
 import { applyThreat, buildThreat } from '../src/lib/signals/threat.ts'
 import { parseFeed } from '../src/lib/signals/news.ts'
 import type { Candle } from '../src/lib/signals/types.ts'
-import { isValidMoneroAddress } from '../src/lib/monero-address.ts'
+import { isValidMoneroAddress, moneroAddressKind } from '../src/lib/monero-address.ts'
+import { renderSignalsDocument } from '../src/lib/nojs/signals-view.ts'
+import jsQR from 'jsqr'
 
-const ORIGINAL_ADDRESS = '87ufokoq88LZ3SaqEJmKm6PxZRFzvmc4ec3HRFKyKKWKbyLPSyfEYf8jNiAo4Md17tbyJsu7P5eepXZcS1DWFPjsKESV7qb'
+const OWNER_ADDRESS = '85uf8nsQir451XzTt5jGiZEmWjp4Vzwy6WGjdeT9zGYyJmn4XKJRhtACQo8xTG4Q21S4KgNEWQB2z2GXkKk8QJrQ3jM4Kva'
+const OWNER_URI = `monero:${OWNER_ADDRESS}`
+
+function decodeQr(rows: boolean[][]): string | null {
+  const count = rows.length
+  const scale = 4
+  const margin = 4
+  const dim = (count + margin * 2) * scale
+  const data = new Uint8ClampedArray(dim * dim * 4)
+  data.fill(255)
+  for (let row = 0; row < count; row++) {
+    for (let col = 0; col < count; col++) {
+      if (!rows[row]?.[col]) continue
+      for (let y = 0; y < scale; y++) {
+        for (let x = 0; x < scale; x++) {
+          const px = (col + margin) * scale + x
+          const py = (row + margin) * scale + y
+          const index = (py * dim + px) * 4
+          data[index] = 0
+          data[index + 1] = 0
+          data[index + 2] = 0
+          data[index + 3] = 255
+        }
+      }
+    }
+  }
+  return jsQR(data, dim, dim)?.data ?? null
+}
+
+function qrRowsFromSvg(svg: string): boolean[][] {
+  const positions: Array<{ x: number; y: number }> = []
+  for (const match of svg.matchAll(/<rect x="(\d+)" y="(\d+)" width="1" height="1"\/>/g)) {
+    positions.push({ x: Number(match[1]), y: Number(match[2]) })
+  }
+  const minX = Math.min(...positions.map(cell => cell.x))
+  const minY = Math.min(...positions.map(cell => cell.y))
+  const maxX = Math.max(...positions.map(cell => cell.x))
+  const maxY = Math.max(...positions.map(cell => cell.y))
+  const rows: boolean[][] = []
+  for (let y = minY; y <= maxY; y++) rows.push(Array.from({ length: maxX - minX + 1 }, () => false))
+  for (const cell of positions) {
+    const row = rows[cell.y - minY]
+    if (!row) throw new Error('qr row missing')
+    row[cell.x - minX] = true
+  }
+  return rows
+}
 
 function near(actual: number | null, expected: number, places = 6) {
   assert.ok(actual !== null)
@@ -162,14 +210,37 @@ test('the planner is spot only and pauses buys on a sell call', () => {
   assert.equal(parseAmount('12.5'), 12.5)
 })
 
-test('the tip address is the owner address, unchanged', () => {
-  assert.equal(TIP_ADDRESS, ORIGINAL_ADDRESS)
+test('the displayed tip address and QR payload are the owner address', () => {
+  assert.equal(TIP_ADDRESS, OWNER_ADDRESS)
   assert.equal(TIP_ADDRESS.length, 95)
+  assert.equal(moneroAddressKind(TIP_ADDRESS), 'subaddress')
   assert.equal(isValidMoneroAddress(TIP_ADDRESS), true)
-  assert.equal(TIP_URI, `monero:${ORIGINAL_ADDRESS}`)
-  const cells = qrCells(TIP_URI)
-  assert.ok(cells.length > 20)
-  assert.ok(cells.some(row => row.some(Boolean)))
+  assert.equal(TIP_URI, OWNER_URI)
+
+  const tipJar = readFileSync(new URL('../src/components/signals/tip-jar.tsx', import.meta.url), 'utf8')
+  assert.match(tipJar, /\{TIP_ADDRESS\}/)
+  assert.match(tipJar, /QR payload: \{TIP_URI\}/)
+  assert.match(tipJar, /qrCells\(TIP_URI\)/)
+  assert.equal(decodeQr(qrCells(TIP_URI)), OWNER_URI)
+
+  const page = renderSignalsDocument({
+    theme: 'forest',
+    currency: 'usd',
+    timeframe: 'swing',
+    market: null,
+    marketError: null,
+    reading: null,
+    threat: null,
+    news: { ok: false, stale: false, fetchedAt: null, items: [], error: 'down' }
+  })
+  const shown = page.match(/<p class="mono">([^<]*)<\/p>/)
+  const payload = page.match(/QR payload: ([^<]+)</)
+  assert.equal(shown?.[1], OWNER_ADDRESS)
+  assert.equal(payload?.[1], OWNER_URI)
+  const svg = page.match(/<svg[^>]*aria-label="Monero QR code for the tip address"[^>]*>[\s\S]*?<\/svg>/)
+  assert.ok(svg)
+  assert.equal(svg[0], qrSvg(OWNER_URI, 'Monero QR code for the tip address'))
+  assert.equal(decodeQr(qrRowsFromSvg(svg[0])), OWNER_URI)
 })
 
 test('share text leaves holdings out', () => {
@@ -360,7 +431,7 @@ test('the page stays on our origin and keeps the disclaimer and tip', () => {
   assert.match(page, /cannot swap XMR/)
   assert.match(page, /Buy me a Blunt/)
   assert.match(page, /\/nojs\/signals/)
-  assert.equal(tip.includes(ORIGINAL_ADDRESS), true)
+  assert.equal(tip.includes(OWNER_ADDRESS), true)
   assert.match(footer, /Powered by THORChain/)
   assert.match(footer, /\/signals/)
   assert.match(sitemap, /\/signals/)
