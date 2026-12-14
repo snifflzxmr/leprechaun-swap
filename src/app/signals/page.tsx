@@ -80,7 +80,7 @@ export default function SignalsPage() {
               </div>
               <h1 className="text-txt-high-contrast mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">XMR signals</h1>
               <p className="text-txt-med-contrast mt-3 max-w-3xl text-sm leading-relaxed sm:text-base">
-                A buy, sell, or hold reading for Monero. It blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are shown, so the score can be checked.
+                A buy, sell, or hold reading for Monero. It blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are shown, so the score can be checked. On daily swing and position, the confidence percent is the share of similar past calls that matched the later price in 2019 through 2024. It is not a promise, and a later window can disagree.
               </p>
               <aside className="mt-4 rounded-2xl border border-[var(--gold-edge)] bg-[color-mix(in_oklab,var(--eyebrow)_10%,transparent)] px-4 py-3 text-sm leading-relaxed text-[var(--leah)]">
                 <strong>Educational only.</strong> This is not financial advice, not a recommendation to buy or sell, and not a promise that a price will rise or fall. The planner is spot only. Leprechaun Swap cannot swap XMR.

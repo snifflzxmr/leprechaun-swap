@@ -122,18 +122,100 @@ export function macd(values: number[], fast = 12, slow = 26, signalPeriod = 9): 
   return out
 }
 
+export function trueRange(prevClose: number, high: number, low: number): number {
+  return Math.max(high - low, Math.abs(high - prevClose), Math.abs(low - prevClose))
+}
+
 export function wilderAtr(candles: { h: number; l: number; c: number }[], period = 14): number | null {
-  if (period < 1 || candles.length < period + 1) return null
-  const ranges: number[] = []
-  for (let i = 1; i < candles.length; i++) {
-    const prev = candles[i - 1].c
-    const high = candles[i].h
-    const low = candles[i].l
-    ranges.push(Math.max(high - low, Math.abs(high - prev), Math.abs(low - prev)))
+  const series = atrSeries(candles, period)
+  for (let i = series.length - 1; i >= 0; i--) {
+    const value = series[i]
+    if (value !== null) return value
   }
-  let atr = average(ranges.slice(0, period))
-  for (let i = period; i < ranges.length; i++) atr = (atr * (period - 1) + ranges[i]) / period
-  return atr
+  return null
+}
+
+/** Wilder ATR at each bar. Null until `period` true ranges exist. The last value matches `wilderAtr`. */
+export function atrSeries(candles: { h: number; l: number; c: number }[], period = 14): Array<number | null> {
+  const out: Array<number | null> = Array(candles.length).fill(null)
+  if (period < 1 || candles.length < period + 1) return out
+  let atr = 0
+  for (let i = 1; i <= period; i++) {
+    const prev = candles[i - 1]
+    if (!prev) return out
+    atr += trueRange(prev.c, candles[i].h, candles[i].l)
+  }
+  atr /= period
+  out[period] = atr
+  for (let i = period + 1; i < candles.length; i++) {
+    const prev = candles[i - 1]
+    if (!prev) return out
+    atr = (atr * (period - 1) + trueRange(prev.c, candles[i].h, candles[i].l)) / period
+    out[i] = atr
+  }
+  return out
+}
+
+export type AdxPoint = {
+  adx: number
+  plusDI: number
+  minusDI: number
+}
+
+/**
+ * Wilder ADX, +DI, and -DI. The first value is the average of the first `period`
+ * DX readings, then Wilder smoothing. Null until that average exists (index 2*period - 1).
+ */
+export function adx(candles: { h: number; l: number; c: number }[], period = 14): Array<AdxPoint | null> {
+  const out: Array<AdxPoint | null> = Array(candles.length).fill(null)
+  if (period < 1 || candles.length < period * 2) return out
+  let trSmooth = 0
+  let plusSmooth = 0
+  let minusSmooth = 0
+  const dx: number[] = []
+  const dxAt: number[] = []
+  for (let i = 1; i < candles.length; i++) {
+    const prev = candles[i - 1]
+    const bar = candles[i]
+    if (!prev) break
+    const up = bar.h - prev.h
+    const down = prev.l - bar.l
+    const plus = up > down && up > 0 ? up : 0
+    const minus = down > up && down > 0 ? down : 0
+    const tr = trueRange(prev.c, bar.h, bar.l)
+    if (i <= period) {
+      trSmooth += tr
+      plusSmooth += plus
+      minusSmooth += minus
+      if (i < period) continue
+    } else {
+      trSmooth = trSmooth - trSmooth / period + tr
+      plusSmooth = plusSmooth - plusSmooth / period + plus
+      minusSmooth = minusSmooth - minusSmooth / period + minus
+    }
+    if (!(trSmooth > 0)) {
+      dx.push(0)
+      dxAt.push(i)
+      continue
+    }
+    const plusDI = (100 * plusSmooth) / trSmooth
+    const minusDI = (100 * minusSmooth) / trSmooth
+    const sum = plusDI + minusDI
+    const dxValue = sum > 0 ? (100 * Math.abs(plusDI - minusDI)) / sum : 0
+    dx.push(dxValue)
+    dxAt.push(i)
+    if (dx.length < period) continue
+    let adxValue: number
+    if (dx.length === period) {
+      adxValue = average(dx)
+    } else {
+      const prior = out[dxAt[dx.length - 2] ?? -1]
+      if (!prior) continue
+      adxValue = (prior.adx * (period - 1) + dxValue) / period
+    }
+    out[i] = { adx: adxValue, plusDI, minusDI }
+  }
+  return out
 }
 
 /** Close-to-close stand-in used only when high and low are missing. Returned in percent. */

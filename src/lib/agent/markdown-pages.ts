@@ -78,7 +78,7 @@ Leprechaun Swap cannot swap XMR. This page does not place an order.
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals
 - Swap time machine: ${AppConfig.baseUrl}/time-machine
 
-The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
+The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. On daily swing and position, confidence is the shrunk hit rate of similar past calls from 2019 through 2024, not a promise about the next move. The scalp setting keeps an agreement gauge because that count was not fit. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
 
 The threat watch reads headlines and market statistics. It does not trace Monero.
 
