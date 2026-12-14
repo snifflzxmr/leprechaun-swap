@@ -416,6 +416,20 @@ function Reading({
         <p className="text-txt-high-contrast mt-2 text-sm">
           <b>{Math.round(shown.confidence)}%</b> confidence
         </p>
+        {shown.confidenceParts.some(part => part.label === 'Past hit rate') ? (
+          <p className="text-txt-med-contrast mt-1 text-xs leading-relaxed">
+            The percent is how often a similar past call matched the later move. It is not a promise about the next one.
+          </p>
+        ) : (
+          <p className="text-txt-med-contrast mt-1 text-xs leading-relaxed">
+            This gauge measures how strongly the inputs agree. It is not a counted hit rate and it is not a promise.
+          </p>
+        )}
+        {shown.rawSignal !== shown.signal ? (
+          <p className="text-txt-med-contrast mt-2 text-sm leading-relaxed">
+            The latest close would read {shown.rawSignal} on its own. The published call stays {shown.signal} until consecutive closes agree, so one bar does not flip it.
+          </p>
+        ) : null}
         <ul className="mt-3 grid gap-1 text-xs text-[var(--ink-muted)] sm:grid-cols-2">
           {shown.confidenceParts.map(part => (
             <li key={part.label}>
@@ -487,10 +501,11 @@ function Reading({
         <section className="mt-4 rounded-3xl border border-[var(--hairline)] bg-[var(--lawrence)] p-4 sm:p-6">
           <h2 className="text-txt-high-contrast text-lg font-semibold">How past calls on this history would have looked</h2>
           <p className="text-txt-med-contrast mt-2 text-sm leading-relaxed">
-            Each past bar is scored with only the prices before it. A hit means price was higher {backtest.horizonLabel} after a buy call, or lower after a sell call. Holds are not counted. Fees, slippage, and the gap between a close and a fill are not included. This is not a forecast.
+            Each past bar is scored with only the prices before it, using the same rules as the live call. A hit means price was higher {backtest.horizonLabel} after a buy call, or lower after a sell call. Holds are not counted. A flip is the call changing from one bar to the next. Fees, slippage, and the gap between a close and a fill are not included. This is not a forecast.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat label="Hit rate" value={backtest.hitRate === null ? '—' : `${backtest.hitRate.toFixed(0)}%`} detail={`${backtest.hits} of ${backtest.calls} calls`} />
+            <Stat label="Flips" value={String(backtest.flips)} detail="Times the call changed" />
             <Stat label="Buys / sells" value={`${backtest.buys} / ${backtest.sells}`} detail={`${backtest.holds} holds skipped`} />
             <Stat label="Median buy move" value={formatPercent(backtest.medianBuyMove)} detail={`After ${backtest.horizonLabel}`} />
             <Stat label="Median sell move" value={formatPercent(backtest.medianSellMove)} detail="Price change, not a profit" />
@@ -570,6 +585,7 @@ function Reading({
             <Pulse term="24h volume" value={formatCompact(market.volume24h, prefs.currency)} />
             <Pulse term="24h high / low" value={`${formatPrice(market.high24h, prefs.currency)} / ${formatPrice(market.low24h, prefs.currency)}`} />
             <Pulse term="RSI 14" value={shown.rsi.toFixed(1)} />
+            {shown.trendFilter && shown.adx !== null ? <Pulse term="ADX 14" value={shown.adx.toFixed(1)} /> : null}
             <Pulse term="Trend slope" value={formatPercent(shown.trendSlope)} />
             <Pulse term="Volume rank" value={shown.volumeRank === null ? '—' : `${shown.volumeRank.toFixed(0)}%`} />
             <Pulse term="Drawdown" value={formatPercent(shown.drawdown)} />

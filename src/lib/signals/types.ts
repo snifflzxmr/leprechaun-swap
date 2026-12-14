@@ -66,6 +66,14 @@ export type SignalReading = {
   volumeRank: number | null
   historyNote: string | null
   chop: boolean
+  /** 14-bar ADX. Null when high and low are missing or the average is not ready. */
+  adx: number | null
+  /** Call before the confirmation wait. Equal to `signal` when confirmation is one bar. */
+  rawSignal: SignalSide
+  /** True when ADX is at or above the trend line and the trend filter is on. */
+  trending: boolean
+  /** True when a trend-versus-range rule can change points or block a call. */
+  trendFilter: boolean
 }
 
 export type SignalMarket = {
