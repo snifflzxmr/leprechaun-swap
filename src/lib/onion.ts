@@ -32,6 +32,53 @@ export function hostnameIsOnion(hostname: string): boolean {
   return hostname.trim().toLowerCase().replace(/\.$/, '').endsWith('.onion')
 }
 
+// The public clearnet names. Kept beside PRIMARY_HOST in src/config.ts.
+const CLEARNET_SITE_HOSTS = new Set(['www.leprechaunswap.io', 'leprechaunswap.io'])
+
+export function requestHostname(hostHeader: string | null | undefined): string {
+  const raw = (hostHeader ?? '').split(',')[0]?.trim().toLowerCase() ?? ''
+  let host = raw.replace(/^[a-z][a-z0-9+.-]*:\/\//, '')
+  host = (host.split('/')[0] ?? '').split('@').pop() ?? ''
+  return host.replace(/:\d+$/, '').replace(/\.$/, '')
+}
+
+// Logo target. A path, so the click stays on the host that served the page,
+// whether that host is the clearnet site, a preview, or the onion mirror.
+// The hostname argument is the request host; it does not select another origin.
+export function logoHref(hostname?: string | null): string {
+  void requestHostname(hostname)
+  return '/'
+}
+
+// Absolute origin for a link a visitor will open or copy. The configured
+// onion mirror stays on http://<onion>. Every other host keeps fallback,
+// which is the allowlisted clearnet, preview, or local origin. A different
+// .onion is not this mirror and does not get reflected.
+export function browsingOrigin(hostHeader: string | null | undefined, fallback: string): string {
+  const name = requestHostname(hostHeader)
+  if (name && name === onionHost()) return onionOrigin()
+  return fallback
+}
+
+// In-page target. Paths stay paths. An absolute URL of this site — clearnet
+// or the onion — becomes a path so the visitor stays on the host they are
+// already on. Anything else is not an in-page link.
+export function inPagePath(href: string, currentHost?: string | null): string | null {
+  if (href.startsWith('/') && !href.startsWith('//')) return href
+  let url: URL
+  try {
+    url = new URL(href)
+  } catch {
+    return null
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+  const host = url.hostname.replace(/\.$/, '').toLowerCase()
+  const here = requestHostname(currentHost)
+  const ours = host === here || host === onionHost() || CLEARNET_SITE_HOSTS.has(host)
+  if (!ours) return null
+  return `${url.pathname}${url.search}${url.hash}` || '/'
+}
+
 // Same script as src/lib/tor-context.ts. Kept as a copy so this module stays
 // free of a sibling import (the test runner and the typechecker disagree on
 // the .ts suffix). The Tor test asserts the two strings match.

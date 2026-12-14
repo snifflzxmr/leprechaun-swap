@@ -28,7 +28,14 @@ function chartSvg(loaded: Extract<LoadedComparison, { ok: true }>): string {
 <p class="fine">Muted line: hold ${escapeHtml(loaded.from.ticker)}. Gold line: swap into ${escapeHtml(loaded.to.ticker)}. Breaks are days with no price.</p>`
 }
 
-export function renderTimeMachineDocument(input: { theme: NojsTheme; raw: RawQuery | null; loaded: LoadedComparison | null; origin: string; notice?: string }): string {
+export function renderTimeMachineDocument(input: {
+  theme: NojsTheme
+  raw: RawQuery | null
+  loaded: LoadedComparison | null
+  origin: string
+  linkOrigin?: string
+  notice?: string
+}): string {
   const today = utcToday()
   const form = {
     amount: input.raw ? input.raw.amount : '500',
@@ -58,7 +65,9 @@ export function renderTimeMachineDocument(input: { theme: NojsTheme; raw: RawQue
       to: loaded.to.ticker,
       date: loaded.result.date
     })
-    const pageUrl = `${input.origin}/time-machine?${query}`
+    const linkOrigin = input.linkOrigin ?? input.origin
+    const pageUrl = `${linkOrigin}/time-machine?${query}`
+    const unfurlUrl = `${input.origin}/time-machine?${query}`
     const card = `/time-machine/card?${query}`
     const worth = loaded.result.endDate === loaded.result.today ? 'today' : `on ${formatLongDate(loaded.result.endDate)}`
     const swap = loaded.swapHref
@@ -83,7 +92,7 @@ ${swap}
 <h2>Share card</h2>
 <p class="fine">The image shows the amount, the assets, the date, and the two outcomes. No account and no address.</p>
 <img src="${escapeHtml(card)}" alt="Share card for this comparison" width="1200" height="630" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--line)">
-<p><a class="btn primary" href="${escapeHtml(xShareUrl(shareText(loaded.sentence, loaded.result.differencePct), pageUrl))}">Share on X</a></p>
+<p><a class="btn primary" href="${escapeHtml(xShareUrl(shareText(loaded.sentence, loaded.result.differencePct), unfurlUrl))}">Share on X</a></p>
 <label>Result link
 <input readonly value="${escapeHtml(pageUrl)}">
 </label>`

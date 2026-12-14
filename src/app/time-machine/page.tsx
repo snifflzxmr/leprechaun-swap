@@ -6,6 +6,7 @@ import { NonceScript } from '@/components/nonce-script'
 import { TimeMachineView } from '@/components/time-machine/time-machine-view'
 import { AppConfig } from '@/config'
 import { jsonForInlineScript } from '@/lib/json-script'
+import { browsingOrigin } from '@/lib/onion'
 import { DISCLAIMER, safeTimeStamp, shareOrigin, timeSharePage, timeShareStamp } from '@/lib/time-machine/format'
 import { failureMessage, loadComparison } from '@/lib/time-machine/load'
 import { rawFromSearch } from '@/lib/time-machine/query'
@@ -15,16 +16,18 @@ const description = 'See what a past swap would be worth today against holding t
 
 type Search = Record<string, string | string[] | undefined>
 
-async function originFromHeaders(): Promise<string> {
+async function originsFromHeaders(): Promise<{ canonical: string; browsing: string }> {
   const headerList = await headers()
-  return shareOrigin(headerList.get('x-forwarded-host') ?? headerList.get('host'), headerList.get('x-forwarded-proto'))
+  const host = headerList.get('x-forwarded-host') ?? headerList.get('host')
+  const canonical = shareOrigin(host, headerList.get('x-forwarded-proto'))
+  return { canonical, browsing: browsingOrigin(host, canonical) }
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
   const search = await searchParams
   const raw = rawFromSearch(search)
   const requestedStamp = safeTimeStamp(Array.isArray(search.v) ? search.v[0] : search.v)
-  const origin = await originFromHeaders()
+  const { canonical: origin } = await originsFromHeaders()
   let pageTitle = title
   let pageDescription = description
   let image = `${AppConfig.baseUrl}/og-image.png`
@@ -74,7 +77,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function TimeMachinePage({ searchParams }: { searchParams: Promise<Search> }) {
   const raw = rawFromSearch(await searchParams)
   const loaded = raw ? await loadComparison(raw) : null
-  const origin = await originFromHeaders()
+  const { canonical, browsing } = await originsFromHeaders()
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -110,7 +113,7 @@ export default async function TimeMachinePage({ searchParams }: { searchParams: 
             Markdown
           </a>
         </p>
-        <TimeMachineView origin={origin} raw={raw} loaded={loaded} />
+        <TimeMachineView origin={canonical} linkOrigin={browsing} raw={raw} loaded={loaded} />
       </div>
       <Footer />
     </main>

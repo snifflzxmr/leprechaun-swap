@@ -1,10 +1,11 @@
 import { ProviderName } from '@tcswap/helpers'
 
 // Fixed brand config for the Leprechaun Swap fork of swap.thorchain.
-// The live deploy had baseUrl and logoLink left at http://localhost:3000,
-// which is why canonical/OG/schema links and the logo click target point
-// at localhost. Token/price loading is fixed by the env vars in
-// .env.production.example, not by this file.
+// baseUrl is the canonical public origin for crawlers, Open Graph, and
+// schema. The logo is a relative home link (see logoHref) so a click stays
+// on the host that served the page, including the Tor onion mirror.
+// Token/price loading is fixed by the env vars in .env.production.example,
+// not by this file.
 
 export const AppConfig = {
   id: 'leprechaun',
@@ -16,7 +17,6 @@ export const AppConfig = {
   privateProvider: ProviderName.HOUDINI,
   favicon: '/favicon.ico',
   logo: '/logo.png',
-  logoLink: 'https://www.leprechaunswap.io',
   affiliateLink: '',
   telegramLink: '',
   privacyPolicyLink: '/privacy',

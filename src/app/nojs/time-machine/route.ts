@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { browsingOrigin } from '@/lib/onion'
 import { rateLimit } from '@/lib/rate-limit'
 import { htmlResponse, parseTheme } from '@/lib/nojs/html'
 import { renderTimeMachineDocument } from '@/lib/nojs/time-machine-view'
@@ -13,7 +14,9 @@ export const runtime = 'nodejs'
 export async function GET(req: NextRequest) {
   await getObservatoryGrade()
   const theme = parseTheme(req.nextUrl.searchParams.get('theme') ?? undefined)
-  const origin = shareOrigin(req.headers.get('x-forwarded-host') ?? req.headers.get('host'), req.headers.get('x-forwarded-proto'))
+  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host')
+  const origin = shareOrigin(host, req.headers.get('x-forwarded-proto'))
+  const linkOrigin = browsingOrigin(host, origin)
   const retryAfter = rateLimit(req, 'nojs-time-machine', 40)
   if (retryAfter !== null) {
     return htmlResponse(
@@ -22,6 +25,7 @@ export async function GET(req: NextRequest) {
         raw: null,
         loaded: null,
         origin,
+        linkOrigin,
         notice: 'Too many requests. Wait a moment and reload.'
       }),
       429,
@@ -30,5 +34,5 @@ export async function GET(req: NextRequest) {
   }
   const raw = rawFromSearch(req.nextUrl.searchParams)
   const loaded = raw ? await loadComparison(raw) : null
-  return htmlResponse(renderTimeMachineDocument({ theme, raw, loaded, origin }))
+  return htmlResponse(renderTimeMachineDocument({ theme, raw, loaded, origin, linkOrigin }))
 }

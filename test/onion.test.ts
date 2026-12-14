@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { hostnameIsOnion, ONION_HOST_DEFAULT, onionHost, onionOrigin, onionUrl } from '../src/lib/onion.ts'
+import { browsingOrigin, hostnameIsOnion, inPagePath, logoHref, ONION_HOST_DEFAULT, onionHost, onionOrigin, onionUrl } from '../src/lib/onion.ts'
 
 const saved = process.env.NEXT_PUBLIC_ONION_HOST
 
@@ -49,6 +49,38 @@ test('hostname check is the .onion suffix only', () => {
   assert.equal(hostnameIsOnion('www.leprechaunswap.io'), false)
   assert.equal(hostnameIsOnion('onion.example.com'), false)
   assert.equal(hostnameIsOnion(''), false)
+})
+
+test('the logo link does not point at the clearnet domain when served on the onion host', () => {
+  const href = logoHref(ONION_HOST_DEFAULT)
+  assert.equal(href.includes('leprechaunswap.io'), false)
+  assert.equal(href, '/')
+  assert.equal(logoHref(`HTTP://${ONION_HOST_DEFAULT}/ignored`), '/')
+  const header = readFileSync(new URL('../src/components/header/header.tsx', import.meta.url), 'utf8')
+  const menu = readFileSync(new URL('../src/components/global-menu/global-menu.tsx', import.meta.url), 'utf8')
+  assert.match(header, /href=\{logoHref\(\)\}/)
+  assert.match(menu, /href=\{logoHref\(\)\}/)
+  assert.equal(header.includes('logoLink'), false)
+  assert.equal(menu.includes('logoLink'), false)
+  assert.equal(header.includes('leprechaunswap.io'), false)
+  assert.equal(menu.includes('leprechaunswap.io'), false)
+})
+
+test('in-page and copied links stay on the onion host', () => {
+  const clearnet = 'https://www.leprechaunswap.io'
+  assert.equal(browsingOrigin(ONION_HOST_DEFAULT, clearnet), `http://${ONION_HOST_DEFAULT}`)
+  assert.equal(browsingOrigin(`${ONION_HOST_DEFAULT}, www.leprechaunswap.io`, clearnet), `http://${ONION_HOST_DEFAULT}`)
+  assert.equal(browsingOrigin('www.leprechaunswap.io', clearnet), clearnet)
+  assert.equal(browsingOrigin('not-this-mirror.onion', clearnet), clearnet)
+  assert.equal(browsingOrigin('evil.example', clearnet), clearnet)
+  const copied = `${browsingOrigin(ONION_HOST_DEFAULT, clearnet)}/monero?s=live`
+  assert.equal(copied.includes('leprechaunswap.io'), false)
+  assert.equal(inPagePath(`${clearnet}/faq`, ONION_HOST_DEFAULT), '/faq')
+  assert.equal(inPagePath(`${clearnet}/`, ONION_HOST_DEFAULT), '/')
+  assert.equal(inPagePath(`http://${ONION_HOST_DEFAULT}/signals`, 'www.leprechaunswap.io'), '/signals')
+  assert.equal(inPagePath('https://thorchain.org', ONION_HOST_DEFAULT), null)
+  assert.equal(inPagePath('/nojs', ONION_HOST_DEFAULT), '/nojs')
+  assert.equal(inPagePath('https://preview.example/phish', ONION_HOST_DEFAULT), null)
 })
 
 test('Onion-Location is added beside the existing security headers', () => {
