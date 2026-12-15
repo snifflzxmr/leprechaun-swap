@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
+import type { SignalAssetId } from '@/lib/signals/asset'
+import { signalAsset } from '@/lib/signals/asset'
 import { cardPalette, type CardModel } from '@/lib/signals/card'
 
 export const CARD_WIDTH = 1200
@@ -12,7 +14,7 @@ const MONERO_SIZE = 152
 
 type Assets = {
   logo: string
-  monero: string
+  marks: Record<SignalAssetId, string>
   medium: Buffer
   bold: Buffer
   display: Buffer
@@ -23,16 +25,20 @@ let assets: Assets | null = null
 async function loadAssets(): Promise<Assets> {
   if (assets) return assets
   const root = process.cwd()
-  const [logo, monero, medium, bold, display] = await Promise.all([
+  const [logo, monero, bitcoin, medium, bold, display] = await Promise.all([
     readFile(join(root, 'public/logo.png')),
     readFile(join(root, 'public/monero-symbol.png')),
+    readFile(join(root, 'public/bitcoin-symbol.png')),
     readFile(join(root, 'public/fonts/DMSans-Medium.ttf')),
     readFile(join(root, 'public/fonts/DMSans-Bold.ttf')),
     readFile(join(root, 'public/fonts/Fraunces-Bold.ttf'))
   ])
   assets = {
     logo: `data:image/png;base64,${logo.toString('base64')}`,
-    monero: `data:image/png;base64,${monero.toString('base64')}`,
+    marks: {
+      xmr: `data:image/png;base64,${monero.toString('base64')}`,
+      btc: `data:image/png;base64,${bitcoin.toString('base64')}`
+    },
     medium,
     bold,
     display
@@ -67,9 +73,11 @@ function sparkline(values: number[], color: string) {
   )
 }
 
-export async function renderSignalCard(model: CardModel, cache: string): Promise<ImageResponse> {
-  const { logo, monero, medium, bold, display } = await loadAssets()
-  const palette = cardPalette(model.theme, model.signal)
+export async function renderSignalCard(model: CardModel, cache: string, asset: SignalAssetId = 'xmr'): Promise<ImageResponse> {
+  const { logo, marks, medium, bold, display } = await loadAssets()
+  const copy = signalAsset(asset)
+  const mark = marks[asset]
+  const palette = cardPalette(model.theme, model.signal, asset)
   const call = model.signal === 'NONE' ? 'No data' : model.signal
   const spark = sparkline(model.spark, palette.spark)
   const changeColor = model.changeUp === true ? palette.up : model.changeUp === false ? palette.down : palette.muted
@@ -90,7 +98,7 @@ export async function renderSignalCard(model: CardModel, cache: string): Promise
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', color: palette.gold, fontSize: 22, letterSpacing: 3 }}>
-            XMR SIGNALS
+            {copy.cardKicker}
           </div>
           <div style={{ display: 'flex', color: palette.muted, fontSize: 20 }}>{model.stale ? 'Stale reading' : 'Educational'}</div>
         </div>
@@ -120,10 +128,10 @@ export async function renderSignalCard(model: CardModel, cache: string): Promise
             {model.setting ? <div style={{ display: 'flex', marginTop: 6, fontSize: 22, color: palette.gold }}>{model.setting}</div> : null}
             {spark ? <div style={{ display: 'flex', marginTop: 18 }}>{spark}</div> : null}
           </div>
-          {/* Official Monero press-kit mark, already stored at public/monero-symbol.png. */}
+          {/* Local mark: Monero press-kit PNG, or the public-domain Bitcoin roundel rasterized from public/bitcoin-symbol.svg. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={monero}
+            src={mark}
             alt=""
             width={MONERO_SIZE}
             height={MONERO_SIZE}
@@ -132,7 +140,7 @@ export async function renderSignalCard(model: CardModel, cache: string): Promise
         </div>
         <div style={{ display: 'flex', flex: 1 }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: `1px solid ${palette.line}`, paddingTop: 16 }}>
-          <div style={{ display: 'flex', fontSize: 24, color: palette.ink }}>leprechaunswap.io/signals</div>
+          <div style={{ display: 'flex', fontSize: 24, color: palette.ink }}>{copy.cardFoot}</div>
           <div style={{ display: 'flex', fontSize: 22, color: palette.muted }}>Educational, not financial advice.</div>
         </div>
       </div>

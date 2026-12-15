@@ -296,6 +296,8 @@ test('the share card query is the reading, not the planner', () => {
     'http://localhost:3000'
   )
   assert.match(cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854'), /\/signals\/card\?/)
+  assert.match(cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854', 'btc'), /\/signals\/btc\/card\?/)
+  assert.equal(cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854', 'btc').includes('/signals/card?'), false)
   const share = readFileSync(new URL('../src/components/signals/share-card.tsx', import.meta.url), 'utf8')
   const page = readFileSync(new URL('../src/app/signals/page.tsx', import.meta.url), 'utf8')
   assert.match(share, /navigator\.canShare/)
@@ -316,8 +318,11 @@ test('the share card query is the reading, not the planner', () => {
   assert.equal(safeShareStamp('SELL--81-34788'), 'SELL--81-34788')
   assert.equal(safeShareStamp('https://evil.example'), null)
   assert.equal(corpForPath('/signals/card', false), 'cross-origin')
+  assert.equal(corpForPath('/signals/btc/card', false), 'cross-origin')
   assert.equal(corpForPath('/time-machine/card', false), 'cross-origin')
   assert.equal(corpForPath('/signals', false), 'same-origin')
+  assert.equal(corpForPath('/signals/btc', false), 'same-origin')
+  assert.equal(sharePageUrl('https://www.leprechaunswap.io', 'SELL--81-34788', 'btc'), 'https://www.leprechaunswap.io/signals/btc?c=SELL--81-34788')
   const robots = readFileSync(new URL('../src/app/robots.ts', import.meta.url), 'utf8')
   assert.match(robots, /Twitterbot/)
   assert.match(robots, /\/signals\/card/)
@@ -434,9 +439,48 @@ test('the page stays on our origin and keeps the disclaimer and tip', () => {
   assert.equal(tip.includes(OWNER_ADDRESS), true)
   assert.match(footer, /Powered by THORChain/)
   assert.match(footer, /\/signals/)
+  assert.match(footer, /\/signals\/btc/)
   assert.match(sitemap, /\/signals/)
+  assert.match(sitemap, /\/signals\/btc/)
   assert.match(menu, /\/signals/)
+  assert.match(menu, /\/signals\/btc/)
   assert.equal(/guaranteed profit|you will make|swap XMR on/i.test(page + dashboard), false)
-  assert.match(dashboard, /No leverage/)
-  assert.match(dashboard, /does not trace/)
+  const copy = readFileSync(new URL('../src/lib/signals/asset.ts', import.meta.url), 'utf8')
+  assert.match(copy, /No leverage/)
+  assert.match(copy, /does not trace/)
+  assert.match(dashboard, /copy\.planner/)
+  assert.match(dashboard, /copy\.threat/)
+  const btcPage = readFileSync(new URL('../src/app/signals/btc/page.tsx', import.meta.url), 'utf8')
+  assert.match(btcPage, /Educational only/)
+  assert.match(btcPage, /not financial advice/)
+  assert.match(btcPage, /does not place an order/)
+  assert.match(btcPage, /\/nojs\/signals\/btc/)
+  assert.match(btcPage, /bitcoin-symbol\.svg/)
+  assert.equal(/cannot swap BTC|swaps are live|guaranteed profit/i.test(btcPage), false)
+  const btcLines = shareLines(
+    {
+      signal: 'HOLD',
+      score: 4,
+      confidence: 54,
+      regime: 'Chop / range',
+      priceLabel: '$94,000',
+      change24h: '+1.00%',
+      reasons: [{ label: 'RSI is in the middle of its range', detail: '14-bar RSI is 50.0.' }],
+      source: 'CoinGecko',
+      stale: false,
+      asOf: '2026-01-01 00:00 UTC',
+      currency: 'usd',
+      risk: 'normal',
+      timeframe: 'swing',
+      riskLabel: 'Normal',
+      timeframeLabel: 'Swing',
+      stamp: 'HOLD-4-9400000',
+      asset: 'btc'
+    },
+    'https://www.leprechaunswap.io/signals/btc?c=HOLD-4-9400000'
+  ).join('\n')
+  assert.match(btcLines, /BTC signal: HOLD/)
+  assert.match(btcLines, /Not financial advice/)
+  assert.match(btcLines, /does not place an order/)
+  assert.equal(/cannot swap BTC/.test(btcLines), false)
 })

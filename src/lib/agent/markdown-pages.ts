@@ -76,6 +76,7 @@ Leprechaun Swap cannot swap XMR. This page does not place an order.
 
 - Page: ${AppConfig.baseUrl}/signals
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals
+- Bitcoin signals: ${AppConfig.baseUrl}/signals/btc
 - Swap time machine: ${AppConfig.baseUrl}/time-machine
 
 The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. On daily swing and position, confidence is the shrunk hit rate of similar past calls from 2019 through 2024, not a promise about the next move. The scalp setting keeps an agreement gauge because that count was not fit. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
@@ -83,6 +84,25 @@ The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, sup
 The threat watch reads headlines and market statistics. It does not trace Monero.
 
 A tip address for the operator is on the HTML page. It is not a swap deposit address.
+`
+
+const bitcoinSignalsMarkdown = `# BTC signals — Leprechaun Swap
+
+Educational reading of the public Bitcoin price. Not financial advice, and not a promise that a price will rise or fall.
+
+This page does not place an order.
+
+- Page: ${AppConfig.baseUrl}/signals/btc
+- No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals/btc
+- Monero signals: ${AppConfig.baseUrl}/signals
+- Share card: ${AppConfig.baseUrl}/signals/btc/card
+- Swap time machine: ${AppConfig.baseUrl}/time-machine
+
+The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. On daily swing and position, confidence is the shrunk hit rate of similar past BTC-USD calls from 2019 through 2024, not a promise about the next move. The scalp setting keeps an agreement gauge because that count was not fit. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
+
+The threat watch reads headlines and market statistics. It does not trace Bitcoin.
+
+A tip address for the operator is on the HTML page. It is a Monero address, not a swap deposit address.
 `
 
 const rescueMarkdown = `# Stuck swap rescue — Leprechaun Swap
@@ -237,6 +257,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/monero') return moneroMarkdown
   if (pathname === '/node') return nodeMarkdown
   if (pathname === '/signals') return signalsMarkdown
+  if (pathname === '/signals/btc') return bitcoinSignalsMarkdown
   if (pathname === '/time-machine') return timeMachineMarkdown
   if (pathname === '/privacy-proof') return privacyProofMarkdown()
   if (pathname === '/verify') {

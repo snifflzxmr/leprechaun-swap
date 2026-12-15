@@ -1,4 +1,6 @@
 import { AppConfig } from '@/config'
+import type { SignalAssetId } from '@/lib/signals/asset'
+import { signalAsset } from '@/lib/signals/asset'
 import { formatPercent, formatPrice, formatUtc } from '@/lib/signals/format'
 import { currencyLabel, TIMEFRAME, type Currency, type TimeframeId } from '@/lib/signals/profiles'
 import { qrSvg } from '@/lib/signals/tip-qr'
@@ -24,8 +26,8 @@ function spark(values: number[]): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Recent close prices" style="width:100%;height:auto"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`
 }
 
-function link(theme: NojsTheme, currency: Currency, timeframe: TimeframeId): string {
-  return `/nojs/signals?theme=${theme}&currency=${currency}&timeframe=${timeframe}`
+function link(asset: SignalAssetId, theme: NojsTheme, currency: Currency, timeframe: TimeframeId): string {
+  return `${signalAsset(asset).nojsPath}?theme=${theme}&currency=${currency}&timeframe=${timeframe}`
 }
 
 export function renderSignalsDocument(input: {
@@ -37,14 +39,16 @@ export function renderSignalsDocument(input: {
   reading: SignalReading | null
   threat: ThreatReport | null
   news: NewsPayload
+  asset?: SignalAssetId
 }): string {
   const { theme, currency, timeframe } = input
-  const path = `/nojs/signals?currency=${currency}&timeframe=${timeframe}`
-  const switches = (['usd', 'eur', 'gbp', 'btc'] as const)
-    .map(code => `<a href="${link(theme, code, timeframe)}" ${code === currency ? 'aria-current="true"' : ''}>${currencyLabel(code)}</a>`)
+  const asset = signalAsset(input.asset ?? 'xmr')
+  const path = `${asset.nojsPath}?currency=${currency}&timeframe=${timeframe}`
+  const switches = asset.currencies
+    .map(code => `<a href="${link(asset.id, theme, code, timeframe)}" ${code === currency ? 'aria-current="true"' : ''}>${currencyLabel(code)}</a>`)
     .join(' ')
   const frames = (['scalp', 'swing', 'position'] as const)
-    .map(id => `<a href="${link(theme, currency, id)}" ${id === timeframe ? 'aria-current="true"' : ''}>${TIMEFRAME[id].label}</a>`)
+    .map(id => `<a href="${link(asset.id, theme, currency, id)}" ${id === timeframe ? 'aria-current="true"' : ''}>${TIMEFRAME[id].label}</a>`)
     .join(' ')
 
   const marketBlock = !input.market
@@ -85,7 +89,7 @@ ${reading.reasons
     ? ''
     : `<h2>Threat watch</h2>
 <p>${escapeHtml(threat.level)} · ${escapeHtml(String(threat.score))} / 100</p>
-<p class="fine">Headlines and market stats only. This page does not trace Monero.</p>
+<p class="fine">${escapeHtml(asset.nojsTrace)}</p>
 ${threat.flags.length ? threat.flags.map(flag => `<p><strong>${escapeHtml(flag.label)}</strong><br><span class="fine">${escapeHtml(flag.detail)}</span></p>`).join('') : '<p class="fine">No flags.</p>'}`
 
   const newsBlock = !input.news.ok
@@ -106,13 +110,14 @@ ${input.news.items
   const qr = qrSvg(TIP_URI, 'Monero QR code for the tip address')
 
   const body = `<header class="top">
-<a class="brand" href="${link(theme, currency, timeframe)}"><small>Leprechaun Swap</small><strong>XMR signals</strong></a>
+<a class="brand" href="${link(asset.id, theme, currency, timeframe)}"><small>Leprechaun Swap</small><strong>${escapeHtml(asset.pageTitle)}</strong></a>
 ${themeLinks(theme, path)}
 </header>
 <div class="card">
-<div class="alert warn"><strong>Educational only.</strong> This is not financial advice, not a recommendation, and not a promise that a price will rise or fall. The snapshot uses the normal risk profile. Leprechaun Swap cannot swap XMR.</div>
-<h1>XMR signals</h1>
-<p class="lede">A server-rendered reading of the public Monero price. No script, no account, no holdings on this page.</p>
+<div class="alert warn"><strong>Educational only.</strong> ${escapeHtml(asset.nojsDisclaimer.replace(/^Educational only\.\s*/, ''))}</div>
+<h1>${escapeHtml(asset.pageTitle)}</h1>
+<p class="lede">${escapeHtml(asset.nojsLede)}</p>
+<p class="fine"><a href="${escapeHtml(asset.switchHref)}">${escapeHtml(asset.switchLabel)}</a></p>
 <p class="themes" style="margin-top:12px">${switches}</p>
 <p class="themes">${frames}</p>
 ${marketBlock}
@@ -124,14 +129,14 @@ ${newsBlock}
 <div class="qr">${qr}</div>
 <p class="mono">${escapeHtml(TIP_ADDRESS)}</p>
 <p class="fine">QR payload: ${escapeHtml(TIP_URI)}</p>
-<p class="fine"><a href="/signals">Open the full signals page</a> · <a href="/nojs?theme=${theme}">No-JavaScript swap</a> (that form does not swap Monero)</p>
+<p class="fine"><a href="${escapeHtml(asset.pagePath)}">Open the full signals page</a> · <a href="/nojs?theme=${theme}">No-JavaScript swap</a> ${asset.id === 'btc' ? '(this page does not place an order)' : '(that form does not swap Monero)'}</p>
 </div>`
 
   return documentPage({
-    title: 'XMR signals — Leprechaun Swap',
+    title: asset.nojsTitle,
     theme,
     body,
-    description: 'Educational Monero signal snapshot. Not financial advice. Leprechaun Swap cannot swap XMR.',
-    canonical: `${AppConfig.baseUrl}/nojs/signals`
+    description: asset.nojsDescription,
+    canonical: `${AppConfig.baseUrl}${asset.nojsPath}`
   })
 }

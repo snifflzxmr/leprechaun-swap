@@ -1,4 +1,5 @@
-import { CALIBRATION, CALIBRATION_WINDOW, lookupHit } from '@/lib/signals/calibration'
+import type { SignalAssetId } from '@/lib/signals/asset'
+import { CALIBRATION_WINDOW, calibrationFor, calibrationPair, lookupHit } from '@/lib/signals/calibration'
 import { applyConfirmation } from '@/lib/signals/confirm'
 import {
   adx,
@@ -36,6 +37,8 @@ export type SignalInput = {
    * hit-rate bands. The backtest passes false to reprint the old gauge.
    */
   calibrate?: boolean
+  /** Which asset's hit-rate table to read. Defaults to Monero so existing callers stay put. */
+  asset?: SignalAssetId
 }
 
 function toneFor(points: number): Reason['tone'] {
@@ -145,8 +148,9 @@ function confidenceFor(input: {
   risk: RiskId
   timeframe: TimeframeId
   calibrate: boolean
+  asset: SignalAssetId
 }): ConfidencePart[] {
-  const band = input.calibrate ? lookupHit(CALIBRATION[input.timeframe]?.[input.risk], Math.abs(input.score), input.trending) : null
+  const band = input.calibrate ? lookupHit(calibrationFor(input.asset)[input.timeframe]?.[input.risk], Math.abs(input.score), input.trending) : null
   if (band) {
     const horizon = TIMEFRAME[input.timeframe].horizonLabel
     const pct = Math.round(band.hit * 100)
@@ -155,7 +159,7 @@ function confidenceFor(input: {
       {
         label: 'Past hit rate',
         points: pct,
-        detail: `Of ${band.calls} ${where}calls with a score this far from zero, ${pct}% were followed by a matching move over the next ${horizon}. Counted once per ${horizon} on XMR-USD, ${CALIBRATION_WINDOW}, and shrunk toward 50% so a thin bin cannot print a certainty. Not a forecast.`
+        detail: `Of ${band.calls} ${where}calls with a score this far from zero, ${pct}% were followed by a matching move over the next ${horizon}. Counted once per ${horizon} on ${calibrationPair(input.asset)}, ${CALIBRATION_WINDOW}, and shrunk toward 50% so a thin bin cannot print a certainty. Not a forecast.`
       }
     ]
     if (input.stale) {
@@ -238,7 +242,15 @@ type Draft = {
   stale: boolean
 }
 
-function toReading(draft: Draft, signal: SignalSide, risk: (typeof RISK)[RiskId], timeframe: TimeframeId, confirmBars: number, calibrate: boolean): SignalReading {
+function toReading(
+  draft: Draft,
+  signal: SignalSide,
+  risk: (typeof RISK)[RiskId],
+  timeframe: TimeframeId,
+  confirmBars: number,
+  calibrate: boolean,
+  asset: SignalAssetId
+): SignalReading {
   const reasons = draft.reasons
   if (confirmBars > 1 && signal !== draft.raw) {
     add(
@@ -261,7 +273,8 @@ function toReading(draft: Draft, signal: SignalSide, risk: (typeof RISK)[RiskId]
     trendFilter: draft.trendFilter,
     risk: risk.id,
     timeframe,
-    calibrate
+    calibrate,
+    asset
   })
   const confidence = clamp(
     confidenceParts.reduce((sum, part) => sum + part.points, 0),
@@ -583,7 +596,7 @@ export function signalSeries(input: SignalInput): Array<SignalReading | null> {
   )
   drafts.forEach((draft, index) => {
     const signal = published[index] ?? draft.raw
-    out[draft.index] = toReading(draft, signal, risk, input.timeframe, policy.confirmBars, input.calibrate !== false)
+    out[draft.index] = toReading(draft, signal, risk, input.timeframe, policy.confirmBars, input.calibrate !== false, input.asset ?? 'xmr')
   })
   return out
 }

@@ -1,3 +1,5 @@
+import type { SignalAssetId } from '@/lib/signals/asset'
+import { signalAsset } from '@/lib/signals/asset'
 import type { Currency, RiskId, TimeframeId } from '@/lib/signals/profiles'
 import { currencyLabel } from '@/lib/signals/profiles'
 import type { SignalSide } from '@/lib/signals/types'
@@ -19,6 +21,8 @@ export type ShareView = {
   riskLabel: string
   timeframeLabel: string
   stamp: string
+  /** Omitted means Monero, so older callers keep the XMR share text. */
+  asset?: SignalAssetId
 }
 
 /** Snapshot id shared by the page query (`c`) and the card image (`v`). */
@@ -35,19 +39,21 @@ export function safeShareStamp(value: string | null | undefined): string | null 
   return value
 }
 
-/** A URL X has not cached. The bare /signals address stays out of share text. */
-export function sharePageUrl(origin: string, stamp: string): string {
-  return `${origin}/signals?${new URLSearchParams({ c: stamp }).toString()}`
+/** A URL X has not cached. The bare page address stays out of share text. */
+export function sharePageUrl(origin: string, stamp: string, asset: SignalAssetId = 'xmr'): string {
+  return `${origin}${signalAsset(asset).pagePath}?${new URLSearchParams({ c: stamp }).toString()}`
 }
 
-export function xPostText(view: Pick<ShareView, 'signal' | 'score' | 'regime' | 'priceLabel' | 'change24h'>, pageUrl: string): string {
-  return [`XMR signal: ${view.signal}`, `Score ${Math.round(view.score)} · ${view.regime}`, `${view.priceLabel} · 24h ${view.change24h}`, 'Educational, not financial advice.', pageUrl].join('\n')
+export function xPostText(view: Pick<ShareView, 'signal' | 'score' | 'regime' | 'priceLabel' | 'change24h' | 'asset'>, pageUrl: string): string {
+  const ticker = signalAsset(view.asset ?? 'xmr').ticker
+  return [`${ticker} signal: ${view.signal}`, `Score ${Math.round(view.score)} · ${view.regime}`, `${view.priceLabel} · 24h ${view.change24h}`, 'Educational, not financial advice.', pageUrl].join('\n')
 }
 
 export function shareLines(view: ShareView, pageUrl: string): string[] {
+  const asset = signalAsset(view.asset ?? 'xmr')
   const reasons = view.reasons.slice(0, 3).map(reason => `- ${reason.label}. ${reason.detail}`)
   return [
-    `XMR signal: ${view.signal}`,
+    `${asset.ticker} signal: ${view.signal}`,
     `Score: ${Math.round(view.score)} (scale -100 to +100)`,
     `Regime: ${view.regime}`,
     `Confidence: ${Math.round(view.confidence)}%`,
@@ -58,7 +64,7 @@ export function shareLines(view: ShareView, pageUrl: string): string[] {
     'Why:',
     ...reasons,
     'Educational only. Not financial advice. Not a promise that the price will rise or fall.',
-    'Leprechaun Swap cannot swap XMR.',
+    asset.shareCannot,
     pageUrl
   ]
 }

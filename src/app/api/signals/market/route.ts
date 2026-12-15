@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { rateLimit } from '@/lib/rate-limit'
+import { parseSignalAsset, signalAsset } from '@/lib/signals/asset'
 import { getSignalMarket } from '@/lib/signals/market'
 import { parseCurrency } from '@/lib/signals/profiles'
 
@@ -18,11 +19,16 @@ export async function GET(req: NextRequest) {
       'Retry-After': String(retryAfter)
     })
   }
-  const currency = parseCurrency(req.nextUrl.searchParams.get('currency') ?? 'usd')
-  if (!currency) {
-    return apiError(400, 'bad_currency', 'Unsupported currency', 'Use usd, eur, gbp, or btc.')
+  const requestedAsset = req.nextUrl.searchParams.get('asset')
+  const asset = requestedAsset === null || requestedAsset === '' ? 'xmr' : parseSignalAsset(requestedAsset)
+  if (!asset) {
+    return apiError(400, 'bad_asset', 'Unsupported asset', 'Use xmr or btc.')
   }
-  const market = await getSignalMarket(currency)
+  const currency = parseCurrency(req.nextUrl.searchParams.get('currency') ?? 'usd')
+  if (!currency || !signalAsset(asset).currencies.includes(currency)) {
+    return apiError(400, 'bad_currency', 'Unsupported currency', signalAsset(asset).currencyError)
+  }
+  const market = await getSignalMarket(currency, asset)
   if (!market.ok) return json(market, 'no-store')
   const cache = market.stale ? 'public, max-age=30' : 'public, max-age=60, stale-while-revalidate=120'
   return json(market, cache)
