@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { isDeniedAssetId } from '@/lib/denied-assets'
 import { getThorPools } from '@/lib/thorchain-api'
 import { getMayaPools } from '@/lib/mayachain-api'
 
@@ -7,7 +8,7 @@ import { getMayaPools } from '@/lib/mayachain-api'
 // pool but is always a valid payout; it sorts in with the rest of its chain
 // rather than being pinned to the top.
 const toAvailableAssets = (nativeAsset: string, pools: { asset: string; status: string }[]): string[] =>
-  [nativeAsset, ...pools.filter(p => p.status.toLowerCase() === 'available').map(p => p.asset)].sort()
+  [nativeAsset, ...pools.filter(p => p.status.toLowerCase() === 'available' && !isDeniedAssetId(p.asset)).map(p => p.asset)].sort()
 
 const queryOptions = { staleTime: 5 * 60 * 1000, refetchOnWindowFocus: false }
 

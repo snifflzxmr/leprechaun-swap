@@ -5,6 +5,7 @@ import { USwapApi } from '@tcswap/helpers/api'
 import { Asset } from '@/components/swap/asset'
 import { AppConfig } from '@/config'
 import { useXmrSwapsEnabled } from '@/hooks/use-xmr-swaps'
+import { isDeniedAssetId, isDeniedChain } from '@/lib/denied-assets'
 import { isXmrAssetId, isXmrChain, syntheticXmrAsset, THOR_BASE_DECIMALS, tokenIsXmr } from '@/lib/xmr'
 import { useIsPrivateSwap } from '@/store/private-swap-store'
 
@@ -32,8 +33,7 @@ export const PRIVATE_SWAP_CHAINS: Chain[] = [
   Chain.Sui,
   Chain.THORChain,
   Chain.Ton,
-  Chain.Tron,
-  Chain.Zcash
+  Chain.Tron
 ]
 
 // The providers whose listing makes an asset selectable in the current tab: the native protocols
@@ -75,6 +75,7 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
       for (const { token, provider } of entries) {
         const xmr = tokenIsXmr(token)
         if (!token.chain) continue
+        if (isDeniedChain(token.chain) || isDeniedAssetId(token.identifier)) continue
         // A listed XMR token is still hidden while the server says swaps are off.
         // Maya and the private provider are not a THORChain XMR pool.
         if (xmr && (!offerXmr || provider !== ProviderName.THORCHAIN)) continue
@@ -144,7 +145,10 @@ export const useModeAssets = (): { assets?: Asset[]; isLoading: boolean } => {
   const { assets, isLoading } = useAssets()
   const isPrivateSwap = useIsPrivateSwap()
 
-  const modeAssets = useMemo(() => assets?.filter(asset => isAssetInMode(asset, isPrivateSwap)), [assets, isPrivateSwap])
+  const modeAssets = useMemo(
+    () => assets?.filter(asset => isAssetInMode(asset, isPrivateSwap) && !isDeniedChain(asset.chain) && !isDeniedAssetId(asset.identifier)),
+    [assets, isPrivateSwap]
+  )
 
   return { assets: modeAssets, isLoading }
 }

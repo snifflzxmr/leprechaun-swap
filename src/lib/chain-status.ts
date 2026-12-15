@@ -1,3 +1,5 @@
+import { isDeniedChain } from './denied-assets.ts'
+
 // Which chains are trading, from THORChain and Maya mimir plus each network's inbound_addresses.
 // A chain is unusable for the default pair only when every network that lists it has paused it.
 // A chain the user then picks stays selected; the halt banner names the network.
@@ -49,11 +51,13 @@ function flagFor(chain: string, mimir: Record<string, number | undefined>, inbou
 
 export function buildChainStatus(sources: HaltSources): ChainLive[] {
   const names = chainsNamed([...sources.thorInbound, ...sources.mayaInbound])
-  const rows = [...names].map(chain => ({
-    chain,
-    thor: flagFor(chain, sources.thorMimir, sources.thorInbound),
-    maya: flagFor(chain, sources.mayaMimir, sources.mayaInbound)
-  }))
+  const rows = [...names]
+    .filter(chain => !isDeniedChain(chain))
+    .map(chain => ({
+      chain,
+      thor: flagFor(chain, sources.thorMimir, sources.thorInbound),
+      maya: flagFor(chain, sources.mayaMimir, sources.mayaInbound)
+    }))
   return rows.sort((a, b) => {
     const ai = PREFERRED.indexOf(a.chain)
     const bi = PREFERRED.indexOf(b.chain)

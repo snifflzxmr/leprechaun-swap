@@ -23,8 +23,7 @@ const COINS: readonly { ticker: string; src: string }[] = [
   { ticker: 'NEAR', src: '/networks/near.svg' },
   { ticker: 'OP', src: '/networks/op.svg' },
   { ticker: 'ARB', src: '/networks/arb.svg' },
-  { ticker: 'DASH', src: '/networks/dash.svg' },
-  { ticker: 'ZEC', src: '/networks/zec.svg' }
+  { ticker: 'DASH', src: '/networks/dash.svg' }
 ]
 
 export const XMR_LOGO = '/monero-symbol.svg'

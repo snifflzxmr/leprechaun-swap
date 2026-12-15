@@ -1,3 +1,5 @@
+import { isDeniedAssetId, isDeniedChain } from '../denied-assets.ts'
+
 // Assets the time machine can price. Swap slugs match useUrlParams: a native coin
 // uses its ticker, and anything else uses the identifier the swap form already
 // publishes (pair pages and the featured list). XMR is priced here and is not
@@ -26,7 +28,6 @@ export const TIME_ASSETS: readonly TimeAsset[] = [
   { ticker: 'BNB', name: 'BNB', coingeckoId: 'binancecoin', krakenPair: 'BNBUSD', bitfinexSymbol: null, coinbaseProduct: 'BNB-USD', swapSlug: 'BSC.BNB' },
   { ticker: 'TRX', name: 'Tron', coingeckoId: 'tron', krakenPair: 'TRXUSD', bitfinexSymbol: 'tTRXUSD', coinbaseProduct: null, swapSlug: 'TRON.TRX' },
   { ticker: 'XRP', name: 'XRP', coingeckoId: 'ripple', krakenPair: 'XRPUSD', bitfinexSymbol: 'tXRPUSD', coinbaseProduct: 'XRP-USD', swapSlug: 'XRP' },
-  { ticker: 'ZEC', name: 'Zcash', coingeckoId: 'zcash', krakenPair: 'ZECUSD', bitfinexSymbol: 'tZECUSD', coinbaseProduct: 'ZEC-USD', swapSlug: 'ZEC' },
   { ticker: 'DASH', name: 'Dash', coingeckoId: 'dash', krakenPair: 'DASHUSD', bitfinexSymbol: 'tDSHUSD', coinbaseProduct: 'DASH-USD', swapSlug: 'DASH' },
   { ticker: 'RUNE', name: 'RUNE', coingeckoId: 'thorchain', krakenPair: 'RUNEUSD', bitfinexSymbol: null, coinbaseProduct: null, swapSlug: 'THOR.RUNE' },
   { ticker: 'POL', name: 'POL', coingeckoId: 'polygon-ecosystem-token', krakenPair: 'POLUSD', bitfinexSymbol: 'tPOLUSD', coinbaseProduct: 'POL-USD', swapSlug: 'POL' },
@@ -46,6 +47,7 @@ export function findTimeAsset(ticker: string | null | undefined): TimeAsset | nu
 export function swapPath(from: TimeAsset, to: TimeAsset): string | null {
   if (!from.swapSlug || !to.swapSlug) return null
   if (from.ticker === 'XMR' || to.ticker === 'XMR') return null
+  if (isDeniedChain(from.ticker) || isDeniedChain(to.ticker) || isDeniedAssetId(from.swapSlug) || isDeniedAssetId(to.swapSlug)) return null
   if (from.swapSlug === to.swapSlug) return null
   return `/sell-${from.swapSlug}-buy-${to.swapSlug}`
 }

@@ -1,4 +1,5 @@
 import { Chain, getChainConfig } from '@tcswap/core'
+import { isDeniedAssetId, isDeniedChain } from '@/lib/denied-assets'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { upstreamFetch } from '@/lib/upstream'
 import { canValidateChain } from '@/lib/nojs/address'
@@ -6,7 +7,7 @@ import { canValidateChain } from '@/lib/nojs/address'
 // Chains the swap UI itself refuses to list (see use-assets).
 const SKIPPED = new Set<string>([Chain.Kujira, Chain.Radix])
 
-const PREFERRED = ['BTC', 'ETH', 'THOR', 'LTC', 'BCH', 'DOGE', 'GAIA', 'AVAX', 'BSC', 'BASE', 'SOL', 'TRON', 'XRP', 'ZEC', 'DASH', 'MAYA']
+const PREFERRED = ['BTC', 'ETH', 'THOR', 'LTC', 'BCH', 'DOGE', 'GAIA', 'AVAX', 'BSC', 'BASE', 'SOL', 'TRON', 'XRP', 'DASH', 'MAYA']
 
 const THOR_POOLS = 'https://gateway.liquify.com/chain/thorchain_midgard/v2/pools'
 const MAYA_POOLS = 'https://midgard.mayachain.info/v2/pools'
@@ -31,7 +32,6 @@ const FALLBACK: { id: string }[] = [
   { id: 'SOL.SOL' },
   { id: 'TRON.TRX' },
   { id: 'XRP.XRP' },
-  { id: 'ZEC.ZEC' },
   { id: 'MAYA.CACAO' }
 ]
 
@@ -40,7 +40,7 @@ let cache: { at: number; assets: NojsAsset[] } | undefined
 export function chainOfAsset(id: string): Chain | null {
   const prefix = id.split('.')[0]?.toUpperCase() ?? ''
   if (!prefix || SKIPPED.has(prefix)) return null
-  if (isXmrChain(prefix) || isXmrAssetId(id)) return null
+  if (isXmrChain(prefix) || isXmrAssetId(id) || isDeniedChain(prefix) || isDeniedAssetId(id)) return null
   if (!(Object.values(Chain) as string[]).includes(prefix)) return null
   return prefix as Chain
 }

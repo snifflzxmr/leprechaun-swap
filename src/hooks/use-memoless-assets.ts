@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type MemolessAsset, USwapApi } from '@tcswap/helpers/api'
+import { isDeniedEntry } from '@/lib/denied-assets'
 
 export const useMemolessAssets = (): { assets: MemolessAsset[] | undefined; isLoading: boolean } => {
   const { data, isLoading } = useQuery({
@@ -7,7 +8,7 @@ export const useMemolessAssets = (): { assets: MemolessAsset[] | undefined; isLo
     queryFn: async () => {
       return USwapApi.getMemolessAssets()
         .then(data => data.assets)
-        .then(assets => assets.filter((asset: any) => asset.status === 'Available'))
+        .then(assets => assets.filter((asset: any) => asset.status === 'Available' && !isDeniedEntry(asset)))
     },
     refetchOnMount: false,
     refetchOnWindowFocus: false

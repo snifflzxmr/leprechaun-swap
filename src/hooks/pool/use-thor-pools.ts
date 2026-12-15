@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { isDeniedAssetId } from '@/lib/denied-assets'
 import { getThorPools, ThorPool } from '@/lib/thorchain-api'
 
 export const useThorPools = () => {
@@ -10,7 +11,8 @@ export const useThorPools = () => {
   })
 
   const pools: ThorPool[] = data ?? []
-  const availablePools = pools.filter(p => p.status === 'Available')
+  // New deposits follow the denylist. The full list stays so an existing position can still be withdrawn.
+  const availablePools = pools.filter(p => p.status === 'Available' && !isDeniedAssetId(p.asset))
 
   return { pools, availablePools, isLoading }
 }
