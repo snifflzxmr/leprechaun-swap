@@ -10,6 +10,7 @@
     "track": "Track a swap",
     "rescue": "Stuck swap rescue",
     "signals": "XMR signals",
+    "signalsBtc": "BTC signals",
     "monero": "Monero",
     "moneroNode": "Leprechaun Monero Node",
     "node": "Leprechaun Node",

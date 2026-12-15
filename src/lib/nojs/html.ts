@@ -260,6 +260,7 @@ ${scanRow()}
 <a href="/nojs?theme=${theme}">No-JavaScript swap</a>
 <a href="/nojs/status?theme=${theme}">Track a transaction</a>
 <a href="/nojs/signals?theme=${theme}">Market signals</a>
+<a href="/nojs/signals/btc?theme=${theme}">Bitcoin signals</a>
 <a href="/nojs/monero?theme=${theme}">Monero status</a>
 <a href="/nojs/node?theme=${theme}">${escapeHtml(MONERO_NODE_NAME)}</a>
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>

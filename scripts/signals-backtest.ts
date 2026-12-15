@@ -4,10 +4,13 @@
  *   node --experimental-strip-types --import ./test/alias-register.mjs scripts/signals-backtest.ts
  *   node --experimental-strip-types --import ./test/alias-register.mjs scripts/signals-backtest.ts --grid
  *
- * Data: scripts/fixtures/xmr-usd-daily.json
- * Yahoo Finance daily XMR-USD from 2017-11-09 through 2024-12-23, then Kraken
+ * Data: scripts/fixtures/xmr-usd-daily.json, or btc-usd-daily.json with --btc.
+ * XMR: Yahoo Finance daily XMR-USD from 2017-11-09 through 2024-12-23, then Kraken
  * public XMRUSD daily OHLC through 2026-12-13. The 2026-12-14 session was still
- * open when the file was saved, so it is not included. No API key is read.
+ * open when the file was saved, so it is not included.
+ * BTC: Yahoo Finance daily BTC-USD from 2014-09-17 through 2024-12-24, then Kraken
+ * public XXBTZUSD daily OHLC through 2026-12-14. The 2026-12-15 session is omitted.
+ * No API key is read.
  *
  * Train (parameters may be chosen here): 2019-01-01 through 2024-12-31.
  * Validation (reported once, not used to pick a candidate): 2025-01-01 through 2026-12-13.
@@ -28,11 +31,14 @@ import { ema } from '../src/lib/signals/indicators.ts'
 import { ACTIVE_POLICY, LEGACY_POLICY, type SignalPolicy } from '../src/lib/signals/policy.ts'
 import { TIMEFRAME, type RiskId, type TimeframeId } from '../src/lib/signals/profiles.ts'
 import { signalSeries } from '../src/lib/signals/score.ts'
+import type { SignalAssetId } from '../src/lib/signals/asset.ts'
 import type { Candle, SignalSide } from '../src/lib/signals/types.ts'
+
+const ASSET: SignalAssetId = process.argv.includes('--btc') ? 'btc' : 'xmr'
 
 const TRAIN_FROM = Date.parse('2019-01-01T00:00:00Z')
 const VALID_FROM = Date.parse('2025-01-01T00:00:00Z')
-const VALID_TO = Date.parse('2026-12-14T00:00:00Z')
+const VALID_TO = Date.parse('2026-12-15T00:00:00Z')
 
 type Row = {
   name: string
@@ -41,14 +47,14 @@ type Row = {
 }
 
 function loadCandles(): Candle[] {
-  const file = new URL('./fixtures/xmr-usd-daily.json', import.meta.url)
+  const file = new URL(ASSET === 'btc' ? './fixtures/btc-usd-daily.json' : './fixtures/xmr-usd-daily.json', import.meta.url)
   const parsed = JSON.parse(readFileSync(file, 'utf8')) as { candles?: Candle[] }
-  if (!Array.isArray(parsed.candles) || parsed.candles.length < 500) throw new Error('XMR fixture is missing candles')
+  if (!Array.isArray(parsed.candles) || parsed.candles.length < 500) throw new Error(`${ASSET.toUpperCase()} fixture is missing candles`)
   return parsed.candles
 }
 
 function pointsFor(candles: Candle[], policy: SignalPolicy, timeframe: TimeframeId, risk: RiskId, calibrate = true): EvalPoint[] {
-  const series = signalSeries({ candles, risk, timeframe, policy, stale: false, calibrate })
+  const series = signalSeries({ candles, risk, timeframe, policy, stale: false, calibrate, asset: ASSET })
   return candles.map((candle, index) => {
     const reading = series[index]
     return {
@@ -193,8 +199,9 @@ function main() {
   const candles = loadCandles()
   const first = new Date(candles[0]?.t ?? 0).toISOString().slice(0, 10)
   const last = new Date(candles[candles.length - 1]?.t ?? 0).toISOString().slice(0, 10)
-  console.log(`Bars ${candles.length} ${first} → ${last}`)
-  console.log('Train 2019-01-01 → 2024-12-31. Validation 2025-01-01 → 2026-12-13. Fees excluded. Long or flat, no short.')
+  const validEnd = new Date(Math.min(candles[candles.length - 1]?.t ?? 0, VALID_TO - 1)).toISOString().slice(0, 10)
+  console.log(`Bars ${candles.length} ${first} → ${last} (${ASSET.toUpperCase()})`)
+  console.log(`Train 2019-01-01 → 2024-12-31. Validation 2025-01-01 → ${validEnd}. Fees excluded. Long or flat, no short.`)
 
   const legacySwing = pointsFor(candles, LEGACY_POLICY, 'swing', 'normal')
   const legacyTrain = measure(legacySwing, 'swing', TRAIN_FROM, VALID_FROM)

@@ -1,3 +1,5 @@
+import type { SignalAssetId } from '@/lib/signals/asset'
+import { signalAsset } from '@/lib/signals/asset'
 import { formatPercent, formatPrice } from '@/lib/signals/format'
 import { getSignalMarket } from '@/lib/signals/market'
 import { getSignalNews } from '@/lib/signals/news'
@@ -86,8 +88,10 @@ const PLASMA: CardPalette = {
   spark: '#ff6600'
 }
 
-export function cardPalette(theme: CardTheme, signal: CardModel['signal']): CardPalette {
-  const base = theme === 'plasma' ? PLASMA : FOREST
+export function cardPalette(theme: CardTheme, signal: CardModel['signal'], asset: SignalAssetId = 'xmr'): CardPalette {
+  const baseTheme = theme === 'plasma' ? PLASMA : FOREST
+  const spark = theme === 'plasma' ? signalAsset(asset).plasmaSpark : baseTheme.spark
+  const base = { ...baseTheme, spark }
   const call = signal === 'BUY' ? base.up : signal === 'SELL' ? base.down : signal === 'HOLD' ? base.gold : base.ink
   return { ...base, call }
 }
@@ -129,10 +133,21 @@ function wave(kind: CardPreview): number[] {
   })
 }
 
-export function fixtureCard(preview: CardPreview, theme: CardTheme): CardModel {
+export function fixtureCard(preview: CardPreview, theme: CardTheme, asset: SignalAssetId = 'xmr'): CardModel {
   const signal: SignalSide = preview === 'buy' ? 'BUY' : preview === 'sell' ? 'SELL' : 'HOLD'
   const score = preview === 'buy' ? 46 : preview === 'sell' ? -62 : 4
-  const price = preview === 'buy' ? 312.4 : preview === 'sell' ? 338.5 : 250
+  const price =
+    asset === 'btc'
+      ? preview === 'buy'
+        ? 96420
+        : preview === 'sell'
+          ? 90110
+          : 94000
+      : preview === 'buy'
+        ? 312.4
+        : preview === 'sell'
+          ? 338.5
+          : 250
   const change = preview === 'buy' ? 4.2 : preview === 'sell' ? -3.8 : 0.4
   return {
     theme,
@@ -167,9 +182,9 @@ function noneCard(theme: CardTheme, note: string): CardModel {
   }
 }
 
-export async function loadCardModel(query: CardQuery): Promise<CardModel> {
-  if (query.preview) return fixtureCard(query.preview, query.theme)
-  const market = await getSignalMarket(query.currency)
+export async function loadCardModel(query: CardQuery, asset: SignalAssetId = 'xmr'): Promise<CardModel> {
+  if (query.preview) return fixtureCard(query.preview, query.theme, asset)
+  const market = await getSignalMarket(query.currency, asset)
   if (!market.ok) return noneCard(query.theme, 'Price feed unavailable')
   const series = seriesFor(market, query.timeframe)
   const reading = computeSignal({
@@ -179,10 +194,11 @@ export async function loadCardModel(query: CardQuery): Promise<CardModel> {
     change24h: market.change24h,
     change7d: market.change7d,
     stale: market.stale,
-    barHours: series.barHours
+    barHours: series.barHours,
+    asset
   })
   if (!reading) return noneCard(query.theme, 'Not enough history')
-  const news = await getSignalNews()
+  const news = await getSignalNews(asset)
   const threat = buildThreat({
     reading,
     news: news.items,
@@ -207,7 +223,7 @@ export async function loadCardModel(query: CardQuery): Promise<CardModel> {
   }
 }
 
-export function cardPath(origin: string, query: CardQuery, stamp: string): string {
+export function cardPath(origin: string, query: CardQuery, stamp: string, asset: SignalAssetId = 'xmr'): string {
   const params = new URLSearchParams({
     currency: query.currency,
     timeframe: query.timeframe,
@@ -215,7 +231,7 @@ export function cardPath(origin: string, query: CardQuery, stamp: string): strin
     theme: query.theme,
     v: stamp
   })
-  return `${origin}/signals/card?${params.toString()}`
+  return `${origin}${signalAsset(asset).cardPath}?${params.toString()}`
 }
 
 export function cardOrigin(headerStore: { get(name: string): string | null }): string {

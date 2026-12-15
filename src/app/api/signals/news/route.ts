@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { rateLimit } from '@/lib/rate-limit'
+import { parseSignalAsset } from '@/lib/signals/asset'
 import { getSignalNews } from '@/lib/signals/news'
 
 export const dynamic = 'force-dynamic'
@@ -13,7 +14,12 @@ export async function GET(req: NextRequest) {
       'Retry-After': String(retryAfter)
     })
   }
-  const news = await getSignalNews()
+  const requestedAsset = req.nextUrl.searchParams.get('asset')
+  const asset = requestedAsset === null || requestedAsset === '' ? 'xmr' : parseSignalAsset(requestedAsset)
+  if (!asset) {
+    return apiError(400, 'bad_asset', 'Unsupported asset', 'Use xmr or btc.')
+  }
+  const news = await getSignalNews(asset)
   const cache = !news.ok ? 'no-store' : news.stale ? 'public, max-age=60' : 'public, max-age=300, stale-while-revalidate=600'
   return NextResponse.json(news, { headers: { 'cache-control': cache } })
 }

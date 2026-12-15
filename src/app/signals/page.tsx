@@ -86,6 +86,10 @@ export default function SignalsPage() {
                 <strong>Educational only.</strong> This is not financial advice, not a recommendation to buy or sell, and not a promise that a price will rise or fall. The planner is spot only. Leprechaun Swap cannot swap XMR.
               </aside>
               <p className="mt-3 text-sm">
+                <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/signals/btc">
+                  Bitcoin signals
+                </a>
+                <span className="text-txt-med-contrast"> · </span>
                 <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/nojs/signals">
                   No-JavaScript snapshot
                 </a>

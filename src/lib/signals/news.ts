@@ -1,15 +1,24 @@
+import type { SignalAssetId } from '@/lib/signals/asset'
+import { signalAsset } from '@/lib/signals/asset'
 import type { NewsItem, NewsPayload } from '@/lib/signals/types'
 
 const FRESH_MS = 10 * 60 * 1000
 const STALE_MS = 2 * 60 * 60 * 1000
-const FEEDS: { source: string; url: string }[] = [
-  { source: 'getmonero.org', url: 'https://www.getmonero.org/feed.xml' },
-  { source: 'Monero Observer', url: 'https://monero.observer/feed-mini.xml' },
-  { source: 'Revuo Monero', url: 'https://revuo-xmr.com/atom.xml' }
-]
+const FEEDS: Record<SignalAssetId, { source: string; url: string }[]> = {
+  xmr: [
+    { source: 'getmonero.org', url: 'https://www.getmonero.org/feed.xml' },
+    { source: 'Monero Observer', url: 'https://monero.observer/feed-mini.xml' },
+    { source: 'Revuo Monero', url: 'https://revuo-xmr.com/atom.xml' }
+  ],
+  btc: [
+    { source: 'Bitcoin Core', url: 'https://bitcoincore.org/en/rss.xml' },
+    { source: 'Bitcoin Optech', url: 'https://bitcoinops.org/feed.xml' },
+    { source: 'Bitcoin Core releases', url: 'https://github.com/bitcoin/bitcoin/releases.atom' }
+  ]
+}
 
-let memory: { at: number; items: NewsItem[] } | null = null
-let inflight: Promise<NewsPayload> | null = null
+const memory = new Map<SignalAssetId, { at: number; items: NewsItem[] }>()
+const inflight = new Map<SignalAssetId, Promise<NewsPayload>>()
 
 function decodeEntity(entity: string): string {
   if (entity === '&amp;') return '&'
@@ -94,33 +103,35 @@ async function readFeed(source: string, url: string): Promise<NewsItem[]> {
   }
 }
 
-async function load(): Promise<NewsPayload> {
-  const groups = await Promise.all(FEEDS.map(feed => readFeed(feed.source, feed.url)))
+async function load(asset: SignalAssetId): Promise<NewsPayload> {
+  const groups = await Promise.all(FEEDS[asset].map(feed => readFeed(feed.source, feed.url)))
   const items = dedupe(groups.flat())
   const now = Date.now()
   if (items.length) {
-    memory = { at: now, items }
+    memory.set(asset, { at: now, items })
     return { ok: true, stale: false, fetchedAt: now, items }
   }
-  if (memory && now - memory.at < STALE_MS) {
+  const saved = memory.get(asset)
+  if (saved && now - saved.at < STALE_MS) {
     return {
       ok: true,
       stale: true,
-      fetchedAt: memory.at,
-      items: memory.items,
+      fetchedAt: saved.at,
+      items: saved.items,
       error: 'Live feeds did not answer. Showing the last saved headlines.'
     }
   }
-  return { ok: false, stale: false, fetchedAt: null, items: [], error: 'Monero news feeds did not answer. No headlines are invented.' }
+  return { ok: false, stale: false, fetchedAt: null, items: [], error: signalAsset(asset).newsMiss }
 }
 
-export function getSignalNews(): Promise<NewsPayload> {
-  if (memory && Date.now() - memory.at < FRESH_MS) {
-    return Promise.resolve({ ok: true, stale: false, fetchedAt: memory.at, items: memory.items })
+export function getSignalNews(asset: SignalAssetId = 'xmr'): Promise<NewsPayload> {
+  const saved = memory.get(asset)
+  if (saved && Date.now() - saved.at < FRESH_MS) {
+    return Promise.resolve({ ok: true, stale: false, fetchedAt: saved.at, items: saved.items })
   }
-  if (inflight) return inflight
-  inflight = load().finally(() => {
-    inflight = null
-  })
-  return inflight
+  const pending = inflight.get(asset)
+  if (pending) return pending
+  const job = load(asset).finally(() => inflight.delete(asset))
+  inflight.set(asset, job)
+  return job
 }

@@ -87,8 +87,33 @@ test('the legacy policy still scores a steady climb and a steady drop', () => {
   assert.equal(up.confidenceParts[0]?.label, 'Past hit rate')
   assert.equal(up.confidence, 49)
   assert.match(up.confidenceParts[0]?.detail ?? '', /2019-01-01 through 2024-12-31/)
+  assert.match(up.confidenceParts[0]?.detail ?? '', /XMR-USD/)
   assert.match(up.confidenceParts[0]?.detail ?? '', /Not a forecast/)
   assert.equal(/range calls/.test(up.confidenceParts[0]?.detail ?? ''), false)
+})
+
+test('bitcoin confidence reads the BTC hit-rate table, not the Monero one', () => {
+  const reading = computeSignal({
+    candles: candles(Array.from({ length: 220 }, (_, index) => 100 + index * 0.8)),
+    risk: 'normal',
+    timeframe: 'swing',
+    policy: LEGACY_POLICY,
+    asset: 'btc'
+  })
+  assert.ok(reading)
+  assert.equal(reading.signal, 'BUY')
+  assert.equal(reading.confidenceParts[0]?.label, 'Past hit rate')
+  assert.match(reading.confidenceParts[0]?.detail ?? '', /BTC-USD/)
+  assert.equal(/XMR-USD/.test(reading.confidenceParts[0]?.detail ?? ''), false)
+  assert.equal(reading.confidence, 58)
+  const band = lookupHit(
+    [
+      { trend: false, minAbs: 45, maxAbs: 101, hit: 0.5833333333333334, calls: 148 }
+    ],
+    Math.abs(reading.score),
+    false
+  )
+  assert.equal(band?.calls, 148)
 })
 
 test('a steady climb stays a buy when the trend filter ignores a stretched RSI', () => {

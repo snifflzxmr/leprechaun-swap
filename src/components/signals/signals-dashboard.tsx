@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { SignalChart } from '@/components/signals/signal-chart'
 import { ShareActions, SharePreviewSlot } from '@/components/signals/share-card'
+import type { SignalAssetId } from '@/lib/signals/asset'
+import { signalAsset } from '@/lib/signals/asset'
 import { formatCompact, formatDay, formatPercent, formatPrice, formatUtc } from '@/lib/signals/format'
 import { planSpot, parseAmount } from '@/lib/signals/planner'
 import {
@@ -26,8 +28,6 @@ import { cardStamp, type ShareView } from '@/lib/signals/share'
 import { applyThreat, buildThreat } from '@/lib/signals/threat'
 import { isSignalMarket, type NewsPayload, type SignalPayload, type SignalReading } from '@/lib/signals/types'
 
-const PREFIX = 'leprechaun.signals.'
-
 type Prefs = {
   currency: Currency
   risk: RiskId
@@ -48,36 +48,39 @@ const DEFAULT_PREFS: Prefs = {
   budget: ''
 }
 
-function storeGet(key: string): string | null {
+function storeGet(prefix: string, key: string): string | null {
   try {
-    return localStorage.getItem(PREFIX + key)
+    return localStorage.getItem(prefix + key)
   } catch {
     return null
   }
 }
 
-function storeSet(key: string, value: string) {
+function storeSet(prefix: string, key: string, value: string) {
   try {
-    localStorage.setItem(PREFIX + key, value)
+    localStorage.setItem(prefix + key, value)
   } catch {
     // Storage can be blocked. The reading still works for this visit.
   }
 }
 
-function loadPrefs(): Prefs {
+function loadPrefs(asset: SignalAssetId): Prefs {
+  const prefix = signalAsset(asset).storagePrefix
+  const stored = parseCurrency(storeGet(prefix, 'currency'))
+  const currency = stored && signalAsset(asset).currencies.includes(stored) ? stored : DEFAULT_PREFS.currency
   return {
-    currency: parseCurrency(storeGet('currency')) ?? DEFAULT_PREFS.currency,
-    risk: parseRisk(storeGet('risk')) ?? DEFAULT_PREFS.risk,
-    timeframe: parseTimeframe(storeGet('timeframe')) ?? DEFAULT_PREFS.timeframe,
-    range: parseRange(storeGet('range')) ?? DEFAULT_PREFS.range,
-    holdings: storeGet('holdings') ?? '',
-    budget: storeGet('budget') ?? ''
+    currency,
+    risk: parseRisk(storeGet(prefix, 'risk')) ?? DEFAULT_PREFS.risk,
+    timeframe: parseTimeframe(storeGet(prefix, 'timeframe')) ?? DEFAULT_PREFS.timeframe,
+    range: parseRange(storeGet(prefix, 'range')) ?? DEFAULT_PREFS.range,
+    holdings: storeGet(prefix, 'holdings') ?? '',
+    budget: storeGet(prefix, 'budget') ?? ''
   }
 }
 
-function loadHistory(): HistoryRow[] {
+function loadHistory(asset: SignalAssetId): HistoryRow[] {
   try {
-    const parsed: unknown = JSON.parse(storeGet('history') ?? '[]')
+    const parsed: unknown = JSON.parse(storeGet(signalAsset(asset).storagePrefix, 'history') ?? '[]')
     if (!Array.isArray(parsed)) return []
     return parsed.filter(row => row && typeof row === 'object' && 'signal' in row).slice(0, 20) as HistoryRow[]
   } catch {
@@ -109,7 +112,8 @@ function failureMessage(data: unknown, fallback: string): { error: string; failu
   return { error, failures }
 }
 
-export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
+export function SignalsDashboard({ lead, asset = 'xmr' }: { lead?: ReactNode; asset?: SignalAssetId }) {
+  const copy = signalAsset(asset)
   const [prefs, setPrefs] = useState<Prefs | null>(null)
   const [market, setMarket] = useState<SignalPayload | null>(null)
   const [news, setNews] = useState<NewsPayload | null>(null)
@@ -118,16 +122,17 @@ export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    setPrefs(loadPrefs())
-    setHistory(loadHistory())
-  }, [])
+    setPrefs(loadPrefs(asset))
+    setHistory(loadHistory(asset))
+  }, [asset])
 
   const currency = prefs?.currency
   useEffect(() => {
     if (!currency) return
     const ctrl = new AbortController()
     setLoading(true)
-    void fetch(`/api/signals/market?currency=${currency}`, { signal: ctrl.signal, cache: 'no-store' })
+    const marketUrl = asset === 'btc' ? `/api/signals/market?asset=btc&currency=${currency}` : `/api/signals/market?currency=${currency}`
+    void fetch(marketUrl, { signal: ctrl.signal, cache: 'no-store' })
       .then(async res => {
         const data = await readBody(res)
         if (ctrl.signal.aborted) return
@@ -154,11 +159,12 @@ export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
         if (!ctrl.signal.aborted) setLoading(false)
       })
     return () => ctrl.abort()
-  }, [currency, refresh])
+  }, [currency, refresh, asset])
 
   useEffect(() => {
     const ctrl = new AbortController()
-    void fetch('/api/signals/news', { signal: ctrl.signal, cache: 'no-store' })
+    const newsUrl = asset === 'btc' ? '/api/signals/news?asset=btc' : '/api/signals/news'
+    void fetch(newsUrl, { signal: ctrl.signal, cache: 'no-store' })
       .then(async res => {
         const data = await readBody(res)
         if (!ctrl.signal.aborted && data && typeof data === 'object' && 'items' in data && Array.isArray(data.items)) setNews(data as NewsPayload)
@@ -167,7 +173,7 @@ export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
         if (!ctrl.signal.aborted) setNews({ ok: false, stale: false, fetchedAt: null, items: [], error: 'The news request failed.' })
       })
     return () => ctrl.abort()
-  }, [refresh])
+  }, [refresh, asset])
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -177,14 +183,15 @@ export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
   }, [])
 
   function update(patch: Partial<Prefs>) {
+    const prefix = copy.storagePrefix
     setPrefs(current => {
       const next = { ...(current ?? DEFAULT_PREFS), ...patch }
-      if (patch.currency) storeSet('currency', next.currency)
-      if (patch.risk) storeSet('risk', next.risk)
-      if (patch.timeframe) storeSet('timeframe', next.timeframe)
-      if (patch.range) storeSet('range', String(next.range))
-      if (patch.holdings !== undefined) storeSet('holdings', next.holdings)
-      if (patch.budget !== undefined) storeSet('budget', next.budget)
+      if (patch.currency && copy.currencies.includes(next.currency)) storeSet(prefix, 'currency', next.currency)
+      if (patch.risk) storeSet(prefix, 'risk', next.risk)
+      if (patch.timeframe) storeSet(prefix, 'timeframe', next.timeframe)
+      if (patch.range) storeSet(prefix, 'range', String(next.range))
+      if (patch.holdings !== undefined) storeSet(prefix, 'holdings', next.holdings)
+      if (patch.budget !== undefined) storeSet(prefix, 'budget', next.budget)
       return next
     })
   }
@@ -201,7 +208,8 @@ export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
       change24h: market.change24h,
       change7d: market.change7d,
       stale: market.stale,
-      barHours: series.barHours
+      barHours: series.barHours,
+      asset
     })
     const newsState = news === null ? 'pending' : news.ok ? 'ready' : 'down'
     const threat = buildThreat({
@@ -213,7 +221,7 @@ export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
     const shown = reading ? applyThreat(reading, threat) : null
     const backtest = backtestSignals({ candles: series.candles, risk, timeframe })
     return { series, shown, threat, backtest }
-  }, [risk, timeframe, market, news])
+  }, [risk, timeframe, market, news, asset])
 
   useEffect(() => {
     const shown = model?.shown
@@ -230,10 +238,10 @@ export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
       const prev = current[0]
       if (prev && prev.signal === row.signal && Math.abs(prev.score - row.score) <= 5) return current
       const next = [row, ...current].slice(0, 20)
-      storeSet('history', JSON.stringify(next))
+      storeSet(copy.storagePrefix, 'history', JSON.stringify(next))
       return next
     })
-  }, [model, market, prefs])
+  }, [model, market, prefs, copy])
 
   if (!prefs) {
     return (
@@ -246,7 +254,7 @@ export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
   }
 
   const shown = model?.shown ?? null
-  const share = shareView(shown, prefs, market)
+  const share = shareView(shown, prefs, market, asset)
 
   return (
     <>
@@ -254,10 +262,10 @@ export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
       {lead ? <div className="mt-10">{lead}</div> : null}
       <div className="mt-8">
         <StatusLine market={market} loading={loading} onRefresh={() => setRefresh(value => value + 1)} />
-        <Controls prefs={prefs} onChange={update} />
+        <Controls prefs={prefs} asset={asset} onChange={update} />
         {!market || !market.ok ? (
           <p className="text-txt-med-contrast mt-6 text-sm leading-relaxed">
-            {market && !market.ok ? market.error : 'Loading the public XMR market…'}
+            {market && !market.ok ? market.error : copy.loading}
             {market && !market.ok && market.failures.length ? ` Sources: ${market.failures.join(', ')}.` : ''}
           </p>
         ) : !shown ? (
@@ -265,15 +273,15 @@ export function SignalsDashboard({ lead }: { lead?: ReactNode }) {
         ) : (
           <Reading prefs={prefs} market={market} news={news} shown={shown} model={model} history={history} onChange={update} onClearHistory={() => {
             setHistory([])
-            storeSet('history', '[]')
-          }} />
+            storeSet(copy.storagePrefix, 'history', '[]')
+          }} asset={asset} />
         )}
       </div>
     </>
   )
 }
 
-function shareView(shown: SignalReading | null, prefs: Prefs, market: SignalPayload | null): ShareView | null {
+function shareView(shown: SignalReading | null, prefs: Prefs, market: SignalPayload | null, asset: SignalAssetId): ShareView | null {
   if (!shown || !market || !market.ok) return null
   return {
     signal: shown.signal,
@@ -291,7 +299,8 @@ function shareView(shown: SignalReading | null, prefs: Prefs, market: SignalPayl
     timeframe: prefs.timeframe,
     riskLabel: RISK[prefs.risk].label,
     timeframeLabel: TIMEFRAME[prefs.timeframe].label,
-    stamp: cardStamp(shown.signal, shown.score, shown.price)
+    stamp: cardStamp(shown.signal, shown.score, shown.price),
+    asset
   }
 }
 
@@ -308,11 +317,11 @@ function StatusLine({ market, loading, onRefresh }: { market: SignalPayload | nu
   )
 }
 
-function Controls({ prefs, onChange }: { prefs: Prefs; onChange: (patch: Partial<Prefs>) => void }) {
+function Controls({ prefs, asset, onChange }: { prefs: Prefs; asset: SignalAssetId; onChange: (patch: Partial<Prefs>) => void }) {
   return (
     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Select label="Currency" value={prefs.currency} onChange={value => onChange({ currency: parseCurrency(value) ?? prefs.currency })}>
-        {(['usd', 'eur', 'gbp', 'btc'] as const).map(code => (
+        {signalAsset(asset).currencies.map(code => (
           <option key={code} value={code}>
             {currencyLabel(code)}
           </option>
@@ -369,7 +378,8 @@ function Reading({
   model,
   history,
   onChange,
-  onClearHistory
+  onClearHistory,
+  asset
 }: {
   prefs: Prefs
   market: Extract<SignalPayload, { ok: true }>
@@ -379,7 +389,9 @@ function Reading({
   history: HistoryRow[]
   onChange: (patch: Partial<Prefs>) => void
   onClearHistory: () => void
+  asset: SignalAssetId
 }) {
+  const copy = signalAsset(asset)
   const chartCandles = sliceRange(model?.series.candles ?? [], prefs.range, model?.series.barHours ?? 24)
   const closes = chartCandles.map(candle => candle.c)
   const ranked = [...shown.reasons].sort((a, b) => Math.abs(b.points) - Math.abs(a.points))
@@ -395,7 +407,7 @@ function Reading({
     <>
       {market.stale ? <p className="mt-4 rounded-2xl border border-[var(--gold-edge)] px-3 py-2 text-sm text-[var(--leah)]">{market.note}</p> : null}
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Price" value={formatPrice(shown.price, prefs.currency)} detail={`XMR / ${currencyLabel(prefs.currency)}`} />
+        <Stat label="Price" value={formatPrice(shown.price, prefs.currency)} detail={copy.quoteLabel(currencyLabel(prefs.currency))} />
         <Stat label="24h / 7d" value={formatPercent(shown.change24h)} detail={formatPercent(shown.change7d)} />
         <Stat label="Score" value={String(Math.round(shown.score))} detail="-100 bear · +100 bull" />
         <Stat label="Regime" value={shown.regime} detail={shown.chop ? 'Chop filter is on' : 'Outside the chop band'} />
@@ -520,11 +532,11 @@ function Reading({
       <section className="mt-4 rounded-3xl border border-[var(--hairline)] bg-[var(--lawrence)] p-4 sm:p-6">
         <h2 className="text-txt-high-contrast text-lg font-semibold">Spot planner</h2>
         <p className="text-txt-med-contrast mt-2 text-sm leading-relaxed">
-          Spot only. No leverage and no borrowed funds. Amounts stay on this device and are not sent with the price request. Leprechaun Swap cannot buy or sell XMR for you.
+          {copy.planner}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm">
-            <span className="text-txt-med-contrast text-xs">XMR already held</span>
+            <span className="text-txt-med-contrast text-xs">{copy.heldLabel}</span>
             <input
               inputMode="decimal"
               value={prefs.holdings}
@@ -549,7 +561,7 @@ function Reading({
         {prefs.holdings && parseAmount(prefs.holdings) === null ? <p className="mt-2 text-xs text-[var(--lucian)]">Holdings need a plain positive number.</p> : null}
         {prefs.budget && parseAmount(prefs.budget) === null ? <p className="mt-2 text-xs text-[var(--lucian)]">Budget needs a plain positive number.</p> : null}
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-          <Level term="Held value" value={formatPrice(plan.holdingsValue, prefs.currency)} detail={`${plan.holdings || 0} XMR at the last price.`} />
+          <Level term="Held value" value={formatPrice(plan.holdingsValue, prefs.currency)} detail={copy.heldDetail(String(plan.holdings || 0))} />
           <Level term="Cash the map sets aside" value={formatPrice(plan.deploy, prefs.currency)} detail={plan.buysPaused ? 'Sell call: fresh buys are zero.' : `${Math.round(plan.size * 100)}% of the cash budget at the ${RISK[prefs.risk].label.toLowerCase()} setting.`} />
           <Level term="Split" value={`${formatPrice(plan.starter, prefs.currency)} / ${formatPrice(plan.ladder1, prefs.currency)} / ${formatPrice(plan.ladder2, prefs.currency)}`} detail="Starter, then two lower rungs. 40 / 35 / 25." />
         </dl>
@@ -559,7 +571,7 @@ function Reading({
         <section className="mt-4 rounded-3xl border border-[var(--hairline)] bg-[var(--lawrence)] p-4 sm:p-6">
           <h2 className="text-txt-high-contrast text-lg font-semibold">Threat watch · {threat.level}</h2>
           <p className="text-txt-med-contrast mt-2 text-sm leading-relaxed">
-            {threat.score} / 100 from headlines and market stats. This does not trace coins. Monero transfers are not traced here, and this watch does not claim they are.
+            {threat.score} / 100 from headlines and market stats. {copy.threat}
           </p>
           <ul className="mt-4 grid gap-2 text-sm">
             {threat.flags.length ? (
@@ -591,7 +603,7 @@ function Reading({
             <Pulse term="Drawdown" value={formatPercent(shown.drawdown)} />
           </dl>
         </section>
-        <NewsList news={news} />
+        <NewsList news={news} heading={copy.newsHeading} />
       </div>
 
       <HistoryTable rows={history} onClear={onClearHistory} />
@@ -599,10 +611,10 @@ function Reading({
   )
 }
 
-function NewsList({ news }: { news: NewsPayload | null }) {
+function NewsList({ news, heading }: { news: NewsPayload | null; heading: string }) {
   return (
     <section className="rounded-3xl border border-[var(--hairline)] bg-[var(--lawrence)] p-4 sm:p-6">
-      <h2 className="text-txt-high-contrast text-lg font-semibold">Monero news</h2>
+      <h2 className="text-txt-high-contrast text-lg font-semibold">{heading}</h2>
       {!news ? <p className="text-txt-med-contrast mt-3 text-sm">Loading headlines…</p> : null}
       {news && !news.ok ? <p className="text-txt-med-contrast mt-3 text-sm">{news.error}</p> : null}
       {news?.stale && news.error ? <p className="text-txt-med-contrast mt-3 text-sm">{news.error}</p> : null}
