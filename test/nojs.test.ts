@@ -10,7 +10,7 @@ import { escapeHtml } from '../src/lib/nojs/html.ts'
 import { getObservatoryGrade, resetObservatoryGradeCache } from '../src/lib/security-scans.ts'
 import { renderForm, renderQuote, renderStatus } from '../src/lib/nojs/pages.ts'
 import { stagesFromNode } from '../src/lib/nojs/progress.ts'
-import { decimalToBase, quoteRequestBody } from '../src/lib/nojs/quote.ts'
+import { decimalToBase, quoteNojsSwap, quoteRequestBody } from '../src/lib/nojs/quote.ts'
 import { inboundQrSvg } from '../src/lib/nojs/qr.ts'
 import type { NojsAsset } from '../src/lib/nojs/assets.ts'
 import type { NojsQuoteView } from '../src/lib/nojs/quote.ts'
@@ -47,12 +47,28 @@ test('decimal amounts become 1e8 base units', () => {
   assert.equal(decimalToBase('0.000000001'), null)
 })
 
-test('monero is not a no-js asset', () => {
+test('monero and zcash are not no-js assets', () => {
   assert.equal(toNojsAsset('XMR.XMR'), null)
+  assert.equal(toNojsAsset('ZEC.ZEC'), null)
+  assert.equal(toNojsAsset('zec.zec'), null)
+  assert.equal(toNojsAsset('ZEC.ZEC-SHIELDED'), null)
   assert.equal(toNojsAsset('ADA.ADA'), null)
   assert.equal(toNojsAsset('btc.btc')?.id, 'btc.btc')
   assert.ok(toNojsAsset('BTC.BTC'))
   assert.equal(toNojsAsset('KUJI.KUJI'), null)
+})
+
+test('a no-js quote refuses Zcash on either side', async () => {
+  const result = await quoteNojsSwap({
+    assets: [sell, buy],
+    fromId: 'ZEC.ZEC',
+    toId: 'BTC.BTC',
+    amount: '1',
+    destination: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
+    refund: ''
+  })
+  assert.equal(result.ok, false)
+  if (!result.ok) assert.equal(result.error, 'Choose a listed asset on each side.')
 })
 
 test('addresses use chain checksums', () => {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { filterListedAssetsJson, requestNamesDeniedAsset } from '@/lib/denied-assets'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { upstreamFetch } from '@/lib/upstream'
@@ -67,6 +68,9 @@ async function forward(req: NextRequest, path: string[]) {
     if (Buffer.byteLength(body) > MAX_BODY_BYTES) {
       return apiError(413, 'payload_too_large', 'Request body is too large', `Memoless requests are limited to ${MAX_BODY_BYTES} bytes.`)
     }
+    if (requestNamesDeniedAsset(parsedJson(body), { asset: true })) {
+      return apiError(400, 'unsupported_asset', 'This pair is not available.', 'Choose a listed asset on each side.')
+    }
   }
 
   const headers = new Headers()
@@ -83,13 +87,23 @@ async function forward(req: NextRequest, path: string[]) {
     return apiError(502, 'upstream_unreachable', 'The memoless service is unreachable', 'The memoless service did not respond. Retry in a moment.')
   }
 
-  return new NextResponse(req.method === 'HEAD' ? null : await upstream.text(), {
+  const text = req.method === 'HEAD' ? null : await upstream.text()
+  const bodyText = text && path[0] === 'assets' ? (filterListedAssetsJson(text) ?? text) : text
+  return new NextResponse(bodyText, {
     status: upstream.status,
     headers: {
       'content-type': upstream.headers.get('content-type') ?? 'application/json',
       'cache-control': 'no-store'
     }
   })
+}
+
+function parsedJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return undefined
+  }
 }
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {

@@ -4,6 +4,7 @@ import { mergeQuoteResponses, splitQuoteBodies } from '@/lib/affiliate'
 import { quoteAddressMismatch } from '@/lib/quote-address'
 import { formatBaseAmount } from '@/lib/swap-status-model'
 import { upstreamFetch } from '@/lib/upstream'
+import { isDeniedAssetId } from '@/lib/denied-assets'
 import { isXmrAssetId } from '@/lib/xmr'
 import { isValidChainAddress, mayaRejectsTaproot } from '@/lib/nojs/address'
 import { findNojsAsset, type NojsAsset } from '@/lib/nojs/assets'
@@ -318,6 +319,7 @@ async function protocolQuotes(bodies: unknown[]): Promise<{ routes: RouteLike[];
 }
 
 function usable(route: RouteLike, destination: string): boolean {
+  if (isDeniedAssetId(route.sellAsset) || isDeniedAssetId(route.buyAsset)) return false
   if (isXmrAssetId(route.sellAsset) || isXmrAssetId(route.buyAsset)) return false
   const provider = providerName(route.providers)
   if (provider.toUpperCase().includes('HOUDINI')) return false
@@ -395,6 +397,9 @@ export async function quoteNojsSwap(input: {
   destination: string
   refund: string
 }): Promise<QuoteResult> {
+  if (isDeniedAssetId(input.fromId) || isDeniedAssetId(input.toId)) {
+    return { ok: false, error: 'Choose a listed asset on each side.' }
+  }
   if (isXmrAssetId(input.fromId) || isXmrAssetId(input.toId)) {
     return { ok: false, error: 'This page does not swap Monero.' }
   }

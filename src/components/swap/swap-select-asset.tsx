@@ -38,7 +38,6 @@ const FEATURED_ASSETS = [
   'SOL.SOL',
   'POL.POL',
   'GNO.xDAI',
-  'ZEC.ZEC',
   'NEAR.NEAR',
   'XMR.XMR'
 ]

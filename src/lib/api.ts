@@ -5,6 +5,7 @@ import { ensureAggregatorClient, aggregatorBaseUrl } from '@/lib/aggregator'
 import { normalizeThorBankDenom } from '@/lib/swap-helpers'
 import { referralHeaders } from '@/lib/referral'
 import { moneroSwapAddressError } from '@/lib/monero-address'
+import { isDeniedAssetId } from '@/lib/denied-assets'
 import { isXmrAssetId, quoteNeedsXmrPath } from '@/lib/xmr'
 
 // No API key here. The aggregator route attaches the server-side key.
@@ -198,6 +199,9 @@ export const getQuotes = async (
   json: QuoteRequest & { streamingInterval?: number; streamingQuantity?: number; destinationMemo?: string },
   abortController?: AbortController
 ) => {
+  if (isDeniedAssetId(json.sellAsset) || isDeniedAssetId(json.buyAsset)) {
+    throw new Error('This pair is not available.')
+  }
   if (quoteNeedsXmrPath(json.sellAsset, json.buyAsset)) return fetchXmrQuote(json, abortController)
   ensureAggregatorClient()
   return USwapApi.getSwapQuote(json as QuoteRequest, {

@@ -1,3 +1,5 @@
+import { isDeniedAssetId, isDeniedChain } from './denied-assets.ts'
+
 // Shapes the public THORNode and Midgard documents into the /status panel.
 // The route caches the fetch; this function only reads the JSON it is given.
 
@@ -25,7 +27,7 @@ type Pool = { asset?: string; runeDepth?: string; assetPriceUSD?: string; volume
 
 const paused = (value: boolean | string | undefined) => value === true || value === 'true'
 
-const MAIN = ['BTC', 'ETH', 'LTC', 'BCH', 'DOGE', 'AVAX', 'BSC', 'BASE', 'GAIA', 'THOR', 'XRP', 'DASH', 'ZEC', 'TRON']
+const MAIN = ['BTC', 'ETH', 'LTC', 'BCH', 'DOGE', 'AVAX', 'BSC', 'BASE', 'GAIA', 'THOR', 'XRP', 'DASH', 'TRON']
 
 export function buildNetworkHealth(input: {
   inbound: Inbound[]
@@ -37,7 +39,7 @@ export function buildNetworkHealth(input: {
 }): NetworkHealth {
   const chains = input.inbound
     .map(row => row.chain?.toUpperCase())
-    .filter((chain): chain is string => !!chain && MAIN.includes(chain))
+    .filter((chain): chain is string => !!chain && MAIN.includes(chain) && !isDeniedChain(chain))
     .filter((chain, index, list) => list.indexOf(chain) === index)
     .map(chain => {
       const row = input.inbound.find(item => item.chain?.toUpperCase() === chain)
@@ -68,7 +70,7 @@ export function buildNetworkHealth(input: {
         volume24h: Number.isFinite(volume) ? volume * price : 0
       }
     })
-    .filter(pool => pool.asset && pool.depthUsd > 0)
+    .filter(pool => pool.asset && pool.depthUsd > 0 && !isDeniedAssetId(pool.asset))
     .sort((a, b) => b.depthUsd - a.depthUsd)
     .slice(0, 8)
 

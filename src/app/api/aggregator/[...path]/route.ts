@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { mergeQuoteResponses, splitQuoteBodies, stripSiteAffiliateQuery } from '@/lib/affiliate'
 import { apiError } from '@/lib/api-error'
+import { filterListedAssetsJson, queryNamesDeniedAsset, requestNamesDeniedAsset } from '@/lib/denied-assets'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { upstreamFetch } from '@/lib/upstream'
@@ -68,6 +69,10 @@ async function forward(req: NextRequest, path: string[]) {
     return apiError(404, 'not_found', 'Unsupported aggregator path', 'This proxy only forwards the swap aggregator routes the interface uses.')
   }
 
+  if (isSwapPath(path) && (req.method === 'GET' || req.method === 'HEAD') && queryNamesDeniedAsset(target.searchParams)) {
+    return deniedAssetResponse()
+  }
+
   const incoming = callerKey(req)
   const key = incoming || siteKey()
   const usingSiteKey = !incoming && !!key
@@ -83,6 +88,10 @@ async function forward(req: NextRequest, path: string[]) {
 
     const raw = await req.text()
     if (req.method === 'POST' && Buffer.byteLength(raw) > MAX_BODY_BYTES) return tooLarge()
+
+    if (isSwapPath(path) && requestNamesDeniedAsset(parsedJson(raw))) {
+      return deniedAssetResponse()
+    }
 
     if (raw && req.method === 'POST' && path.length === 1 && path[0] === 'quote') {
       try {
@@ -115,13 +124,33 @@ async function forward(req: NextRequest, path: string[]) {
     return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
   }
 
-  return new NextResponse(upstream.text, {
+  const text = path[0] === 'tokens' ? (filterListedAssetsJson(upstream.text) ?? upstream.text) : upstream.text
+  return new NextResponse(text, {
     status: upstream.status,
     headers: {
       'content-type': upstream.contentType,
       'cache-control': 'no-store'
     }
   })
+}
+
+function parsedJson(raw: string): unknown {
+  if (!raw) return undefined
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return undefined
+  }
+}
+
+const SWAP_PATHS = new Set(['quote', 'swap', 'chainflip', 'near'])
+
+function isSwapPath(path: string[]) {
+  return path.length > 0 && SWAP_PATHS.has(path[0] ?? '')
+}
+
+function deniedAssetResponse() {
+  return apiError(400, 'unsupported_asset', 'This pair is not available.', 'Choose a listed asset on each side.')
 }
 
 async function callUpstream(target: URL, method: string, key: string | undefined, referral: string | null, body?: string) {
