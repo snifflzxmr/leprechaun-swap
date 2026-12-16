@@ -24,15 +24,16 @@ import { AddressCheck, useValidAddress } from '@/hooks/use-valid-address'
 import { useAssetFrom, useAssetTo, useCustomInterval, useCustomQuantity, useSlippage, useSwap } from '@/hooks/use-swap'
 import { useAccounts, useSelectedAccount } from '@/hooks/use-wallets'
 import { getQuotes } from '@/lib/api'
+import { useQuote } from '@/hooks/use-quote'
 import { resolveQuoteError } from '@/lib/errors'
 import { prepareQuoteForLimitSwap } from '@/lib/memo-helpers'
+import { isPrivateProvider, privateMeta } from '@/lib/private-provider'
 import {
   isDepositOnlyPrivateSell,
-  isHoudiniProvider,
   isMayaProvider,
   isTaprootAddress,
   isValidDestinationMemo,
-  supportsHoudiniMemo
+  supportsPrivateMemo
 } from '@/lib/swap-helpers'
 import { cn, truncate } from '@/lib/utils'
 import { XMR_REFUND_HINT } from '@/lib/xmr-deposit'
@@ -66,6 +67,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
   const isLimitSwapPaused = useIsLimitSwapPaused()
 
   const { valueFrom } = useSwap()
+  const chosen = privateMeta(useQuote().pricingQuote)
   const [quoting, setQuoting] = useState(false)
   const autoFetched = useRef(false)
   const [quoteError, setQuoteError] = useState<Error | undefined>()
@@ -84,19 +86,19 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
 
   if (!assetFrom || !assetTo) return null
 
-  // Houdini pays out from its partner exchanges' wallets, not THORChain's Router, so an EIP-7702 delegated
+  // A private payout comes from the instant exchange, not THORChain's Router, so an EIP-7702 delegated
   // address can receive it and the self-custody and LTC MWEB acknowledgements do not apply.
-  const isHoudini = isHoudiniProvider(provider)
+  const isPrivate = isPrivateProvider(provider)
   const sellingXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
-  // Without a wallet the user names the refund address - except for Houdini, which (like its own app)
-  // needs one only when every route on offer asks for it. XMR hides the sender, so the refund is mandatory.
-  const depositOrder = sellingXmr || (!selectedAccount && (provider === 'NEAR' || isHoudini)) || (isHoudini && isDepositOnlyPrivateSell(true, assetFrom.chain))
-  const refundRequired = sellingXmr || (depositOrder && (!isHoudini || refundAsked))
+  // Without a wallet the user names the refund address. A private order asks for one only when the
+  // exchange says it needs one. XMR hides the sender, so the refund is mandatory.
+  const depositOrder = sellingXmr || (!selectedAccount && (provider === 'NEAR' || isPrivate)) || (isPrivate && isDepositOnlyPrivateSell(true, assetFrom.chain))
+  const refundRequired = sellingXmr || (depositOrder && (!isPrivate || refundAsked))
   const options = accounts.filter(a => a.network === assetTo.chain)
   const isMayachain = isMayaProvider(provider)
   const isTaprootDestination = isMayachain && assetTo.chain === Chain.Bitcoin && isTaprootAddress(destinationAddress)
   // Optional: a self-custody wallet needs none, an exchange deposit address needs its memo / tag.
-  const hasMemo = isHoudini && supportsHoudiniMemo(assetTo.chain)
+  const hasMemo = isPrivate && supportsPrivateMemo(assetTo)
   const memo = hasMemo ? destinationMemo.trim() : ''
   const isMemoInvalid = hasMemo && !isValidDestinationMemo(assetTo.chain, memo)
 
@@ -113,9 +115,9 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
 
   // THORChain pays a native outbound through the Router's `to.send()`, so an address that runs code
   // on receipt - a contract, or an EOA that delegated itself away under EIP-7702 - cannot be paid.
-  // Houdini rejects only a contract ("addressTo cannot be a token contract address").
+  // A private payout rejects a token contract as the destination. The exchange pays from its own wallet.
   const destinationCode = useAddressCode(destinationAddress, assetTo.chain, destinationCheck.isValid && !destinationName.isResolving)
-  const isDelegatedDestination = !isHoudini && destinationCode.isDelegated
+  const isDelegatedDestination = !isPrivate && destinationCode.isDelegated
   const isUnsupportedDestination = isDelegatedDestination || destinationCode.isContract
 
   useEffect(() => {
@@ -142,6 +144,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
       dry: !(depositOrder || selectedAccount),
       slippage: isLimitSwap ? 0 : (slippage ?? 99),
       providers: [provider],
+      ...(isPrivate && chosen && { engine: chosen.engine, routeProvider: chosen.provider }),
       ...(memo && { destinationMemo: memo }),
       ...(supportsStreaming && !isLimitSwap && { streamingInterval: customInterval, streamingQuantity: customQuantity })
     })
@@ -165,13 +168,13 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
       })
       .catch(error => {
         const resolved = error instanceof USwapError ? resolveQuoteError(error) : error
-        if (isHoudini && depositOrder && resolved?.message?.includes('refund address')) setRefundAsked(true)
+        if (isPrivate && depositOrder && resolved?.message?.includes('refund address')) setRefundAsked(true)
         setQuoteError(resolved)
       })
       .finally(() => setQuoting(false))
   }
 
-  const isLTC = !isHoudini && (assetFrom.ticker === 'LTC' || assetTo.ticker === 'LTC')
+  const isLTC = !isPrivate && (assetFrom.ticker === 'LTC' || assetTo.ticker === 'LTC')
   const buttonEnabled =
     destinationCheck.isValid &&
     destinationAddress.length &&
@@ -295,7 +298,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
       size="large"
       className="w-full"
       onClick={fetchQuote}
-      disabled={!buttonEnabled || (!isHoudini && !warningChecked) || (isLTC && !warningCheckedLTC)}
+      disabled={!buttonEnabled || (!isPrivate && !warningChecked) || (isLTC && !warningCheckedLTC)}
     >
       {quoting && <LoaderCircle size={20} className="animate-spin" />}
       <span>{quoting ? t('recipient.preparingSwap') : t('recipient.next')}</span>
@@ -336,7 +339,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
                 {destinationCode.isContract && <div className="text-lucian text-xs font-semibold">{t('recipient.contractNotSupported')}</div>}
               </div>
 
-              {/* One field for a destination tag, memo or comment, whatever the chain calls it - as Houdini's own app does. */}
+              {/* One field for a destination tag, memo, or comment, whatever the chain calls it. */}
               {hasMemo && (
                 <div className="flex flex-col gap-3">
                   <Input
@@ -355,7 +358,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
               )}
             </div>
 
-            {!isHoudini && (
+            {!isPrivate && (
               <SwapAddressWarning
                 checked={warningChecked}
                 onCheckedChange={setWarningChecked}

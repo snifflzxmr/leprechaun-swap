@@ -60,10 +60,10 @@ test('site-key quotes drop a client affiliate and keep the per-protocol split', 
     assert.equal(maya?.affiliateFee, 5)
     assert.equal(JSON.stringify(bodies).includes('attacker'), false)
 
-    const houdini = splitQuoteBodies({ affiliate: 'attacker', affiliateFee: 50, providers: ['HOUDINI'] }, true) as Array<Record<string, unknown>>
-    assert.equal(houdini.length, 1)
-    assert.equal('affiliate' in houdini[0], false)
-    assert.equal('affiliateFee' in houdini[0], false)
+    const privately = splitQuoteBodies({ affiliate: 'attacker', affiliateFee: 50, providers: ['KYCRIP'] }, true) as Array<Record<string, unknown>>
+    assert.equal(privately.length, 1)
+    assert.equal('affiliate' in privately[0], false)
+    assert.equal('affiliateFee' in privately[0], false)
 
     const untouched = splitQuoteBodies({ affiliate: 'embedder', affiliateFee: 10, providers: ['THORCHAIN'] }, false) as Array<Record<string, unknown>>
     assert.equal(untouched[0].affiliate, 'embedder')

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Chain, FeeOption, getChainConfig, USwapNumber } from '@tcswap/core'
+import { AssetValue, Chain, FeeOption, getChainConfig, USwapNumber } from '@tcswap/core'
 import { ProviderName } from '@tcswap/helpers'
 import { QuoteResponseRoute } from '@tcswap/helpers/api'
 import { LoaderCircle } from 'lucide-react'
@@ -12,11 +12,13 @@ import { SwapRecipient } from '@/components/swap/swap-recipient'
 import { SwapAddressWarning } from '@/components/swap/swap-address-warning'
 import { GenericButton } from '@/components/generic-button'
 import { useBalance } from '@/hooks/use-balance'
-import { houdiniTxRates, useSwapRates } from '@/hooks/use-rates'
+import { useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
+import { useSelectedAccount } from '@/hooks/use-wallets'
 import { readableError } from '@/lib/errors'
+import { isPrivateProvider, privateMeta } from '@/lib/private-provider'
 import { quoteAddressMismatch } from '@/lib/quote-address'
-import { isHoudiniProvider, resolvePriceImpact } from '@/lib/swap-helpers'
+import { resolvePriceImpact } from '@/lib/swap-helpers'
 import { generateId } from '@/lib/utils'
 import { getUSwap } from '@/lib/wallets'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
@@ -32,6 +34,7 @@ interface SwapDialogProps {
 export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) => {
   const t = useTranslations('swap')
   const uSwap = getUSwap()
+  const selectedAccount = useSelectedAccount()
   const assetFrom = useAssetFrom()
   const assetTo = useAssetTo()
   const { valueFrom, setAmountFrom } = useSwap()
@@ -70,12 +73,27 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
     // returns a txid, but consensus silently drops the tx. THORchain TRON deposits
     // are plain TRC20 transfers with no on-chain expiry, so dropping the field is safe.
     const route = assetFrom.chain === Chain.Tron && quote.expiration ? ({ ...quote, expiration: undefined } as QuoteResponseRoute) : quote
+    const info = privateMeta(quote)
+    const privately = isPrivateProvider(provider)
 
-    const broadcast = uSwap
-      .swap({
-        route: route as any,
-        feeOptionKey: FeeOption.Fast
-      })
+    const broadcast = (privately
+      ? (async () => {
+          if (!selectedAccount || !quote.inboundAddress || !info?.tradeId) throw new Error(t('error.privateOrderFailed'))
+          const wallet = uSwap.getWallet(selectedAccount.provider, assetFrom.chain)
+          if (!wallet) throw new Error(t('error.privateOrderFailed'))
+          const assetValue = await AssetValue.from({ asset: assetFrom.identifier, value: quote.sellAmount, fromBaseDecimal: assetFrom.decimals })
+          return (wallet as { transfer: (args: unknown) => Promise<string> }).transfer({
+            assetValue,
+            recipient: quote.inboundAddress,
+            feeOptionKey: FeeOption.Fast,
+            ...(quote.memo ? { memo: quote.memo } : {})
+          })
+        })()
+      : uSwap.swap({
+          route: route as never,
+          feeOptionKey: FeeOption.Fast
+        })
+    )
       .then((hash: string) => {
         const uid = generateId()
         setTransaction({
@@ -87,9 +105,8 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
           estimatedTime: quote.estimatedTime?.total,
           assetFrom: assetFrom,
           assetTo: assetTo,
-          // A Houdini order restates the deposit with the venue's own rounding, and the plugin
-          // sends exactly `route.sellAmount`; the history shows what was actually sent.
-          amountFrom: isHoudiniProvider(provider) ? quote.sellAmount : valueFrom.toSignificant(),
+          // A private order restates the deposit with the venue's own rounding; the history shows what was sent.
+          amountFrom: privately ? quote.sellAmount : valueFrom.toSignificant(),
           amountTo: new USwapNumber(quote.expectedBuyAmount).toSignificant(),
           addressFrom: quote.sourceAddress,
           addressTo: quote.destinationAddress || '',
@@ -100,8 +117,9 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
             isLimitSwap && limitSwapBuyAmount && !valueFrom.eq(0)
               ? USwapNumber.fromBigInt(BigInt(limitSwapBuyAmount), 8).div(valueFrom).toSignificant()
               : undefined,
-          providerSwapId: quote.meta?.houdini?.houdiniId,
-          ...houdiniTxRates(quote)
+          providerSwapId: info?.tradeId,
+          providerEngine: info?.engine,
+          providerSwapSecret: info?.secret
         })
 
         setAmountFrom('')
@@ -138,7 +156,7 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
                 <SwapAddressWarning
                   checked={highPriceImpactAccepted}
                   onCheckedChange={setHighPriceImpactAccepted}
-                  text={isHoudiniProvider(provider) ? t('warning.highPriceImpactPrivate') : t('warning.highPriceImpact')}
+                  text={isPrivateProvider(provider) ? t('warning.highPriceImpactPrivate') : t('warning.highPriceImpact')}
                 />
               )}
               <GenericButton colorType="3" size="large" className="w-full" onClick={() => onConfirm()} disabled={!quote || submitting || confirmBlocked}>

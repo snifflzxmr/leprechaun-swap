@@ -1,7 +1,10 @@
 import { getMayaActionsByTxid, getMayaTxStatus } from './mayachain-api'
 import { getThorActionsByTxid, getThorTxStatus } from './thorchain-api'
+import { KycRipError, lookupPrivateOrder } from '@/lib/kyc-rip'
+import { mapPrivateStatus } from '@/lib/kyc-rip-map'
 import { upstreamFetch } from '@/lib/upstream'
 import {
+  explorerTxUrl,
   resolveLookup,
   viewFromPublicRecord,
   viewFromTracker,
@@ -73,19 +76,65 @@ async function loadNetwork(
   return { failed: false, view: viewFromPublicRecord(action, node, network === 'maya' ? 'maya' : undefined) }
 }
 
-async function lookupPrivate(id: string): Promise<StatusLookup> {
-  if (!process.env.USWAP_API_KEY?.trim()) return { kind: 'private_unavailable' }
-  const tracked = await trackSwap({ hash: id, provider: 'HOUDINI', providerSwapId: id })
-  if (tracked === 'unavailable') return { kind: 'unavailable' }
-  if (!tracked) return { kind: 'not_found' }
-  const swap = viewFromTracker(tracked, 'private')
-  return swap ? { kind: 'found', swap } : { kind: 'not_found' }
+const TICKER_CHAIN: Record<string, string> = {
+  BTC: 'BTC',
+  ETH: 'ETH',
+  SOL: 'SOL',
+  LTC: 'LTC',
+  DOGE: 'DOGE',
+  BCH: 'BCH',
+  XRP: 'XRP',
+  TRX: 'TRON',
+  BNB: 'BSC',
+  ADA: 'ADA',
+  ATOM: 'GAIA',
+  DASH: 'DASH',
+  NEAR: 'NEAR',
+  AVAX: 'AVAX',
+  POL: 'POL',
+  SUI: 'SUI',
+  TON: 'TON',
+  RUNE: 'THOR',
+  OP: 'OP'
 }
 
-export async function lookupSwapStatus(raw: string, network: StatusNetwork): Promise<StatusLookup> {
+async function lookupPrivate(id: string, secret?: string): Promise<StatusLookup> {
+  try {
+    const order = await lookupPrivateOrder(id, undefined, secret)
+    if (!order) return { kind: 'not_found' }
+    const mapped = mapPrivateStatus(order.status)
+    if (!mapped) return { kind: 'not_found' }
+    const sentChain = order.fromTicker ? TICKER_CHAIN[order.fromTicker.toUpperCase()] : undefined
+    const receivedChain = order.toTicker ? TICKER_CHAIN[order.toTicker.toUpperCase()] : undefined
+    const swap: SwapStatusView = {
+      status: mapped.view,
+      detail: mapped.detail,
+      sent: {
+        ticker: order.fromTicker || '—',
+        caption: order.fromTicker || '—',
+        amount: order.fromAmount || order.depositAmount
+      },
+      received: {
+        ticker: order.toTicker || '—',
+        caption: order.toTicker || '—',
+        amount: order.toAmount,
+        estimated: mapped.view !== 'completed' || undefined
+      },
+      inbound: order.txIn ? { hash: order.txIn, url: explorerTxUrl(sentChain, order.txIn) } : undefined,
+      outbound: order.txOut ? { hash: order.txOut, url: explorerTxUrl(receivedChain, order.txOut) } : undefined,
+      via: 'private'
+    }
+    return { kind: 'found', swap }
+  } catch (error) {
+    if (error instanceof KycRipError && (error.status === 404)) return { kind: 'not_found' }
+    return { kind: 'unavailable' }
+  }
+}
+
+export async function lookupSwapStatus(raw: string, network: StatusNetwork, secret?: string): Promise<StatusLookup> {
   const parsed = resolveLookup(raw, network)
   if (parsed.kind === 'invalid') return { kind: 'invalid' }
-  if (parsed.kind === 'private') return lookupPrivate(parsed.id)
+  if (parsed.kind === 'private') return lookupPrivate(parsed.id, secret)
 
   const networks: ('thor' | 'maya')[] = network === 'maya' ? ['maya'] : network === 'auto' ? ['thor', 'maya'] : ['thor']
   const [records, tracked] = await Promise.all([

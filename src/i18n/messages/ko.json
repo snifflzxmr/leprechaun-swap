@@ -156,8 +156,14 @@
       "rate": "환율",
       "floatingRate": "변동",
       "floatingRateTooltip": "프라이빗 스왑은 거래소가 입금을 확인하는 시점에 가격이 결정되므로, 실제 수령 금액은 견적과 다를 수 있습니다.",
-      "route": "경로",
-      "routeTooltip": "스왑이 거치는 거래소입니다. 프라이빗 스왑은 두 곳을 거치므로 어느 쪽도 자금의 출처와 도착지를 연결할 수 없습니다."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "가격 영향이 슬리피지 허용 오차에 더해진다는 것을 이해합니다. 이 스왑의 높은 가격 영향을 수용합니다.",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "{asset} 보내기",
       "sendDescription": "자기 수탁 지갑에서 아래 주소로 정확히 <b>{amount} {ticker}</b>를 보내세요.",
-      "sendDescriptionHoudini": "아래 주소로 <b>{amount} {ticker}</b>을(를) 보내세요.",
       "qrCodeAlt": "QR 코드",
       "expiresIn": "만료까지",
       "memoRequired": "메모 (필수)",
@@ -192,7 +197,8 @@
           "title": "입금 가능 시간 만료",
           "description": "이 주소로 자금을 보내지 마세요. 새 스왑을 시작하여 새로운 입금 정보를 받으세요."
         }
-      }
+      },
+      "sendDescriptionPrivate": "아래 주소로 <b>{amount} {ticker}</b>을(를) 보내세요."
     },
     "error": {
       "memoMissing": "Memo가 없습니다",
@@ -339,8 +345,8 @@
       "modeSend": "보내기",
       "modeSwapHint": "다른 자산으로, 비공개 전환",
       "modeSendHint": "다른 지갑으로, 비공개 전송",
-      "disclaimer": "Private Swap은 <link>Houdini</link>으로 제공됩니다",
-      "disclaimerSend": "Private Send는 <link>Houdini</link>으로 제공됩니다",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "<link>서비스 이용약관</link>에 동의합니다"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "상태를 불러오지 못했습니다",
     "unavailableBody": "상태 서비스가 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
     "privateUnavailableTitle": "비공개 주문은 여기서 확인할 수 없습니다",
-    "privateUnavailableBody": "비공개 주문은 스왑 서비스를 통해 조회합니다. 이 서버는 그 서비스에 연결하도록 설정되어 있지 않습니다. 네이티브 스왑의 공개 기록은 계속 자동으로 확인할 수 있습니다.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "전송 완료",
     "received": "받음",
     "estimated": "예상치, 아직 보내지 않음",
@@ -805,7 +811,9 @@
       "refunded": "스왑이 환불됐습니다.",
       "refunding": "환불이 진행 중입니다.",
       "failed": "스왑이 완료되지 않았습니다."
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "내역",
@@ -882,7 +890,7 @@
       "zecTransparent": "경로에 Zcash가 있지만 견적에 차폐 주소가 없어 이 구간은 공개 체인으로 점수를 매깁니다.",
       "oneProtocol": "프로토콜 하나가 스왑을 처리합니다.",
       "manyProtocols": "{count}개 프로토콜이 이 경로를 봅니다.",
-      "privateProvider": "비공개 제공자는 두 지갑이 온체인에서 연결되지 않게 합니다. 그 제공자는 주문 자체는 봅니다.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "스왑 메모는 보내는 체인에 공개되며 받는 주소를 적을 수 있습니다.",
       "memoless": "메모가 없어 보내는 거래가 받는 주소를 공개하지 않습니다.",
       "streaming": "거래가 여러 온체인 기록으로 나뉩니다.",

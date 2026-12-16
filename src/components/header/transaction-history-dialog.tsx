@@ -24,7 +24,9 @@ import { GenericButton } from '@/components/generic-button'
 import { preferRate, useRates } from '@/hooks/use-rates'
 import { useSyncTransactions } from '@/hooks/use-sync-transactions'
 import { useAccounts, useSelectAccount } from '@/hooks/use-wallets'
-import { formatExpiration, isHoudiniProvider } from '@/lib/swap-helpers'
+import { AppConfig } from '@/config'
+import { isPrivateProvider } from '@/lib/private-provider'
+import { formatExpiration } from '@/lib/swap-helpers'
 import { cn, toCurrencyFixed, truncate } from '@/lib/utils'
 import { HistoryControls } from '@/components/header/history-controls'
 import { SwapReceipt } from '@/components/swap/swap-receipt'
@@ -122,7 +124,7 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
 
               // A private route is priced by the rates its order was placed at: its assets can sit
               // in thin or halted pools whose USD price drifts off the market.
-              const isPrivate = isHoudiniProvider(tx.provider)
+              const isPrivate = isPrivateProvider(tx.provider)
               const storedRate = (rate?: string) => (rate ? new USwapNumber(rate) : undefined)
               const rateFrom = preferRate(isPrivate, rates[tx.assetFrom.identifier], storedRate(tx.usdRateFrom))
               const fiatFrom = rateFrom && rateFrom.mul(amountFrom)
@@ -467,8 +469,11 @@ function getExplorerLinks(tx: Transaction): ExplorerLink[] {
 
   add(sourceUrl)
   if (tx.provider === ProviderName.THORCHAIN && tx.hash) add(`https://thorchain.net/tx/${tx.hash}`)
-  // A Houdini order's only explorer is its public order page - it also carries the support chat.
-  if (tx.provider === ProviderName.HOUDINI && tx.providerSwapId) add(`https://app.houdiniswap.com/order-details?houdiniId=${tx.providerSwapId}`)
+  if (isPrivateProvider(tx.provider) && tx.providerSwapId) {
+    const secret = tx.providerSwapSecret ? `&secret=${encodeURIComponent(tx.providerSwapSecret)}` : ''
+    const origin = typeof window === 'undefined' ? AppConfig.baseUrl : window.location.origin
+    add(`${origin}/status/${encodeURIComponent(tx.providerSwapId)}?network=private${secret}`)
+  }
   add(destUrl)
 
   return links

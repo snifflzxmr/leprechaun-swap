@@ -2,11 +2,9 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { USwapNumber } from '@tcswap/core'
 import { ProviderName } from '@tcswap/helpers'
-import { QuoteResponseRoute } from '@tcswap/helpers/api'
 import { useQuote } from '@/hooks/use-quote'
 import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
 import { getDexScreenerTokens, getMayaMidgardCacaoPrice, getMayaMidgardPools, getMidgardPools, getMidgardRunePrice } from '@/lib/api'
-import { isHoudiniProvider } from '@/lib/swap-helpers'
 import { getThorPools } from '@/lib/thorchain-api'
 
 export type AssetRateMap = Record<string, USwapNumber>
@@ -227,39 +225,13 @@ export const useSwapRates = () => {
   const identifiers = [assetFrom?.identifier, assetTo?.identifier].filter(Boolean).sort() as string[]
   const { pricingQuote: quote } = useQuote()
   const { rates } = useRates(identifiers, quote?.providers[0])
-  const houdiniRates = useMemo(() => (quote ? houdiniQuoteRates(quote) : {}), [quote])
-  const isPrivate = isHoudiniProvider(quote?.providers[0])
 
   return {
-    rateFrom: assetFrom && preferRate(isPrivate, rates[assetFrom.identifier], houdiniRates.rateFrom),
-    rateTo: assetTo && preferRate(isPrivate, rates[assetTo.identifier], houdiniRates.rateTo)
+    rateFrom: assetFrom && rates[assetFrom.identifier],
+    rateTo: assetTo && rates[assetTo.identifier]
   }
 }
 
-// A private route is priced by Houdini first: a halted pool keeps its last price, which drifts off the market.
-export const preferRate = (isPrivate: boolean, poolRate?: USwapNumber, houdiniRate?: USwapNumber) =>
-  isPrivate ? (houdiniRate ?? poolRate) : (poolRate ?? houdiniRate)
-
-// Houdini lists assets no THORChain/Maya pool prices (NEAR, TON, …); its quote carries USD values of
-// its own. `amountOutUsd` prices the payout, and on a private send the sell side is the same asset.
-export const houdiniQuoteRates = (quote: QuoteResponseRoute): { rateFrom?: USwapNumber; rateTo?: USwapNumber } => {
-  const houdini = quote.meta?.houdini
-  if (!houdini) return {}
-
-  const perUnit = (usd: number | undefined, amount: string) => {
-    const units = new USwapNumber(amount)
-    return usd && units.gt(0) ? new USwapNumber(usd).div(units) : undefined
-  }
-  const rateTo = perUnit(houdini.amountOutUsd, quote.expectedBuyAmount)
-  const rateFrom = perUnit(houdini.amountInUsd, quote.sellAmount) ?? (quote.sellAsset === quote.buyAsset ? rateTo : undefined)
-
-  return { rateFrom, rateTo }
-}
-
-// The quote's per-unit USD rates in storable form, recorded on the transaction when the order is
-// placed so the history dialog can price a private route without the pools (see `preferRate`).
-// Empty for a route without Houdini USD values, so it can be spread unconditionally.
-export const houdiniTxRates = (quote: QuoteResponseRoute): { usdRateFrom?: string; usdRateTo?: string } => {
-  const { rateFrom, rateTo } = houdiniQuoteRates(quote)
-  return { usdRateFrom: rateFrom?.toSignificant(), usdRateTo: rateTo?.toSignificant() }
-}
+// History prefers a rate saved with the order when the pool price is missing.
+export const preferRate = (isPrivate: boolean, poolRate?: USwapNumber, savedRate?: USwapNumber) =>
+  isPrivate ? (savedRate ?? poolRate) : (poolRate ?? savedRate)

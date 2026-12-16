@@ -218,7 +218,7 @@ Look up a swap by the transaction hash from your wallet or a block explorer.
 
 The page reports pending, confirming, completed, refunded, or failed, with the amounts, assets, shortened addresses, and block-explorer links the public record exposes. It does not publish a live rate.
 
-Very new transactions can take until the first confirmation to appear. A private order is checked through the same swap tracker the interface uses for its own history.
+Very new transactions can take until the first confirmation to appear. A private order is checked with kyc.rip. The tracking secret from the swap stays on the device and is sent only for that lookup.
 `
 
 const swapIndexMarkdown = `# Swap pairs — Leprechaun Swap

@@ -14,7 +14,8 @@ export const AppConfig = {
   description: 'Swap native BTC, ETH, SOL and more. No account. No KYC. Your keys.',
   baseUrl: 'https://www.leprechaunswap.io',
   providers: [ProviderName.THORCHAIN, ProviderName.MAYACHAIN],
-  privateProvider: ProviderName.HOUDINI,
+  // Loaded by next.config, which cannot resolve the app path alias, so this stays a string here.
+  privateProvider: 'KYCRIP' as ProviderName,
   favicon: '/favicon.ico',
   logo: '/logo.png',
   affiliateLink: '',

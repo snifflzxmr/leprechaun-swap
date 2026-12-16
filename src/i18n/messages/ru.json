@@ -156,8 +156,14 @@
       "rate": "Курс",
       "floatingRate": "Плавающий",
       "floatingRateTooltip": "Цена приватного свапа определяется в момент подтверждения вашего депозита биржей, поэтому полученная сумма может отличаться от котировки.",
-      "route": "Маршрут",
-      "routeTooltip": "Биржи, через которые проходит ваш свап. Приватный свап идёт через две, поэтому ни одна из них не может связать источник средств с адресом получения."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "Я понимаю, что влияние на цену добавляется к допустимому Slippage. Я принимаю высокое влияние на цену в этом обмене.",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "Отправить {asset}",
       "sendDescription": "Отправьте ровно <b>{amount} {ticker}</b> на адрес ниже из некастодиального кошелька.",
-      "sendDescriptionHoudini": "Отправьте <b>{amount} {ticker}</b> на адрес ниже.",
       "qrCodeAlt": "QR-код",
       "expiresIn": "Истекает через",
       "memoRequired": "Мемо (обязательно)",
@@ -192,7 +197,8 @@
           "title": "Срок depозита истёк",
           "description": "Не отправляйте средства на этот адрес. Начните новый своп, чтобы получить новые реквизиты для депозита."
         }
-      }
+      },
+      "sendDescriptionPrivate": "Отправьте <b>{amount} {ticker}</b> на адрес ниже."
     },
     "error": {
       "memoMissing": "Отсутствует Memo",
@@ -339,8 +345,8 @@
       "modeSend": "Отправка",
       "modeSwapHint": "В другой актив, приватно",
       "modeSendHint": "На другой кошелёк, приватно",
-      "disclaimer": "Private Swap работает на базе <link>Houdini</link>",
-      "disclaimerSend": "Private Send работает на базе <link>Houdini</link>",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "Я принимаю <link>Условия использования</link>"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "Не удалось загрузить статус",
     "unavailableBody": "Служба статусов не ответила. Попробуйте ещё раз через минуту.",
     "privateUnavailableTitle": "Приватные ордера отсюда не проверить",
-    "privateUnavailableBody": "Приватный ордер запрашивается через службу обмена. Этот сервер не настроен для обращения к ней. Публичную запись нативного обмена по-прежнему можно проверить через Авто.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "Отправлено",
     "received": "Получено",
     "estimated": "ожидается, ещё не отправлено",
@@ -805,7 +811,9 @@
       "refunded": "Обмен возвращён.",
       "refunding": "Выполняется возврат.",
       "failed": "Обмен не завершился."
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "История",
@@ -882,7 +890,7 @@
       "zecTransparent": "На пути есть Zcash, но котировка не показывает защищённый адрес, поэтому участок считается публичной сетью.",
       "oneProtocol": "Обмен проводит один протокол.",
       "manyProtocols": "Этот маршрут видят {count} протокола.",
-      "privateProvider": "Частный провайдер не даёт связать кошельки в блокчейне. Сам провайдер заказ всё же видит.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "Мемо обмена публично в сети, с которой вы отправляете, и может назвать адрес получения.",
       "memoless": "Мемо нет, поэтому отправляющая транзакция не публикует адрес получения.",
       "streaming": "Обмен разбит на множество наблюдений в блокчейне.",

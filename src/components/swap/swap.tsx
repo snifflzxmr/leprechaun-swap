@@ -88,7 +88,7 @@ export const Swap = () => {
     setIsPrivateSwap(false)
   }
 
-  // Each tab has its own asset list (the native protocols' or Houdini's). Switching tabs keeps a
+  // Each tab has its own asset list (the native protocols' or the private catalogue's). Switching tabs keeps a
   // selection both list and replaces one only the other does, so the form never quotes an asset
   // the current provider does not know. Leaving a private send restores the URL's buy asset.
   useEffect(() => {
@@ -162,7 +162,7 @@ export const Swap = () => {
     if (valueFrom.lt(minAmount)) return new Error(t('error.minAmountNoWallet', { amount: minAmount.toSignificant(), ticker: assetFrom.ticker }))
   }, [memolessAsset, selectedAccount, valueFrom, isMemolessHalted, t, xmrSell, assetFrom])
 
-  // A private swap is paid into a deposit address Houdini hands out, so it needs no wallet on
+  // A private swap is paid into a deposit address the exchange hands out, so it needs no wallet on
   // any chain. XMR cannot be signed here: the deposit is the vault plus a reference in the amount.
   // A native swap without a wallet needs a memoless channel for the sell asset.
   const instantSwapSupported = isPrivateTab || xmrSell || (!!memolessAsset && !isMemolessHalted)

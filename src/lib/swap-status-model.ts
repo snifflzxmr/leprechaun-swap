@@ -1,7 +1,6 @@
 // Public swap status for a transaction hash. Native swaps are read from the
 // same index and status endpoints the rest of the app already uses. A private
-// order is read through the aggregator /track route, which is the same call
-// the in-app history uses, and only when the server holds the aggregator key.
+// order is read from kyc.rip with the tracking secret the browser stored.
 
 export type SwapViewStatus = 'pending' | 'confirming' | 'completed' | 'refunded' | 'failed'
 
@@ -420,6 +419,6 @@ export function viewFromTracker(data: Record<string, unknown>, via?: 'private'):
     received,
     inbound,
     outbound,
-    via: via ?? (provider === 'HOUDINI' ? 'private' : undefined)
+    via: via ?? (provider === 'KYCRIP' ? 'private' : undefined)
   }
 }

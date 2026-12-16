@@ -156,8 +156,14 @@
       "rate": "Rate",
       "floatingRate": "Floating",
       "floatingRateTooltip": "Private swap na when di exchange confirm your deposit dem go price am, so di amount wey you go collect fit different from di quote.",
-      "route": "Route",
-      "routeTooltip": "Na di exchanges wey your swap dey pass through. Private swap dey pass through two, so none of dem go fit link where di money come from to where e dey go."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "I understand say di price impact dey on top di slippage tolerance. I accept di high price impact on dis swap",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "Send {asset}",
       "sendDescription": "Send exactly <b>{amount} {ticker}</b> to di address wey dey below from a self custody wallet.",
-      "sendDescriptionHoudini": "Send <b>{amount} {ticker}</b> go di address wey dey below.",
       "qrCodeAlt": "QR Code",
       "expiresIn": "E go expire in",
       "memoRequired": "Memo (compulsory)",
@@ -192,7 +197,8 @@
           "title": "Deposit time don pass",
           "description": "No send any money go dis address. Start new swap make you get fresh deposit details."
         }
-      }
+      },
+      "sendDescriptionPrivate": "Send <b>{amount} {ticker}</b> go di address wey dey below."
     },
     "error": {
       "memoMissing": "Memo no dey",
@@ -339,8 +345,8 @@
       "modeSend": "Send",
       "modeSwapHint": "Go anoda asset, for hide-hide",
       "modeSendHint": "Go anoda wallet, for hide-hide",
-      "disclaimer": "Private Swap dey run on <link>Houdini</link>",
-      "disclaimerSend": "Private Send dey run on <link>Houdini</link>",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "I gree with di <link>Terms of Service</link>"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "Status no load",
     "unavailableBody": "Di status service no answer. Try again after small time.",
     "privateUnavailableTitle": "You no fit check private order from here",
-    "privateUnavailableBody": "Private order dey check through di swap service. Dis server no set to reach am. You still fit check di public record of one native swap with Auto.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "Don Send",
     "received": "Don receive",
     "estimated": "na estimate, dem never send am",
@@ -805,7 +811,9 @@
       "refunded": "Dem don refund di swap.",
       "refunding": "Refund dey go on.",
       "failed": "Di swap no complete."
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "History",
@@ -882,7 +890,7 @@
       "zecTransparent": "Zcash dey for the path, but the quote no show shielded address, so this hop count like public chain.",
       "oneProtocol": "One protocol dey do the swap.",
       "manyProtocols": "{count} protocols fit see this route.",
-      "privateProvider": "Private provider no let the two wallets link on-chain. That provider still see the order.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "The swap memo dey public for the chain wey you send from, and e fit name the receiving address.",
       "memoless": "No memo dey, so the sending transaction no publish receiving address.",
       "streaming": "The trade break into plenty on-chain observations.",

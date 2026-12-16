@@ -156,8 +156,14 @@
       "rate": "Tasso",
       "floatingRate": "Variabile",
       "floatingRateTooltip": "Uno swap privato viene quotato quando il tuo deposito è confermato dall'exchange, quindi l'importo che ricevi può differire dal preventivo.",
-      "route": "Percorso",
-      "routeTooltip": "Gli exchange attraverso cui viene instradato il tuo swap. Uno swap privato ne attraversa due, così nessuno dei due può collegare la provenienza dei fondi alla loro destinazione."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "Comprendo che l'impatto sul prezzo si aggiunge alla tolleranza di slippage. Accetto l'elevato impatto sul prezzo di questo swap",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "Invia {asset}",
       "sendDescription": "Invia esattamente <b>{amount} {ticker}</b> all'indirizzo sottostante da un wallet self-custody.",
-      "sendDescriptionHoudini": "Invia <b>{amount} {ticker}</b> all'indirizzo qui sotto.",
       "qrCodeAlt": "Codice QR",
       "expiresIn": "Scade tra",
       "memoRequired": "Memo (obbligatorio)",
@@ -192,7 +197,8 @@
           "title": "Finestra di deposito scaduta",
           "description": "Non inviare fondi a questo indirizzo. Avvia un nuovo swap per ottenere nuovi dettagli di deposito."
         }
-      }
+      },
+      "sendDescriptionPrivate": "Invia <b>{amount} {ticker}</b> all'indirizzo qui sotto."
     },
     "error": {
       "memoMissing": "Memo mancante",
@@ -339,8 +345,8 @@
       "modeSend": "Invia",
       "modeSwapHint": "In un altro asset, in privato",
       "modeSendHint": "Verso un altro wallet, in privato",
-      "disclaimer": "Private Swap è basato su <link>Houdini</link>",
-      "disclaimerSend": "Private Send è basato su <link>Houdini</link>",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "Accetto i <link>Termini di Servizio</link>"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "Impossibile caricare lo stato",
     "unavailableBody": "Il servizio di stato non ha risposto. Riprova tra un momento.",
     "privateUnavailableTitle": "Gli ordini privati non si possono controllare da qui",
-    "privateUnavailableBody": "Un ordine privato si consulta tramite il servizio di swap. Questo server non è configurato per raggiungerlo. Il registro pubblico di uno swap nativo si può ancora controllare con Auto.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "Inviato",
     "received": "Ricevuto",
     "estimated": "atteso, non ancora inviato",
@@ -805,7 +811,9 @@
       "refunded": "Lo swap è stato rimborsato.",
       "refunding": "Un rimborso è in corso.",
       "failed": "Lo swap non è stato completato."
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "Cronologia",
@@ -882,7 +890,7 @@
       "zecTransparent": "Zcash è sul percorso, ma il preventivo non mostra un indirizzo schermato, quindi quel tratto vale come una catena pubblica.",
       "oneProtocol": "Un protocollo esegue lo scambio.",
       "manyProtocols": "{count} protocolli vedono questo percorso.",
-      "privateProvider": "Un fornitore privato impedisce di collegare i due portafogli on-chain. Quel fornitore vede comunque l’ordine.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "Il memo dello scambio è pubblico sulla catena da cui invii e può indicare l’indirizzo di destinazione.",
       "memoless": "Non c’è un memo, quindi la transazione di invio non pubblica un indirizzo di destinazione.",
       "streaming": "Lo scambio è diviso in molte osservazioni on-chain.",

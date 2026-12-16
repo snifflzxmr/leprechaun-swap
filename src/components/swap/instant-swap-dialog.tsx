@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { getChainConfig, USwapNumber } from '@tcswap/core'
+import { Chain, getChainConfig, USwapNumber } from '@tcswap/core'
 import { ProviderName, USwapError } from '@tcswap/helpers'
 import { QuoteResponseRoute, USwapApi } from '@tcswap/helpers/api'
 import { LoaderCircle } from 'lucide-react'
@@ -11,12 +11,13 @@ import { SwapConfirm } from '@/components/swap/swap-confirm'
 import { SwapError } from '@/components/swap/swap-error'
 import { SwapRecipient } from '@/components/swap/swap-recipient'
 import { GenericButton } from '@/components/generic-button'
-import { houdiniTxRates, useSwapRates } from '@/hooks/use-rates'
+import { useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
 import { quoteAddressMismatch } from '@/lib/quote-address'
 import { xmrDeposit } from '@/lib/xmr-deposit'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
-import { isHoudiniProvider, resolvePriceImpact } from '@/lib/swap-helpers'
+import { isPrivateProvider, privateMeta } from '@/lib/private-provider'
+import { resolvePriceImpact, toXrpXAddress } from '@/lib/swap-helpers'
 import { generateId } from '@/lib/utils'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 import { useSetTransaction } from '@/store/transaction-store'
@@ -108,8 +109,9 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
         isLimitSwap && limitSwapBuyAmount && !sentAmount.eq(0)
           ? USwapNumber.fromBigInt(BigInt(limitSwapBuyAmount), 8).div(sentAmount).toSignificant()
           : undefined,
-      providerSwapId: quote.meta?.houdini?.houdiniId,
-      ...houdiniTxRates(quote)
+      providerSwapId: privateMeta(quote)?.tradeId,
+      providerEngine: privateMeta(quote)?.engine,
+      providerSwapSecret: privateMeta(quote)?.secret
     })
   }
 
@@ -118,21 +120,19 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
 
     // A deposit-address provider created the order on the non-dry quote: the deposit address,
     // exact amount and QR code are already on the route, so there is no channel to register.
-    if (provider === 'NEAR' || provider === 'HOUDINI') {
-      if (!quote.inboundAddress || !quote.qrCodeDataURL) {
+    if (provider === 'NEAR' || isPrivateProvider(provider)) {
+      if (!quote.inboundAddress) {
         setError(new Error(t('error.preflightRequest')))
         return
       }
-
-      createChannel(
-        quote,
-        quote.qrCodeDataURL,
-        quote.inboundAddress,
-        quote.sellAmount,
-        quote.expiration ? Number(quote.expiration) : undefined,
-        provider === 'HOUDINI' ? quote.memo : undefined
-      )
-
+      const memo = isPrivateProvider(provider) ? quote.memo : undefined
+      const encoded = memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(quote.inboundAddress, memo) : undefined
+      const open = (qr: string) =>
+        createChannel(quote, qr, quote.inboundAddress!, quote.sellAmount, quote.expiration ? Number(quote.expiration) : undefined, memo)
+      const paint = quote.qrCodeDataURL
+        ? Promise.resolve(quote.qrCodeDataURL)
+        : import('qrcode').then(({ toDataURL }) => toDataURL(encoded || quote.inboundAddress!, { margin: 1, errorCorrectionLevel: 'M', width: 280 }))
+      void paint.then(open).catch(() => setError(new Error(t('error.preflightRequest'))))
       return
     }
 
@@ -231,7 +231,7 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
                 <SwapAddressWarning
                   checked={highPriceImpactAccepted}
                   onCheckedChange={setHighPriceImpactAccepted}
-                  text={isHoudiniProvider(provider) ? t('warning.highPriceImpactPrivate') : t('warning.highPriceImpact')}
+                  text={isPrivateProvider(provider) ? t('warning.highPriceImpactPrivate') : t('warning.highPriceImpact')}
                 />
               )}
               <GenericButton

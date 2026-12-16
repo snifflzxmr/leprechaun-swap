@@ -156,8 +156,14 @@
       "rate": "Kur",
       "floatingRate": "Değişken",
       "floatingRateTooltip": "Özel takasın fiyatı, yatırdığınız tutar borsa tarafından onaylandığında belirlenir; bu nedenle alacağınız miktar teklif edilenden farklı olabilir.",
-      "route": "Rota",
-      "routeTooltip": "Takasınızın yönlendirildiği borsalar. Özel takas iki borsadan geçer; böylece hiçbiri paranın nereden geldiğini nereye gittiğiyle ilişkilendiremez."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "Fiyat etkisinin Slippage toleransına ek olduğunu anlıyorum. Bu takastaki yüksek fiyat etkisini kabul ediyorum.",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "{asset} Gönder",
       "sendDescription": "Aşağıdaki adrese öz saklamalı bir cüzdandan tam olarak <b>{amount} {ticker}</b> gönder.",
-      "sendDescriptionHoudini": "Aşağıdaki adrese <b>{amount} {ticker}</b> gönderin.",
       "qrCodeAlt": "QR Kodu",
       "expiresIn": "Sona erme",
       "memoRequired": "Memo (zorunlu)",
@@ -192,7 +197,8 @@
           "title": "Yatırma süresi doldu",
           "description": "Bu adrese para göndermeyin. Yeni yatırma bilgileri için yeni bir takas başlatın."
         }
-      }
+      },
+      "sendDescriptionPrivate": "Aşağıdaki adrese <b>{amount} {ticker}</b> gönderin."
     },
     "error": {
       "memoMissing": "Memo eksik",
@@ -339,8 +345,8 @@
       "modeSend": "Gönder",
       "modeSwapHint": "Gizli olarak başka bir varlığa",
       "modeSendHint": "Gizli olarak başka bir cüzdana",
-      "disclaimer": "Private Swap, <link>Houdini</link> tarafından desteklenmektedir",
-      "disclaimerSend": "Private Send, <link>Houdini</link> tarafından desteklenmektedir",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "<link>Hizmet Şartları</link>'nı kabul ediyorum"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "Durum yüklenemedi",
     "unavailableBody": "Durum hizmeti yanıt vermedi. Biraz sonra yeniden deneyin.",
     "privateUnavailableTitle": "Özel emirler buradan kontrol edilemez",
-    "privateUnavailableBody": "Özel bir emir takas hizmeti üzerinden sorgulanır. Bu sunucu ona ulaşacak şekilde ayarlı değil. Yerel bir takasın herkese açık kaydı hâlâ Otomatik ile kontrol edilebilir.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "Gönderildi",
     "received": "Alındı",
     "estimated": "bekleniyor, henüz gönderilmedi",
@@ -805,7 +811,9 @@
       "refunded": "Takas iade edildi.",
       "refunding": "Bir iade sürüyor.",
       "failed": "Takas tamamlanmadı."
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "Geçmiş",
@@ -882,7 +890,7 @@
       "zecTransparent": "Yolda Zcash var ama teklif korumalı bir adres göstermiyor, bu yüzden bu adım herkese açık zincir gibi puanlanır.",
       "oneProtocol": "Takası bir protokol yürütür.",
       "manyProtocols": "Bu rotayı {count} protokol görür.",
-      "privateProvider": "Özel bir sağlayıcı iki cüzdanın zincirde bağlanmasını engeller. O sağlayıcı siparişi yine görür.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "Takas notu gönderdiğiniz zincirde herkese açıktır ve alıcı adresi yazabilir.",
       "memoless": "Not yok, bu yüzden gönderim işlemi bir alıcı adresi yayımlamaz.",
       "streaming": "Takas birçok zincir gözlemine bölünür.",

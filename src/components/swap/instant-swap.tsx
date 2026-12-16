@@ -15,7 +15,8 @@ import { Asset } from '@/components/swap/asset'
 import { DepositChannel } from '@/components/swap/instant-swap-dialog'
 import { SwapAddressWarning } from '@/components/swap/swap-address-warning'
 import { useSyncTransactions } from '@/hooks/use-sync-transactions'
-import { isHoudiniProvider, toXrpXAddress } from '@/lib/swap-helpers'
+import { isPrivateProvider } from '@/lib/private-provider'
+import { toXrpXAddress } from '@/lib/swap-helpers'
 import { xmrDepositNote, xmrSendDescription } from '@/lib/xmr-deposit'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { cn } from '@/lib/utils'
@@ -39,7 +40,7 @@ export const InstantSwap = ({ assetFrom, assetTo, channel, onClose }: InstantSwa
 
   // Once the deposit has arrived (or the window has closed) the details are withdrawn, so nobody
   // sends a second time; the swap itself is followed in History from then on. The window is closed
-  // by the local clock too - but a Houdini order still takes a deposit sent just before the deadline
+  // by the local clock too - but a private order still takes a deposit sent just before the deadline
   // (it reports that, or EXPIRED, itself), so its screen says "closed" and points to History, which
   // goes on tracking it; the screen itself stops polling once the window is over.
   const tx = useTransaction(channel.txUid)
@@ -50,7 +51,7 @@ export const InstantSwap = ({ assetFrom, assetTo, channel, onClose }: InstantSwa
     : tx?.status === 'expired'
       ? 'expired'
       : lapsed
-        ? isHoudiniProvider(channel.provider) && tx
+        ? isPrivateProvider(channel.provider) && tx
           ? 'closed'
           : 'expired'
         : undefined
@@ -71,8 +72,8 @@ export const InstantSwap = ({ assetFrom, assetTo, channel, onClose }: InstantSwa
             (isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier) ? (
               xmrSendDescription(channel.value, assetFrom.ticker)
             ) : (
-              // Houdini settles whatever arrives at a floating rate, so neither the exact amount nor the wallet matters.
-              t.rich(isHoudiniProvider(channel.provider) ? 'instant.sendDescriptionHoudini' : 'instant.sendDescription', {
+              // private settles whatever arrives at a floating rate, so neither the exact amount nor the wallet matters.
+              t.rich(isPrivateProvider(channel.provider) ? 'instant.sendDescriptionPrivate' : 'instant.sendDescription', {
                 amount: channel.value,
                 ticker: assetFrom.ticker,
                 b: chunks => <b>{chunks}</b>
@@ -100,20 +101,20 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
   const [warningCheckedLTC, setWarningCheckedLTC] = useState(false)
   const [memoAcknowledged, setMemoAcknowledged] = useState(false)
 
-  // Houdini's deposit address takes any sender, so the exact-amount / self-custody and LTC MWEB acknowledgements are skipped.
-  const isHoudini = isHoudiniProvider(channel.provider)
+  // private's deposit address takes any sender, so the exact-amount / self-custody and LTC MWEB acknowledgements are skipped.
+  const isPrivate = isPrivateProvider(channel.provider)
   const isXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
-  const isLTC = !isHoudini && (assetFrom.ticker === 'LTC' || assetTo.ticker === 'LTC')
-  // A Houdini deposit tag (XRP's destination tag, a TON comment) is how the venue tells this deposit from every
+  const isLTC = !isPrivate && (assetFrom.ticker === 'LTC' || assetTo.ticker === 'LTC')
+  // A private deposit tag (XRP's destination tag, a TON comment) is how the venue tells this deposit from every
   // other one paid to the same address: without it the funds cannot be credited. The user confirms before seeing it.
-  const needsMemoAck = isHoudini && !!channel.memo
+  const needsMemoAck = isPrivate && !!channel.memo
   // For a wallet with no tag field (OKX Wallet's XRP send): the same deposit, tag included in the address.
-  const xAddress = isHoudini && channel.memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(channel.address, channel.memo) : undefined
-  const isBlurred = (!isHoudini && !warningChecked) || (isLTC && !warningCheckedLTC) || (needsMemoAck && !memoAcknowledged)
+  const xAddress = isPrivate && channel.memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(channel.address, channel.memo) : undefined
+  const isBlurred = (!isPrivate && !warningChecked) || (isLTC && !warningCheckedLTC) || (needsMemoAck && !memoAcknowledged)
 
   return (
     <>
-      {!isHoudini && (
+      {!isPrivate && (
         <SwapAddressWarning
           checked={warningChecked}
           onCheckedChange={setWarningChecked}
@@ -160,7 +161,7 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
 
         {channel.memo && !isXmr && (
           <div className="flex flex-col items-center gap-1">
-            <div className="text-txt-label-small text-xs font-semibold">{isHoudini ? t('instant.tagRequired') : t('instant.memoRequired')}</div>
+            <div className="text-txt-label-small text-xs font-semibold">{isPrivate ? t('instant.tagRequired') : t('instant.memoRequired')}</div>
             <div className="flex items-center gap-2">
               <div className={cn('text-txt-high-contrast text-sm font-semibold break-all', { 'blur-xs': isBlurred })}>{channel.memo}</div>
               {!isBlurred && <CopyButton text={channel.memo} />}

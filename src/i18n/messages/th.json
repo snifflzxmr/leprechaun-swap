@@ -156,8 +156,14 @@
       "rate": "อัตรา",
       "floatingRate": "ลอยตัว",
       "floatingRateTooltip": "การสวอปแบบส่วนตัวจะคิดราคาเมื่อเงินฝากของคุณได้รับการยืนยันจากตลาดแลกเปลี่ยน ดังนั้นจำนวนที่คุณได้รับอาจแตกต่างจากใบเสนอราคา",
-      "route": "เส้นทาง",
-      "routeTooltip": "ตลาดแลกเปลี่ยนที่การสวอปของคุณถูกส่งผ่าน การสวอปแบบส่วนตัวจะผ่านสองแห่ง ทำให้ไม่มีฝ่ายใดเชื่อมโยงแหล่งที่มาของเงินกับปลายทางได้"
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "ฉันเข้าใจว่าผลกระทบต่อราคาเป็นส่วนเพิ่มเติมจากความคลาดเคลื่อนของ Slippage ฉันยอมรับผลกระทบต่อราคาที่สูงในการแลกเปลี่ยนนี้",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "ส่ง {asset}",
       "sendDescription": "ส่ง <b>{amount} {ticker}</b> ตามจำนวนที่ระบุไว้อย่างแม่นยำไปยังที่อยู่ด้านล่างจากกระเป๋าเงินแบบ self-custody",
-      "sendDescriptionHoudini": "ส่ง <b>{amount} {ticker}</b> ไปยังที่อยู่ด้านล่างนี้",
       "qrCodeAlt": "QR Code",
       "expiresIn": "หมดอายุใน",
       "memoRequired": "Memo (จำเป็น)",
@@ -192,7 +197,8 @@
           "title": "หมดเวลาการฝากแล้ว",
           "description": "อย่าส่งเงินไปยังที่อยู่นี้ เริ่มการสวอปใหม่เพื่อรับรายละเอียดการฝากชุดใหม่"
         }
-      }
+      },
+      "sendDescriptionPrivate": "ส่ง <b>{amount} {ticker}</b> ไปยังที่อยู่ด้านล่างนี้"
     },
     "error": {
       "memoMissing": "ไม่มี Memo",
@@ -339,8 +345,8 @@
       "modeSend": "ส่ง",
       "modeSwapHint": "เป็นสินทรัพย์อื่นแบบส่วนตัว",
       "modeSendHint": "ไปยังกระเป๋าอื่นแบบส่วนตัว",
-      "disclaimer": "Private Swap ขับเคลื่อนโดย <link>Houdini</link>",
-      "disclaimerSend": "Private Send ขับเคลื่อนโดย <link>Houdini</link>",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "ฉันยอมรับ<link>ข้อกำหนดในการให้บริการ</link>"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "โหลดสถานะไม่ได้",
     "unavailableBody": "บริการสถานะไม่ตอบ ลองอีกครั้งในอีกสักครู่",
     "privateUnavailableTitle": "ตรวจคำสั่งส่วนตัวจากที่นี่ไม่ได้",
-    "privateUnavailableBody": "คำสั่งส่วนตัวถูกค้นผ่านบริการสวอป เซิร์ฟเวอร์นี้ไม่ได้ตั้งค่าให้เข้าถึงบริการนั้น บันทึกสาธารณะของการสวอปแบบเนทีฟยังตรวจด้วยอัตโนมัติได้",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "ส่งแล้ว",
     "received": "ได้รับแล้ว",
     "estimated": "จำนวนที่คาดไว้ ยังไม่ได้ส่ง",
@@ -805,7 +811,9 @@
       "refunded": "การสวอปถูกคืนเงินแล้ว",
       "refunding": "กำลังคืนเงิน",
       "failed": "การสวอปไม่เสร็จสิ้น"
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "ประวัติ",
@@ -882,7 +890,7 @@
       "zecTransparent": "มี Zcash ในเส้นทาง แต่ใบเสนอราคาไม่แสดงที่อยู่แบบซ่อน จึงให้คะแนนช่วงนี้เหมือนเชนสาธารณะ",
       "oneProtocol": "โปรโตคอลเดียวทำสลับ",
       "manyProtocols": "{count} โปรโตคอลเห็นเส้นทางนี้",
-      "privateProvider": "ผู้ให้บริการส่วนตัวกันไม่ให้สองกระเป๋าเชื่อมกันบนเชน ผู้ให้บริการนั้นยังเห็นคำสั่ง",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "บันทึกการสลับเป็นสาธารณะบนเชนที่คุณส่ง และอาจระบุที่อยู่รับ",
       "memoless": "ไม่มีบันทึก ดังนั้นธุรกรรมที่ส่งไม่เผยแพร่ที่อยู่รับ",
       "streaming": "การสลับถูกแบ่งเป็นการสังเกตบนเชนหลายครั้ง",

@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 type StatusHashPageProps = {
   params: Promise<{ hash: string }>
-  searchParams: Promise<{ network?: string }>
+  searchParams: Promise<{ network?: string; secret?: string }>
 }
 
 export async function generateMetadata({ params }: StatusHashPageProps): Promise<Metadata> {
@@ -29,6 +29,6 @@ export async function generateMetadata({ params }: StatusHashPageProps): Promise
 export default async function StatusHashPage({ params, searchParams }: StatusHashPageProps) {
   const { hash } = await params
   const query = await searchParams
-  const lookup = await lookupSwapStatus(decodeURIComponent(hash), parseNetwork(query.network))
+  const lookup = await lookupSwapStatus(decodeURIComponent(hash), parseNetwork(query.network), query.secret)
   return <StatusResult lookup={lookup} />
 }

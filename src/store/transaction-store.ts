@@ -28,11 +28,12 @@ interface BaseTransaction {
   expiration?: number
   limitSwapMemo?: string
   limitPrice?: string
-  // The provider's own id for the swap, when it tracks by one instead of by hash (Houdini order id).
+  // The provider's own id for the swap, when it tracks by one instead of by hash.
   providerSwapId?: string
-  // Per-unit USD rates from the provider's own quote (Houdini), captured when the order was placed.
-  // A private route's assets can sit in thin or halted pools whose USD price drifts off the market,
-  // so the history dialog prefers these over the pool rates for a private swap.
+  providerEngine?: string
+  // Lets this device read the order back. It is not sent anywhere except that lookup.
+  providerSwapSecret?: string
+  // Per-unit USD rates saved with an older order. History prefers these when a pool price is missing.
   usdRateFrom?: string
   usdRateTo?: string
 }

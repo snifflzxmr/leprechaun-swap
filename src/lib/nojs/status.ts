@@ -1,6 +1,7 @@
 import { getMayaActionsByTxid, getMayaTxStatus } from '@/lib/mayachain-api'
 import { getThorActionsByTxid, getThorTxStatus } from '@/lib/thorchain-api'
 import {
+  lookupSwapStatus,
   normalizeLookupInput,
   viewFromPublicRecord,
   type StatusLookup,
@@ -41,9 +42,13 @@ async function loadNetwork(network: 'thor' | 'maya', hash: string) {
   }
 }
 
-export async function lookupNojsStatus(raw: string): Promise<NojsLookup> {
+export async function lookupNojsStatus(raw: string, secret?: string): Promise<NojsLookup> {
   const parsed = normalizeLookupInput(raw)
-  if (parsed.kind !== 'tx') return { lookup: { kind: parsed.kind === 'invalid' ? 'invalid' : 'invalid' }, stages: [] }
+  if (parsed.kind === 'order') {
+    const lookup = await lookupSwapStatus(parsed.id, 'private', secret)
+    return { lookup, stages: [], hash: parsed.id }
+  }
+  if (parsed.kind !== 'tx') return { lookup: { kind: 'invalid' }, stages: [] }
 
   const [thor, maya] = await Promise.all([loadNetwork('thor', parsed.hash), loadNetwork('maya', parsed.hash)])
   const found = [thor, maya].filter(record => record.view).sort((a, b) => rank(b.view as SwapStatusView) - rank(a.view as SwapStatusView))

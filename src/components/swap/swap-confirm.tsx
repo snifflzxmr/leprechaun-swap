@@ -14,9 +14,10 @@ import { PriceImpact } from '@/components/swap/price-impact'
 import { SwapFeeDialog } from '@/components/swap/swap-fee-dialog'
 import { SwapProvider } from '@/components/swap/swap-provider'
 import { InfoTooltip } from '@/components/tooltip'
-import { houdiniQuoteRates, useRates, useSwapRates } from '@/hooks/use-rates'
+import { useRates, useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSlippage } from '@/hooks/use-swap'
-import { formatExpiration, isHoudiniProvider, isPrivateSend, resolveFees } from '@/lib/swap-helpers'
+import { isPrivateProvider, privateMeta } from '@/lib/private-provider'
+import { formatExpiration, isPrivateSend, resolveFees } from '@/lib/swap-helpers'
 import { cn, toCurrencyFixed, truncate } from '@/lib/utils'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 
@@ -35,13 +36,12 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
   const isLimitSwap = useIsLimitSwap()
   const limitSwapBuyAmount = useLimitSwapBuyAmount()
 
-  const identifiers = useMemo(() => quote.fees.map(f => f.asset).sort(), [quote.fees])
+  const identifiers = useMemo(() => (quote.fees ?? []).map(f => f.asset).sort(), [quote.fees])
   const { rates } = useRates(identifiers, quote.providers[0])
   const swapRates = useSwapRates()
-  // A Houdini route prices its own pair (a pool's price can be stale or missing).
-  const quoteRates = useMemo(() => houdiniQuoteRates(quote), [quote])
-  const rateFrom = quoteRates.rateFrom ?? swapRates.rateFrom
-  const rateTo = quoteRates.rateTo ?? swapRates.rateTo
+  const rateFrom = swapRates.rateFrom
+  const rateTo = swapRates.rateTo
+  const info = privateMeta(quote)
 
   const sellAmount = new USwapNumber(quote.sellAmount)
   const expectedBuyAmount = new USwapNumber(quote.expectedBuyAmount)
@@ -61,8 +61,8 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
   }, [expectedBuyAmount, slippageTolerance])
 
   const feeRates = { ...rates }
-  for (const { asset } of quote.fees) {
-    const pairRate = isSameAsset(asset, quote.buyAsset) ? quoteRates.rateTo : isSameAsset(asset, quote.sellAsset) ? quoteRates.rateFrom : undefined
+  for (const { asset } of quote.fees ?? []) {
+    const pairRate = isSameAsset(asset, quote.buyAsset) ? rateTo : isSameAsset(asset, quote.sellAsset) ? rateFrom : undefined
     if (pairRate) feeRates[asset] = pairRate
   }
   const { inbound, outbound, liquidity, platform, included } = resolveFees(quote, feeRates)
@@ -87,10 +87,9 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
 
   if (!assetFrom || !assetTo) return null
 
-  // A private swap is priced floating and settled off-chain by Houdini: the payout is re-priced
-  // when the deposit lands, so slippage protection has nothing to say about it. Price impact stays -
-  // it is the USD cost of the route, which is what the user is weighing against privacy.
-  const isPrivate = isHoudiniProvider(quote.providers[0])
+  // A private swap is priced floating by the instant exchange: the payout is re-priced when the
+  // deposit lands, so slippage protection has nothing to say about it. Price impact stays.
+  const isPrivate = isPrivateProvider(quote.providers[0])
   const isSend = isPrivateSend(isPrivate, assetFrom, assetTo)
 
   return (
@@ -242,14 +241,25 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
                   <span className="text-txt-high-contrast font-semibold">{t('confirm.floatingRate')}</span>
                 </div>
 
-                {quote.meta?.houdini?.swapName && (
-                  <div className="text-txt-label-small flex justify-between text-sm">
-                    <div className="flex items-center gap-1">
-                      <span>{t('confirm.route')}</span>
-                      <InfoTooltip>{t('confirm.routeTooltip')}</InfoTooltip>
+                {info && (
+                  <>
+                    <div className="text-txt-label-small flex justify-between gap-3 text-sm">
+                      <div className="flex items-center gap-1">
+                        <span>{t('confirm.route')}</span>
+                        <InfoTooltip>{t('confirm.routeTooltip')}</InfoTooltip>
+                      </div>
+                      <span className="text-txt-high-contrast text-right font-semibold">{info.provider}</span>
                     </div>
-                    <span className="text-txt-high-contrast font-semibold">{quote.meta.houdini.swapName}</span>
-                  </div>
+                    <div className="text-txt-label-small flex justify-between text-sm">
+                      <span>{t('confirm.kycRating')}</span>
+                      <span className="text-txt-high-contrast font-semibold">{t('confirm.kycValue')}</span>
+                    </div>
+                    <div className="text-txt-label-small flex justify-between text-sm">
+                      <span>{t('confirm.logRating')}</span>
+                      <span className="text-txt-high-contrast font-semibold">{t('confirm.logValue')}</span>
+                    </div>
+                    <p className="text-txt-label-small text-xs leading-relaxed">{t('confirm.ratingNote')}</p>
+                  </>
                 )}
               </>
             ) : (

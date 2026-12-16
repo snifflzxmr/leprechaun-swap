@@ -60,7 +60,7 @@ export type QuoteLike = {
     tags?: readonly string[]
     maxStreamingQuantity?: number
     streamingInterval?: number
-    houdini?: { swapName?: string } | null
+    private?: { provider?: string } | null
     chainflip?: { sellAsset?: { asset?: string }; buyAsset?: { asset?: string } } | null
     garden?: { sellAsset?: string; buyAsset?: string } | null
     near?: { sellAsset?: string; buyAsset?: string } | null
@@ -114,12 +114,12 @@ export function collectAssetIds(route: QuoteLike): string[] {
   pushId(out, meta?.garden?.buyAsset)
   pushId(out, meta?.near?.sellAsset)
   pushId(out, meta?.near?.buyAsset)
-  for (const id of assetIdsInText(meta?.houdini?.swapName)) out.push(id)
+  for (const id of assetIdsInText(meta?.private?.provider)) out.push(id)
   return out
 }
 
 function shieldedMention(route: QuoteLike, assets: ParsedAsset[]): boolean {
-  const blob = [route.memo, route.destinationMemo, route.meta?.houdini?.swapName, ...assets.map(asset => asset.raw)]
+  const blob = [route.memo, route.destinationMemo, route.meta?.private?.provider, ...assets.map(asset => asset.raw)]
     .filter(Boolean)
     .join(' ')
     .toUpperCase()
@@ -129,7 +129,7 @@ function shieldedMention(route: QuoteLike, assets: ParsedAsset[]): boolean {
 
 function familyOf(provider: string): string {
   const name = provider.toUpperCase()
-  if (name.includes('HOUDINI')) return 'PRIVATE'
+  if (name.includes('KYCRIP')) return 'PRIVATE'
   if (name.includes('MAYA')) return 'MAYA'
   if (name.includes('THOR')) return 'NATIVE'
   return name || 'OTHER'
@@ -183,7 +183,7 @@ export function scoreRoute(route: QuoteLike): PrivacyScore {
   const hops = hopCount(route)
   const memo = [route.memo, route.destinationMemo].some(value => !!value && value.trim().length > 0)
   const streaming = isStreaming(route)
-  const privateProvider = families.has('PRIVATE') || !!route.meta?.houdini
+  const privateProvider = families.has('PRIVATE') || !!route.meta?.private
 
   let points = 3
   const factors: PrivacyFactor[] = []

@@ -156,8 +156,14 @@
       "rate": "Kurs",
       "floatingRate": "Mengambang",
       "floatingRateTooltip": "Swap privat dihargai saat deposit Anda dikonfirmasi oleh bursa, sehingga jumlah yang Anda terima bisa berbeda dari penawaran.",
-      "route": "Rute",
-      "routeTooltip": "Bursa yang dilalui swap Anda. Swap privat melewati dua bursa, sehingga tidak ada yang bisa menghubungkan asal dana dengan tujuannya."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "Saya memahami bahwa price impact merupakan tambahan dari toleransi slippage. Saya menerima price impact tinggi pada swap ini",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "Kirim {asset}",
       "sendDescription": "Kirim tepat <b>{amount} {ticker}</b> ke alamat di bawah ini dari dompet self-custody.",
-      "sendDescriptionHoudini": "Kirim <b>{amount} {ticker}</b> ke alamat di bawah ini.",
       "qrCodeAlt": "Kode QR",
       "expiresIn": "Kedaluwarsa dalam",
       "memoRequired": "Memo (wajib)",
@@ -192,7 +197,8 @@
           "title": "Jendela deposit telah berakhir",
           "description": "Jangan kirim dana ke alamat ini. Mulai swap baru untuk mendapatkan detail deposit yang baru."
         }
-      }
+      },
+      "sendDescriptionPrivate": "Kirim <b>{amount} {ticker}</b> ke alamat di bawah ini."
     },
     "error": {
       "memoMissing": "Memo tidak ada",
@@ -339,8 +345,8 @@
       "modeSend": "Kirim",
       "modeSwapHint": "Ke aset lain, secara privat",
       "modeSendHint": "Ke dompet lain, secara privat",
-      "disclaimer": "Private Swap didukung oleh <link>Houdini</link>",
-      "disclaimerSend": "Private Send didukung oleh <link>Houdini</link>",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "Saya menyetujui <link>Ketentuan Layanan</link>"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "Status tidak dapat dimuat",
     "unavailableBody": "Layanan status tidak menjawab. Coba lagi sebentar lagi.",
     "privateUnavailableTitle": "Pesanan privat tidak dapat diperiksa dari sini",
-    "privateUnavailableBody": "Pesanan privat dicari lewat layanan swap. Server ini tidak disiapkan untuk menjangkaunya. Catatan publik swap asli tetap dapat diperiksa dengan Otomatis.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "Terkirim",
     "received": "Diterima",
     "estimated": "perkiraan, belum dikirim",
@@ -805,7 +811,9 @@
       "refunded": "Swap dikembalikan.",
       "refunding": "Pengembalian dana sedang berjalan.",
       "failed": "Swap tidak selesai."
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "Riwayat",
@@ -882,7 +890,7 @@
       "zecTransparent": "Zcash ada di jalur, tetapi penawaran tidak menunjukkan alamat terlindung, jadi lompatan ini dinilai seperti rantai publik.",
       "oneProtocol": "Satu protokol yang menukar.",
       "manyProtocols": "{count} protokol melihat rute ini.",
-      "privateProvider": "Penyedia pribadi mencegah dua dompet tertaut di rantai. Penyedia itu tetap melihat pesanan.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "Memo penukaran bersifat publik di rantai tempat Anda mengirim, dan bisa menyebut alamat penerima.",
       "memoless": "Tidak ada memo, jadi transaksi pengiriman tidak menerbitkan alamat penerima.",
       "streaming": "Penukaran dipecah menjadi banyak catatan di rantai.",

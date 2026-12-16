@@ -1,6 +1,7 @@
 import { assetFromString, Chain, getThorFactoryAssetDenom, getThorFactoryAssetTicker, USwapNumber } from '@tcswap/core'
 import { ProviderName } from '@tcswap/helpers'
 import { QuoteResponseRoute } from '@tcswap/helpers/api'
+import { isPrivateProvider } from '@/lib/private-provider'
 import { intervalToDuration } from 'date-fns'
 import { classicAddressToXAddress } from 'ripple-address-codec'
 import { Asset } from '@/components/swap/asset'
@@ -83,7 +84,7 @@ export const providerLabel = (provider: ProviderName): string => {
   if (provider === 'MAYACHAIN' || provider === 'MAYACHAIN_STREAMING') return 'Maya Protocol'
   if (provider === 'NEAR') return 'Near'
   if (provider === 'ONEINCH') return '1inch'
-  if (provider === 'HOUDINI') return 'Houdini'
+  if (isPrivateProvider(provider)) return 'kyc.rip'
   return 'Unknown'
 }
 
@@ -149,27 +150,23 @@ export function normalizeThorBankDenom(denom: string): string | null {
 
 export const isMayaProvider = (provider?: string) => provider === 'MAYACHAIN' || provider === 'MAYACHAIN_STREAMING'
 
-// A private swap routed through Houdini: a plain transfer to a deposit address, priced floating
-// and settled off-chain, so slippage protection and price impact do not apply.
-export const isHoudiniProvider = (provider?: string) => provider === 'HOUDINI'
-
+// A private swap is a plain transfer to a deposit address, priced floating by a third-party
+// instant exchange, so slippage protection does not apply. The provider name comes from the quote.
 export const isPrivateSend = (isPrivateSwap: boolean, from?: { identifier: string }, to?: { identifier: string }) =>
   isPrivateSwap && !!from && from.identifier === to?.identifier
 
-// Chains Houdini marks `memoNeeded` (its GET /chains) whose assets the aggregator lists: a payout there
-// can carry a memo, destination tag or comment, which an exchange deposit address needs to credit the
-// right account. The other `memoNeeded` chains (Stellar, Hedera, Celestia, …) are skipped by the
-// aggregator's Houdini token sync, so they never reach the app.
-const HOUDINI_MEMO_CHAINS: Chain[] = [Chain.Cosmos, Chain.Ripple, Chain.THORChain, Chain.Ton]
+// Chains whose payout can carry a memo, destination tag, or comment. An exchange deposit address
+// needs one to credit the right account. Other memo chains are not in the private asset list.
+const PRIVATE_MEMO_CHAINS: Chain[] = [Chain.Cosmos, Chain.Near, Chain.Ripple, Chain.THORChain, Chain.Ton]
 
-export const supportsHoudiniMemo = (chain: Chain) => HOUDINI_MEMO_CHAINS.includes(chain)
+export const supportsPrivateMemo = (asset?: { chain: Chain; memo?: boolean }) =>
+  !!asset && (asset.memo === true || PRIVATE_MEMO_CHAINS.includes(asset.chain))
 
-// Selling XRP privately is paid to a deposit address with Houdini's destination tag. The toolboxes attach XRP
+// Selling XRP privately is paid to a deposit address that may require a destination tag. The toolboxes attach XRP
 // memos as free text, which would land untagged, so it is never signed in-app - even with a wallet connected.
 export const isDepositOnlyPrivateSell = (isPrivateSwap: boolean, sellChain?: Chain) => isPrivateSwap && sellChain === Chain.Ripple
 
-// Free text up to Houdini's `destinationTag` limit - except an XRP destination tag, which is a uint32:
-// Houdini refuses a text tag when it creates the order ("Unable to perform exchange, no available paths").
+// Free text up to 64 characters, except an XRP destination tag, which is a uint32.
 const MAX_XRP_DESTINATION_TAG = 4_294_967_295
 export const isXrpDestinationTag = (memo: string) =>
   memo.length <= 10 && [...memo].every(c => c >= '0' && c <= '9') && Number(memo) <= MAX_XRP_DESTINATION_TAG
@@ -235,7 +232,7 @@ export const isAssetHalted = (asset: Asset, mimir: Mimir, mayaMimir: Mimir): boo
   }
 
   // `providers` can be absent on an asset restored from an older persisted store. Only the
-  // native protocols raise halt flags; a listing elsewhere (Houdini) neither halts nor un-halts.
+  // native protocols raise halt flags; a private listing neither halts nor un-halts.
   const providers = (asset.providers ?? []).filter(provider => provider in haltedOn)
 
   return providers.length > 0 && providers.every(provider => haltedOn[provider])

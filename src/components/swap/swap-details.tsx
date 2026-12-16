@@ -2,6 +2,8 @@ import { USwapNumber } from '@tcswap/core'
 import { Icon } from '@/components/icons'
 import { useQuote } from '@/hooks/use-quote'
 import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
+import { useTranslations } from 'next-intl'
+import { privateMeta } from '@/lib/private-provider'
 import { formatExpiration } from '@/lib/swap-helpers'
 import { cn } from '@/lib/utils'
 import { useIsPrivateSend } from '@/store/limit-swap-store'
@@ -11,18 +13,21 @@ export function SwapDetails() {
   const assetTo = useAssetTo()
   const { quote } = useQuote()
   // A send's "1 BTC = 0.98 BTC" reads as a loss, not a rate; Recipient Gets already shows the payout.
+  const t = useTranslations('swap')
   const isPrivateSend = useIsPrivateSend()
+  const info = privateMeta(quote)
 
   const estimatedTime = quote?.estimatedTime
 
   if (!assetFrom || !assetTo || !quote) return null
 
   // Add buy-asset fees back to the expected output to get the pool price
-  const buyAssetFees = quote.fees.filter(fee => fee.asset.toUpperCase() === quote.buyAsset.toUpperCase()).map(fee => fee.amount)
+  const buyAssetFees = (quote.fees ?? []).filter(fee => fee.asset.toUpperCase() === quote.buyAsset.toUpperCase()).map(fee => fee.amount)
   const totalBuyAmount = new USwapNumber(quote.expectedBuyAmount).add(...buyAssetFees)
   const price = totalBuyAmount.div(quote.sellAmount)
 
   return (
+    <div>
     <div className={cn('text-txt-high-contrast flex justify-between text-[13px] font-semibold', { 'pt-2': isPrivateSend })}>
       {!isPrivateSend && (
         <span className="p-4 pb-2">
@@ -42,6 +47,8 @@ export function SwapDetails() {
           </div>
         )}
       </div>
+    </div>
+    {info && <p className="text-txt-label-small px-4 pb-3 text-xs leading-relaxed">{t('confirm.privateRoute', { provider: info.provider })}</p>}
     </div>
   )
 }

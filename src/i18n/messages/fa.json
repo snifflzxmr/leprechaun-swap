@@ -156,8 +156,14 @@
       "rate": "نرخ",
       "floatingRate": "شناور",
       "floatingRateTooltip": "قیمت‌گذاری سوآپ خصوصی زمانی انجام می‌شود که واریز شما توسط صرافی تأیید شود، بنابراین مبلغ دریافتی می‌تواند با پیش‌برآورد متفاوت باشد.",
-      "route": "مسیر",
-      "routeTooltip": "صرافی‌هایی که سوآپ شما از آن‌ها عبور می‌کند. سوآپ خصوصی از دو صرافی می‌گذرد، بنابراین هیچ‌یک نمی‌تواند مبدأ وجوه را به مقصد آن‌ها پیوند دهد."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "می‌دانم که تأثیر قیمت علاوه بر تحمل Slippage است. تأثیر قیمت بالای این تبادل را می‌پذیرم.",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "ارسال {asset}",
       "sendDescription": "دقیقاً <b>{amount} {ticker}</b> را از یک کیف پول خودنگهدار به آدرس زیر ارسال کنید.",
-      "sendDescriptionHoudini": "<b>{amount} {ticker}</b> را به آدرس زیر ارسال کنید.",
       "qrCodeAlt": "کد QR",
       "expiresIn": "انقضا در",
       "memoRequired": "ممو (الزامی)",
@@ -192,7 +197,8 @@
           "title": "مهلت واریز به پایان رسید",
           "description": "به این آدرس وجهی ارسال نکنید. برای دریافت اطلاعات واریز جدید، یک سواپ تازه شروع کنید."
         }
-      }
+      },
+      "sendDescriptionPrivate": "<b>{amount} {ticker}</b> را به آدرس زیر ارسال کنید."
     },
     "error": {
       "memoMissing": "Memo موجود نیست",
@@ -339,8 +345,8 @@
       "modeSend": "ارسال",
       "modeSwapHint": "به دارایی دیگر، به‌صورت خصوصی",
       "modeSendHint": "به کیف پول دیگر، به‌صورت خصوصی",
-      "disclaimer": "Private Swap با قدرت <link>Houdini</link> ارائه می‌شود",
-      "disclaimerSend": "Private Send با قدرت <link>Houdini</link> ارائه می‌شود",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "<link>شرایط استفاده از خدمات</link> را می‌پذیرم"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "وضعیت بارگذاری نشد",
     "unavailableBody": "خدمت وضعیت پاسخ نداد. کمی بعد دوباره تلاش کنید.",
     "privateUnavailableTitle": "سفارش‌های خصوصی از اینجا بررسی نمی‌شوند",
-    "privateUnavailableBody": "سفارش خصوصی از راه خدمت تعویض پرسیده می‌شود. این سرور برای رسیدن به آن تنظیم نشده است. سابقه عمومی یک تعویض بومی را هنوز می‌توان با خودکار بررسی کرد.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "ارسال شد",
     "received": "دریافت شد",
     "estimated": "مورد انتظار، هنوز فرستاده نشده",
@@ -805,7 +811,9 @@
       "refunded": "تعویض بازپرداخت شد.",
       "refunding": "یک بازپرداخت در جریان است.",
       "failed": "تعویض کامل نشد."
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "تاریخچه",
@@ -882,7 +890,7 @@
       "zecTransparent": "Zcash در مسیر است، اما پیشنهاد نشانی محافظت‌شده نشان نمی‌دهد، پس این پرش مانند زنجیره عمومی امتیاز می‌گیرد.",
       "oneProtocol": "یک پروتکل تعویض را انجام می‌دهد.",
       "manyProtocols": "{count} پروتکل این مسیر را می‌بینند.",
-      "privateProvider": "ارائه‌دهنده خصوصی جلوی پیوند دو کیف روی زنجیره را می‌گیرد. خود او همچنان سفارش را می‌بیند.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "یادداشت تعویض روی زنجیره‌ای که از آن می‌فرستید عمومی است و می‌تواند نشانی دریافت را بنویسد.",
       "memoless": "یادداشتی نیست، پس تراکنش ارسال نشانی دریافت را منتشر نمی‌کند.",
       "streaming": "تعویض به مشاهده‌های زیاد روی زنجیره تقسیم شده است.",

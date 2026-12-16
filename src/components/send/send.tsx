@@ -45,9 +45,10 @@ import { SwapPrivateDisclaimer } from '@/components/swap/swap-private-disclaimer
 import { AppConfig } from '@/config'
 import { TokenBalance, useWalletBalances } from '@/hooks/use-wallet-balances'
 import { useAccounts } from '@/hooks/use-wallets'
-import { houdiniQuoteRates, houdiniTxRates, preferRate, useRates } from '@/hooks/use-rates'
+import { useRates } from '@/hooks/use-rates'
 import { readableError } from '@/lib/errors'
-import { formatExpiration, isValidDestinationMemo, supportsHoudiniMemo } from '@/lib/swap-helpers'
+import { privateMeta } from '@/lib/private-provider'
+import { formatExpiration, isValidDestinationMemo, supportsPrivateMemo } from '@/lib/swap-helpers'
 import { canTrackTransfer } from '@/lib/transfer-status'
 import { getUSwap } from '@/lib/wallets'
 import { usePrivateSwapAcknowledged } from '@/store/private-swap-store'
@@ -122,13 +123,12 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
   const { rates } = useRates([tokenIdentifier, gasAssetIdentifier])
   const privateAsset = findPrivateAsset(selectedToken)
   const privateQuote = usePrivateSendQuote(privateAsset, amount, selectedAccount.address, isPrivate)
-  const houdiniRates = useMemo(() => (privateQuote.pricingQuote ? houdiniQuoteRates(privateQuote.pricingQuote) : {}), [privateQuote.pricingQuote])
-  const rate = preferRate(isPrivate, rates[tokenIdentifier], houdiniRates.rateFrom)
+  const rate = rates[tokenIdentifier]
 
   const numericAmount = parseFloat(amount) || 0
 
   // Private Send only: the same optional memo / tag / comment field as the swap's recipient step.
-  const hasMemo = isPrivate && supportsHoudiniMemo(selectedToken.balance.chain)
+  const hasMemo = isPrivate && supportsPrivateMemo({ chain: selectedToken.balance.chain })
   const memo = hasMemo ? destinationMemo.trim() : ''
   const isMemoInvalid = hasMemo && !isValidDestinationMemo(selectedToken.balance.chain, memo)
   const fiatValue = rate ? rate.mul(numericAmount) : new USwapNumber(0)
@@ -205,8 +205,8 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
     }
   }
 
-  // Placing the order is the non-dry quote; the deposit is then the Houdini plugin's transfer, but
-  // signed by this dialog's account - `uSwap.swap` would pick whichever wallet connected the chain last.
+  // Placing the order books it through this site. The deposit is a normal wallet transfer,
+  // signed by this dialog's account.
   const handlePrivateSend = () => {
     const chain = selectedToken.balance.chain
     const wallet = uSwap.getWallet(selectedAccount.provider, chain)
@@ -216,10 +216,11 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
     }
     setSubmitting(true)
 
-    const broadcast = privateSendQuote(privateAsset, amount, selectedAccount.address, recipient, memo)
+    const chosen = privateMeta(privateQuote.pricingQuote)
+    const broadcast = privateSendQuote(privateAsset, amount, selectedAccount.address, recipient, memo, chosen)
       .then(async route => {
-        const houdiniId = route?.meta?.houdini?.houdiniId
-        if (!route?.inboundAddress || !houdiniId) throw new Error(t('error.privateOrderFailed'))
+        const info = privateMeta(route)
+        if (!route?.inboundAddress || !info?.tradeId) throw new Error(t('error.privateOrderFailed'))
         // The order restates the deposit with the venue's rounding, which can land above the balance.
         if (selectedToken.balance.lt(route.sellAmount)) throw new Error(tSwap('button.insufficientBalance'))
 
@@ -246,8 +247,9 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
           addressTo: recipient,
           addressDeposit: route.inboundAddress,
           status: 'pending',
-          providerSwapId: houdiniId,
-          ...houdiniTxRates(route)
+          providerSwapId: info.tradeId,
+          providerEngine: info.engine,
+          providerSwapSecret: info.secret
         }))
         onOpenChange(false)
       })
@@ -311,7 +313,7 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
     })
   }
 
-  // The Private Send tab offers only the tokens Houdini can send.
+  // The Private Send tab offers only tokens the private catalogue can send.
   const tokenFilter = isPrivate ? (token: TokenBalance) => !!findPrivateAsset(token) : undefined
   const totalTokenCount = walletData.reduce((sum, { tokens }) => sum + tokens.filter(t => t.amount > 0 && (!tokenFilter || tokenFilter(t))).length, 0)
   const selectedAsset = tokenToAsset(selectedToken)
@@ -328,7 +330,7 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
     !submitting &&
     (!isPrivate || (!!privateQuote.quote && privateAcknowledged))
   const recipientGets = privateQuote.quote && new USwapNumber(privateQuote.quote.expectedBuyAmount)
-  const recipientRate = preferRate(isPrivate, rates[tokenIdentifier], houdiniRates.rateTo)
+  const recipientRate = rates[tokenIdentifier]
   const recipientGetsUsd = recipientGets && recipientRate && recipientRate.mul(recipientGets)
   const estimatedTime = privateQuote.quote?.estimatedTime?.total
 
