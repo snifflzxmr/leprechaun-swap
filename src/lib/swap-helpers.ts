@@ -2,6 +2,7 @@ import { assetFromString, Chain, getThorFactoryAssetDenom, getThorFactoryAssetTi
 import { ProviderName } from '@tcswap/helpers'
 import { QuoteResponseRoute } from '@tcswap/helpers/api'
 import { isPrivateProvider } from '@/lib/private-provider'
+import { isXmrChain } from '@/lib/xmr'
 import { intervalToDuration } from 'date-fns'
 import { classicAddressToXAddress } from 'ripple-address-codec'
 import { Asset } from '@/components/swap/asset'
@@ -164,7 +165,8 @@ export const supportsPrivateMemo = (asset?: { chain: Chain; memo?: boolean }) =>
 
 // Selling XRP privately is paid to a deposit address that may require a destination tag. The toolboxes attach XRP
 // memos as free text, which would land untagged, so it is never signed in-app - even with a wallet connected.
-export const isDepositOnlyPrivateSell = (isPrivateSwap: boolean, sellChain?: Chain) => isPrivateSwap && sellChain === Chain.Ripple
+export const isDepositOnlyPrivateSell = (isPrivateSwap: boolean, sellChain?: Chain | string) =>
+  isPrivateSwap && (sellChain === Chain.Ripple || isXmrChain(sellChain))
 
 // Free text up to 64 characters, except an XRP destination tag, which is a uint32.
 const MAX_XRP_DESTINATION_TAG = 4_294_967_295

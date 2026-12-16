@@ -208,7 +208,9 @@ export function formatRatio(value: number | null | undefined): string {
 }
 
 export function poolStatsNote(input: { midgard: boolean; thornode: boolean; rows: PoolRow[] }): string {
-  const xmr = input.rows.some(row => row.xmr) ? ' An XMR pool is listed because THORChain published it. Leprechaun Swap does not swap XMR.' : ''
+  const xmr = input.rows.some(row => row.xmr)
+    ? ' An XMR pool is listed because THORChain published it. Leprechaun Swap does not swap XMR on THORChain. XMR on the Private tab is a separate route through kyc.rip.'
+    : ''
   const zec = ' ZEC is omitted because this site does not list it.'
   if (input.midgard) return `Depth, 24h volume, APR, APY, and earnings are read from public Midgard. Chain pauses are read from THORNode.${zec}${xmr}`
   if (input.thornode) {

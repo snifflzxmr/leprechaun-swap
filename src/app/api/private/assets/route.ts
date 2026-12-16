@@ -5,6 +5,7 @@ import { KycRipError, loadPrivateCatalogue } from '@/lib/kyc-rip'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { PRIVATE_PROVIDER } from '@/lib/private-provider'
+import { isXmrChain } from '@/lib/xmr'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,13 +22,14 @@ export async function GET(req: NextRequest) {
   try {
     const catalogue = await loadPrivateCatalogue()
     const assets = catalogue.assets.flatMap(asset => {
-      const config = getChainConfig(asset.chain as Chain)
-      if (!config.chainId) return []
+      // XMR is not an SDK chain. The form already treats its chain id as "xmr".
+      const chainId = isXmrChain(asset.chain) ? 'xmr' : getChainConfig(asset.chain as Chain).chainId
+      if (!chainId) return []
       return [
         {
           address: asset.address,
           chain: asset.chain,
-          chainId: String(config.chainId),
+          chainId: String(chainId),
           decimals: asset.decimals,
           identifier: asset.identifier,
           logoURI: asset.logoURI,

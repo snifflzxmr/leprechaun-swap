@@ -128,12 +128,15 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
 
       const marks = new Set((privateCatalogue.marks ?? []).map(mark => `${mark.chain}:${mark.ticker}`.toLowerCase()))
       for (const asset of privateCatalogue.assets ?? []) {
-        if (tokenIsXmr(asset) || !asset.chain || !PRIVATE_SWAP_CHAINS.includes(asset.chain)) continue
+        // XMR is listed for the private tab even though it is not an SDK chain.
+        if (!asset.chain || (!tokenIsXmr(asset) && !PRIVATE_SWAP_CHAINS.includes(asset.chain))) continue
         const key = `${asset.chain}-${asset.identifier}`.toLowerCase()
         const existing = assets.get(key)
         const providers = existing?.providers ?? []
         if (!providers.includes(PRIVATE_PROVIDER)) providers.push(PRIVATE_PROVIDER)
-        assets.set(key, { ...(existing ?? asset), providers, memo: asset.memo || existing?.memo })
+        const merged = { ...(existing ?? asset), providers, memo: asset.memo || existing?.memo }
+        if (tokenIsXmr(asset) && !merged.logoURI) merged.logoURI = '/networks/xmr.svg'
+        assets.set(key, merged)
       }
       for (const asset of assets.values()) {
         if (tokenIsXmr(asset)) continue
@@ -143,8 +146,15 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
       }
 
       const list = Array.from(assets.values())
-      if (offerXmr && !list.some(asset => isXmrChain(asset.chain) || isXmrAssetId(asset.identifier))) {
-        list.push(syntheticXmrAsset() as unknown as Asset)
+      if (offerXmr) {
+        const listed = list.find(asset => isXmrChain(asset.chain) || isXmrAssetId(asset.identifier))
+        if (listed) {
+          if (!listed.providers.includes(ProviderName.THORCHAIN)) listed.providers.push(ProviderName.THORCHAIN)
+          // The native path quotes XMR in 1e8. A private-only listing can use Monero's 12.
+          listed.decimals = THOR_BASE_DECIMALS
+        } else {
+          list.push(syntheticXmrAsset() as unknown as Asset)
+        }
       }
 
       return { assets: list, xmrEnabled: offerXmr }

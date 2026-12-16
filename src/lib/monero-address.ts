@@ -127,10 +127,18 @@ export function isSwapMoneroAddress(address: string): boolean {
 export const INTEGRATED_MONERO_MESSAGE =
   "Integrated addresses aren't supported by THORChain. Use a standard (4…) or subaddress (8…)."
 
-/** Why a Monero address cannot be a swap destination or refund, or null when it can. */
+/** Why a Monero address cannot be a THORChain destination or refund, or null when it can. */
 export function moneroSwapAddressError(address: string): string | null {
   const kind = moneroAddressKind(address)
   if (kind === 'standard' || kind === 'subaddress') return null
   if (kind === 'integrated') return INTEGRATED_MONERO_MESSAGE
   return 'Invalid Monero address.'
+}
+
+export const PRIVATE_MONERO_ADDRESS_ERROR =
+  'Invalid Monero address. Use a standard address (4…), a subaddress (8…), or an integrated address.'
+
+/** Private payouts accept every mainnet kind. Anything else is rejected. */
+export function privateMoneroAddressError(address: string): string | null {
+  return isValidMoneroAddress(address) ? null : PRIVATE_MONERO_ADDRESS_ERROR
 }

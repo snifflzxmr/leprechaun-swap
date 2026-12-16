@@ -14,7 +14,7 @@ import { GenericButton } from '@/components/generic-button'
 import { useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
 import { quoteAddressMismatch } from '@/lib/quote-address'
-import { xmrDeposit } from '@/lib/xmr-deposit'
+import { moneroPaymentUri, xmrDeposit } from '@/lib/xmr-deposit'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { isPrivateProvider, privateMeta } from '@/lib/private-provider'
 import { resolvePriceImpact, toXrpXAddress } from '@/lib/swap-helpers'
@@ -126,12 +126,16 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
         return
       }
       const memo = isPrivateProvider(provider) ? quote.memo : undefined
+      const sellingXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
       const encoded = memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(quote.inboundAddress, memo) : undefined
+      // XMR has no wallet on this site. The QR is a monero: URI that carries the amount.
+      const qrText = sellingXmr ? moneroPaymentUri(quote.inboundAddress, quote.sellAmount) : encoded || quote.inboundAddress!
       const open = (qr: string) =>
-        createChannel(quote, qr, quote.inboundAddress!, quote.sellAmount, quote.expiration ? Number(quote.expiration) : undefined, memo)
-      const paint = quote.qrCodeDataURL
-        ? Promise.resolve(quote.qrCodeDataURL)
-        : import('qrcode').then(({ toDataURL }) => toDataURL(encoded || quote.inboundAddress!, { margin: 1, errorCorrectionLevel: 'M', width: 280 }))
+        createChannel(quote, qr, quote.inboundAddress!, quote.sellAmount, quote.expiration ? Number(quote.expiration) : undefined, sellingXmr ? undefined : memo)
+      const paint =
+        !sellingXmr && quote.qrCodeDataURL
+          ? Promise.resolve(quote.qrCodeDataURL)
+          : import('qrcode').then(({ toDataURL }) => toDataURL(qrText, { margin: 1, errorCorrectionLevel: 'M', width: 280 }))
       void paint.then(open).catch(() => setError(new Error(t('error.preflightRequest'))))
       return
     }

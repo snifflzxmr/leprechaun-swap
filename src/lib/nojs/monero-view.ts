@@ -31,6 +31,10 @@ export function renderMoneroDocument(input: {
   const ctaBlock = ctas
     ? `<p class="xmr-actions">${ctas}</p><p class="fine">The no-JavaScript quote form does not swap Monero. These links open the main swap.</p>`
     : ''
+  const offer = report.privateOffer
+  const privateBlock = offer
+    ? `<p class="xmr-actions"><a class="btn primary" href="${escapeHtml(offer.href)}">${escapeHtml(offer.label)}</a></p><p class="fine">${escapeHtml(offer.note)} The no-JavaScript quote form does not open this route.</p>`
+    : ''
   const body = `<header class="top">
 <a class="brand" href="/nojs/monero?theme=${theme}"><small>Leprechaun Swap</small><strong>Monero status</strong></a>
 ${themeLinks(theme, '/nojs/monero')}
@@ -46,6 +50,7 @@ ${themeLinks(theme, '/nojs/monero')}
 <div><dt>Code</dt><dd>${escapeHtml(report.shippedLabel)}</dd></div>
 </div>
 <ol class="stages">${steps}</ol>
+${privateBlock}
 ${ctaBlock}
 <p><a href="${escapeHtml(input.intentUrl)}" rel="noreferrer">Share on X</a></p>
 <p class="fine anywhere"><a href="${escapeHtml(input.shareUrl)}">${escapeHtml(input.shareUrl)}</a></p>

@@ -1375,25 +1375,16 @@ a.marquee-coin-body:focus-visible {
   color: var(--txt-high-contrast);
 }
 
-/* Muted in every theme: forest, plasma, tor, and monero all set --ink-muted. */
-.marquee-coin.is-soon {
-  opacity: 0.62;
-}
-
-.marquee-coin.is-soon .marquee-ticker {
-  color: var(--ink-muted);
-}
-
-.marquee-soon {
-  border: 1px solid color-mix(in oklab, var(--ink-muted) 70%, transparent);
+.marquee-private {
+  border: 1px solid color-mix(in oklab, var(--eyebrow) 70%, transparent);
   border-radius: 999px;
-  padding: 0 0.4rem;
-  color: var(--ink-muted);
+  padding: 0 0.45rem;
+  color: var(--eyebrow);
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   line-height: 1.45;
-  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .step-num {

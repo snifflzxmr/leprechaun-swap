@@ -1,3 +1,4 @@
+import { privateMoneroAddressError } from '@/lib/monero-address'
 import { addressesMatch } from '@/lib/quote-address'
 import { upstreamFetch } from '@/lib/upstream'
 import {
@@ -224,6 +225,18 @@ export async function createPrivateOrder(
   },
   env: Env = process.env
 ): Promise<PrivateOrder> {
+  const sell = pairFromIdentifier(input.sellAsset)
+  const buy = pairFromIdentifier(input.buyAsset)
+  if (!sell || !buy) throw new KycRipError('This pair is not available.', 400, 'unsupported_pair')
+  if (buy.ticker === 'xmr') {
+    const problem = privateMoneroAddressError(input.destination)
+    if (problem) throw new KycRipError(problem, 400, 'invalid_address')
+  }
+  if (sell.ticker === 'xmr' && input.refundAddress) {
+    const problem = privateMoneroAddressError(input.refundAddress)
+    if (problem) throw new KycRipError(problem, 400, 'invalid_address')
+  }
+
   const pin = input.provider?.trim()
   const quoted = await estimatePrivateSwap(
     {
@@ -238,10 +251,6 @@ export async function createPrivateOrder(
   if (pin && quoted.provider !== pin) {
     throw new KycRipError('That provider is not available on a no-KYC, no-log route.', 409, 'route_unavailable')
   }
-  const sell = pairFromIdentifier(input.sellAsset)
-  const buy = pairFromIdentifier(input.buyAsset)
-  if (!sell || !buy) throw new KycRipError('This pair is not available.', 400, 'unsupported_pair')
-
   const body: Record<string, unknown> = {
     engine: quoted.engine,
     provider: quoted.provider,

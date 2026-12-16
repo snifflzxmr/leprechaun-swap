@@ -77,7 +77,7 @@ export function renderForm(input: { theme: NojsTheme; assets: NojsAsset[]; error
   const body = `${header(input.theme, '/nojs')}
 <main class="card">
 <h1>Swap without JavaScript</h1>
-<p class="lede">Send from your own wallet. This page asks THORChain or Maya for a quote, then shows the deposit address and the memo. It does not connect a wallet, and it does not offer Monero.</p>
+<p class="lede">Send from your own wallet. This page asks THORChain or Maya for a quote, then shows the deposit address and the memo. It does not connect a wallet, and it does not offer Monero. Monero on the main site is the Private tab, through exchanges kyc.rip rates no-KYC and no-logs, not this form and not THORChain.</p>
 ${error}
 <form method="post" action="/nojs/quote">
 <input type="hidden" name="theme" value="${input.theme}">

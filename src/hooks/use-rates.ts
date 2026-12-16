@@ -6,6 +6,7 @@ import { useQuote } from '@/hooks/use-quote'
 import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
 import { getDexScreenerTokens, getMayaMidgardCacaoPrice, getMayaMidgardPools, getMidgardPools, getMidgardRunePrice } from '@/lib/api'
 import { getThorPools } from '@/lib/thorchain-api'
+import { isXmrAssetId } from '@/lib/xmr'
 
 export type AssetRateMap = Record<string, USwapNumber>
 export type AssetLogoMap = Record<string, string>
@@ -153,6 +154,22 @@ export const useRates = (identifiers: string[], provider?: ProviderName): { rate
     retry: false
   })
 
+  const wantsXmr = identifiers.some(id => isXmrAssetId(id))
+  const { data: xmrUsd } = useQuery({
+    queryKey: ['xmr-usd'],
+    queryFn: async () => {
+      const response = await fetch('/api/xmr-price')
+      if (!response.ok) return null
+      const body = (await response.json()) as { usd?: unknown }
+      return typeof body.usd === 'number' && body.usd > 0 ? body.usd : null
+    },
+    enabled: wantsXmr,
+    staleTime: 60_000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    retry: false
+  })
+
   const { data: dexScreenerNearData, isLoading: dexScreenerNearLoading } = useQuery({
     queryKey: ['dexscreener-tokens-near', nearAddresses.join(',')],
     queryFn: () => getDexScreenerTokens(nearAddresses, 'near'),
@@ -197,6 +214,12 @@ export const useRates = (identifiers: string[], provider?: ProviderName): { rate
         if (info?.price && !rates[id]) rates[id] = new USwapNumber(info.price)
         if (info?.logo) logos[id] = info.logo
       }
+    }
+  }
+
+  if (wantsXmr && xmrUsd) {
+    for (const id of identifiers) {
+      if (isXmrAssetId(id) && !rates[id]) rates[id] = new USwapNumber(xmrUsd)
     }
   }
 

@@ -70,7 +70,15 @@ export const InstantSwap = ({ assetFrom, assetTo, channel, onClose }: InstantSwa
         <CredenzaDescription>
           {!showStatus &&
             (isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier) ? (
-              xmrSendDescription(channel.value, assetFrom.ticker)
+              isPrivateProvider(channel.provider) ? (
+                t.rich('instant.sendDescriptionPrivateXmr', {
+                  amount: channel.value,
+                  ticker: assetFrom.ticker,
+                  b: chunks => <b>{chunks}</b>
+                })
+              ) : (
+                xmrSendDescription(channel.value, assetFrom.ticker)
+              )
             ) : (
               // private settles whatever arrives at a floating rate, so neither the exact amount nor the wallet matters.
               t.rich(isPrivateProvider(channel.provider) ? 'instant.sendDescriptionPrivate' : 'instant.sendDescription', {
@@ -132,7 +140,8 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
         />
       )}
 
-      {isXmr && <p className="text-txt-label-small text-xs leading-relaxed">{xmrDepositNote(channel.confirmationBlocks)}</p>}
+      {isXmr && !isPrivate && <p className="text-txt-label-small text-xs leading-relaxed">{xmrDepositNote(channel.confirmationBlocks)}</p>}
+      {isXmr && isPrivate && <p className="text-txt-label-small text-xs leading-relaxed">{t('instant.xmrPrivateNote')}</p>}
 
       {isLTC && (
         <SwapAddressWarning

@@ -1,6 +1,7 @@
 import { AppConfig } from '@/config'
 import { upstreamFetch } from '@/lib/upstream'
 import { isXmrAssetId, readXmrFlag, readXmrPool, xmrSwapsOffered } from '@/lib/xmr'
+import { XMR_PRIVATE_BADGE, XMR_PRIVATE_CARD_NOTE, XMR_PRIVATE_HREF, XMR_PRIVATE_NOTE } from '@/lib/xmr-private'
 
 // Same THORNode base as src/lib/xmr-availability.ts. Pool status, inbound halt,
 // and HALTCHURNING are read here. The decision that trading is on is
@@ -28,6 +29,8 @@ export type LaunchStage = {
 
 export type LaunchCta = { href: string; label: string }
 
+export type PrivateOffer = { href: string; label: string; note: string }
+
 export type LaunchReport = {
   ok: boolean
   live: boolean
@@ -44,6 +47,8 @@ export type LaunchReport = {
   lede: string
   stages: LaunchStage[]
   ctas: LaunchCta[]
+  /** Set while native trading is off. The Private tab can still swap XMR. */
+  privateOffer: PrivateOffer | null
 }
 
 export type MoneroCardModel = {
@@ -322,7 +327,8 @@ export function assessMoneroLaunch(input: {
         ? 'The XMR pool is Available, inbound is not halted, and Leprechaun Swap has enabled Monero swaps.'
         : `THORChain shipped the Monero code in ${CODE_VERSION} and has not set a trading date. These steps are read from public THORNode data.`,
     stages,
-    ctas: launchCtas(live)
+    ctas: launchCtas(live),
+    privateOffer: live ? null : { href: XMR_PRIVATE_HREF, label: XMR_PRIVATE_BADGE, note: XMR_PRIVATE_NOTE }
   }
 }
 
@@ -335,7 +341,7 @@ export function moneroCardModel(report: LaunchReport, theme: CardTheme): MoneroC
     detail: report.live ? 'Pool Available. Inbound is open.' : !report.ok ? 'THORNode did not answer.' : (current?.title ?? 'Steps still open'),
     days: report.daysLabel,
     checked: report.checkedLabel,
-    note: report.live ? 'Trading is open on this site.' : 'No launch date.',
+    note: report.live ? 'Trading is open on this site.' : XMR_PRIVATE_CARD_NOTE,
     pips: report.stages.map(stage => stage.state),
     pipLabels: ['Code', 'Churn', 'Vault', 'Pool', 'Open'],
     foot: 'leprechaunswap.io/monero',

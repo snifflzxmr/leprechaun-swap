@@ -17,6 +17,7 @@ import { InfoTooltip } from '@/components/tooltip'
 import { useRates, useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSlippage } from '@/hooks/use-swap'
 import { isPrivateProvider, privateMeta } from '@/lib/private-provider'
+import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { formatExpiration, isPrivateSend, resolveFees } from '@/lib/swap-helpers'
 import { cn, toCurrencyFixed, truncate } from '@/lib/utils'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
@@ -259,6 +260,9 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
                       <span className="text-txt-high-contrast font-semibold">{t('confirm.logValue')}</span>
                     </div>
                     <p className="text-txt-label-small text-xs leading-relaxed">{t('confirm.ratingNote')}</p>
+                    {(isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier) || isXmrChain(assetTo.chain) || isXmrAssetId(assetTo.identifier)) && (
+                      <p className="text-txt-label-small text-xs leading-relaxed">{t('confirm.xmrPrivate')}</p>
+                    )}
                   </>
                 )}
               </>

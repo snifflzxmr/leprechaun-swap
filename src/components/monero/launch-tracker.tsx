@@ -56,6 +56,16 @@ export function LaunchTracker({
           </li>
         ))}
       </ol>
+      {report.privateOffer ? (
+        <div className="mt-6">
+          <div className="xmr-actions">
+            <a className="xmr-cta" href={report.privateOffer.href}>
+              {report.privateOffer.label}
+            </a>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">{report.privateOffer.note}</p>
+        </div>
+      ) : null}
       {report.ctas.length > 0 ? (
         <div className="xmr-actions mt-2">
           {report.ctas.map(cta => (

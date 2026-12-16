@@ -8,13 +8,15 @@ import {
   isSwapMoneroAddress,
   isValidMoneroAddress,
   moneroAddressKind,
-  moneroSwapAddressError
+  moneroSwapAddressError,
+  privateMoneroAddressError
 } from '../src/lib/monero-address.ts'
 import { quoteAddressMismatch } from '../src/lib/quote-address.ts'
 import { parseRescueInput } from '../src/lib/rescue/input.ts'
 import { stagesFromNode } from '../src/lib/track-stages.ts'
 import { xmrDeposit } from '../src/lib/xmr-deposit.ts'
 import { buildXmrQuoteRequest, routeFromThorQuote } from '../src/lib/xmr-quote.ts'
+import { selectQuoteChannel } from '../src/lib/quote-channel.ts'
 import {
   amountToThorBase,
   readXmrFlag,
@@ -58,6 +60,11 @@ test('monero address kinds: standard, subaddress, and integrated', () => {
   assert.equal(moneroSwapAddressError(STANDARD), null)
   assert.equal(moneroSwapAddressError(SUBADDRESS), null)
   assert.equal(isValidMoneroAddress('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'), false)
+  assert.equal(privateMoneroAddressError(STANDARD), null)
+  assert.equal(privateMoneroAddressError(SUBADDRESS), null)
+  assert.equal(privateMoneroAddressError(integrated), null)
+  assert.ok(privateMoneroAddressError('bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'))
+  assert.ok(privateMoneroAddressError('4not-an-address'))
 })
 
 test('flag off renders no XMR asset, banner, or chain row', () => {
@@ -245,6 +252,13 @@ test('a THORNode quote maps into a route, and an XMR source deposit has no memo'
   assert.match(deposit?.note ?? '', /no memo/i)
   assert.match(deposit?.note ?? '', /20/)
   assert.doesNotMatch(deposit?.note ?? '', /paste the memo/i)
+})
+
+test('a private quote is chosen before the THORChain XMR path', () => {
+  assert.equal(selectQuoteChannel('XMR.XMR', 'BTC.BTC', ['KYCRIP']), 'private')
+  assert.equal(selectQuoteChannel('BTC.BTC', 'XMR.XMR', ['KYCRIP']), 'private')
+  assert.equal(selectQuoteChannel('XMR.XMR', 'BTC.BTC', ['THORCHAIN']), 'xmr')
+  assert.equal(selectQuoteChannel('BTC.BTC', 'ETH.ETH', ['THORCHAIN', 'MAYACHAIN']), 'aggregator')
 })
 
 test('the address field explains that an integrated address is not sent', () => {
