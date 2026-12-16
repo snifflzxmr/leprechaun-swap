@@ -44,11 +44,15 @@ export const InstantSwap = ({ assetFrom, assetTo, channel, onClose }: InstantSwa
   // (it reports that, or EXPIRED, itself), so its screen says "closed" and points to History, which
   // goes on tracking it; the screen itself stops polling once the window is over.
   const tx = useTransaction(channel.txUid)
+  const privateOrder = isPrivateProvider(channel.provider)
   const depositArrived = !!tx && hasDepositArrived(tx)
   const lapsed = !!channel.expiration && channel.expiration * 1000 <= now
+  // A private order hides this screen only after kyc.rip confirms the deposit, or when
+  // that order itself says it failed or expired. An unknown status or a status error
+  // leaves tx at not_started, so the address and QR stay.
   const status: DepositState | undefined = depositArrived
     ? 'arrived'
-    : tx?.status === 'expired'
+    : tx?.status === 'expired' || (privateOrder && tx?.status === 'failed')
       ? 'expired'
       : lapsed
         ? isPrivateProvider(channel.provider) && tx

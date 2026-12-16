@@ -244,6 +244,30 @@ test('html text is escaped', () => {
   assert.equal(noScriptTag(html), true)
 })
 
+test('a private order that is still waiting says so and does not show a deposit', () => {
+  const html = renderStatus({
+    theme: 'forest',
+    hash: 'ord-sol-xmr',
+    refresh: true,
+    lookup: {
+      kind: 'found',
+      swap: {
+        status: 'pending',
+        detail: 'awaiting',
+        sent: { ticker: 'SOL', caption: 'SOL', amount: '1.25' },
+        received: { ticker: 'XMR', caption: 'XMR', amount: '0.2', estimated: true },
+        via: 'private'
+      }
+    }
+  })
+  assert.match(html, /Waiting for deposit/)
+  assert.match(html, /Waiting for your deposit\. Nothing has been received\./)
+  assert.match(html, /Private order, via kyc\.rip/)
+  assert.doesNotMatch(html, /The inbound transaction has been seen/)
+  assert.doesNotMatch(html, /Confirming/)
+  assert.equal(noScriptTag(html), true)
+})
+
 test('status page refreshes with meta refresh and no script', () => {
   const html = renderStatus({
     theme: 'plasma',

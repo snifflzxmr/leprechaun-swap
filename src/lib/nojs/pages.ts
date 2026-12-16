@@ -194,6 +194,7 @@ ${deposit}
 
 const STATE_LABEL: Record<string, string> = {
   pending: 'Pending',
+  awaiting: 'Waiting for deposit',
   confirming: 'Confirming',
   completed: 'Completed',
   refunded: 'Refunded',
@@ -202,6 +203,7 @@ const STATE_LABEL: Record<string, string> = {
 
 const DETAIL: Record<string, string> = {
   pending: 'The swap is in progress.',
+  awaiting: 'Waiting for your deposit. Nothing has been received.',
   confirming: 'The inbound transaction has been seen and is waiting for confirmations.',
   outbound: 'The swap is done on the way in. The outbound has not been sent yet.',
   completed: 'The swap finished and the outbound is recorded.',
@@ -244,7 +246,8 @@ export function renderStatus(input: {
     const sent = swap.sent.amount ? `${swap.sent.amount} ${swap.sent.ticker}` : swap.sent.ticker
     const received = swap.received.amount ? `${swap.received.amount} ${swap.received.ticker}` : swap.received.ticker
     const via = swap.via === 'maya' ? '<p class="fine">Record from Maya</p>' : swap.via === 'private' ? '<p class="fine">Private order, via kyc.rip</p>' : ''
-    result = `<p><span class="pill">${escapeHtml(STATE_LABEL[swap.status] || swap.status)}</span></p>
+    const stateLabel = swap.detail === 'awaiting' ? STATE_LABEL.awaiting : STATE_LABEL[swap.status] || swap.status
+    result = `<p><span class="pill">${escapeHtml(stateLabel)}</span></p>
 <p>${escapeHtml(DETAIL[swap.detail] || '')}</p>
 ${via}
 <div class="kv">

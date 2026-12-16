@@ -1,7 +1,7 @@
 import { getMayaActionsByTxid, getMayaTxStatus } from './mayachain-api'
 import { getThorActionsByTxid, getThorTxStatus } from './thorchain-api'
 import { KycRipError, lookupPrivateOrder } from '@/lib/kyc-rip'
-import { mapPrivateStatus } from '@/lib/kyc-rip-map'
+import { presentPrivateOrder } from '@/lib/kyc-rip-map'
 import { upstreamFetch } from '@/lib/upstream'
 import {
   explorerTxUrl,
@@ -102,13 +102,13 @@ async function lookupPrivate(id: string, secret?: string): Promise<StatusLookup>
   try {
     const order = await lookupPrivateOrder(id, undefined, secret)
     if (!order) return { kind: 'not_found' }
-    const mapped = mapPrivateStatus(order.status)
-    if (!mapped) return { kind: 'not_found' }
+    const tracking = presentPrivateOrder(order)
     const sentChain = order.fromTicker ? TICKER_CHAIN[order.fromTicker.toUpperCase()] : undefined
     const receivedChain = order.toTicker ? TICKER_CHAIN[order.toTicker.toUpperCase()] : undefined
+    const inboundHash = tracking.depositSeen ? tracking.hash : undefined
     const swap: SwapStatusView = {
-      status: mapped.view,
-      detail: mapped.detail,
+      status: tracking.view,
+      detail: tracking.detail,
       sent: {
         ticker: order.fromTicker || '—',
         caption: order.fromTicker || '—',
@@ -118,10 +118,10 @@ async function lookupPrivate(id: string, secret?: string): Promise<StatusLookup>
         ticker: order.toTicker || '—',
         caption: order.toTicker || '—',
         amount: order.toAmount,
-        estimated: mapped.view !== 'completed' || undefined
+        estimated: tracking.view !== 'completed' || undefined
       },
-      inbound: order.txIn ? { hash: order.txIn, url: explorerTxUrl(sentChain, order.txIn) } : undefined,
-      outbound: order.txOut ? { hash: order.txOut, url: explorerTxUrl(receivedChain, order.txOut) } : undefined,
+      inbound: inboundHash ? { hash: inboundHash, url: explorerTxUrl(sentChain, inboundHash) } : undefined,
+      outbound: tracking.outHash ? { hash: tracking.outHash, url: explorerTxUrl(receivedChain, tracking.outHash) } : undefined,
       via: 'private'
     }
     return { kind: 'found', swap }

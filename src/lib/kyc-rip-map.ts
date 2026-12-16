@@ -273,19 +273,161 @@ export function readTrackSecret(record: Record<string, unknown>): string | undef
   return undefined
 }
 
-const TX_STATUS: Record<string, { status: 'pending' | 'swapping' | 'completed' | 'failed' | 'expired' | 'refunded'; view: SwapViewStatus; detail: StatusDetail }> = {
-  WAITING: { status: 'pending', view: 'pending', detail: 'pending' },
-  CONFIRMING: { status: 'pending', view: 'confirming', detail: 'confirming' },
-  EXCHANGING: { status: 'swapping', view: 'pending', detail: 'outbound' },
-  SENDING: { status: 'swapping', view: 'pending', detail: 'outbound' },
-  FINISHED: { status: 'completed', view: 'completed', detail: 'completed' },
-  FAILED: { status: 'failed', view: 'failed', detail: 'failed' },
-  REFUNDED: { status: 'refunded', view: 'refunded', detail: 'refunded' },
-  EXPIRED: { status: 'expired', view: 'failed', detail: 'failed' }
+// Card status written onto the transaction. `not_started` is still the deposit step.
+// `pending` here means kyc.rip has confirmed the deposit (CONFIRMING), which is the
+// opposite of a memoless tracker's `pending` — that one means "moved past waiting".
+export type PrivateCardStatus = 'not_started' | 'pending' | 'swapping' | 'completed' | 'failed' | 'expired' | 'refunded'
+
+export type PrivateStatusLabel = 'waiting for deposit' | 'payment detected' | 'swapping' | 'completed' | 'failed' | 'expired' | 'refunded'
+
+export type PrivateStatusMapping = {
+  status: PrivateCardStatus
+  view: SwapViewStatus
+  detail: StatusDetail
+  depositSeen: boolean
+  label: PrivateStatusLabel
 }
 
-export function mapPrivateStatus(status: unknown) {
-  return typeof status === 'string' ? TX_STATUS[status] : undefined
+export type PrivateTracking = PrivateStatusMapping & {
+  hash?: string
+  outHash?: string
+}
+
+const CARD_STATUS = new Set<PrivateCardStatus>(['not_started', 'pending', 'swapping', 'completed', 'failed', 'expired', 'refunded'])
+const SEEN_CARD = new Set<PrivateCardStatus>(['pending', 'swapping', 'completed', 'refunded'])
+
+// kyc.rip: WAITING is "awaiting deposit". Anything we do not explicitly know is the
+// same state. A fresh order, `new`, `created`, and `pending` are not a detected payment.
+function waitingMapping(): PrivateStatusMapping {
+  return { status: 'not_started', view: 'pending', detail: 'awaiting', depositSeen: false, label: 'waiting for deposit' }
+}
+
+function statusToken(status: unknown): string {
+  if (typeof status !== 'string') return ''
+  return status.trim().toUpperCase().replace(/[\s-]+/g, '_')
+}
+
+export function mapPrivateStatus(status: unknown): PrivateStatusMapping {
+  switch (statusToken(status)) {
+    case 'CONFIRMING':
+    case 'CONFIRMATION':
+    case 'DEPOSIT_RECEIVED':
+    case 'DEPOSITED':
+      return { status: 'pending', view: 'confirming', detail: 'confirming', depositSeen: true, label: 'payment detected' }
+    case 'EXCHANGING':
+    case 'ANONYMIZING':
+      return { status: 'swapping', view: 'pending', detail: 'outbound', depositSeen: true, label: 'swapping' }
+    case 'SENDING':
+      return { status: 'swapping', view: 'pending', detail: 'outbound', depositSeen: true, label: 'swapping' }
+    case 'FINISHED':
+    case 'COMPLETED':
+    case 'COMPLETE':
+      return { status: 'completed', view: 'completed', detail: 'completed', depositSeen: true, label: 'completed' }
+    case 'FAILED':
+    case 'FAIL':
+      return { status: 'failed', view: 'failed', detail: 'failed', depositSeen: false, label: 'failed' }
+    case 'REFUNDED':
+    case 'REFUND':
+      return { status: 'refunded', view: 'refunded', detail: 'refunded', depositSeen: true, label: 'refunded' }
+    case 'EXPIRED':
+      return { status: 'expired', view: 'failed', detail: 'failed', depositSeen: false, label: 'expired' }
+    default:
+      return waitingMapping()
+  }
+}
+
+// True only for a card status that means kyc.rip has confirmed the deposit.
+// A hash on its own does not count: the amount, the memo, and the deposit address
+// are already filled in when the order is created.
+export function privateDepositDetected(status: string | undefined): boolean {
+  return status === 'pending' || status === 'swapping' || status === 'completed' || status === 'refunded'
+}
+
+const HEX_TX = /^(?:0x)?[0-9a-fA-F]{64}$/
+const SOL_SIG = /^[1-9A-HJ-NP-Za-km-z]{87,88}$/
+
+function distractorText(value: unknown): string {
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value)
+  if (typeof value === 'string') return value.trim()
+  return ''
+}
+
+// An inbound chain transaction. Deposit amounts, memos, destination tags, and the
+// deposit address are rejected, including when a provider echoes one of them as txIn.
+export function chainTxId(value: unknown, distractors: readonly unknown[] = []): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const text = value.trim()
+  if (!HEX_TX.test(text) && !SOL_SIG.test(text)) return undefined
+  for (const item of distractors) {
+    if (distractorText(item) === text) return undefined
+  }
+  return text
+}
+
+function orderDistractors(record: Record<string, unknown>): unknown[] {
+  return [
+    record.depositAddress,
+    record.depositMemo,
+    record.depositAmount,
+    record.depositAmountExact,
+    record.fromAmount,
+    record.toAmount,
+    record.destination,
+    record.address_user,
+    record.id,
+    record.trade_id,
+    record.memo
+  ]
+}
+
+// Maps one kyc.rip order, raw or already parsed, onto the deposit step and the status pages.
+export function presentPrivateOrder(record: object | null | undefined): PrivateTracking {
+  if (!record) return waitingMapping()
+  const fields = record as Record<string, unknown>
+  const mapped = mapPrivateStatus(fields.status)
+  const distractors = orderDistractors(fields)
+  const hash = chainTxId(fields.txIn ?? fields.tx_in, distractors)
+  const outHash = chainTxId(fields.txOut ?? fields.tx_out, distractors)
+  // A real inbound transaction means the deposit landed, even if the status word is still behind.
+  if (hash && mapped.status === 'not_started') {
+    return { status: 'pending', view: 'confirming', detail: 'confirming', depositSeen: true, label: 'payment detected', hash, outHash }
+  }
+  if (mapped.depositSeen) return { ...mapped, hash, outHash }
+  return { ...mapped, outHash }
+}
+
+export type PrivatePoll =
+  | { apply: false }
+  | { apply: true; status: PrivateCardStatus; depositSeen: boolean; hash?: string }
+
+// What one /api/private/status response is allowed to do to the deposit screen.
+// A network error, an unknown status, or a body with no explicit depositSeen flag
+// must not take the address and QR down. `depositSeen` has to be boolean true —
+// a missing flag is the old bug, where WAITING came back as `pending`.
+export function privatePollResult(input: { ok: boolean; body: unknown }): PrivatePoll {
+  if (!input.ok) return { apply: false }
+  const body = input.body
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return { apply: false }
+  const record = body as Record<string, unknown>
+  if (typeof record.error === 'string' && record.error.trim()) return { apply: false }
+  if (typeof record.status !== 'string' || !CARD_STATUS.has(record.status as PrivateCardStatus)) return { apply: false }
+  const status = record.status as PrivateCardStatus
+  if (record.depositSeen !== true || !SEEN_CARD.has(status)) {
+    if (status === 'failed' || status === 'expired') return { apply: true, status, depositSeen: false }
+    return { apply: true, status: 'not_started', depositSeen: false }
+  }
+  return { apply: true, status, depositSeen: true, hash: chainTxId(record.hash) }
+}
+
+export type DepositStep = 'visible' | 'detected' | 'terminal' | 'unchanged'
+
+// `unchanged` means the poll wrote nothing, so a visible deposit step stays up.
+export function depositStepAfterPoll(input: { ok: boolean; body: unknown }): DepositStep {
+  const decision = privatePollResult(input)
+  if (!decision.apply) return 'unchanged'
+  if (decision.depositSeen && privateDepositDetected(decision.status)) return 'detected'
+  if (decision.status === 'failed' || decision.status === 'expired') return 'terminal'
+  return 'visible'
 }
 
 export function amountText(value: unknown): string | undefined {
