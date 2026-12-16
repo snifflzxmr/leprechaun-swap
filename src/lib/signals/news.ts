@@ -4,19 +4,6 @@ import type { NewsItem, NewsPayload } from '@/lib/signals/types'
 
 const FRESH_MS = 10 * 60 * 1000
 const STALE_MS = 2 * 60 * 60 * 1000
-const FEEDS: Record<SignalAssetId, { source: string; url: string }[]> = {
-  xmr: [
-    { source: 'getmonero.org', url: 'https://www.getmonero.org/feed.xml' },
-    { source: 'Monero Observer', url: 'https://monero.observer/feed-mini.xml' },
-    { source: 'Revuo Monero', url: 'https://revuo-xmr.com/atom.xml' }
-  ],
-  btc: [
-    { source: 'Bitcoin Core', url: 'https://bitcoincore.org/en/rss.xml' },
-    { source: 'Bitcoin Optech', url: 'https://bitcoinops.org/feed.xml' },
-    { source: 'Bitcoin Core releases', url: 'https://github.com/bitcoin/bitcoin/releases.atom' }
-  ]
-}
-
 const memory = new Map<SignalAssetId, { at: number; items: NewsItem[] }>()
 const inflight = new Map<SignalAssetId, Promise<NewsPayload>>()
 
@@ -104,7 +91,9 @@ async function readFeed(source: string, url: string): Promise<NewsItem[]> {
 }
 
 async function load(asset: SignalAssetId): Promise<NewsPayload> {
-  const groups = await Promise.all(FEEDS[asset].map(feed => readFeed(feed.source, feed.url)))
+  const feeds = signalAsset(asset).feeds
+  if (!feeds.length) return { ok: true, stale: false, fetchedAt: Date.now(), items: [] }
+  const groups = await Promise.all(feeds.map(feed => readFeed(feed.source, feed.url)))
   const items = dedupe(groups.flat())
   const now = Date.now()
   if (items.length) {

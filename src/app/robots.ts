@@ -1,4 +1,13 @@
 import type { MetadataRoute } from 'next'
+import { SIGNAL_ASSET_IDS, signalAsset } from '@/lib/signals/asset'
+
+const signalPaths = [
+  '/',
+  '/signals',
+  '/signals/all',
+  '/signals/card',
+  ...SIGNAL_ASSET_IDS.filter(id => id !== 'xmr').flatMap(id => [signalAsset(id).pagePath, signalAsset(id).cardPath])
+]
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,7 +15,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: '*', allow: '/' },
       {
         userAgent: 'Twitterbot',
-        allow: ['/', '/signals', '/signals/card', '/signals/btc', '/signals/btc/card', '/time-machine', '/time-machine/card', '/monero', '/monero/card', '/node']
+        allow: [...signalPaths, '/time-machine', '/time-machine/card', '/monero', '/monero/card', '/node']
       }
     ],
     sitemap: 'https://www.leprechaunswap.io/sitemap.xml'

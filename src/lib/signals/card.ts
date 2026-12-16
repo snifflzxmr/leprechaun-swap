@@ -133,21 +133,34 @@ function wave(kind: CardPreview): number[] {
   })
 }
 
+const EXAMPLE_USD: Partial<Record<SignalAssetId, number>> = {
+  eth: 1400,
+  ltc: 41,
+  bch: 420,
+  doge: 0.14,
+  avax: 18,
+  bnb: 430,
+  atom: 2.4,
+  rune: 0.8,
+  xrp: 1.2,
+  sol: 140,
+  trx: 0.28,
+  base: 1400
+}
+
+function examplePrice(asset: SignalAssetId, preview: CardPreview): number {
+  if (asset === 'btc') return preview === 'buy' ? 96420 : preview === 'sell' ? 90110 : 94000
+  if (asset === 'xmr') return preview === 'buy' ? 312.4 : preview === 'sell' ? 338.5 : 250
+  const mid = EXAMPLE_USD[asset] ?? 100
+  if (preview === 'buy') return mid * 1.04
+  if (preview === 'sell') return mid * 0.96
+  return mid
+}
+
 export function fixtureCard(preview: CardPreview, theme: CardTheme, asset: SignalAssetId = 'xmr'): CardModel {
   const signal: SignalSide = preview === 'buy' ? 'BUY' : preview === 'sell' ? 'SELL' : 'HOLD'
   const score = preview === 'buy' ? 46 : preview === 'sell' ? -62 : 4
-  const price =
-    asset === 'btc'
-      ? preview === 'buy'
-        ? 96420
-        : preview === 'sell'
-          ? 90110
-          : 94000
-      : preview === 'buy'
-        ? 312.4
-        : preview === 'sell'
-          ? 338.5
-          : 250
+  const price = examplePrice(asset, preview)
   const change = preview === 'buy' ? 4.2 : preview === 'sell' ? -3.8 : 0.4
   return {
     theme,

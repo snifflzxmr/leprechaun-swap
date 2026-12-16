@@ -9,6 +9,8 @@ import { PAIR_PAGES, pairBySlug, pairMarkdown } from '@/lib/pair-pages'
 import { aboutMarkdown, contactMarkdown } from '@/lib/agent/trust-pages'
 import { deploymentBuild, publicSourceRepo, shortCommit } from '@/lib/deployment'
 import { verifyMarkdown } from '@/lib/verify-copy'
+import { hasHitRate } from '@/lib/signals/calibration'
+import { parseSignalAsset, signalAsset, type SignalAssetId } from '@/lib/signals/asset'
 
 // Markdown twins for HTML pages: appending .md to any content page URL returns
 // the markdown representation of that page (/ -> /index.md, /developers ->
@@ -77,6 +79,7 @@ Leprechaun Swap cannot swap XMR. This page does not place an order.
 - Page: ${AppConfig.baseUrl}/signals
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals
 - Bitcoin signals: ${AppConfig.baseUrl}/signals/btc
+- All coins: ${AppConfig.baseUrl}/signals/all
 - Swap time machine: ${AppConfig.baseUrl}/time-machine
 
 The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. On daily swing and position, confidence is the shrunk hit rate of similar past calls from 2019 through 2024, not a promise about the next move. The scalp setting keeps an agreement gauge because that count was not fit. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
@@ -95,6 +98,7 @@ This page does not place an order.
 - Page: ${AppConfig.baseUrl}/signals/btc
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals/btc
 - Monero signals: ${AppConfig.baseUrl}/signals
+- All coins: ${AppConfig.baseUrl}/signals/all
 - Share card: ${AppConfig.baseUrl}/signals/btc/card
 - Swap time machine: ${AppConfig.baseUrl}/time-machine
 
@@ -104,6 +108,46 @@ The threat watch reads headlines and market statistics. It does not trace Bitcoi
 
 A tip address for the operator is on the HTML page. It is a Monero address, not a swap deposit address.
 `
+
+const allSignalsMarkdown = `# All signals — Leprechaun Swap
+
+Educational swing readings for the native coins this site can route, plus Monero. Not financial advice, and not a promise that a price will rise or fall.
+
+Leprechaun Swap cannot swap XMR. This page does not place an order.
+
+- Page: ${AppConfig.baseUrl}/signals/all
+- No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals/all
+- Monero signals: ${AppConfig.baseUrl}/signals
+- Bitcoin signals: ${AppConfig.baseUrl}/signals/btc
+
+The table is the normal swing reading in USD. Confidence is the counted 2019–2024 hit rate where that coin has a fit, and an agreement gauge where it does not.
+`
+
+function listedSignalMarkdown(id: SignalAssetId): string {
+  const asset = signalAsset(id)
+  const confidence = hasHitRate(id)
+    ? `On daily swing and position, confidence is the shrunk hit rate of similar past ${asset.pairLabel} calls from 2019 through 2024, not a promise about the next move.`
+    : 'Confidence on this coin is an agreement gauge. There were not enough past calls in 2019 through 2024 to fit a hit rate.'
+  return `# ${asset.pageTitle} — Leprechaun Swap
+
+Educational reading of the public ${asset.name} price. Not financial advice, and not a promise that a price will rise or fall.
+
+This page does not place an order. Leprechaun Swap cannot swap XMR.
+
+- Page: ${AppConfig.baseUrl}${asset.pagePath}
+- No-JavaScript snapshot: ${AppConfig.baseUrl}${asset.nojsPath}
+- All coins: ${AppConfig.baseUrl}/signals/all
+- Monero signals: ${AppConfig.baseUrl}/signals
+- Bitcoin signals: ${AppConfig.baseUrl}/signals/btc
+- Share card: ${AppConfig.baseUrl}${asset.cardPath}
+
+The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. ${confidence} The scalp setting keeps an agreement gauge because that count was not fit. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
+
+The threat watch reads headlines and market statistics. It does not trace ${asset.name}.
+
+A tip address for the operator is on the HTML page. It is a Monero address, not a swap deposit address.
+`
+}
 
 const rescueMarkdown = `# Stuck swap rescue — Leprechaun Swap
 
@@ -258,6 +302,11 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/node') return nodeMarkdown
   if (pathname === '/signals') return signalsMarkdown
   if (pathname === '/signals/btc') return bitcoinSignalsMarkdown
+  if (pathname === '/signals/all') return allSignalsMarkdown
+  if (pathname.startsWith('/signals/')) {
+    const id = parseSignalAsset(pathname.slice('/signals/'.length))
+    if (id && id !== 'xmr' && id !== 'btc') return listedSignalMarkdown(id)
+  }
   if (pathname === '/time-machine') return timeMachineMarkdown
   if (pathname === '/privacy-proof') return privacyProofMarkdown()
   if (pathname === '/verify') {

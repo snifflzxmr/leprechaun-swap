@@ -131,7 +131,7 @@ export function SignalsDashboard({ lead, asset = 'xmr' }: { lead?: ReactNode; as
     if (!currency) return
     const ctrl = new AbortController()
     setLoading(true)
-    const marketUrl = asset === 'btc' ? `/api/signals/market?asset=btc&currency=${currency}` : `/api/signals/market?currency=${currency}`
+    const marketUrl = asset === 'xmr' ? `/api/signals/market?currency=${currency}` : `/api/signals/market?asset=${asset}&currency=${currency}`
     void fetch(marketUrl, { signal: ctrl.signal, cache: 'no-store' })
       .then(async res => {
         const data = await readBody(res)
@@ -163,7 +163,11 @@ export function SignalsDashboard({ lead, asset = 'xmr' }: { lead?: ReactNode; as
 
   useEffect(() => {
     const ctrl = new AbortController()
-    const newsUrl = asset === 'btc' ? '/api/signals/news?asset=btc' : '/api/signals/news'
+    if (!signalAsset(asset).feeds.length) {
+      setNews({ ok: true, stale: false, fetchedAt: Date.now(), items: [] })
+      return
+    }
+    const newsUrl = asset === 'xmr' ? '/api/signals/news' : `/api/signals/news?asset=${asset}`
     void fetch(newsUrl, { signal: ctrl.signal, cache: 'no-store' })
       .then(async res => {
         const data = await readBody(res)
@@ -588,7 +592,7 @@ function Reading({
         </section>
       ) : null}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className={signalAsset(asset).feeds.length ? 'mt-4 grid gap-4 lg:grid-cols-2' : 'mt-4'}>
         <section className="rounded-3xl border border-[var(--hairline)] bg-[var(--lawrence)] p-4 sm:p-6">
           <h2 className="text-txt-high-contrast text-lg font-semibold">Market pulse</h2>
           <dl className="mt-3 grid gap-2 text-sm">
@@ -603,7 +607,7 @@ function Reading({
             <Pulse term="Drawdown" value={formatPercent(shown.drawdown)} />
           </dl>
         </section>
-        <NewsList news={news} heading={copy.newsHeading} />
+        {signalAsset(asset).feeds.length ? <NewsList news={news} heading={copy.newsHeading} /> : null}
       </div>
 
       <HistoryTable rows={history} onClear={onClearHistory} />

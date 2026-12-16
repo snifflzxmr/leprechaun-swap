@@ -1,6 +1,7 @@
 import { AppConfig } from '@/config'
-import type { SignalAssetId } from '@/lib/signals/asset'
+import { SIGNAL_ASSET_IDS, type SignalAssetId } from '@/lib/signals/asset'
 import { signalAsset } from '@/lib/signals/asset'
+import type { BoardRow } from '@/lib/signals/board'
 import { formatPercent, formatPrice, formatUtc } from '@/lib/signals/format'
 import { currencyLabel, TIMEFRAME, type Currency, type TimeframeId } from '@/lib/signals/profiles'
 import { qrSvg } from '@/lib/signals/tip-qr'
@@ -28,6 +29,21 @@ function spark(values: number[]): string {
 
 function link(asset: SignalAssetId, theme: NojsTheme, currency: Currency, timeframe: TimeframeId): string {
   return `${signalAsset(asset).nojsPath}?theme=${theme}&currency=${currency}&timeframe=${timeframe}`
+}
+
+function pickerLabel(id: SignalAssetId): string {
+  return id === 'base' ? 'Base' : signalAsset(id).ticker
+}
+
+function coinPicker(current: SignalAssetId | 'all', theme: NojsTheme, currency: Currency, timeframe: TimeframeId): string {
+  const all = `<a href="/nojs/signals/all?theme=${theme}" ${current === 'all' ? 'aria-current="page"' : ''}>All</a>`
+  const coins = SIGNAL_ASSET_IDS.map(id => {
+    const allowed = signalAsset(id).currencies.includes(currency) ? currency : 'usd'
+    const href = link(id, theme, allowed, timeframe)
+    const on = id === current ? ' aria-current="page"' : ''
+    return `<a href="${href}"${on}>${escapeHtml(pickerLabel(id))}</a>`
+  }).join(' ')
+  return `<nav class="themes" aria-label="Signal coin">${all} ${coins}</nav>`
 }
 
 export function renderSignalsDocument(input: {
@@ -92,7 +108,9 @@ ${reading.reasons
 <p class="fine">${escapeHtml(asset.nojsTrace)}</p>
 ${threat.flags.length ? threat.flags.map(flag => `<p><strong>${escapeHtml(flag.label)}</strong><br><span class="fine">${escapeHtml(flag.detail)}</span></p>`).join('') : '<p class="fine">No flags.</p>'}`
 
-  const newsBlock = !input.news.ok
+  const newsBlock = !asset.feeds.length
+    ? ''
+    : !input.news.ok
     ? `<h2>News</h2><p class="fine">${escapeHtml(input.news.error ?? 'News feeds did not answer.')}</p>`
     : `<h2>News</h2>
 ${input.news.stale ? `<p class="fine">${escapeHtml(input.news.error ?? 'Stale headlines.')}</p>` : ''}
@@ -117,7 +135,7 @@ ${themeLinks(theme, path)}
 <div class="alert warn"><strong>Educational only.</strong> ${escapeHtml(asset.nojsDisclaimer.replace(/^Educational only\.\s*/, ''))}</div>
 <h1>${escapeHtml(asset.pageTitle)}</h1>
 <p class="lede">${escapeHtml(asset.nojsLede)}</p>
-<p class="fine"><a href="${escapeHtml(asset.switchHref)}">${escapeHtml(asset.switchLabel)}</a></p>
+${coinPicker(asset.id, theme, currency, timeframe)}
 <p class="themes" style="margin-top:12px">${switches}</p>
 <p class="themes">${frames}</p>
 ${marketBlock}
@@ -129,7 +147,7 @@ ${newsBlock}
 <div class="qr">${qr}</div>
 <p class="mono">${escapeHtml(TIP_ADDRESS)}</p>
 <p class="fine">QR payload: ${escapeHtml(TIP_URI)}</p>
-<p class="fine"><a href="${escapeHtml(asset.pagePath)}">Open the full signals page</a> · <a href="/nojs?theme=${theme}">No-JavaScript swap</a> ${asset.id === 'btc' ? '(this page does not place an order)' : '(that form does not swap Monero)'}</p>
+<p class="fine"><a href="${escapeHtml(asset.pagePath)}">Open the full signals page</a> · <a href="/nojs?theme=${theme}">No-JavaScript swap</a> ${asset.id === 'xmr' ? '(that form does not swap Monero)' : '(this page does not place an order)'}</p>
 </div>`
 
   return documentPage({
@@ -138,5 +156,39 @@ ${newsBlock}
     body,
     description: asset.nojsDescription,
     canonical: `${AppConfig.baseUrl}${asset.nojsPath}`
+  })
+}
+
+export function renderSignalsBoard(input: { theme: NojsTheme; rows: BoardRow[] }): string {
+  const { theme } = input
+  const body = `<header class="top">
+<a class="brand" href="/nojs/signals/all?theme=${theme}"><small>Leprechaun Swap</small><strong>All signals</strong></a>
+${themeLinks(theme, '/nojs/signals/all')}
+</header>
+<div class="card">
+<div class="alert warn"><strong>Educational only.</strong> This is not financial advice, not a recommendation, and not a promise that a price will rise or fall. The snapshot uses the normal swing setting in USD. This page does not place an order. Leprechaun Swap cannot swap XMR.</div>
+<h1>All signals</h1>
+<p class="lede">A server-rendered reading of each native coin. No script, no account, no holdings on this page.</p>
+${coinPicker('all', theme, 'usd', 'swing')}
+<table>
+<thead><tr><th>Coin</th><th>Call</th><th>Score</th><th>Confidence</th><th>Price</th></tr></thead>
+<tbody>
+${input.rows
+  .map(row => {
+    const note = row.hitRate ? '' : '<br><span class="fine">Agreement gauge</span>'
+    const err = row.error ? `<br><span class="fine">${escapeHtml(row.error)}</span>` : ''
+    return `<tr><td><a href="${escapeHtml(signalAsset(row.id).nojsPath)}?theme=${theme}">${escapeHtml(row.name)}</a>${note}</td><td>${escapeHtml(row.signal)}</td><td>${escapeHtml(row.score)}</td><td>${escapeHtml(row.confidence)}</td><td>${escapeHtml(row.price)}${err}</td></tr>`
+  })
+  .join('')}
+</tbody>
+</table>
+<p class="fine"><a href="/signals/all">Open the full page</a></p>
+</div>`
+  return documentPage({
+    title: 'All signals — Leprechaun Swap',
+    theme,
+    body,
+    description: 'Educational signal snapshot for every native coin. Not financial advice. Leprechaun Swap cannot swap XMR.',
+    canonical: `${AppConfig.baseUrl}/nojs/signals/all`
   })
 }

@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
   const requestedAsset = req.nextUrl.searchParams.get('asset')
   const asset = requestedAsset === null || requestedAsset === '' ? 'xmr' : parseSignalAsset(requestedAsset)
   if (!asset) {
-    return apiError(400, 'bad_asset', 'Unsupported asset', 'Use xmr or btc.')
+    return apiError(400, 'bad_asset', 'Unsupported asset', 'Use a coin the signal engine lists.')
   }
   const currency = parseCurrency(req.nextUrl.searchParams.get('currency') ?? 'usd')
   if (!currency || !signalAsset(asset).currencies.includes(currency)) {

@@ -20,7 +20,7 @@ function currencyFor(asset: SignalAssetId, raw: string | null): Currency {
 
 export async function serveNojsSignals(req: NextRequest, asset: SignalAssetId): Promise<Response> {
   await getObservatoryGrade()
-  const bucket = asset === 'xmr' ? 'nojs-signals' : 'nojs-signals-btc'
+  const bucket = asset === 'xmr' ? 'nojs-signals' : `nojs-signals-${asset}`
   const retryAfter = rateLimit(req, bucket, 40)
   if (retryAfter !== null) {
     const theme = parseTheme(req.nextUrl.searchParams.get('theme') ?? undefined)

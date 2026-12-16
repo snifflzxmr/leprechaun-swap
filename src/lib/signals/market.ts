@@ -1,5 +1,5 @@
 import type { SignalAssetId } from '@/lib/signals/asset'
-import { signalAsset } from '@/lib/signals/asset'
+import { pricedAsset, signalAsset } from '@/lib/signals/asset'
 import type { Currency } from '@/lib/signals/profiles'
 import { assembleMarket, candlesFromCoinGecko, candlesFromKraken, tickerFromCoinGecko, type SpotTicker } from '@/lib/signals/parse'
 import type { SignalMarket, SignalPayload } from '@/lib/signals/types'
@@ -7,24 +7,19 @@ import type { SignalMarket, SignalPayload } from '@/lib/signals/types'
 const FRESH_MS = 120_000
 const STALE_MS = 6 * 60 * 60 * 1000
 
-const SOURCES: Record<SignalAssetId, { geckoId: string; pairs: Partial<Record<Currency, string>> }> = {
-  xmr: {
-    geckoId: 'monero',
-    pairs: { usd: 'XMRUSD', eur: 'XMREUR', btc: 'XMRXBT' }
-  },
-  btc: {
-    geckoId: 'bitcoin',
-    pairs: { usd: 'XBTUSD', eur: 'XBTEUR', gbp: 'XBTGBP' }
-  }
-}
-
 type Memory = { at: number; market: SignalMarket }
+
+function sourceFor(asset: SignalAssetId): { id: SignalAssetId; geckoId: string; pairs: Partial<Record<Currency, string>> } {
+  const id = pricedAsset(asset)
+  const row = signalAsset(id)
+  return { id, geckoId: row.geckoId, pairs: row.pairs }
+}
 
 const memory = new Map<string, Memory>()
 const inflight = new Map<string, Promise<SignalPayload>>()
 
 function cacheKey(asset: SignalAssetId, currency: Currency): string {
-  return `${asset}:${currency}`
+  return `${pricedAsset(asset)}:${currency}`
 }
 
 async function readJson(url: string): Promise<unknown | null> {
@@ -44,15 +39,15 @@ async function readJson(url: string): Promise<unknown | null> {
 }
 
 function geckoDailyUrl(asset: SignalAssetId, currency: Currency): string {
-  return `https://api.coingecko.com/api/v3/coins/${SOURCES[asset].geckoId}/market_chart?vs_currency=${currency}&days=365&interval=daily`
+  return `https://api.coingecko.com/api/v3/coins/${sourceFor(asset).geckoId}/market_chart?vs_currency=${currency}&days=365&interval=daily`
 }
 
 function geckoHourlyUrl(asset: SignalAssetId, currency: Currency): string {
-  return `https://api.coingecko.com/api/v3/coins/${SOURCES[asset].geckoId}/market_chart?vs_currency=${currency}&days=7`
+  return `https://api.coingecko.com/api/v3/coins/${sourceFor(asset).geckoId}/market_chart?vs_currency=${currency}&days=7`
 }
 
 function geckoTickerUrl(asset: SignalAssetId, currency: Currency): string {
-  return `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${currency}&ids=${SOURCES[asset].geckoId}&price_change_percentage=24h,7d`
+  return `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${currency}&ids=${sourceFor(asset).geckoId}&price_change_percentage=24h,7d`
 }
 
 function krakenUrl(pair: string, interval: number): string {
@@ -60,7 +55,7 @@ function krakenUrl(pair: string, interval: number): string {
 }
 
 async function load(asset: SignalAssetId, currency: Currency): Promise<SignalPayload> {
-  const pair = SOURCES[asset].pairs[currency]
+  const pair = sourceFor(asset).pairs[currency]
   const key = cacheKey(asset, currency)
   const [geckoDailyBody, geckoHourlyBody, tickerBody, krakenDailyBody, krakenHourlyBody] = await Promise.all([
     readJson(geckoDailyUrl(asset, currency)),
