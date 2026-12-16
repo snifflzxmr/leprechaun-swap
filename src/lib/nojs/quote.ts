@@ -6,6 +6,7 @@ import { formatBaseAmount } from '@/lib/swap-status-model'
 import { upstreamFetch } from '@/lib/upstream'
 import { isDeniedAssetId } from '@/lib/denied-assets'
 import { isXmrAssetId } from '@/lib/xmr'
+import { isZanoAssetId } from '@/lib/zano'
 import { isValidChainAddress, mayaRejectsTaproot } from '@/lib/nojs/address'
 import { findNojsAsset, type NojsAsset } from '@/lib/nojs/assets'
 
@@ -320,7 +321,7 @@ async function protocolQuotes(bodies: unknown[]): Promise<{ routes: RouteLike[];
 
 function usable(route: RouteLike, destination: string): boolean {
   if (isDeniedAssetId(route.sellAsset) || isDeniedAssetId(route.buyAsset)) return false
-  if (isXmrAssetId(route.sellAsset) || isXmrAssetId(route.buyAsset)) return false
+  if (isXmrAssetId(route.sellAsset) || isXmrAssetId(route.buyAsset) || isZanoAssetId(route.sellAsset) || isZanoAssetId(route.buyAsset)) return false
   const provider = providerName(route.providers)
   if (provider.toUpperCase().includes('KYCRIP')) return false
   return !mayaRejectsTaproot(provider, chainFromId(route.buyAsset), destination)
@@ -402,6 +403,9 @@ export async function quoteNojsSwap(input: {
   }
   if (isXmrAssetId(input.fromId) || isXmrAssetId(input.toId)) {
     return { ok: false, error: 'This page does not swap Monero. The main site Private tab can, through kyc.rip. That is not a THORChain swap.' }
+  }
+  if (isZanoAssetId(input.fromId) || isZanoAssetId(input.toId)) {
+    return { ok: false, error: 'This page does not swap Zano. The main site Private tab can, through kyc.rip. That is not a THORChain swap.' }
   }
   const sell = findNojsAsset(input.assets, input.fromId)
   const buy = findNojsAsset(input.assets, input.toId)

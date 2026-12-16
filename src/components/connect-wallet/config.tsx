@@ -224,6 +224,8 @@ export const chainLabel = (c: Chain | string): string => {
       return 'Maya Protocol'
     case 'XMR':
       return 'Monero'
+    case 'ZANO':
+      return 'Zano'
     case 'TAO':
       return 'Bittensor'
     default:

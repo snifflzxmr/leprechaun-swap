@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     return apiError(400, 'invalid_body', 'The order request was not understood.', 'Send a JSON order request.')
   }
   const record = parsed as Record<string, unknown>
-  const destination = field(record, 'destinationAddress', 200)
+  const destination = field(record, 'destinationAddress', 320)
   const idempotencyKey = field(record, 'idempotencyKey', 80)
   if (!destination || !idempotencyKey) {
     return apiError(400, 'invalid_body', 'A destination address is required.', 'Enter the address that should receive the swap.')
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
       sellAmount: field(record, 'sellAmount', 40),
       destination,
       destinationMemo: field(record, 'destinationMemo', 128) || undefined,
-      refundAddress: field(record, 'refundAddress', 200) || undefined,
+      refundAddress: field(record, 'refundAddress', 320) || undefined,
       engine: field(record, 'engine', 40) || undefined,
       provider: field(record, 'routeProvider', 80) || undefined,
       idempotencyKey
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
             destinationAddress: destination,
             memo: order.depositMemo,
             destinationMemo: field(record, 'destinationMemo', 128) || undefined,
-            refundAddress: field(record, 'refundAddress', 200) || undefined,
+            refundAddress: field(record, 'refundAddress', 320) || undefined,
             sourceAddress: field(record, 'sourceAddress', 200) || undefined,
             estimatedTime: order.etaSeconds ? { total: order.etaSeconds } : undefined,
             expiration: order.expiresAt ? Math.floor(Date.parse(order.expiresAt) / 1000) : undefined,

@@ -1334,7 +1334,6 @@ button.btn-ghost:not(:disabled) {
 .marquee-track {
   display: flex;
   width: max-content;
-  gap: 1.5rem;
 }
 
 .marquee:hover .marquee-track {

@@ -1,4 +1,6 @@
 import { privateMoneroAddressError } from '@/lib/monero-address'
+import { exactCoinAmount, ZANO_DECIMALS } from '@/lib/zano'
+import { privateZanoAddressError } from '@/lib/zano-address'
 import { addressesMatch } from '@/lib/quote-address'
 import { upstreamFetch } from '@/lib/upstream'
 import {
@@ -102,8 +104,10 @@ export async function estimatePrivateSwap(
   const sell = pairFromIdentifier(input.sellAsset)
   const buy = pairFromIdentifier(input.buyAsset)
   if (!sell || !buy) throw new KycRipError('This pair is not available.', 400, 'unsupported_pair')
-  const amount = input.sellAmount.trim()
-  if (!/^\d+(\.\d+)?$/.test(amount) || Number(amount) <= 0) throw new KycRipError('Enter an amount greater than zero.', 400, 'invalid_amount')
+  const rawAmount = input.sellAmount.trim()
+  if (!/^\d+(\.\d+)?$/.test(rawAmount) || Number(rawAmount) <= 0) throw new KycRipError('Enter an amount greater than zero.', 400, 'invalid_amount')
+  const amount = sell.ticker === 'zano' ? exactCoinAmount(rawAmount, ZANO_DECIMALS) : rawAmount
+  if (!amount) throw new KycRipError('Zano amounts use at most 12 decimal places.', 400, 'invalid_amount')
 
   const query = estimateQuery({ from: sell.ticker, to: buy.ticker, fromNet: sell.network, toNet: buy.network, amount, pin: input.pin })
   const response = await call(`${ORIGIN}/v2/exchange/estimate?${query}`, { signal: AbortSignal.timeout(20_000) }, env)
@@ -169,7 +173,7 @@ export function orderFromRecord(record: Record<string, unknown>, fallback: { eng
   const kyc = record.kyc_rating ?? record.kyc
   const logs = record.log_policy
   if (kyc != null && logs != null && !isNoKycNoLog({ kyc, log_policy: logs })) return null
-  const deposit = text(record.depositAddress, 200)
+  const deposit = text(record.depositAddress, 320)
   const witness = record.witness && typeof record.witness === 'object' ? (record.witness as { state?: unknown }).state : undefined
   const pending = !deposit && witness !== 'failed' && record.status !== 'FAILED'
   return {
@@ -192,7 +196,7 @@ export function orderFromRecord(record: Record<string, unknown>, fallback: { eng
     kyc: 'A',
     logPolicy: 'A',
     pending,
-    destination: text(record.address_user, 200)
+    destination: text(record.address_user, 320)
   }
 }
 
@@ -232,8 +236,16 @@ export async function createPrivateOrder(
     const problem = privateMoneroAddressError(input.destination)
     if (problem) throw new KycRipError(problem, 400, 'invalid_address')
   }
+  if (buy.ticker === 'zano') {
+    const problem = privateZanoAddressError(input.destination)
+    if (problem) throw new KycRipError(problem, 400, 'invalid_address')
+  }
   if (sell.ticker === 'xmr' && input.refundAddress) {
     const problem = privateMoneroAddressError(input.refundAddress)
+    if (problem) throw new KycRipError(problem, 400, 'invalid_address')
+  }
+  if (sell.ticker === 'zano' && input.refundAddress) {
+    const problem = privateZanoAddressError(input.refundAddress)
     if (problem) throw new KycRipError(problem, 400, 'invalid_address')
   }
 
@@ -251,6 +263,7 @@ export async function createPrivateOrder(
   if (pin && quoted.provider !== pin) {
     throw new KycRipError('That provider is not available on a no-KYC, no-log route.', 409, 'route_unavailable')
   }
+  const sold = sell.ticker === 'zano' ? exactCoinAmount(input.sellAmount, ZANO_DECIMALS) : null
   const body: Record<string, unknown> = {
     engine: quoted.engine,
     provider: quoted.provider,
@@ -258,7 +271,8 @@ export async function createPrivateOrder(
     from_network: sell.network,
     to_currency: buy.ticker,
     to_network: buy.network,
-    amount_from: Number(input.sellAmount),
+    // Zano has 12 decimal places. A JSON number would round them. Other assets stay numbers.
+    amount_from: sold ?? Number(input.sellAmount),
     address_to: input.destination
   }
   if (input.destinationMemo) body.address_memo = input.destinationMemo

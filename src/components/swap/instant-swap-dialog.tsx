@@ -16,6 +16,8 @@ import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
 import { quoteAddressMismatch } from '@/lib/quote-address'
 import { moneroPaymentUri, xmrDeposit } from '@/lib/xmr-deposit'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
+import { isZanoAssetId, isZanoChain, showZanoAmount, tokenIsZano } from '@/lib/zano'
+import { zanoPaymentUri } from '@/lib/zano-deposit'
 import { isPrivateProvider, privateMeta } from '@/lib/private-provider'
 import { resolvePriceImpact, toXrpXAddress } from '@/lib/swap-helpers'
 import { generateId } from '@/lib/utils'
@@ -91,13 +93,13 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
     setTransaction({
       uid,
       provider,
-      chainId: isXmrChain(assetFrom.chain) ? 'xmr' : getChainConfig(assetFrom.chain).chainId,
+      chainId: isXmrChain(assetFrom.chain) ? 'xmr' : isZanoChain(assetFrom.chain) ? 'zano' : getChainConfig(assetFrom.chain).chainId,
       timestamp: new Date(),
       estimatedTime: quote.estimatedTime?.total,
       assetFrom,
       assetTo,
       amountFrom: value,
-      amountTo: new USwapNumber(quote.expectedBuyAmount).toSignificant(),
+      amountTo: tokenIsZano(assetTo) ? showZanoAmount(quote.expectedBuyAmount) : new USwapNumber(quote.expectedBuyAmount).toSignificant(),
       addressTo: quote.destinationAddress || '',
       addressDeposit: address,
       status: 'not_started',
@@ -127,13 +129,19 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
       }
       const memo = isPrivateProvider(provider) ? quote.memo : undefined
       const sellingXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
+      const sellingZano = isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier)
       const encoded = memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(quote.inboundAddress, memo) : undefined
       // XMR has no wallet on this site. The QR is a monero: URI that carries the amount.
-      const qrText = sellingXmr ? moneroPaymentUri(quote.inboundAddress, quote.sellAmount) : encoded || quote.inboundAddress!
+      // ZANO uses the documented zano: send link. A deposit payment id stays on the screen.
+      const qrText = sellingXmr
+        ? moneroPaymentUri(quote.inboundAddress, quote.sellAmount)
+        : sellingZano
+          ? zanoPaymentUri(quote.inboundAddress, quote.sellAmount)
+          : encoded || quote.inboundAddress!
       const open = (qr: string) =>
         createChannel(quote, qr, quote.inboundAddress!, quote.sellAmount, quote.expiration ? Number(quote.expiration) : undefined, sellingXmr ? undefined : memo)
       const paint =
-        !sellingXmr && quote.qrCodeDataURL
+        !sellingXmr && !sellingZano && quote.qrCodeDataURL
           ? Promise.resolve(quote.qrCodeDataURL)
           : import('qrcode').then(({ toDataURL }) => toDataURL(qrText, { margin: 1, errorCorrectionLevel: 'M', width: 280 }))
       void paint.then(open).catch(() => setError(new Error(t('error.preflightRequest'))))

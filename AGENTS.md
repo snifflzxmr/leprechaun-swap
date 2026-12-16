@@ -50,7 +50,7 @@ Two-component architecture:
 - `isPrivateSwap` in `src/store/limit-swap-store.ts` — the PRIVATE tab on the same swap card. The swap is routed
   through kyc.rip (`AppConfig.privateProvider`, server routes under `/api/private/*`) instead of the native protocols, and only
   through providers kyc.rip rates no-KYC and no-logs (`kyc=A`, `log=A`). XMR is on that list (kyc.rip ticker `xmr`, network `Mainnet`)
-  and is labeled as that third-party route. The server-gated THORChain XMR path and `/monero` stay separate. Each tab has its own asset
+  and is labeled as that third-party route. Native ZANO is on that list too (kyc.rip ticker `zano`, network `Mainnet`, 12 decimals) and only on this tab. The server-gated THORChain XMR path and `/monero` stay separate. Each tab has its own asset
   list (`useModeAssets` in `src/hooks/use-assets.ts`). A private route is priced floating and tracked by the trade id
   (`Transaction.providerSwapId`) plus the tracking secret kept in the browser. `KYCRIP_API_KEY` is server-only and sent as `X-Api-Key`
   when set. See `docs/private-swaps.md`.

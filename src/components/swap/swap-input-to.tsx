@@ -17,6 +17,7 @@ import { useAssetTo, useSetAssetTo } from '@/hooks/use-swap'
 import { useIsLimitSwap, useIsPrivateSend, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 import { startPrivateSendOnSamePick } from '@/store/swap-store'
 import { cn, toCurrencyFixed } from '@/lib/utils'
+import { showZanoAmount, tokenIsZano } from '@/lib/zano'
 
 export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
   const t = useTranslations('swap')
@@ -88,7 +89,13 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
                 'text-txt-high-contrast min-h-[46px] w-full bg-transparent text-2xl leading-none font-medium tabular-nums outline-none',
                 isLoading && 'opacity-0'
               )}
-              amount={value ? value.toSignificant() : ''}
+              amount={
+                tokenIsZano(assetTo ?? {}) && quote?.expectedBuyAmount && !(isLimitSwap && limitSwapBuyAmount)
+                  ? showZanoAmount(quote.expectedBuyAmount)
+                  : value
+                    ? value.toSignificant()
+                    : ''
+              }
               onAmountChange={() => null}
               autoComplete="off"
               disabled

@@ -8,6 +8,7 @@ import { getQuotes } from '@/lib/api'
 import { resolveQuoteError } from '@/lib/errors'
 import { rankRoutes, type RankedRoutes } from '@/lib/privacy-score'
 import { isPrivateProvider } from '@/lib/private-provider'
+import { sellAmountForAsset } from '@/lib/zano'
 import { useIsLimitSwap } from '@/store/limit-swap-store'
 import { useIsPrivateSend, useIsPrivateSwap } from '@/store/private-swap-store'
 import { useStealthStore } from '@/store/stealth-store'
@@ -26,7 +27,7 @@ type UseQuote = {
 }
 
 export const useQuote = (): UseQuote => {
-  const { valueFrom } = useSwap()
+  const { valueFrom, amountFrom } = useSwap()
   const slippage = useSlippage()
   const assetFrom = useAssetFrom()
   const assetTo = useAssetTo()
@@ -51,9 +52,11 @@ export const useQuote = (): UseQuote => {
   // Right after a tab/mode switch the pair lags a render behind (Swap fixes it in an effect); don't quote it.
   const pairMatchesMode = isPrivateSend === (!!assetFrom && assetFrom.identifier === assetTo?.identifier)
 
+  const sellAmount = sellAmountForAsset(assetFrom, amountFrom, valueFrom.toSignificant())
+
   const queryKey = [
     'quote',
-    valueFrom.toSignificant(),
+    sellAmount,
     assetFrom?.identifier,
     assetTo?.identifier,
     assetFrom?.chain,
@@ -82,7 +85,7 @@ export const useQuote = (): UseQuote => {
         {
           buyAsset: assetTo.identifier,
           sellAsset: assetFrom.identifier,
-          sellAmount: valueFrom.toSignificant(),
+          sellAmount,
           slippage: slippage ?? 99,
           providers: isPrivateSwap ? [AppConfig.privateProvider] : AppConfig.providers,
           ...(!isPrivateSwap && { streamingInterval: interval, streamingQuantity: quantity })

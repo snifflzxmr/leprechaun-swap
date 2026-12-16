@@ -38,6 +38,7 @@ import {
 import { cn, truncate } from '@/lib/utils'
 import { XMR_REFUND_HINT } from '@/lib/xmr-deposit'
 import { isXmrChain, isXmrAssetId } from '@/lib/xmr'
+import { isZanoAssetId, isZanoChain, sellAmountForAsset } from '@/lib/zano'
 import { useIsLimitSwapPaused, useLimitSwapMaxBlocks } from '@/hooks/use-mimir'
 import { useIsLimitSwap, useLimitSwapBuyAmount, useLimitSwapExpiry } from '@/store/limit-swap-store'
 import { useReplacementOrder } from '@/store/replacement-order-store'
@@ -66,7 +67,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
   const limitSwapMaxAge = useLimitSwapMaxBlocks()
   const isLimitSwapPaused = useIsLimitSwapPaused()
 
-  const { valueFrom } = useSwap()
+  const { valueFrom, amountFrom } = useSwap()
   const chosen = privateMeta(useQuote().pricingQuote)
   const [quoting, setQuoting] = useState(false)
   const autoFetched = useRef(false)
@@ -90,10 +91,11 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
   // address can receive it and the self-custody and LTC MWEB acknowledgements do not apply.
   const isPrivate = isPrivateProvider(provider)
   const sellingXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
+  const sellingZano = isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier)
   // Without a wallet the user names the refund address. A private order asks for one only when the
-  // exchange says it needs one. XMR hides the sender, so the refund is mandatory.
-  const depositOrder = sellingXmr || (!selectedAccount && (provider === 'NEAR' || isPrivate)) || (isPrivate && isDepositOnlyPrivateSell(true, assetFrom.chain))
-  const refundRequired = sellingXmr || (depositOrder && (!isPrivate || refundAsked))
+  // exchange says it needs one. XMR hides the sender, and ZANO is not signed here, so the refund is mandatory.
+  const depositOrder = sellingXmr || sellingZano || (!selectedAccount && (provider === 'NEAR' || isPrivate)) || (isPrivate && isDepositOnlyPrivateSell(true, assetFrom.chain))
+  const refundRequired = sellingXmr || sellingZano || (depositOrder && (!isPrivate || refundAsked))
   const options = accounts.filter(a => a.network === assetTo.chain)
   const isMayachain = isMayaProvider(provider)
   const isTaprootDestination = isMayachain && assetTo.chain === Chain.Bitcoin && isTaprootAddress(destinationAddress)
@@ -137,7 +139,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
     getQuotes({
       buyAsset: assetTo.identifier,
       sellAsset: assetFrom.identifier,
-      sellAmount: valueFrom.toSignificant(),
+      sellAmount: sellAmountForAsset(assetFrom, amountFrom, valueFrom.toSignificant()),
       sourceAddress: selectedAccount?.address,
       destinationAddress: destinationAddress,
       refundAddress: refundRequired ? refundAddress : provider === 'MAYACHAIN' ? undefined : selectedAccount?.address,

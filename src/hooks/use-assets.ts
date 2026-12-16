@@ -7,6 +7,7 @@ import { AppConfig } from '@/config'
 import { useXmrSwapsEnabled } from '@/hooks/use-xmr-swaps'
 import { isDeniedAssetId, isDeniedChain } from '@/lib/denied-assets'
 import { isXmrAssetId, isXmrChain, syntheticXmrAsset, THOR_BASE_DECIMALS, tokenIsXmr } from '@/lib/xmr'
+import { tokenIsZano, ZANO_DECIMALS } from '@/lib/zano'
 import { PRIVATE_PROVIDER } from '@/lib/private-provider'
 import { useIsPrivateSwap } from '@/store/private-swap-store'
 
@@ -88,6 +89,8 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
         // A listed XMR token is still hidden while the server says swaps are off.
         // Maya and the private provider are not a THORChain XMR pool.
         if (xmr && (!offerXmr || provider !== ProviderName.THORCHAIN)) continue
+        // ZANO is private-catalogue only. A token-list row must not imply a THORChain pool.
+        if (tokenIsZano(token)) continue
         if (!xmr && !getChainConfig(token.chain).chain) continue
 
         if (token.chain === Chain.Radix || token.chain === Chain.Kujira) {
@@ -128,14 +131,20 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
 
       const marks = new Set((privateCatalogue.marks ?? []).map(mark => `${mark.chain}:${mark.ticker}`.toLowerCase()))
       for (const asset of privateCatalogue.assets ?? []) {
-        // XMR is listed for the private tab even though it is not an SDK chain.
-        if (!asset.chain || (!tokenIsXmr(asset) && !PRIVATE_SWAP_CHAINS.includes(asset.chain))) continue
+        // XMR and ZANO are listed for the private tab even though they are not SDK chains.
+        if (!asset.chain || (!tokenIsXmr(asset) && !tokenIsZano(asset) && !PRIVATE_SWAP_CHAINS.includes(asset.chain))) continue
         const key = `${asset.chain}-${asset.identifier}`.toLowerCase()
         const existing = assets.get(key)
         const providers = existing?.providers ?? []
         if (!providers.includes(PRIVATE_PROVIDER)) providers.push(PRIVATE_PROVIDER)
         const merged = { ...(existing ?? asset), providers, memo: asset.memo || existing?.memo }
         if (tokenIsXmr(asset) && !merged.logoURI) merged.logoURI = '/networks/xmr.svg'
+        if (tokenIsZano(asset)) {
+          merged.decimals = ZANO_DECIMALS
+          merged.logoURI = merged.logoURI || '/networks/zano.svg'
+          merged.providers = providers.filter(provider => provider === PRIVATE_PROVIDER)
+          if (!merged.providers.includes(PRIVATE_PROVIDER)) merged.providers.push(PRIVATE_PROVIDER)
+        }
         assets.set(key, merged)
       }
       for (const asset of assets.values()) {

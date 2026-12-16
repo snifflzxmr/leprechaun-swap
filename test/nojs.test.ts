@@ -47,8 +47,9 @@ test('decimal amounts become 1e8 base units', () => {
   assert.equal(decimalToBase('0.000000001'), null)
 })
 
-test('monero and zcash are not no-js assets', () => {
+test('monero, zano, and zcash are not no-js assets', () => {
   assert.equal(toNojsAsset('XMR.XMR'), null)
+  assert.equal(toNojsAsset('ZANO.ZANO'), null)
   assert.equal(toNojsAsset('ZEC.ZEC'), null)
   assert.equal(toNojsAsset('zec.zec'), null)
   assert.equal(toNojsAsset('ZEC.ZEC-SHIELDED'), null)

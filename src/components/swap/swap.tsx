@@ -41,6 +41,7 @@ import { useSelectedAccount } from '@/hooks/use-wallets'
 import { resolvePriceImpact } from '@/lib/swap-helpers'
 import { XMR_DEPOSITS_PAUSED } from '@/lib/xmr-deposit'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
+import { isZanoAssetId, isZanoChain } from '@/lib/zano'
 import { cn } from '@/lib/utils'
 import { useIsLimitSwap, useIsPrivateSend, useSetIsLimitSwap, useSetIsPrivateSwap } from '@/store/limit-swap-store'
 import { useSwapStore } from '@/store/swap-store'
@@ -64,7 +65,7 @@ export const Swap = () => {
   const pairKey = useSwapStore(state => `${state.assetFrom?.identifier}|${state.assetTo?.identifier}`)
   const { assets } = useAssets()
   const { valueFrom } = useSwap()
-  const { quote } = useQuote()
+  const { quote, error: quoteError, isLoading: quoteLoading } = useQuote()
   const { assets: memolessAssets } = useMemolessAssets()
   const isMemolessHalted = useIsMemolessHalted()
   const { rateFrom, rateTo } = useSwapRates()
@@ -221,6 +222,9 @@ export const Swap = () => {
           {isPrivateTab && (isXmrChain(assetFrom?.chain) || isXmrAssetId(assetFrom?.identifier) || isXmrChain(assetTo?.chain) || isXmrAssetId(assetTo?.identifier)) && (
             <p className="text-txt-label-small px-2 text-xs leading-relaxed">{t('private.xmrNote')}</p>
           )}
+          {isPrivateTab && (isZanoChain(assetFrom?.chain) || isZanoAssetId(assetFrom?.identifier) || isZanoChain(assetTo?.chain) || isZanoAssetId(assetTo?.identifier)) && (
+            <p className="text-txt-label-small px-2 text-xs leading-relaxed">{t('private.zanoNote')}</p>
+          )}
           {isPrivateTab && <SwapPrivateDisclaimer />}
           <SwapButton instantSwapSupported={instantSwapSupported} instantSwapAvailable={!memolessError} />
         </div>
@@ -240,6 +244,11 @@ export const Swap = () => {
         {memolessError && (
           <div className="px-4 pt-2">
             <SwapError error={memolessError} />
+          </div>
+        )}
+        {isPrivateTab && !quoteLoading && quoteError && (
+          <div className="px-4 pt-2">
+            <SwapError error={quoteError instanceof Error ? quoteError : new Error('No no-KYC, no-log route is available for this pair.')} />
           </div>
         )}
       </div>
