@@ -160,6 +160,10 @@ a.scan span {
 }
 a.scan:hover { color: var(--ink); }
 .links { display: flex; gap: 14px; flex-wrap: wrap; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); vertical-align: top; white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; }
 .node-head { display: flex; align-items: center; gap: 14px; }
 .node-head picture {
   display: flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box;
@@ -194,6 +198,8 @@ export function documentPage(input: {
   canonical?: string
   image?: string
   footerNote?: string
+  /** Extra head markup, already escaped by the caller. */
+  head?: string
 }): string {
   const refresh = input.refreshSeconds ? `<meta http-equiv="refresh" content="${input.refreshSeconds}">` : ''
   const robots = input.noindex ? '<meta name="robots" content="noindex">' : ''
@@ -225,6 +231,7 @@ ${robots}
 ${refresh}
 <title>${escapeHtml(input.title)}</title>
 ${social}
+${input.head ?? ''}
 <style>${CSS}</style>
 </head>
 <body>
@@ -260,6 +267,7 @@ ${scanRow()}
 <a href="/nojs?theme=${theme}">No-JavaScript swap</a>
 <a href="/nojs/status?theme=${theme}">Track a transaction</a>
 <a href="/nojs/signals?theme=${theme}">Signals</a>
+<a href="/nojs/pools?theme=${theme}">Pool stats</a>
 <a href="/nojs/monero?theme=${theme}">Monero status</a>
 <a href="/nojs/node?theme=${theme}">${escapeHtml(MONERO_NODE_NAME)}</a>
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>

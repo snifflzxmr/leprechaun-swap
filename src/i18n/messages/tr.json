@@ -12,12 +12,7 @@
     "launchApp": "Uygulamayı Aç",
     "socials": "Sosyal Medya",
     "language": "Dil",
-    "newsletterPitch": "Haftalık bültene abone olun",
-    "emailPlaceholder": "E-postanı gir",
-    "signUp": "Abone Ol",
-    "signingUp": "Abone olunuyor…",
-    "subscribed": "Abone olduğun için teşekkürler!",
-    "genericError": "Bir şeyler ters gitti"
+    "pools": "Pools"
   },
   "header": {
     "wallet": "Cüzdan",

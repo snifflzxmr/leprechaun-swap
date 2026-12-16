@@ -269,17 +269,20 @@ func TestTextOnlyCoreEnvelopesAreUnwrappedForHelpers(t *testing.T) {
 	}
 }
 
-func TestSupportAPIKeepsItsOwnOrigin(t *testing.T) {
+func TestPoolStatsStayOnSiteOrigin(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		body := decodeRequest(t, r)
-		if r.URL.Path != "/api/v1/newsletter" || r.Header.Get("Idempotency-Key") != "local-test" || body["email"] != "test@example.invalid" {
-			t.Errorf("incorrect support request: %s %#v %#v", r.URL.Path, r.Header, body)
+		if r.Method != http.MethodGet || r.URL.Path != "/api/v1/pools" || r.Header.Get("Idempotency-Key") != "" {
+			t.Errorf("incorrect support request: %s %s %#v", r.Method, r.URL.Path, r.Header)
 		}
-		fmt.Fprint(w, `{"ok":true}`)
+		fmt.Fprint(w, `{"pools":[]}`)
 	}))
 	defer server.Close()
-	err := NewClient(WithBaseURL(server.URL), WithMCPURL("http://unused.invalid")).SubscribeNewsletter(context.Background(), "test@example.invalid", "local-test")
+	stats, err := NewClient(WithBaseURL(server.URL), WithMCPURL("http://unused.invalid")).GetPoolStats(context.Background())
 	if err != nil {
 		t.Fatal(err)
+	}
+	pools, _ := stats["pools"].([]any)
+	if len(pools) != 0 {
+		t.Fatalf("pools = %#v", stats)
 	}
 }

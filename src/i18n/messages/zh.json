@@ -12,12 +12,7 @@
     "launchApp": "启动应用",
     "socials": "社交媒体",
     "language": "语言",
-    "newsletterPitch": "订阅每周通讯",
-    "emailPlaceholder": "输入您的邮箱",
-    "signUp": "订阅",
-    "signingUp": "订阅中…",
-    "subscribed": "感谢您的订阅！",
-    "genericError": "出现错误"
+    "pools": "Pools"
   },
   "header": {
     "wallet": "钱包",

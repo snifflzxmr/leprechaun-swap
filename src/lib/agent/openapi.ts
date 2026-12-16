@@ -6,15 +6,6 @@ const errorContent = {
   }
 }
 
-const idempotencyKeyParameter = {
-  name: 'Idempotency-Key',
-  in: 'header',
-  required: false,
-  description:
-    'Unique client-generated key making the request idempotent: a retry with the same key within one hour replays the original JSON response (marked with an Idempotency-Replayed: true response header) instead of re-executing the operation. 429 and 5xx outcomes are not stored, so retries after those can succeed.',
-  schema: { type: 'string', maxLength: 255 }
-}
-
 // Served at /.well-known/openapi.json and /openapi.json via the
 // discovery-file registry.
 export function buildOpenApiDocument() {
@@ -39,42 +30,25 @@ export function buildOpenApiDocument() {
     // Every endpoint described here is anonymous and rate limited.
     security: [{}],
     paths: {
-      '/api/v1/newsletter': {
-        post: {
-          summary: 'Subscribe an email address to Leprechaun Swap updates.',
-          operationId: 'subscribeNewsletter',
-          parameters: [idempotencyKeyParameter],
-          requestBody: {
-            required: true,
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  required: ['email'],
-                  properties: {
-                    email: { type: 'string', format: 'email' }
-                  },
-                  additionalProperties: false
-                }
-              }
-            }
-          },
+      '/api/v1/pools': {
+        get: {
+          summary: 'THORChain pool depth, 24h volume, APR, and chain pauses. No API key and no email.',
+          operationId: 'getPoolStats',
           responses: {
             '200': {
-              description: 'Subscription accepted.',
+              description: 'Pool rows from public Midgard, or from THORNode when Midgard did not answer.',
               content: {
                 'application/json': {
-                  schema: { $ref: '#/components/schemas/Success' }
+                  schema: { $ref: '#/components/schemas/PoolStats' }
                 }
               }
             },
-            '400': { description: 'Invalid JSON body or invalid email address.', content: errorContent },
-            '405': { description: 'Method not allowed; only POST is supported.', content: errorContent },
+            '405': { description: 'Method not allowed; only GET is supported.', content: errorContent },
             '429': {
               description: 'Rate limit exceeded. Retry after the number of seconds in the Retry-After header.',
               content: errorContent
             },
-            '500': { description: 'Server misconfiguration or upstream provider error.', content: errorContent }
+            '503': { description: 'Midgard and THORNode did not return pools.', content: errorContent }
           }
         }
       },
@@ -97,6 +71,23 @@ export function buildOpenApiDocument() {
     },
     components: {
       schemas: {
+        PoolStats: {
+          type: 'object',
+          description: 'Public THORChain pool statistics. APR and APY are fractions. Amounts are USD. No email and no account.',
+          properties: {
+            runePriceUsd: { type: ['number', 'null'] },
+            totalValueLockedUsd: { type: 'number' },
+            volume24hUsd: { type: ['number', 'null'] },
+            count: { type: 'integer' },
+            midgard: { type: 'boolean' },
+            thornode: { type: 'boolean' },
+            pausesKnown: { type: 'boolean' },
+            note: { type: 'string' },
+            chains: { type: 'array', items: { type: 'object' } },
+            pools: { type: 'array', items: { type: 'object' } }
+          },
+          required: ['runePriceUsd', 'totalValueLockedUsd', 'volume24hUsd', 'count', 'pools', 'note']
+        },
         DiscoveryStatus: {
           type: 'object',
           description: "Availability of this site's discovery documents, not the health of upstream swap services.",
@@ -125,7 +116,6 @@ export function buildOpenApiDocument() {
               enum: [
                 'invalid_json',
                 'invalid_idempotency_key',
-                'invalid_email',
                 'method_not_allowed',
                 'not_found',
                 'rate_limited',

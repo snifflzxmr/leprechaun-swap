@@ -242,10 +242,7 @@ export default function DevelopersPage() {
             ))}
           </ul>
           <p>
-            <strong>Idempotency:</strong> the POST endpoint accepts an <code>Idempotency-Key</code> header (any unique string, max 255 chars). A retry
-            with the same key within one hour replays the original JSON response — marked with an <code>Idempotency-Replayed: true</code> response
-            header — instead of re-executing the operation. <code>429</code> and <code>5xx</code> outcomes are not stored, so retrying after them can
-            succeed.
+            The pool stats read is a GET. It does not take a body or an email address. This site does not collect an email address.
           </p>
           <p>
             <strong>Versioning and deprecation:</strong> the API is versioned in the URL path — <code>/api/v1/</code> is the canonical prefix, and

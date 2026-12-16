@@ -105,9 +105,9 @@ const apiCatalog = json({
       anchor: `${AppConfig.baseUrl}/api/v1`,
       item: [
         {
-          href: `${AppConfig.baseUrl}/api/v1/newsletter`,
+          href: `${AppConfig.baseUrl}/api/v1/pools`,
           type: 'application/json',
-          title: 'Newsletter subscription API'
+          title: 'THORChain pool stats'
         }
       ],
       'service-desc': [
@@ -293,6 +293,8 @@ Leprechaun Swap is the public swap interface for native cross-chain swaps.
 ## Public Pages
 
 - [Swap interface](${AppConfig.baseUrl}/)
+- [Pool stats](${AppConfig.baseUrl}/pools)
+- [Signal feeds](${AppConfig.baseUrl}/signals/feed.xml)
 - [About Leprechaun Swap](${AppConfig.baseUrl}/about)
 - [Contact and support](${AppConfig.baseUrl}/contact)
 

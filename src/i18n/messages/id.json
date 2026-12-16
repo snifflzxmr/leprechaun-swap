@@ -12,12 +12,7 @@
     "launchApp": "Buka aplikasi",
     "socials": "Media sosial",
     "language": "Bahasa",
-    "newsletterPitch": "Berlangganan buletin mingguan",
-    "emailPlaceholder": "Masukkan email Anda",
-    "signUp": "Daftar",
-    "signingUp": "Mendaftar…",
-    "subscribed": "Terima kasih telah berlangganan!",
-    "genericError": "Terjadi kesalahan"
+    "pools": "Pools"
   },
   "header": {
     "wallet": "Dompet",

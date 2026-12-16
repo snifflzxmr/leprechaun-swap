@@ -74,15 +74,10 @@ ${developerEndpoints.map(endpoint => `- \`${endpoint.method} ${endpoint.path}\` 
 ## Example
 
 \`\`\`bash
-curl -s ${base}/api/v1/newsletter \\
-  -H 'Content-Type: application/json' \\
-  -H 'Idempotency-Key: example-subscribe-1' \\
-  -d '{"email":"you@example.com"}'
+curl -s ${base}/api/v1/pools
 \`\`\`
 
-## Idempotency
-
-The POST endpoint accepts an \`Idempotency-Key\` header (any unique string, max 255 characters). A retry with the same key within one hour replays the original JSON response and marks it with \`Idempotency-Replayed: true\` instead of re-executing the operation. 429 and 5xx outcomes are not stored, so retrying after those can still succeed.
+The pool stats read is a GET. It does not take a body or an email address. This site does not collect an email address. HTML for the same numbers is at ${base}/pools.
 
 ## Errors
 
@@ -90,9 +85,9 @@ Every non-2xx response is a JSON object with a machine-readable \`code\`, a huma
 
 \`\`\`json
 {
-  "error": "Invalid email",
-  "code": "invalid_email",
-  "hint": "Provide a valid email address in the \\"email\\" field.",
+  "error": "Too many requests",
+  "code": "rate_limited",
+  "hint": "Retry after the number of seconds in the Retry-After header.",
   "documentation": "${base}/developers"
 }
 \`\`\`

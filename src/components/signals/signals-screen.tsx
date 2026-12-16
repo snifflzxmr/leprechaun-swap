@@ -11,6 +11,7 @@ import { AppConfig } from '@/config'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { hasHitRate } from '@/lib/signals/calibration'
 import { signalAsset, type SignalAssetId } from '@/lib/signals/asset'
+import { signalFeedPaths } from '@/lib/signals/rss'
 import { cardOrigin, cardPath, loadCardModel } from '@/lib/signals/card'
 import { safeShareStamp, sharePageUrl } from '@/lib/signals/share'
 
@@ -23,6 +24,7 @@ export function stampFrom(params: Search): string | null {
 
 export async function signalMetadata(assetId: SignalAssetId, requested: string | null, headerStore: { get(name: string): string | null }): Promise<Metadata> {
   const asset = signalAsset(assetId)
+  const feeds = signalFeedPaths(assetId)
   const origin = cardOrigin(headerStore)
   const query = { currency: 'usd' as const, timeframe: 'swing' as const, risk: 'normal' as const, theme: 'forest' as const, preview: null }
   const live = assetId === 'xmr' || assetId === 'btc'
@@ -34,7 +36,13 @@ export async function signalMetadata(assetId: SignalAssetId, requested: string |
   return {
     title: asset.pageTitle,
     description: asset.pageDescription,
-    alternates: { canonical: page },
+    alternates: {
+      canonical: page,
+      types: {
+        'application/rss+xml': `${origin}${feeds.rss}`,
+        'application/atom+xml': `${origin}${feeds.atom}`
+      }
+    },
     openGraph: {
       title: asset.ogTitle,
       description: asset.pageDescription,
@@ -95,6 +103,14 @@ function leadCopy(assetId: SignalAssetId): ReactNode {
         <span className="text-txt-med-contrast"> · </span>
         <a className="text-[var(--eyebrow)] underline underline-offset-2" href={`${asset.pagePath}.md`}>
           Markdown
+        </a>
+        <span className="text-txt-med-contrast"> · </span>
+        <a className="text-[var(--eyebrow)] underline underline-offset-2" href={signalFeedPaths(assetId).rss}>
+          RSS
+        </a>
+        <span className="text-txt-med-contrast"> · </span>
+        <a className="text-[var(--eyebrow)] underline underline-offset-2" href={signalFeedPaths(assetId).atom}>
+          Atom
         </a>
       </p>
     </>

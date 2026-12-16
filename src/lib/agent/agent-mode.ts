@@ -46,10 +46,16 @@ const capabilities = [
     authentication: 'partner account'
   },
   {
-    id: 'subscribe-updates',
-    summary: 'Subscribe to updates through the public REST API.',
-    access: `POST ${AppConfig.baseUrl}/api/v1/newsletter`,
-    authentication: 'none (rate limited, Idempotency-Key supported)'
+    id: 'pool-stats',
+    summary: 'Read THORChain pool depth, 24h volume, APR, and chain pauses published by this site.',
+    access: `GET ${AppConfig.baseUrl}/api/v1/pools or ${AppConfig.baseUrl}/pools`,
+    authentication: 'none'
+  },
+  {
+    id: 'signal-feeds',
+    summary: 'Read educational signal changes as RSS or Atom. Items use a stable guid of asset, date, and call.',
+    access: `${AppConfig.baseUrl}/signals/feed.xml and ${AppConfig.baseUrl}/signals/<asset>/feed.xml`,
+    authentication: 'none'
   }
 ]
 
@@ -57,6 +63,7 @@ const notSupported = [
   'Executing or signing a swap on a user behalf — the server holds no keys and never submits transactions.',
   'Fiat on/off-ramps, NFTs, derivatives, or custodial accounts.',
   'Any credential from this site — it issues none, and needs none.',
+  'Email signup or an account. This site collects no email address.',
   'Instant, unreviewed keys for the swap aggregator backend (https://api.thorchain.org/v1) — those come from the affiliate program after review.'
 ]
 

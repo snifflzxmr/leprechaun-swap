@@ -43,7 +43,7 @@ There are no accounts, no bridges, and no wrapped assets.
 - Read public discovery documents (llms.txt, AGENTS.md, developers.md, pricing.md).
 - Open the swap interface and the pool, bond, memo, TCY, and THORName interfaces.
 - Fetch quotes, pools, and network data through the public MCP server.
-- Send feedback or support requests by email to ${AppConfig.supportEmail} or as a GitHub issue — never through the newsletter API.
+- Send feedback or support requests by email to ${AppConfig.supportEmail} or as a GitHub issue. This site does not collect an email address.
 
 ## Related Skills
 
@@ -120,7 +120,7 @@ Use this skill to inspect THORChain liquidity pools and network status.
 
 ## When To Use
 
-A user asks which assets are swappable, how deep a pool is, whether a chain is halted, or what the current outbound fees are.
+A user asks which assets are swappable, how deep a pool is, whether a chain is halted, or what the current outbound fees are. The HTML table of every published pool is ${AppConfig.baseUrl}/pools, and the same numbers are at GET ${AppConfig.baseUrl}/api/v1/pools. Neither needs an API key.
 
 ## How To Call
 

@@ -12,12 +12,7 @@
     "launchApp": "Mở ứng dụng",
     "socials": "Mạng xã hội",
     "language": "Ngôn ngữ",
-    "newsletterPitch": "Đăng ký bản tin hàng tuần",
-    "emailPlaceholder": "Nhập email của bạn",
-    "signUp": "Đăng ký",
-    "signingUp": "Đang đăng ký…",
-    "subscribed": "Cảm ơn bạn đã đăng ký!",
-    "genericError": "Đã xảy ra lỗi"
+    "pools": "Pools"
   },
   "header": {
     "wallet": "Ví",

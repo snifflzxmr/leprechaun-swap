@@ -31,15 +31,30 @@ export function NetworkHealthPanel() {
     }
   }, [])
 
-  if (!health) return <p className="text-txt-label-small mt-6 text-sm">Reading the network…</p>
+  const links = (
+    <p className="text-sm">
+      <a className="text-green-contrast underline underline-offset-2" href="/rescue">
+        Chain paused or a swap stuck? Open rescue
+      </a>
+      <span className="text-txt-label-small"> · </span>
+      <a className="text-green-contrast underline underline-offset-2" href="/pools">
+        All pool stats
+      </a>
+    </p>
+  )
+
+  if (!health) {
+    return (
+      <section className="mt-8 space-y-4" aria-label="THORChain health">
+        {links}
+        <p className="text-txt-label-small text-sm">Reading the network…</p>
+      </section>
+    )
+  }
 
   return (
     <section className="mt-8 space-y-4" aria-label="THORChain health">
-      <p className="text-sm">
-        <a className="text-green-contrast underline underline-offset-2" href="/rescue">
-          Chain paused or a swap stuck? Open rescue
-        </a>
-      </p>
+      {links}
       <div className="flex flex-wrap gap-3 text-sm">
         <span className="bg-modal rounded-full border px-3 py-1">Swap queue {health.swapQueue}</span>
         <span className="bg-modal rounded-full border px-3 py-1">Outbound queue {health.outboundQueue}</span>

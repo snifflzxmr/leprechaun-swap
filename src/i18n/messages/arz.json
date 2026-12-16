@@ -12,12 +12,7 @@
     "launchApp": "افتح التطبيق",
     "socials": "السوشيال ميديا",
     "language": "اللغة",
-    "newsletterPitch": "اشترك في النشرة الاسبوعية",
-    "emailPlaceholder": "اكتب إيميلك",
-    "signUp": "اشترك",
-    "signingUp": "جاري الاشتراك…",
-    "subscribed": "شكراً على اشتراكك!",
-    "genericError": "حصل خطأ ما"
+    "pools": "Pools"
   },
   "header": {
     "wallet": "المحفظة",
