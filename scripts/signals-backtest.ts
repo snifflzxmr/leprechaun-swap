@@ -4,13 +4,16 @@
  *   node --experimental-strip-types --import ./test/alias-register.mjs scripts/signals-backtest.ts
  *   node --experimental-strip-types --import ./test/alias-register.mjs scripts/signals-backtest.ts --grid
  *
- * Data: scripts/fixtures/xmr-usd-daily.json, or btc-usd-daily.json with --btc.
+ * Data: scripts/fixtures/<asset>-usd-daily.json.
+ *   --btc is the same as --asset=btc. The default asset is xmr.
  * XMR: Yahoo Finance daily XMR-USD from 2017-11-09 through 2024-12-23, then Kraken
  * public XMRUSD daily OHLC through 2026-12-13. The 2026-12-14 session was still
  * open when the file was saved, so it is not included.
  * BTC: Yahoo Finance daily BTC-USD from 2014-09-17 through 2024-12-24, then Kraken
  * public XXBTZUSD daily OHLC through 2026-12-14. The 2026-12-15 session is omitted.
- * No API key is read.
+ * Other coins: Yahoo Finance daily through the day before that coin's Kraken
+ * window, then Kraken public OHLC through 2026-12-15. The in-progress session
+ * is omitted. No API key is read.
  *
  * Train (parameters may be chosen here): 2019-01-01 through 2024-12-31.
  * Validation (reported once, not used to pick a candidate): 2025-01-01 through 2026-12-13.
@@ -34,7 +37,17 @@ import { signalSeries } from '../src/lib/signals/score.ts'
 import type { SignalAssetId } from '../src/lib/signals/asset.ts'
 import type { Candle, SignalSide } from '../src/lib/signals/types.ts'
 
-const ASSET: SignalAssetId = process.argv.includes('--btc') ? 'btc' : 'xmr'
+function assetArg(): SignalAssetId {
+  if (process.argv.includes('--btc')) return 'btc'
+  const named = process.argv.find(arg => arg.startsWith('--asset='))
+  const id = named?.slice('--asset='.length)
+  if (id === 'xmr' || id === 'btc' || id === 'eth' || id === 'ltc' || id === 'bch' || id === 'doge' || id === 'avax' || id === 'bnb' || id === 'atom' || id === 'rune' || id === 'xrp' || id === 'sol' || id === 'trx') {
+    return id
+  }
+  return 'xmr'
+}
+
+const ASSET: SignalAssetId = assetArg()
 
 const TRAIN_FROM = Date.parse('2019-01-01T00:00:00Z')
 const VALID_FROM = Date.parse('2025-01-01T00:00:00Z')
@@ -47,7 +60,7 @@ type Row = {
 }
 
 function loadCandles(): Candle[] {
-  const file = new URL(ASSET === 'btc' ? './fixtures/btc-usd-daily.json' : './fixtures/xmr-usd-daily.json', import.meta.url)
+  const file = new URL(`./fixtures/${ASSET}-usd-daily.json`, import.meta.url)
   const parsed = JSON.parse(readFileSync(file, 'utf8')) as { candles?: Candle[] }
   if (!Array.isArray(parsed.candles) || parsed.candles.length < 500) throw new Error(`${ASSET.toUpperCase()} fixture is missing candles`)
   return parsed.candles
@@ -307,6 +320,15 @@ function main() {
   console.log(table(rows, 'validate'))
   console.log('\nCalibration bands fit on train sparse calls of the active policy')
   console.log(JSON.stringify(bandDump))
+  console.log('\nSUMMARY')
+  for (const row of rows) {
+    if (!row.name.startsWith('swing normal') && !row.name.startsWith('position ')) continue
+    if (row.name.includes('after') && !row.name.includes('calibrated')) continue
+    const report = row.validate
+    console.log(
+      [ASSET, row.name, num(report.sparseHitRate), report.sparseCalls, report.flips, num(report.strategyReturn), num(report.buyHoldReturn), num(report.excessReturn), num(report.maxDrawdown), num(report.confidenceEce, 3)].join('\t')
+    )
+  }
 }
 
 main()

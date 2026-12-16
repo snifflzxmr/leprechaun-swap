@@ -14,36 +14,45 @@ const MONERO_SIZE = 152
 
 type Assets = {
   logo: string
-  marks: Record<SignalAssetId, string>
   medium: Buffer
   bold: Buffer
   display: Buffer
 }
 
 let assets: Assets | null = null
+const marks = new Map<SignalAssetId, string>()
 
 async function loadAssets(): Promise<Assets> {
   if (assets) return assets
   const root = process.cwd()
-  const [logo, monero, bitcoin, medium, bold, display] = await Promise.all([
+  const [logo, medium, bold, display] = await Promise.all([
     readFile(join(root, 'public/logo.png')),
-    readFile(join(root, 'public/monero-symbol.png')),
-    readFile(join(root, 'public/bitcoin-symbol.png')),
     readFile(join(root, 'public/fonts/DMSans-Medium.ttf')),
     readFile(join(root, 'public/fonts/DMSans-Bold.ttf')),
     readFile(join(root, 'public/fonts/Fraunces-Bold.ttf'))
   ])
   assets = {
     logo: `data:image/png;base64,${logo.toString('base64')}`,
-    marks: {
-      xmr: `data:image/png;base64,${monero.toString('base64')}`,
-      btc: `data:image/png;base64,${bitcoin.toString('base64')}`
-    },
     medium,
     bold,
     display
   }
   return assets
+}
+
+async function markFor(asset: SignalAssetId): Promise<string> {
+  const saved = marks.get(asset)
+  if (saved) return saved
+  const root = process.cwd()
+  const file =
+    asset === 'xmr'
+      ? await readFile(join(root, 'public/monero-symbol.png'))
+      : asset === 'btc'
+        ? await readFile(join(root, 'public/bitcoin-symbol.png'))
+        : await readFile(join(root, 'public/signals', `${asset}.png`))
+  const url = `data:image/png;base64,${file.toString('base64')}`
+  marks.set(asset, url)
+  return url
 }
 
 function sparkline(values: number[], color: string) {
@@ -74,9 +83,8 @@ function sparkline(values: number[], color: string) {
 }
 
 export async function renderSignalCard(model: CardModel, cache: string, asset: SignalAssetId = 'xmr'): Promise<ImageResponse> {
-  const { logo, marks, medium, bold, display } = await loadAssets()
+  const [{ logo, medium, bold, display }, mark] = await Promise.all([loadAssets(), markFor(asset)])
   const copy = signalAsset(asset)
-  const mark = marks[asset]
   const palette = cardPalette(model.theme, model.signal, asset)
   const call = model.signal === 'NONE' ? 'No data' : model.signal
   const spark = sparkline(model.spark, palette.spark)

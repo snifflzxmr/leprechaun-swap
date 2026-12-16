@@ -19,7 +19,7 @@ function cacheKey(asset: SignalAssetId, req: NextRequest): string {
 export async function handleSignalCard(req: NextRequest, asset: SignalAssetId): Promise<Response> {
   const query = parseCardQuery(req.nextUrl.searchParams)
   if (!crawler(req)) {
-    const bucket = asset === 'xmr' ? 'signals-card' : 'signals-card-btc'
+    const bucket = asset === 'xmr' ? 'signals-card' : `signals-card-${asset}`
     const retryAfter = rateLimit(req, bucket, 80)
     if (retryAfter !== null) {
       return new Response('Too many requests', {

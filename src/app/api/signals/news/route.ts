@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   const requestedAsset = req.nextUrl.searchParams.get('asset')
   const asset = requestedAsset === null || requestedAsset === '' ? 'xmr' : parseSignalAsset(requestedAsset)
   if (!asset) {
-    return apiError(400, 'bad_asset', 'Unsupported asset', 'Use xmr or btc.')
+    return apiError(400, 'bad_asset', 'Unsupported asset', 'Use a coin the signal engine lists.')
   }
   const news = await getSignalNews(asset)
   const cache = !news.ok ? 'no-store' : news.stale ? 'public, max-age=60' : 'public, max-age=300, stale-while-revalidate=600'
