@@ -1,11 +1,13 @@
 // Coins in the homepage strip under the swap card. XMR is always shown.
-// Whether it is a normal entry or a muted "soon" mark comes from xmrSwapsOffered,
-// the same gate as the swap form (server flag, Available pool, inbound not halted).
+// While native THORChain XMR is off, the strip links to the Private tab instead of a "soon" mark.
+
+import { XMR_PRIVATE_BADGE, XMR_PRIVATE_HREF, XMR_PRIVATE_NOTE } from '@/lib/xmr-private'
 
 export type MarqueeCoin = {
   ticker: string
   src: string
-  soon: boolean
+  /** Set when native XMR is off. The coin links to a private swap rather than sitting muted. */
+  privateSwap: boolean
 }
 
 const COINS: readonly { ticker: string; src: string }[] = [
@@ -27,11 +29,12 @@ const COINS: readonly { ticker: string; src: string }[] = [
 ]
 
 export const XMR_LOGO = '/monero-symbol.svg'
-export const XMR_SOON_LABEL = 'XMR, coming soon'
-export const XMR_SOON_NOTE = 'XMR swaps arrive when THORChain opens its Monero pool'
+export const XMR_PRIVATE_LABEL = XMR_PRIVATE_BADGE
+export const XMR_PRIVATE_STRIP_NOTE = XMR_PRIVATE_NOTE
+export const XMR_PRIVATE_STRIP_HREF = XMR_PRIVATE_HREF
 
 /** XMR sits first so it is on screen before the strip scrolls. */
 export function marqueeCoins(xmrLive: boolean): MarqueeCoin[] {
-  const xmr: MarqueeCoin = { ticker: 'XMR', src: XMR_LOGO, soon: !xmrLive }
-  return [xmr, ...COINS.map(coin => ({ ...coin, soon: false }))]
+  const xmr: MarqueeCoin = { ticker: 'XMR', src: XMR_LOGO, privateSwap: !xmrLive }
+  return [xmr, ...COINS.map(coin => ({ ...coin, privateSwap: false }))]
 }

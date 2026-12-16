@@ -39,7 +39,7 @@ export function NodePanel({ status, trademark }: { status: MoneroNodeStatus | nu
         </div>
       </div>
       <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
-        A full, unpruned Monero node, published as a Tor onion service. Leprechaun Swap does not swap Monero.
+        A full, unpruned Monero node, published as a Tor onion service. Leprechaun Swap does not swap Monero on this node.
       </p>
 
       <div className="mt-5 rounded-2xl border border-[var(--hairline)] bg-[color-mix(in_oklab,var(--inset)_70%,transparent)] p-3 sm:p-4">
@@ -127,8 +127,9 @@ export function NodePanel({ status, trademark }: { status: MoneroNodeStatus | nu
         <a href="/node.md">Markdown</a>
       </p>
       <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-        Monero swaps are not live on Leprechaun Swap. The launch tracker only reports the public steps toward them. A normal browser cannot
-        open the onion status page; use Tor Browser.
+        Native THORChain Monero swaps are not live. The launch tracker only reports the public steps toward them. XMR is available on the{' '}
+        <a href="/sell-XMR-buy-BTC?private=true">Private tab</a>, through exchanges kyc.rip rates no-KYC and no-logs. That is not a THORChain swap.
+        A normal browser cannot open the onion status page; use Tor Browser.
       </p>
       <p className="xmr-trademark">{trademark}</p>
     </article>

@@ -47,7 +47,8 @@ export default function PrivacyPage() {
           (api.kyc.rip) so it can price a route and open an order with a third-party instant exchange. The request is limited to providers kyc.rip
           rates as no-KYC and no-logs. That rating is not a guarantee. The exchange holds the coins for the few minutes of the swap. This site does
           not write the address, the trade id, or the tracking secret to a log or a database. The secret stays in your browser so the status page can
-          ask about that order. kyc.rip and the exchange that fills the order see the order while it is open.
+          ask about that order. kyc.rip and the exchange that fills the order see the order while it is open. XMR on the Private tab uses
+          that same route. It is provided by those third-party exchanges. It is not a THORChain Monero swap, and it does not mean an XMR pool is open.
         </p>
 
         <h2>Connection logs</h2>

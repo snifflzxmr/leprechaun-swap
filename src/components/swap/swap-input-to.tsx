@@ -33,7 +33,7 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
   const value =
     isLimitSwap && limitSwapBuyAmount ? USwapNumber.fromBigInt(BigInt(limitSwapBuyAmount), 8) : quote && new USwapNumber(quote.expectedBuyAmount)
 
-  const fiatValueTo = (rateTo && value && value.mul(rateTo)) || new USwapNumber(0)
+  const fiatValueTo = rateTo && value ? value.mul(rateTo) : undefined
 
   const [isSelectOpen, setIsSelectOpen] = useState(false)
   const [landed, setLanded] = useState(false)
@@ -96,7 +96,9 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
             {isLoading && <div className="quote-shimmer absolute inset-y-1 left-0 w-36 max-w-full" aria-hidden="true" />}
           </div>
           <div className="flex gap-2 text-sm font-medium">
-            <span className="text-txt-label-small">{toCurrencyFixed(fiatValueTo.toCurrency('$', { trimTrailingZeros: false }))}</span>
+            <span className="text-txt-label-small">
+              {fiatValueTo ? toCurrencyFixed(fiatValueTo.toCurrency('$', { trimTrailingZeros: false })) : '\u00a0'}
+            </span>
             {priceImpact && (
               <Tooltip content={t('confirm.priceImpact')}>
                 <span>

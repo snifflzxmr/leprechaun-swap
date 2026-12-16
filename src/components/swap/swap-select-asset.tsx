@@ -16,6 +16,7 @@ import { useMemolessAssets } from '@/hooks/use-memoless-assets'
 import { useMimir } from '@/hooks/use-mimir'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { isAssetHalted } from '@/lib/swap-helpers'
+import { tokenIsXmr } from '@/lib/xmr'
 import { cn } from '@/lib/utils'
 import { useIsPrivateSwap } from '@/store/private-swap-store'
 
@@ -330,7 +331,7 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                                 )}
                               </div>
                               <div className="text-txt-label-small flex items-center gap-1.5 text-sm">
-                                <span>{chainLabel(asset.chain)}</span>
+                                <span>{isPrivateSwap && tokenIsXmr(asset) ? t('selectAsset.xmrPrivate') : chainLabel(asset.chain)}</span>
                               </div>
                             </div>
                           </div>

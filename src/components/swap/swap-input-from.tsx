@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { USwapNumber } from '@tcswap/core'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AssetIcon } from '@/components/asset-icon'
 import { chainLabel } from '@/components/connect-wallet/config'
@@ -33,8 +32,7 @@ export const SwapInputFrom = () => {
     setValueFrom(balance.spendable.mul(percent / 100))
   }
 
-  const rateFrom = rate || new USwapNumber(0)
-  const fiatValueFrom = valueFrom.mul(rateFrom)
+  const fiatValueFrom = rate ? valueFrom.mul(rate) : undefined
 
   const [isSelectOpen, setIsSelectOpen] = useState(false)
   const hasOpenDialogs = useDialog(state => state.dialogs.length > 0)
@@ -70,7 +68,7 @@ export const SwapInputFrom = () => {
             autoComplete="off"
           />
           <div className="text-txt-label-small text-sm font-medium">
-            {toCurrencyFixed(fiatValueFrom.toCurrency('$', { trimTrailingZeros: false }))}
+            {fiatValueFrom ? toCurrencyFixed(fiatValueFrom.toCurrency('$', { trimTrailingZeros: false })) : '\u00a0'}
           </div>
         </div>
         <DropdownCoinButton aria-label={`${t('selectAsset.title')}: ${sellLabel}`} open={isSelectOpen} onClick={onClick}>

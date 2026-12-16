@@ -49,9 +49,11 @@ Two-component architecture:
   hands each chain back to another connected wallet.
 - `isPrivateSwap` in `src/store/limit-swap-store.ts` — the PRIVATE tab on the same swap card. The swap is routed
   through kyc.rip (`AppConfig.privateProvider`, server routes under `/api/private/*`) instead of the native protocols, and only
-  through providers kyc.rip rates no-KYC and no-logs (`kyc=A`, `log=A`). Each tab has its own asset list (`useModeAssets` in
-  `src/hooks/use-assets.ts`). A private route is priced floating and tracked by the trade id (`Transaction.providerSwapId`) plus the
-  tracking secret kept in the browser. `KYCRIP_API_KEY` is server-only and sent as `X-Api-Key` when set. See `docs/private-swaps.md`.
+  through providers kyc.rip rates no-KYC and no-logs (`kyc=A`, `log=A`). XMR is on that list (kyc.rip ticker `xmr`, network `Mainnet`)
+  and is labeled as that third-party route. The server-gated THORChain XMR path and `/monero` stay separate. Each tab has its own asset
+  list (`useModeAssets` in `src/hooks/use-assets.ts`). A private route is priced floating and tracked by the trade id
+  (`Transaction.providerSwapId`) plus the tracking secret kept in the browser. `KYCRIP_API_KEY` is server-only and sent as `X-Api-Key`
+  when set. See `docs/private-swaps.md`.
 - `public/widget.js` + `src/app/widget/` — the embeddable swap iframe. The loader mirrors the host page's dark/light mode into the iframe: it reads
   the effective background painted behind the widget (so a `.dark` class, `data-theme`, or a CSS-variable swap all work without configuration), boots
   the iframe with `?theme=`, and pushes later changes over `postMessage` — `src/app/widget/theme.ts` holds that contract plus the pre-paint script

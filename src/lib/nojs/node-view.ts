@@ -15,7 +15,7 @@ import {
 import { documentPage, escapeHtml, themeLinks, type NojsTheme } from '@/lib/nojs/html'
 
 const description =
-  'A full, unpruned Monero node over Tor, with restricted RPC on port 18089. Leprechaun Swap does not swap Monero.'
+  'A full, unpruned Monero node over Tor, with restricted RPC on port 18089. Leprechaun Swap does not swap Monero on this node.'
 
 export function renderNodeDocument(input: { theme: NojsTheme; status: MoneroNodeStatus | null; notice?: string }): string {
   const { theme, status } = input
@@ -41,7 +41,7 @@ ${themeLinks(theme, '/nojs/node')}
 </header>
 <main class="card">
 ${heading}
-<p class="lede">A full, unpruned Monero node, published as a Tor onion service. Leprechaun Swap does not swap Monero.</p>
+<p class="lede">A full, unpruned Monero node, published as a Tor onion service. Leprechaun Swap does not swap Monero on this node.</p>
 ${notice}
 <p class="fine">Restricted RPC · port ${MONERO_NODE_RPC_PORT}</p>
 <p class="mono">${escapeHtml(rpc)}</p>
@@ -61,7 +61,7 @@ ${reading}
 <a class="btn" href="${escapeHtml(MONERO_FAIL_HOME)}" rel="noopener noreferrer">monero.fail</a>
 </p>
 <p class="fine">A normal browser cannot open the onion status page. Use Tor Browser.</p>
-<p class="fine">Monero swaps are not live on Leprechaun Swap. <a href="/monero">The launch tracker</a> only reports the public steps toward them.</p>
+<p class="fine">Native THORChain Monero swaps are not live. <a href="/monero">The launch tracker</a> only reports the public steps toward them. <a href="/sell-XMR-buy-BTC?private=true">XMR · Private swaps</a> are available through exchanges kyc.rip rates no-KYC and no-logs. That is not a THORChain swap.</p>
 <p class="fine"><a href="/node">Open the main node page</a> · <a href="/node.md">Markdown</a> · <a href="/nojs/monero?theme=${theme}">Monero launch status</a></p>
 <p class="fine">Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with The Monero Project.</p>
 </main>`

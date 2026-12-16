@@ -73,7 +73,11 @@ function assertQuiet(report: LaunchReport) {
 
 function assertHtmlQuiet(html: string) {
   for (const phrase of LIVE_PHRASES) assert.equal(html.includes(phrase), false, phrase)
-  assert.equal(html.includes('/sell-XMR'), false)
+  assert.match(html, /href="\/sell-XMR-buy-BTC\?private=true"/)
+  assert.match(html, /XMR · Private swaps/)
+  assert.match(html, /kyc\.rip/)
+  assert.match(html, /not a THORChain/)
+  assert.equal(html.includes('href="/sell-XMR-buy-BTC"'), false)
   assert.equal(html.includes('/sell-BTC-buy-XMR'), false)
   assert.equal(html.includes('type="email"'), false)
   assert.equal(html.toLowerCase().includes('newsletter'), false)

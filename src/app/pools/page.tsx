@@ -71,7 +71,8 @@ export default async function PoolsPage({ searchParams }: { searchParams: Promis
         )}
         {xmr ? (
           <aside className="mt-4 rounded-2xl border border-[var(--gold-edge)] bg-[color-mix(in_oklab,var(--eyebrow)_10%,transparent)] px-4 py-3 text-sm leading-relaxed text-[var(--leah)]">
-            <strong>XMR.</strong> THORChain published an XMR pool, so it is listed here. Leprechaun Swap does not swap XMR.
+            <strong>XMR.</strong> THORChain published an XMR pool, so it is listed here. Leprechaun Swap does not swap XMR on THORChain.{' '}
+            <a href="/sell-XMR-buy-BTC?private=true">XMR · Private swaps</a> are a separate route through kyc.rip.
           </aside>
         ) : null}
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -127,7 +128,7 @@ export default async function PoolsPage({ searchParams }: { searchParams: Promis
                         <span>
                           <span className="text-txt-high-contrast font-semibold">{row.ticker}</span>
                           <span className="text-txt-med-contrast"> · {row.asset}</span>
-                          {row.xmr ? <span className="text-txt-med-contrast block text-xs">Not swapped on this site</span> : null}
+                          {row.xmr ? <span className="text-txt-med-contrast block text-xs">Not a THORChain swap. Private tab via kyc.rip</span> : null}
                         </span>
                       </span>
                     </td>

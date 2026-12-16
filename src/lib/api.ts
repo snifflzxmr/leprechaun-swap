@@ -6,8 +6,9 @@ import { normalizeThorBankDenom } from '@/lib/swap-helpers'
 import { referralHeaders } from '@/lib/referral'
 import { moneroSwapAddressError } from '@/lib/monero-address'
 import { isDeniedAssetId } from '@/lib/denied-assets'
-import { isPrivateProvider, type PrivateRouteInfo } from '@/lib/private-provider'
-import { isXmrAssetId, quoteNeedsXmrPath } from '@/lib/xmr'
+import { type PrivateRouteInfo } from '@/lib/private-provider'
+import { selectQuoteChannel } from '@/lib/quote-channel'
+import { isXmrAssetId } from '@/lib/xmr'
 
 // No API key here. The aggregator route attaches the server-side key.
 const uSwap = axios.create()
@@ -263,9 +264,10 @@ export const getQuotes = async (json: QuoteJson, abortController?: AbortControll
   if (isDeniedAssetId(json.sellAsset) || isDeniedAssetId(json.buyAsset)) {
     throw new Error('This pair is not available.')
   }
-  if (quoteNeedsXmrPath(json.sellAsset, json.buyAsset)) return fetchXmrQuote(json, abortController)
   const providers = json.providers ?? []
-  if (providers.length === 1 && isPrivateProvider(providers[0])) return fetchPrivateQuotes(json, abortController)
+  const channel = selectQuoteChannel(json.sellAsset, json.buyAsset, providers)
+  if (channel === 'private') return fetchPrivateQuotes(json, abortController)
+  if (channel === 'xmr') return fetchXmrQuote(json, abortController)
   ensureAggregatorClient()
   return USwapApi.getSwapQuote(json as QuoteRequest, {
     abortController,

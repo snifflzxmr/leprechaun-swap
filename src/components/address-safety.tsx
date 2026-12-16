@@ -6,6 +6,7 @@ import { emphasizeAddress } from '@/lib/address-safety'
 import { useForeignChain } from '@/hooks/use-foreign-chain'
 import { INTEGRATED_MONERO_MESSAGE, moneroAddressKind } from '@/lib/monero-address'
 import { isXmrChain } from '@/lib/xmr'
+import { useIsPrivateSwap } from '@/store/private-swap-store'
 
 export function AddressSafety({
   address,
@@ -19,10 +20,11 @@ export function AddressSafety({
   invalid?: boolean
 }) {
   const t = useTranslations('swap')
+  const privateSwap = useIsPrivateSwap()
   const parts = emphasizeAddress(address)
   const foreign = useForeignChain(address, chain)
   const other = foreign === 'EVM' ? t('addressSafety.evm') : foreign ? chainLabel(foreign) : ''
-  const integrated = isXmrChain(chain) && moneroAddressKind(address) === 'integrated'
+  const integrated = !privateSwap && isXmrChain(chain) && moneroAddressKind(address) === 'integrated'
   const showInvalid = invalid && !foreign && !integrated
 
   if (!parts && !foreign && !integrated && !showInvalid && !(pasted && address.trim())) return null

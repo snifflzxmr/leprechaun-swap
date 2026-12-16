@@ -401,7 +401,7 @@ export async function quoteNojsSwap(input: {
     return { ok: false, error: 'Choose a listed asset on each side.' }
   }
   if (isXmrAssetId(input.fromId) || isXmrAssetId(input.toId)) {
-    return { ok: false, error: 'This page does not swap Monero.' }
+    return { ok: false, error: 'This page does not swap Monero. The main site Private tab can, through kyc.rip. That is not a THORChain swap.' }
   }
   const sell = findNojsAsset(input.assets, input.fromId)
   const buy = findNojsAsset(input.assets, input.toId)

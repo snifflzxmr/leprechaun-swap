@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Chain } from '@tcswap/core'
 import { getAddressValidator } from '@tcswap/toolboxes'
-import { isSwapMoneroAddress } from '@/lib/monero-address'
+import { isSwapMoneroAddress, isValidMoneroAddress } from '@/lib/monero-address'
 import { isXmrChain } from '@/lib/xmr'
+import { useIsPrivateSwap } from '@/store/private-swap-store'
 
 export interface AddressCheck {
   /** A valid address for the chain — an empty field counts, nothing is wrong with it yet. */
@@ -21,6 +22,7 @@ export interface AddressCheck {
 export const useValidAddress = (address: string, chain: Chain | string): AddressCheck => {
   const value = address.trim()
   const key = `${chain}:${value}`
+  const privateSwap = useIsPrivateSwap()
   const [checked, setChecked] = useState({ key: '', isValid: false })
 
   useEffect(() => {
@@ -30,7 +32,8 @@ export const useValidAddress = (address: string, chain: Chain | string): Address
     const done = (isValid: boolean) => !cancelled && setChecked({ key, isValid })
 
     if (isXmrChain(chain)) {
-      done(isSwapMoneroAddress(value))
+      // THORChain pays standard and subaddress only. A private payout also accepts an integrated address.
+      done(privateSwap ? isValidMoneroAddress(value) : isSwapMoneroAddress(value))
       return
     }
 
@@ -41,7 +44,7 @@ export const useValidAddress = (address: string, chain: Chain | string): Address
     return () => {
       cancelled = true
     }
-  }, [key, value, chain])
+  }, [key, value, chain, privateSwap])
 
   const isChecking = value.length > 0 && checked.key !== key
 

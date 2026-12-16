@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
         synthMintPaused: row.synthMintPaused,
         tradingHalted: row.tradingHalted,
         xmr: row.xmr,
-        note: row.xmr ? 'THORChain published this pool. Leprechaun Swap does not swap XMR.' : null
+        note: row.xmr ? 'THORChain published this pool. Leprechaun Swap does not swap XMR on THORChain. The Private tab is a separate kyc.rip route.' : null
       })),
       note: board.note
     },

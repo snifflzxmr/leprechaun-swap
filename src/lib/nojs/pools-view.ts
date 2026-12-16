@@ -26,12 +26,14 @@ export function renderPoolsPage(input: { theme: NojsTheme; board: PoolBoard; sor
   const pause = paused.length
     ? `<div class="alert warn"><strong>Chain pause.</strong> ${escapeHtml(paused.map(chain => `${chain.chain} ${chain.trading === 'paused' ? 'trading paused' : 'trading'}, ${chain.signing === 'paused' ? 'signing paused' : 'signing'}`).join('; '))}. <a href="/nojs/rescue?theme=${theme}">Open rescue</a>.</div>`
     : `<p class="fine">${board.pausesKnown ? 'No listed chain is paused for trading or signing.' : 'Chain pause status was not available.'}</p>`
-  const xmr = rows.some(row => row.xmr) ? '<div class="alert warn"><strong>XMR.</strong> THORChain published an XMR pool, so it is listed here. Leprechaun Swap does not swap XMR.</div>' : ''
+  const xmr = rows.some(row => row.xmr)
+    ? '<div class="alert warn"><strong>XMR.</strong> THORChain published an XMR pool, so it is listed here. Leprechaun Swap does not swap XMR on THORChain. <a href="/sell-XMR-buy-BTC?private=true">XMR · Private swaps</a> are a separate route through kyc.rip.</div>'
+    : ''
   const bodyRows = rows
     .map(row => {
       const savers = row.saversApr === null && row.saversDepthUsd === null ? '—' : `${formatRatio(row.saversApr)} · ${formatUsd(row.saversDepthUsd)}`
       const synth = `${formatUsd(row.synthSupplyUsd)}${row.synthMintPaused ? ' mint paused' : ''}`
-      const note = row.xmr ? '<br><span class="fine">Not swapped on this site</span>' : ''
+      const note = row.xmr ? '<br><span class="fine">Not a THORChain swap. Private tab via kyc.rip</span>' : ''
       const halted = row.tradingHalted ? '<br><span class="fine">trading halted</span>' : ''
       return `<tr><td>${escapeHtml(row.ticker)}<br><span class="fine">${escapeHtml(row.asset)}</span>${note}</td><td>${escapeHtml(row.status)}${halted}</td><td>${formatUsd(row.depthUsd)}</td><td>${formatUsd(row.volume24hUsd)}</td><td>${formatRatio(row.apr)}</td><td>${formatRatio(row.apy)}</td><td>${formatUsd(row.earningsUsd)}</td><td>${savers}</td><td>${escapeHtml(synth)}</td></tr>`
     })
@@ -69,4 +71,4 @@ ${table}
   })
 }
 
-const description = 'Depth, 24h volume, APR, and status for THORChain pools. No account. This site does not swap XMR.'
+const description = 'Depth, 24h volume, APR, and status for THORChain pools. No account. This site does not swap XMR on THORChain.'

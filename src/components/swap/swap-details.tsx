@@ -4,6 +4,7 @@ import { useQuote } from '@/hooks/use-quote'
 import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
 import { useTranslations } from 'next-intl'
 import { privateMeta } from '@/lib/private-provider'
+import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { formatExpiration } from '@/lib/swap-helpers'
 import { cn } from '@/lib/utils'
 import { useIsPrivateSend } from '@/store/limit-swap-store'
@@ -25,6 +26,7 @@ export function SwapDetails() {
   const buyAssetFees = (quote.fees ?? []).filter(fee => fee.asset.toUpperCase() === quote.buyAsset.toUpperCase()).map(fee => fee.amount)
   const totalBuyAmount = new USwapNumber(quote.expectedBuyAmount).add(...buyAssetFees)
   const price = totalBuyAmount.div(quote.sellAmount)
+  const involvesXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier) || isXmrChain(assetTo.chain) || isXmrAssetId(assetTo.identifier)
 
   return (
     <div>
@@ -48,7 +50,12 @@ export function SwapDetails() {
         )}
       </div>
     </div>
-    {info && <p className="text-txt-label-small px-4 pb-3 text-xs leading-relaxed">{t('confirm.privateRoute', { provider: info.provider })}</p>}
+    {info && (
+      <p className={cn('text-txt-label-small px-4 text-xs leading-relaxed', involvesXmr ? 'pb-1' : 'pb-3')}>
+        {t('confirm.privateRoute', { provider: info.provider })}
+      </p>
+    )}
+    {info && involvesXmr && <p className="text-txt-label-small px-4 pb-3 text-xs leading-relaxed">{t('confirm.xmrPrivate')}</p>}
     </div>
   )
 }

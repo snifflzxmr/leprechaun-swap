@@ -139,6 +139,8 @@ export function partnerKeyHeader(key: string | undefined): Record<string, string
 }
 
 const isXmrTicker = (ticker: string) => ticker.toLowerCase() === 'xmr'
+const XMR_CHAIN = 'XMR' as Chain
+const XMR_DECIMALS = 12
 
 export function tokenDecimals(chain: Chain, ticker: string): number | undefined {
   const symbol = ticker.toLowerCase()
@@ -160,7 +162,25 @@ function cleanContract(chain: Chain, raw: unknown): string | undefined {
 export function mapCurrency(row: KycCurrency): { asset?: PrivateAsset; mark?: PrivateMark } {
   const ticker = typeof row.ticker === 'string' ? row.ticker.trim() : ''
   const network = typeof row.network === 'string' ? row.network.trim() : ''
-  if (!ticker || !network || isXmrTicker(ticker)) return {}
+  if (!ticker || !network) return {}
+  // kyc.rip lists Monero as ticker xmr on Mainnet. It is a private-tab asset only.
+  if (isXmrTicker(ticker)) {
+    if (network !== 'Mainnet') return {}
+    const name = typeof row.name === 'string' && row.name.trim() ? row.name.trim().slice(0, 80) : 'Monero'
+    return {
+      mark: { chain: XMR_CHAIN, ticker: 'XMR' },
+      asset: {
+        chain: XMR_CHAIN,
+        ticker: 'XMR',
+        identifier: 'XMR.XMR',
+        decimals: XMR_DECIMALS,
+        name,
+        logoURI: '/networks/xmr.svg',
+        memo: false,
+        network: 'Mainnet'
+      }
+    }
+  }
 
   if (network === 'Mainnet' || network === 'THOR') {
     if (network === 'THOR' && ticker.toLowerCase() === 'rune') {
@@ -224,14 +244,16 @@ export function catalogueFromCurrencies(rows: readonly KycCurrency[]): { assets:
 
 export type AssetPair = { ticker: string; network: string }
 
-// Identifiers this app already uses (BTC.BTC, ETH.USDT-0x…). XMR never maps.
+// Identifiers this app already uses (BTC.BTC, ETH.USDT-0x…). XMR maps only as XMR.XMR.
 export function pairFromIdentifier(id: string): AssetPair | null {
   const [chain, rest] = id.split('.')
   if (!chain || !rest) return null
   const ticker = rest.split('-')[0]?.trim()
-  if (!ticker || isXmrTicker(ticker) || chain.toUpperCase() === 'XMR') return null
+  if (!ticker) return null
   const upperChain = chain.toUpperCase()
   const lower = ticker.toLowerCase()
+  if (upperChain === 'XMR' && lower === 'xmr' && !rest.includes('-')) return { ticker: 'xmr', network: 'Mainnet' }
+  if (isXmrTicker(ticker) || upperChain === 'XMR') return null
 
   if (upperChain === Chain.THORChain && lower === 'rune') return { ticker: 'rune', network: 'THOR' }
 

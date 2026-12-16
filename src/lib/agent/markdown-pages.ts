@@ -37,8 +37,11 @@ const moneroMarkdown = `# Monero launch status — Leprechaun Swap
 
 A live reading of the public steps between THORChain v3.21.1 and XMR trading. There is no launch date. The page does not invent one.
 
-The five steps are: the v3.21.1 code (already shipped), node churning resumed (mimir HALTCHURNING clear), XMR listed on inbound addresses, an XMR.XMR pool with status Staged, and trading open. Trading is reported open only when the pool is Available, inbound is not halted, and this site's server switch is on. Until then the page does not offer a swap.
+The five steps are: the v3.21.1 code (already shipped), node churning resumed (mimir HALTCHURNING clear), XMR listed on inbound addresses, an XMR.XMR pool with status Staged, and trading open. Trading is reported open only when the pool is Available, inbound is not halted, and this site's server switch is on. Until then this page does not open a THORChain Monero swap. There is no launch date for that pool.
 
+XMR is available now on the swap form's Private tab, through third-party exchanges that kyc.rip rates no-KYC and no-logs. That route is not a THORChain Monero swap and it does not mean the pool is open.
+
+- Private swap: ${AppConfig.baseUrl}/sell-XMR-buy-BTC?private=true
 - Page: ${AppConfig.baseUrl}/monero
 - No JavaScript: ${AppConfig.baseUrl}/nojs/monero
 - Share card: ${AppConfig.baseUrl}/monero/card
@@ -48,7 +51,7 @@ No account, no email signup, and no identity check. The reading is cached for ab
 
 const nodeMarkdown = `# ${MONERO_NODE_NAME}
 
-A full, unpruned Monero node published as a Tor onion service. Leprechaun Swap does not swap Monero.
+A full, unpruned Monero node published as a Tor onion service. Leprechaun Swap does not swap Monero on this node. Native THORChain Monero swaps are not live. XMR on the swap form's Private tab is a separate route through kyc.rip, not this node and not a THORChain pool.
 
 - Restricted RPC: \`${MONERO_NODE_ONION}:${MONERO_NODE_RPC_PORT}\`
 - Status page: ${moneroNodeStatusUrl()}
@@ -201,7 +204,7 @@ Depth, 24 hour volume, APR, APY, earnings, saver deposits, and synth supply for 
 
 The page is cached for about a minute. Midgard supplies 24 hour volume, APR, APY, and earnings. When Midgard does not answer, depth, status, savers, and synth supply still come from THORNode, and the missing columns stay blank. Nothing is invented.
 
-ZEC is omitted because this site does not list it. An XMR pool is shown only when THORChain publishes one, and the page says Leprechaun Swap does not swap XMR.
+ZEC is omitted because this site does not list it. An XMR pool is shown only when THORChain publishes one, and the page says Leprechaun Swap does not swap XMR on THORChain. The Private tab is a separate kyc.rip route.
 
 Chain trading and signing pauses use the same inbound-address and mimir reading as the network panel on /status.
 

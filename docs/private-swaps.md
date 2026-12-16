@@ -2,7 +2,9 @@
 
 The third tab on the same swap card. A private swap is not a THORChain or Maya swap. It is an opt-in route through a third-party instant exchange that [kyc.rip](https://kyc.rip) rates as no-KYC and no-logs. The exchange holds the coins for the few minutes of the swap. The rating is not a guarantee. The provider name is read from the quote. It is not hardcoded.
 
-XMR is not offered on this tab. Monero on THORChain, when the server flag allows it, stays a separate native route.
+XMR is on this tab. kyc.rip lists it as ticker `xmr` on network `Mainnet`. It can be the source or the destination, paired with the other private assets. The payout address must be a mainnet standard address (4…), a subaddress (8…), or an integrated address. Selling XMR is not signed in a wallet: the deposit screen shows the exchange address and a `monero:` QR that includes the amount.
+
+Monero on THORChain, when the server flag allows it, stays a separate native route. The Private tab does not use that pool, and a quote here does not mean the pool is open.
 
 ## Where the pieces live
 
@@ -21,5 +23,5 @@ The browser never calls kyc.rip. `KYCRIP_API_KEY`, when set, is read only on the
 
 1. **Quote** — `useQuote` asks this site for an estimate. The card shows the amount, the time, the provider name, and the no-KYC / no-logs ratings.
 2. **Addresses** — `SwapRecipient` asks for the receiving address. A refund address is asked for when the exchange requires one, and the connected wallet is passed as the refund address when there is one.
-3. **Order** — confirming books the trade with the engine and provider from that quote (`X-NKIP01: 1`). The deposit address is shown only after status returns it. The same confirm dialog and deposit screen as a memoless swap are used. A connected wallet signs a transfer to that address.
+3. **Order** — confirming books the trade with the engine and provider from that quote (`X-NKIP01: 1`). The deposit address is shown only after status returns it. The same confirm dialog and deposit screen as a memoless swap are used. A connected wallet signs a transfer to that address, except when the asset sold is XMR: nothing on this site signs Monero. The deposit screen shows the address and a `monero:` QR with the amount.
 4. **Tracking** — history stores the trade id, engine, and tracking secret on this device and polls `/api/private/status`. `/status` and `/nojs/status` look up a private order id the same way.
