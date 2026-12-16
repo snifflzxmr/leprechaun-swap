@@ -13,9 +13,15 @@ from thorchain_swap import DEFAULT_BASE_URL, DEFAULT_MCP_URL, ThorchainSwapClien
 @contextlib.contextmanager
 def server_for(callback):
     class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self._reply(None)
+
         def do_POST(self):
             body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
-            status, headers, response = callback(self.path, self.headers, json.loads(body))
+            self._reply(json.loads(body) if body else None)
+
+        def _reply(self, body):
+            status, headers, response = callback(self.path, self.headers, body)
             payload = response.encode()
             self.send_response(status)
             for key, value in headers.items():
@@ -160,15 +166,15 @@ class ClientTests(unittest.TestCase):
             with self.assertRaisesRegex(ThorchainSwapError, "without a matching"):
                 ThorchainSwapClient(mcp_url=origin + "/mcp").list_tools()
 
-    def test_support_api_stays_on_its_own_origin(self):
+    def test_pool_stats_stay_on_the_site_origin(self):
         def callback(path, headers, body):
-            self.assertEqual(path, "/api/v1/newsletter")
-            self.assertEqual(body, {"email": "test@example.invalid"})
-            self.assertEqual(headers["Idempotency-Key"], "local-test")
-            return 200, {"Content-Type": "application/json"}, '{"ok":true}'
+            self.assertEqual(path, "/api/v1/pools")
+            self.assertIsNone(body)
+            self.assertNotIn("Idempotency-Key", headers)
+            return 200, {"Content-Type": "application/json"}, '{"pools":[]}'
         with server_for(callback) as origin:
-            result = ThorchainSwapClient(base_url=origin, mcp_url="https://unused.invalid").subscribe_newsletter("test@example.invalid", "local-test")
-        self.assertEqual(result, {"ok": True})
+            result = ThorchainSwapClient(base_url=origin, mcp_url="https://unused.invalid").get_pool_stats()
+        self.assertEqual(result, {"pools": []})
 
 
 if __name__ == "__main__":

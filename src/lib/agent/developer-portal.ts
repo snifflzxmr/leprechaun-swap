@@ -8,10 +8,10 @@ import { SDK_PACKAGES } from '@/lib/agent/sdks'
 
 export const developerEndpoints = [
   {
-    method: 'POST',
-    path: '/api/v1/newsletter',
+    method: 'GET',
+    path: '/api/v1/pools',
     authentication: 'none',
-    summary: 'Subscribe an email address to Leprechaun Swap updates.'
+    summary: 'THORChain pool depth, 24h volume, APR, and chain pauses. No API key and no email.'
   },
   {
     method: 'GET',
@@ -82,9 +82,9 @@ data: {"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"data":{"expected_a
 `
 
 export const errorExample = `{
-  "error": "Invalid email",
-  "code": "invalid_email",
-  "hint": "Provide a valid email address in the \\"email\\" field.",
+  "error": "Too many requests",
+  "code": "rate_limited",
+  "hint": "Retry after the number of seconds in the Retry-After header.",
   "documentation": "${AppConfig.baseUrl}/developers"
 }`
 
@@ -158,9 +158,7 @@ Described by the OpenAPI 3.1 document at ${AppConfig.baseUrl}/.well-known/openap
 
 ${developerEndpoints.map(endpoint => `- \`${endpoint.method} ${endpoint.path}\` — ${endpoint.summary} (auth: \`${endpoint.authentication}\`)`).join('\n')}
 
-### Idempotency
-
-The POST endpoint accepts an \`Idempotency-Key\` header (any unique string, max 255 chars). A retry with the same key within one hour replays the original JSON response — marked with an \`Idempotency-Replayed: true\` response header — instead of re-executing the operation, so network-failure retries never duplicate a subscription. 429 and 5xx outcomes are not stored, so retrying after them can succeed.
+The pool stats read is a GET. It does not take a body or an email address. This site does not collect an email address.
 
 ### Versioning and Deprecation
 

@@ -2,8 +2,9 @@ import type { MetadataRoute } from 'next'
 import { AppConfig } from '@/config'
 import { PAIR_PAGES, pairPath } from '@/lib/pair-pages'
 import { SIGNAL_ASSET_IDS, signalAsset } from '@/lib/signals/asset'
+import { signalFeedPaths } from '@/lib/signals/rss'
 
-const paths = ['', '/about', '/contact', '/faq', '/leprechaun', '/monero', '/node', '/nojs', '/privacy-proof', '/rescue', '/signals', '/signals/all', '/signals/btc', '/status', '/swap', '/time-machine', '/track', '/verify'] as const
+const paths = ['', '/about', '/contact', '/faq', '/leprechaun', '/monero', '/node', '/nojs', '/pools', '/privacy-proof', '/rescue', '/signals', '/signals/all', '/signals/btc', '/status', '/swap', '/time-machine', '/track', '/verify'] as const
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const core = paths.map(path => ({
@@ -19,6 +20,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5
   }))
 
+  const feeds = [signalFeedPaths('all'), ...SIGNAL_ASSET_IDS.map(id => signalFeedPaths(id))].flatMap(paths => [
+    {
+      url: `${AppConfig.baseUrl}${paths.rss}`,
+      lastModified: new Date(),
+      changeFrequency: 'daily' as const,
+      priority: 0.4
+    },
+    {
+      url: `${AppConfig.baseUrl}${paths.atom}`,
+      lastModified: new Date(),
+      changeFrequency: 'daily' as const,
+      priority: 0.3
+    }
+  ])
+
   const pairs = PAIR_PAGES.map(page => ({
     url: `${AppConfig.baseUrl}${pairPath(page)}`,
     lastModified: new Date(),
@@ -26,5 +42,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6
   }))
 
-  return [...core, ...coins, ...pairs]
+  return [...core, ...coins, ...feeds, ...pairs]
 }

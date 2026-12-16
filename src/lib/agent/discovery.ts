@@ -72,14 +72,16 @@ ${coreMcpReference}
 ## Public Pages
 
 - Swap: ${AppConfig.baseUrl}/
+- Pool stats: ${AppConfig.baseUrl}/pools (markdown: ${AppConfig.baseUrl}/pools.md, JSON: ${AppConfig.baseUrl}/api/v1/pools)
+- Signal feeds: ${AppConfig.baseUrl}/signals/feed.xml (Atom: ${AppConfig.baseUrl}/signals/feed.atom, one feed per coin at ${AppConfig.baseUrl}/signals/btc/feed.xml)
 
 ## Public REST APIs
 
 Documented in the OpenAPI description (${AppConfig.baseUrl}/.well-known/openapi.json) and API catalog (${AppConfig.baseUrl}/.well-known/api-catalog):
 
-- POST /api/v1/newsletter — subscribe an email address to updates.
+- GET /api/v1/pools — THORChain pool depth, 24h volume, APR, and chain pauses. No API key. This site does not collect an email address.
 
-It is unauthenticated and rate limited per client (429 with Retry-After when exceeded), and accepts an \`Idempotency-Key\` header so retries never duplicate a submission. The API is versioned in the URL path (/api/v1/); unversioned /api/* paths remain as stable aliases.
+It is unauthenticated and rate limited per client (429 with Retry-After when exceeded). The API is versioned in the URL path (/api/v1/); unversioned /api/* paths remain as stable aliases.
 These are the site's own support endpoints; swap quotes are not served under ${AppConfig.baseUrl}/api — use the MCP server or the aggregator backend described above.
 
 ## SDKs
@@ -167,6 +169,8 @@ ${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${AppConfig.bas
 ## Interfaces
 
 - [Swap](${AppConfig.baseUrl}/): main cross-chain swap interface
+- [Pool stats](${AppConfig.baseUrl}/pools): every published THORChain pool, with depth, 24h volume, APR, and chain pauses (no API key; markdown at ${AppConfig.baseUrl}/pools.md)
+- [Signal feeds](${AppConfig.baseUrl}/signals/feed.xml): RSS 2.0 for every signal coin, plus one feed per coin such as ${AppConfig.baseUrl}/signals/btc/feed.xml (Atom at ${AppConfig.baseUrl}/signals/feed.atom)
 `
 
 export const authMarkdown = `# auth.md — Leprechaun Swap
@@ -275,9 +279,17 @@ ${coreMcpReference}
 
 Described by OpenAPI 3.1 at ${AppConfig.baseUrl}/.well-known/openapi.json. Versioned in the URL path; \`/api/v1/\` is canonical and unversioned \`/api/*\` paths are stable aliases.
 
-- \`POST /api/v1/newsletter\` — subscribe an email address to updates
+- \`GET /api/v1/pools\` — THORChain pool depth, 24h volume, APR, and chain pauses. No API key and no email.
 
-It is unauthenticated, rate limited per client (429 with Retry-After), and accepts an \`Idempotency-Key\` header: a retry with the same key within one hour replays the original response (\`Idempotency-Replayed: true\`) instead of re-executing. Every non-2xx response is JSON with \`error\`, \`code\`, \`hint\`, and \`documentation\` fields. Swap quotes are NOT served under ${AppConfig.baseUrl}/api — use the MCP server or the aggregator backend.
+It is unauthenticated and rate limited per client (429 with Retry-After). Every non-2xx response is JSON with \`error\`, \`code\`, \`hint\`, and \`documentation\` fields. Swap quotes are NOT served under ${AppConfig.baseUrl}/api — use the MCP server or the aggregator backend. This site does not collect an email address.
+
+## Pool stats and signal feeds
+
+- ${AppConfig.baseUrl}/pools — HTML table of every published THORChain pool
+- ${AppConfig.baseUrl}/pools.md — the same page as markdown
+- ${AppConfig.baseUrl}/signals/feed.xml — combined RSS 2.0 feed of signal changes
+- ${AppConfig.baseUrl}/signals/feed.atom — the same feed as Atom
+- ${AppConfig.baseUrl}/signals/<asset>/feed.xml — one coin, for example btc or xmr
 
 ## Authentication
 

@@ -3,6 +3,7 @@ import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { CoinPicker } from '@/components/signals/coin-picker'
 import { getSignalBoard } from '@/lib/signals/board'
+import { signalFeedPaths } from '@/lib/signals/rss'
 import { AppConfig } from '@/config'
 
 export const dynamic = 'force-dynamic'
@@ -14,7 +15,13 @@ const description = 'Educational buy, sell, or hold readings for the native coin
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: `${AppConfig.baseUrl}/signals/all` },
+  alternates: {
+    canonical: `${AppConfig.baseUrl}/signals/all`,
+    types: {
+      'application/rss+xml': `${AppConfig.baseUrl}${signalFeedPaths('all').rss}`,
+      'application/atom+xml': `${AppConfig.baseUrl}${signalFeedPaths('all').atom}`
+    }
+  },
   openGraph: { title: 'All signals — educational, not advice', description, url: `${AppConfig.baseUrl}/signals/all`, siteName: AppConfig.appName, type: 'website' }
 }
 
@@ -73,6 +80,14 @@ export default async function AllSignalsPage() {
           <span className="text-txt-med-contrast"> · </span>
           <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/signals/all.md">
             Markdown
+          </a>
+          <span className="text-txt-med-contrast"> · </span>
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={signalFeedPaths('all').rss}>
+            RSS
+          </a>
+          <span className="text-txt-med-contrast"> · </span>
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={signalFeedPaths('all').atom}>
+            Atom
           </a>
         </p>
       </div>

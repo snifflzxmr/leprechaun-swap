@@ -10,6 +10,7 @@
     "track": "Track a swap",
     "rescue": "Stuck swap rescue",
     "signals": "Signals",
+    "pools": "Pools",
     "signalsBtc": "BTC signals",
     "monero": "Monero",
     "moneroNode": "Leprechaun Monero Node",
@@ -19,13 +20,7 @@
     "pairs": "Pairs",
     "launchApp": "Launch App",
     "socials": "Socials",
-    "language": "Language",
-    "newsletterPitch": "Subscribe to the weekly newsletter",
-    "emailPlaceholder": "Enter your email",
-    "signUp": "Sign Up",
-    "signingUp": "Signing up…",
-    "subscribed": "Thanks for subscribing!",
-    "genericError": "Something went wrong"
+    "language": "Language"
   },
   "header": {
     "wallet": "Wallet",

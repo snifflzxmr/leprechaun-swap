@@ -12,12 +12,7 @@
     "launchApp": "앱 실행",
     "socials": "소셜 미디어",
     "language": "언어",
-    "newsletterPitch": "주간 뉴스레터 구독하기",
-    "emailPlaceholder": "이메일을 입력하세요",
-    "signUp": "구독",
-    "signingUp": "구독 중…",
-    "subscribed": "구독해 주셔서 감사합니다!",
-    "genericError": "문제가 발생했습니다"
+    "pools": "Pools"
   },
   "header": {
     "wallet": "지갑",

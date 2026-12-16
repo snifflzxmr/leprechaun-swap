@@ -80,6 +80,9 @@ Leprechaun Swap cannot swap XMR. This page does not place an order.
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals
 - Bitcoin signals: ${AppConfig.baseUrl}/signals/btc
 - All coins: ${AppConfig.baseUrl}/signals/all
+- RSS: ${AppConfig.baseUrl}/signals/xmr/feed.xml
+- Atom: ${AppConfig.baseUrl}/signals/xmr/feed.atom
+- Combined feed: ${AppConfig.baseUrl}/signals/feed.xml
 - Swap time machine: ${AppConfig.baseUrl}/time-machine
 
 The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. On daily swing and position, confidence is the shrunk hit rate of similar past calls from 2019 through 2024, not a promise about the next move. The scalp setting keeps an agreement gauge because that count was not fit. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
@@ -99,6 +102,9 @@ This page does not place an order.
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals/btc
 - Monero signals: ${AppConfig.baseUrl}/signals
 - All coins: ${AppConfig.baseUrl}/signals/all
+- RSS: ${AppConfig.baseUrl}/signals/btc/feed.xml
+- Atom: ${AppConfig.baseUrl}/signals/btc/feed.atom
+- Combined feed: ${AppConfig.baseUrl}/signals/feed.xml
 - Share card: ${AppConfig.baseUrl}/signals/btc/card
 - Swap time machine: ${AppConfig.baseUrl}/time-machine
 
@@ -119,6 +125,8 @@ Leprechaun Swap cannot swap XMR. This page does not place an order.
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals/all
 - Monero signals: ${AppConfig.baseUrl}/signals
 - Bitcoin signals: ${AppConfig.baseUrl}/signals/btc
+- RSS: ${AppConfig.baseUrl}/signals/feed.xml
+- Atom: ${AppConfig.baseUrl}/signals/feed.atom
 
 The table is the normal swing reading in USD. Confidence is the counted 2019–2024 hit rate where that coin has a fit, and an agreement gauge where it does not.
 `
@@ -140,6 +148,9 @@ This page does not place an order. Leprechaun Swap cannot swap XMR.
 - Monero signals: ${AppConfig.baseUrl}/signals
 - Bitcoin signals: ${AppConfig.baseUrl}/signals/btc
 - Share card: ${AppConfig.baseUrl}${asset.cardPath}
+- RSS: ${AppConfig.baseUrl}/signals/${id}/feed.xml
+- Atom: ${AppConfig.baseUrl}/signals/${id}/feed.atom
+- Combined feed: ${AppConfig.baseUrl}/signals/feed.xml
 
 The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. ${confidence} The scalp setting keeps an agreement gauge because that count was not fit. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
 
@@ -176,6 +187,25 @@ Leprechaun Swap cannot swap XMR. A link to the swap form is shown only for pairs
 The result is the query string. Nothing about the comparison is written to an application log.
 
 Prices are daily USD prints from public market data, fetched on the server. CoinGecko's public API returns about 365 days and Kraken's public candles about 720 days. Older dates use Bitfinex or Coinbase Exchange public daily closes. A day with no print is left blank.
+`
+
+const poolsMarkdown = `# THORChain pool stats — Leprechaun Swap
+
+Depth, 24 hour volume, APR, APY, earnings, saver deposits, and synth supply for the pools public Midgard or THORNode published.
+
+- Page: ${AppConfig.baseUrl}/pools
+- No JavaScript: ${AppConfig.baseUrl}/nojs/pools
+- JSON: ${AppConfig.baseUrl}/api/v1/pools
+- Network status: ${AppConfig.baseUrl}/status
+- Add or withdraw liquidity: ${AppConfig.baseUrl}/pool
+
+The page is cached for about a minute. Midgard supplies 24 hour volume, APR, APY, and earnings. When Midgard does not answer, depth, status, savers, and synth supply still come from THORNode, and the missing columns stay blank. Nothing is invented.
+
+ZEC is omitted because this site does not list it. An XMR pool is shown only when THORChain publishes one, and the page says Leprechaun Swap does not swap XMR.
+
+Chain trading and signing pauses use the same inbound-address and mimir reading as the network panel on /status.
+
+No account, no email, and no API key.
 `
 
 const statusMarkdown = `# Track a swap — Leprechaun Swap
@@ -297,6 +327,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/contact') return contactMarkdown
   if (pathname === '/faq') return faqMarkdown
   if (pathname === '/status') return statusMarkdown
+  if (pathname === '/pools') return poolsMarkdown
   if (pathname === '/rescue') return rescueMarkdown
   if (pathname === '/monero') return moneroMarkdown
   if (pathname === '/node') return nodeMarkdown

@@ -12,12 +12,7 @@
     "launchApp": "App starten",
     "socials": "Soziale Netzwerke",
     "language": "Sprache",
-    "newsletterPitch": "Abonniere den wöchentlichen Newsletter",
-    "emailPlaceholder": "E-Mail-Adresse eingeben",
-    "signUp": "Anmelden",
-    "signingUp": "Anmeldung läuft…",
-    "subscribed": "Vielen Dank für Ihr Abonnement!",
-    "genericError": "Ein Fehler ist aufgetreten"
+    "pools": "Pools"
   },
   "header": {
     "wallet": "Wallet",

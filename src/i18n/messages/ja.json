@@ -12,12 +12,7 @@
     "launchApp": "アプリを起動",
     "socials": "ソーシャル",
     "language": "言語",
-    "newsletterPitch": "週刊ニュースレターを購読",
-    "emailPlaceholder": "メールアドレスを入力",
-    "signUp": "登録",
-    "signingUp": "登録中…",
-    "subscribed": "ご購読ありがとうございます。",
-    "genericError": "問題が発生しました"
+    "pools": "Pools"
   },
   "header": {
     "wallet": "ウォレット",

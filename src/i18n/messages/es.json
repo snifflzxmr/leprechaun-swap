@@ -12,12 +12,7 @@
     "launchApp": "Abrir app",
     "socials": "Redes sociales",
     "language": "Idioma",
-    "newsletterPitch": "Suscríbete al boletín semanal",
-    "emailPlaceholder": "Añade tu email",
-    "signUp": "Suscribirse",
-    "signingUp": "Suscribiendo…",
-    "subscribed": "¡Gracias por suscribirte!",
-    "genericError": "Algo salió mal"
+    "pools": "Pools"
   },
   "header": {
     "wallet": "Monedero",

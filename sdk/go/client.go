@@ -210,9 +210,13 @@ func (c *Client) ListTools(ctx context.Context) ([]map[string]any, error) {
 	return result.Tools, nil
 }
 
-// SubscribeNewsletter subscribes an email address to THORChain Swap updates.
-func (c *Client) SubscribeNewsletter(ctx context.Context, email, idempotencyKey string) error {
-	return c.postJSON(ctx, "/api/v1/newsletter", map[string]any{"email": email}, idempotencyKey, nil)
+// GetPoolStats reads this site's public THORChain pool stats. No API key and no account.
+func (c *Client) GetPoolStats(ctx context.Context) (map[string]any, error) {
+	var out map[string]any
+	if err := c.do(ctx, c.BaseURL+"/api/v1/pools", nil, "", 0, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *Client) callTool(ctx context.Context, name string, arguments map[string]any, out any) error {
@@ -297,11 +301,20 @@ func (c *Client) postJSON(ctx context.Context, path string, body any, idempotenc
 }
 
 func (c *Client) do(ctx context.Context, url string, payload []byte, idempotencyKey string, rpcID int64, out any) error {
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(payload))
+	method := http.MethodPost
+	var reader io.Reader
+	if payload != nil {
+		reader = bytes.NewReader(payload)
+	} else {
+		method = http.MethodGet
+	}
+	request, err := http.NewRequestWithContext(ctx, method, url, reader)
 	if err != nil {
 		return err
 	}
-	request.Header.Set("Content-Type", "application/json")
+	if payload != nil {
+		request.Header.Set("Content-Type", "application/json")
+	}
 	request.Header.Set("Accept", "application/json")
 	if rpcID != 0 {
 		request.Header.Set("Accept", "application/json, text/event-stream")

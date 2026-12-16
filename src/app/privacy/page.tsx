@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <>
       <div className="max-w-2xl mx-auto px-6 pt-6 pb-28 prose">
         <h1>Privacy Policy – Leprechaun Swap</h1>
-        <p>Last updated: December 5, 2026</p>
+        <p>Last updated: December 16, 2026</p>
         <p>
           Leprechaun Swap is a website for native cross-chain swaps. It does not hold your funds or your private keys, and it does not ask you to create
           an account.
@@ -23,8 +23,7 @@ export default function PrivacyPage() {
             sent to that chat service.
           </li>
           <li>
-            <strong>Newsletter</strong>, only if you submit an email to the newsletter endpoint. That address is sent to the mail provider that sends
-            the updates. It does not create an account, and it is not attached to a wallet.
+            <strong>No mailing list.</strong> This site does not ask for an email address and does not send one to a mail provider.
           </li>
         </ul>
         <p>The site does not load a session-replay tool. It does not record your screen, and it does not read a seed phrase out of the page.</p>

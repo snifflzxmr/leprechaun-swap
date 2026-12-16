@@ -148,9 +148,9 @@ class ThorchainSwapClient:
 
     # --- Support endpoints ----------------------------------------------
 
-    def subscribe_newsletter(self, email: str, idempotency_key: Optional[str] = None) -> Dict[str, Any]:
-        """Subscribe an email address to THORChain Swap updates."""
-        return self._post_json("/api/v1/newsletter", {"email": email}, idempotency_key)
+    def get_pool_stats(self) -> Dict[str, Any]:
+        """Public THORChain pool stats from this site. No API key and no account."""
+        return self._request(f"{self.base_url}/api/v1/pools", data=None, headers={"Accept": "application/json"})
 
     # --- internals -------------------------------------------------------
 
@@ -204,7 +204,7 @@ class ThorchainSwapClient:
         return self._request(f"{self.base_url}{path}", data=json.dumps(body).encode(), headers=headers)
 
     def _request(
-        self, url: str, data: bytes, headers: Dict[str, str], rpc_id: Optional[int] = None
+        self, url: str, data: Optional[bytes], headers: Dict[str, str], rpc_id: Optional[int] = None
     ) -> Dict[str, Any]:
         request = urllib.request.Request(url, data=data, headers=headers)
         try:

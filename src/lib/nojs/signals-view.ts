@@ -9,6 +9,7 @@ import { TIP_ADDRESS, TIP_URI } from '@/lib/signals/tip'
 import type { NewsPayload, SignalMarket, SignalReading } from '@/lib/signals/types'
 import type { ThreatReport } from '@/lib/signals/threat'
 import { documentPage, escapeHtml, themeLinks, type NojsTheme } from '@/lib/nojs/html'
+import { signalFeedPaths } from '@/lib/signals/rss'
 
 function spark(values: number[]): string {
   if (values.length < 2) return ''
@@ -147,15 +148,18 @@ ${newsBlock}
 <div class="qr">${qr}</div>
 <p class="mono">${escapeHtml(TIP_ADDRESS)}</p>
 <p class="fine">QR payload: ${escapeHtml(TIP_URI)}</p>
-<p class="fine"><a href="${escapeHtml(asset.pagePath)}">Open the full signals page</a> · <a href="/nojs?theme=${theme}">No-JavaScript swap</a> ${asset.id === 'xmr' ? '(that form does not swap Monero)' : '(this page does not place an order)'}</p>
+<p class="fine"><a href="${escapeHtml(asset.pagePath)}">Open the full signals page</a> · <a href="/signals/${asset.id}/feed.xml">RSS</a> · <a href="/signals/${asset.id}/feed.atom">Atom</a> · <a href="/nojs?theme=${theme}">No-JavaScript swap</a> ${asset.id === 'xmr' ? '(that form does not swap Monero)' : '(this page does not place an order)'}</p>
 </div>`
 
+  const feeds = signalFeedPaths(asset.id)
   return documentPage({
     title: asset.nojsTitle,
     theme,
     body,
     description: asset.nojsDescription,
-    canonical: `${AppConfig.baseUrl}${asset.nojsPath}`
+    canonical: `${AppConfig.baseUrl}${asset.nojsPath}`,
+    head: `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(asset.pageTitle)}" href="${AppConfig.baseUrl}${feeds.rss}">
+<link rel="alternate" type="application/atom+xml" title="${escapeHtml(asset.pageTitle)}" href="${AppConfig.baseUrl}${feeds.atom}">`
   })
 }
 
@@ -182,13 +186,15 @@ ${input.rows
   .join('')}
 </tbody>
 </table>
-<p class="fine"><a href="/signals/all">Open the full page</a></p>
+<p class="fine"><a href="/signals/all">Open the full page</a> · <a href="/signals/feed.xml">RSS</a> · <a href="/signals/feed.atom">Atom</a></p>
 </div>`
   return documentPage({
     title: 'All signals — Leprechaun Swap',
     theme,
     body,
     description: 'Educational signal snapshot for every native coin. Not financial advice. Leprechaun Swap cannot swap XMR.',
-    canonical: `${AppConfig.baseUrl}/nojs/signals/all`
+    canonical: `${AppConfig.baseUrl}/nojs/signals/all`,
+    head: `<link rel="alternate" type="application/rss+xml" title="All signals" href="${AppConfig.baseUrl}/signals/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="All signals" href="${AppConfig.baseUrl}/signals/feed.atom">`
   })
 }
