@@ -156,8 +156,14 @@
       "rate": "Tỷ giá",
       "floatingRate": "Thả nổi",
       "floatingRateTooltip": "Giao dịch riêng tư được định giá khi sàn xác nhận khoản tiền bạn gửi, nên số tiền bạn nhận có thể khác với báo giá.",
-      "route": "Lộ trình",
-      "routeTooltip": "Các sàn mà giao dịch của bạn được định tuyến qua. Giao dịch riêng tư đi qua hai sàn, nên không sàn nào có thể liên kết nguồn tiền với nơi tiền được chuyển đến."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "Tôi hiểu rằng tác động giá là khoản bổ sung ngoài dung sai Slippage. Tôi chấp nhận tác động giá cao trên giao dịch hoán đổi này",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "Gửi {asset}",
       "sendDescription": "Gửi chính xác <b>{amount} {ticker}</b> đến địa chỉ bên dưới từ một ví tự lưu ký.",
-      "sendDescriptionHoudini": "Gửi <b>{amount} {ticker}</b> đến địa chỉ bên dưới.",
       "qrCodeAlt": "Mã QR",
       "expiresIn": "Hết hạn sau",
       "memoRequired": "Memo (bắt buộc)",
@@ -192,7 +197,8 @@
           "title": "Đã hết thời hạn nạp",
           "description": "Đừng gửi tiền đến địa chỉ này. Hãy bắt đầu một giao dịch hoán đổi mới để nhận thông tin nạp mới."
         }
-      }
+      },
+      "sendDescriptionPrivate": "Gửi <b>{amount} {ticker}</b> đến địa chỉ bên dưới."
     },
     "error": {
       "memoMissing": "Thiếu Memo",
@@ -339,8 +345,8 @@
       "modeSend": "Gửi",
       "modeSwapHint": "Sang tài sản khác, riêng tư",
       "modeSendHint": "Đến ví khác, riêng tư",
-      "disclaimer": "Private Swap được cung cấp bởi <link>Houdini</link>",
-      "disclaimerSend": "Private Send được cung cấp bởi <link>Houdini</link>",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "Tôi đồng ý với <link>Điều khoản Dịch vụ</link>"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "Không tải được trạng thái",
     "unavailableBody": "Dịch vụ trạng thái không trả lời. Hãy thử lại sau giây lát.",
     "privateUnavailableTitle": "Không kiểm tra được lệnh riêng tư từ đây",
-    "privateUnavailableBody": "Lệnh riêng tư được tra qua dịch vụ hoán đổi. Máy chủ này chưa được thiết lập để tới đó. Bản ghi công khai của một hoán đổi gốc vẫn có thể kiểm tra bằng Tự động.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "Đã gửi",
     "received": "Đã nhận",
     "estimated": "dự kiến, chưa gửi",
@@ -805,7 +811,9 @@
       "refunded": "Hoán đổi đã được hoàn tiền.",
       "refunding": "Đang hoàn tiền.",
       "failed": "Hoán đổi không hoàn tất."
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "Lịch sử",
@@ -882,7 +890,7 @@
       "zecTransparent": "Zcash nằm trên đường đi, nhưng báo giá không hiện địa chỉ được che, nên chặng này được tính như chuỗi công khai.",
       "oneProtocol": "Một giao thức thực hiện hoán đổi.",
       "manyProtocols": "{count} giao thức thấy lộ trình này.",
-      "privateProvider": "Nhà cung cấp riêng ngăn hai ví bị nối trên chuỗi. Nhà cung cấp đó vẫn thấy lệnh.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "Ghi chú hoán đổi là công khai trên chuỗi bạn gửi, và có thể ghi địa chỉ nhận.",
       "memoless": "Không có ghi chú, nên giao dịch gửi không công bố địa chỉ nhận.",
       "streaming": "Giao dịch bị chia thành nhiều lần ghi trên chuỗi.",

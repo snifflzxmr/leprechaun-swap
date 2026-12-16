@@ -156,8 +156,14 @@
       "rate": "ریٹ",
       "floatingRate": "فلوٹنگ",
       "floatingRateTooltip": "پرائیویٹ سواپ دا ریٹ اوس ویلے مقرر ہوندا اے جدوں تہاڈی جمع کیتی رقم ایکسچینج ولوں تصدیق ہو جاندی اے، ایس لئی جیہڑی رقم تُسیں وصول کردے او اوہ کوٹ توں وکھری ہو سکدی اے۔",
-      "route": "روٹ",
-      "routeTooltip": "اوہ ایکسچینج جنہاں وچوں تہاڈا سواپ لنگھدا اے۔ پرائیویٹ سواپ دو ایکسچینجاں وچوں لنگھدا اے، ایس لئی کوئی وی اے نئیں جوڑ سکدا کہ پیسے کتھوں آئے تے کتھے گئے۔"
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "میں سمجھدا واں کہ قیمت تے اثر slippage برداشت توں علاوہ اے۔ میں ایس تبادلے تے ودھ قیمت اثر نوں قبول کردا واں",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "{asset} بھیجو",
       "sendDescription": "سیلف کسٹڈی والٹ توں ٹھیک <b>{amount} {ticker}</b> تھلے دِتے پتے تے بھیجو۔",
-      "sendDescriptionHoudini": "<b>{amount} {ticker}</b> ہیٹھاں دِتے پتے تے گھلو۔",
       "qrCodeAlt": "QR کوڈ",
       "expiresIn": "ختم ہوݨ وچ",
       "memoRequired": "میمو (لازمی)",
@@ -192,7 +197,8 @@
           "title": "جمع دا ویلا لنگھ گیا",
           "description": "ایس ایڈریس تے پیسے نہ گھلو۔ نویاں جمع تفصیلاں لئی نواں Swap شروع کرو۔"
         }
-      }
+      },
+      "sendDescriptionPrivate": "<b>{amount} {ticker}</b> ہیٹھاں دِتے پتے تے گھلو۔"
     },
     "error": {
       "memoMissing": "Memo غائب اے",
@@ -339,8 +345,8 @@
       "modeSend": "بھیجو",
       "modeSwapHint": "کسے ہور اثاثے وچ، نجی طور تے",
       "modeSendHint": "کسے ہور والٹ وچ، نجی طور تے",
-      "disclaimer": "پرائیویٹ Swap نوں <link>Houdini</link> چلاندا اے",
-      "disclaimerSend": "پرائیویٹ سینڈ نوں <link>Houdini</link> چلاندا اے",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "میں <link>سروس دیاں شرطاں</link> قبول کردا واں"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "حالت لوڈ نئیں ہوئی",
     "unavailableBody": "حالت والی سروس نے جواب نئیں دتا۔ تھوڑی دیر بعد فیر کوشش کرو۔",
     "privateUnavailableTitle": "نجی آرڈر ایتھوں نئیں ویکھے جا سکدے",
-    "privateUnavailableBody": "نجی آرڈر تبادلے دی سروس راہیں ویکھیا جاندا اے۔ ایہ سرور اوتھے اپڑن لئی تیار نئیں۔ نیٹو تبادلے دا عوامی ریکارڈ اجے وی خودکار نال ویکھیا جا سکدا اے۔",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "بھیجیا گیا",
     "received": "مِلیا",
     "estimated": "متوقع، اجے نئیں بھیجیا",
@@ -805,7 +811,9 @@
       "refunded": "تبادلے دی رقم واپس ہو گئی۔",
       "refunding": "رقم دی واپسی چل رہی اے۔",
       "failed": "تبادلہ مکمل نئیں ہویا۔"
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "تاریخ",
@@ -882,7 +890,7 @@
       "zecTransparent": "رستے وچ Zcash اے، پر نرخ لکیا پتا نہیں دسدا، اس لئی ایہ چھال عوامی زنجیر وانگوں گنی جاندی اے۔",
       "oneProtocol": "اک پروٹوکول تبادلہ کردا اے۔",
       "manyProtocols": "{count} پروٹوکول ایہ رستہ ویکھدے نیں۔",
-      "privateProvider": "نجی دین والا دو بٹوےآں نوں زنجیر تے جُڑن توں روکدا اے۔ اوہ آرڈر فیر وی ویکھدا اے۔",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "تبادلے دا میمو اوس زنجیر تے عوامی اے جتھوں تسی بھیجدے او، تے وصولی دا پتا لکھ سکدا اے۔",
       "memoless": "میمو نہیں، اس لئی بھیجن والا لین دین وصولی دا پتا نہیں چھاپدا۔",
       "streaming": "تبادلہ کئی آن چین ویکھن وچ ونڈیا ہویا اے۔",

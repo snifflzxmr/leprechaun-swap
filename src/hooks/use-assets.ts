@@ -7,9 +7,10 @@ import { AppConfig } from '@/config'
 import { useXmrSwapsEnabled } from '@/hooks/use-xmr-swaps'
 import { isDeniedAssetId, isDeniedChain } from '@/lib/denied-assets'
 import { isXmrAssetId, isXmrChain, syntheticXmrAsset, THOR_BASE_DECIMALS, tokenIsXmr } from '@/lib/xmr'
+import { PRIVATE_PROVIDER } from '@/lib/private-provider'
 import { useIsPrivateSwap } from '@/store/private-swap-store'
 
-// Chains a private (Houdini) swap may start or end on. Houdini lists more, but an asset is only
+// Chains a private swap may start or end on. kyc.rip lists more, but an asset is only
 // offered where this app can validate the address it pays out to and show the chain - so every
 // entry has a validator in the SDK and an icon under public/networks.
 export const PRIVATE_SWAP_CHAINS: Chain[] = [
@@ -37,10 +38,15 @@ export const PRIVATE_SWAP_CHAINS: Chain[] = [
 ]
 
 // The providers whose listing makes an asset selectable in the current tab: the native protocols
-// on SWAP/LIMIT, Houdini alone on PRIVATE. An asset both list appears in both.
+// on SWAP/LIMIT, the private catalogue alone on PRIVATE. An asset both list appears in both.
 export const isAssetInMode = (asset: Asset, isPrivateSwap: boolean): boolean => {
   const providers = asset.providers ?? []
   return isPrivateSwap ? providers.includes(AppConfig.privateProvider) : providers.some(p => AppConfig.providers.includes(p))
+}
+
+type PrivateCatalogue = {
+  assets?: Asset[]
+  marks?: { chain: string; ticker: string }[]
 }
 
 export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled: boolean; xmrListed: boolean } => {
@@ -49,19 +55,22 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
   const { data, isLoading } = useQuery({
     queryKey: ['assets', xmrEnabled],
     queryFn: async () => {
-      const providers: ProviderName[] = [...AppConfig.providers, AppConfig.privateProvider]
-      // The private provider's list is a separate product: if it is down or not yet synced the
-      // SWAP tab must not go with it.
-      const lists = await Promise.all(
-        providers.map(provider =>
-          USwapApi.getTokenList(provider).catch(error => {
-            if (provider !== AppConfig.privateProvider) throw error
-            console.warn(`Token list for ${provider} unavailable`, error)
-            return { tokens: [] }
-          })
-        )
-      )
-      const entries = lists.flatMap((l, i) =>
+      const providers: ProviderName[] = [...AppConfig.providers]
+      // Each list is its own product. A down aggregator must not hide the private catalogue, and a
+      // down private catalogue must not hide THORChain and Maya.
+      const [tokenLists, privateCatalogue] = await Promise.all([
+        Promise.all(
+          providers.map(provider =>
+            USwapApi.getTokenList(provider).catch(() => {
+              return { tokens: [] as Awaited<ReturnType<typeof USwapApi.getTokenList>>['tokens'] }
+            })
+          )
+        ),
+        fetch('/api/private/assets')
+          .then(response => (response.ok ? (response.json() as Promise<PrivateCatalogue>) : { assets: [], marks: [] }))
+          .catch(() => ({ assets: [], marks: [] }) as PrivateCatalogue)
+      ])
+      const entries = tokenLists.flatMap((l, i) =>
         l.tokens.map(token => ({
           token,
           provider: providers[i]
@@ -82,10 +91,6 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
         if (!xmr && !getChainConfig(token.chain).chain) continue
 
         if (token.chain === Chain.Radix || token.chain === Chain.Kujira) {
-          continue
-        }
-
-        if (provider === AppConfig.privateProvider && !xmr && !PRIVATE_SWAP_CHAINS.includes(token.chain)) {
           continue
         }
 
@@ -119,6 +124,22 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
         }
 
         assets.set(key, asset)
+      }
+
+      const marks = new Set((privateCatalogue.marks ?? []).map(mark => `${mark.chain}:${mark.ticker}`.toLowerCase()))
+      for (const asset of privateCatalogue.assets ?? []) {
+        if (tokenIsXmr(asset) || !asset.chain || !PRIVATE_SWAP_CHAINS.includes(asset.chain)) continue
+        const key = `${asset.chain}-${asset.identifier}`.toLowerCase()
+        const existing = assets.get(key)
+        const providers = existing?.providers ?? []
+        if (!providers.includes(PRIVATE_PROVIDER)) providers.push(PRIVATE_PROVIDER)
+        assets.set(key, { ...(existing ?? asset), providers, memo: asset.memo || existing?.memo })
+      }
+      for (const asset of assets.values()) {
+        if (tokenIsXmr(asset)) continue
+        if (marks.has(`${asset.chain}:${asset.ticker}`.toLowerCase()) && !asset.providers.includes(PRIVATE_PROVIDER)) {
+          asset.providers.push(PRIVATE_PROVIDER)
+        }
       }
 
       const list = Array.from(assets.values())

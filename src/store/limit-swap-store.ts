@@ -10,7 +10,7 @@ export interface PendingLimitOrder {
 
 interface LimitSwapState {
   isLimitSwap: boolean
-  // The PRIVATE tab (a Houdini-routed swap). Limit and Private are modes of the same form and
+  // The PRIVATE tab (a kyc.rip-routed swap). Limit and Private are modes of the same form and
   // exclusive: turning either on turns the other off, whichever code path flips it - the
   // replacement-order flow sets limit directly, and must not leave a private quote under it.
   isPrivateSwap: boolean

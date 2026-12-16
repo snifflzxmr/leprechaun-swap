@@ -1,7 +1,6 @@
 import { Chain, ChainToChainId, getEIP6963Wallets, getMetaMaskProvider, USwap, WalletOption } from '@tcswap/core'
 import { USwapConfig } from '@tcswap/helpers'
 import { EVMPlugin } from '@tcswap/plugins/evm'
-import { HoudiniPlugin } from '@tcswap/plugins/houdini'
 import { SolanaPlugin } from '@tcswap/plugins/solana'
 import { MayachainPlugin, ThorchainPlugin } from '@tcswap/plugins/thorchain'
 import { binanceWallet } from '@tcswap/wallets/binance'
@@ -23,7 +22,6 @@ import { BTC_PURPOSE_ADDRESS_TYPE, btcAddressType } from '@/lib/swap-helpers'
 
 const defaultPlugins = {
   ...EVMPlugin,
-  ...HoudiniPlugin,
   ...MayachainPlugin,
   ...ThorchainPlugin,
   ...SolanaPlugin

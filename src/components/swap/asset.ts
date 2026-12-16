@@ -11,6 +11,7 @@ export interface Asset {
   isSecuredAsset?: boolean
   isTradeAsset?: boolean
   logoURI?: string
+  memo?: boolean
   name?: string
   providers: ProviderName[]
   shortCode?: string

@@ -156,8 +156,14 @@
       "rate": "レート",
       "floatingRate": "変動",
       "floatingRateTooltip": "プライベートスワップでは、入金が取引所で確認された時点で価格が決まるため、受取額が見積もりと異なる場合があります。",
-      "route": "ルート",
-      "routeTooltip": "スワップが経由する取引所です。プライベートスワップは2つの取引所を経由するため、どちらも資金の送信元と送信先を結びつけることはできません。"
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "価格への影響はSlippage許容範囲に加算されることを理解しています。このスワップで高い価格への影響を受け入れます",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "{asset} を送信",
       "sendDescription": "セルフカストディウォレットから以下のアドレスへ正確に<b>{amount} {ticker}</b>を送信してください。",
-      "sendDescriptionHoudini": "以下のアドレスに <b>{amount} {ticker}</b> を送金してください。",
       "qrCodeAlt": "QRコード",
       "expiresIn": "有効期限",
       "memoRequired": "メモ（必須）",
@@ -192,7 +197,8 @@
           "title": "入金期限が切れました",
           "description": "このアドレスに資金を送らないでください。新しいスワップを開始して、新しい入金情報を取得してください。"
         }
-      }
+      },
+      "sendDescriptionPrivate": "以下のアドレスに <b>{amount} {ticker}</b> を送金してください。"
     },
     "error": {
       "memoMissing": "Memoがありません",
@@ -339,8 +345,8 @@
       "modeSend": "送金",
       "modeSwapHint": "別のアセットへ、プライベートに",
       "modeSendHint": "別のウォレットへ、プライベートに",
-      "disclaimer": "Private Swap は <link>Houdini</link> により提供されています",
-      "disclaimerSend": "Private Send は <link>Houdini</link> により提供されています",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "<link>利用規約</link>に同意します"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "ステータスを読み込めませんでした",
     "unavailableBody": "ステータスサービスが応答しませんでした。しばらくしてからもう一度お試しください。",
     "privateUnavailableTitle": "プライベート注文はここから確認できません",
-    "privateUnavailableBody": "プライベート注文はスワップサービス経由で照会します。このサーバーはそのサービスに接続する設定になっていません。ネイティブスワップの公開記録は、引き続き「自動」で確認できます。",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "送信済み",
     "received": "受取済み",
     "estimated": "見込み。まだ送信されていません",
@@ -805,7 +811,9 @@
       "refunded": "スワップは返金されました。",
       "refunding": "返金を処理しています。",
       "failed": "スワップは完了しませんでした。"
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "履歴",
@@ -882,7 +890,7 @@
       "zecTransparent": "経路に Zcash はありますが、見積もりにシールドアドレスがないため、この区間は公開チェーンとして点数を付けます。",
       "oneProtocol": "1つのプロトコルがスワップを扱います。",
       "manyProtocols": "{count} 個のプロトコルがこの経路を見ます。",
-      "privateProvider": "プライベート提供者は2つのウォレットをオンチェーンで結び付けません。その提供者は注文自体は見ます。",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "スワップのメモは送付元のチェーン上で公開され、受取アドレスを含むことがあります。",
       "memoless": "メモがないため、送付トランザクションは受取アドレスを公開しません。",
       "streaming": "取引は多くのオンチェーン記録に分割されます。",

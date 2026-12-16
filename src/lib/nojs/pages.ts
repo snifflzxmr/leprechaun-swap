@@ -224,12 +224,14 @@ function stageList(stages: StageRow[]): string {
 export function renderStatus(input: {
   theme: NojsTheme
   hash?: string
+  secret?: string
   lookup?: StatusLookup
   stages?: StageRow[]
   refresh: boolean
 }): string {
   const theme = input.theme
   const value = input.hash ?? ''
+  const secret = input.secret ?? ''
   let result = '<p class="lede">Paste the transaction hash from your wallet or a block explorer.</p>'
   if (input.lookup?.kind === 'invalid') {
     result = `<div class="alert bad" role="status"><h2>That does not look like a transaction hash</h2><p>Paste the 64-character hash from the wallet or the block explorer. A full explorer link is fine.</p></div>`
@@ -241,7 +243,7 @@ export function renderStatus(input: {
     const swap = input.lookup.swap
     const sent = swap.sent.amount ? `${swap.sent.amount} ${swap.sent.ticker}` : swap.sent.ticker
     const received = swap.received.amount ? `${swap.received.amount} ${swap.received.ticker}` : swap.received.ticker
-    const via = swap.via === 'maya' ? '<p class="fine">Record from Maya</p>' : ''
+    const via = swap.via === 'maya' ? '<p class="fine">Record from Maya</p>' : swap.via === 'private' ? '<p class="fine">Private order, via kyc.rip</p>' : ''
     result = `<p><span class="pill">${escapeHtml(STATE_LABEL[swap.status] || swap.status)}</span></p>
 <p>${escapeHtml(DETAIL[swap.detail] || '')}</p>
 ${via}
@@ -253,13 +255,19 @@ ${stageList(input.stages ?? [])}`
   }
 
   const refreshNote = input.refresh ? '<p class="fine">This page refreshes every 20 seconds.</p>' : ''
-  const body = `${header(theme, input.hash ? `/nojs/status?hash=${encodeURIComponent(input.hash)}` : '/nojs/status')}
+  const statusPath = input.hash
+    ? `/nojs/status?hash=${encodeURIComponent(input.hash)}${secret ? `&secret=${encodeURIComponent(secret)}` : ''}`
+    : '/nojs/status'
+  const body = `${header(theme, statusPath)}
 <main class="card">
 <h1>Track a swap</h1>
 <form method="get" action="/nojs/status">
 <input type="hidden" name="theme" value="${theme}">
-<label>Transaction hash
-<input name="hash" required maxlength="300" autocomplete="off" spellcheck="false" value="${escapeHtml(value)}" placeholder="64-character transaction hash">
+<label>Transaction hash or private order id
+<input name="hash" required maxlength="300" autocomplete="off" spellcheck="false" value="${escapeHtml(value)}" placeholder="64-character transaction hash or order id">
+</label>
+<label>Tracking secret, for a private order
+<input name="secret" maxlength="200" autocomplete="off" spellcheck="false" value="${escapeHtml(secret)}" placeholder="Only if you have one">
 </label>
 <button class="btn primary" type="submit">Check status</button>
 </form>
@@ -274,7 +282,7 @@ ${
 </form>`
     : `<p class="fine"><a href="/nojs/rescue?theme=${theme}">Diagnose a stuck swap</a></p>`
 }
-<p class="fine">Read from Midgard and THORNode. A private order id is not looked up here.</p>
+<p class="fine">A transaction hash is read from Midgard and THORNode. A private order id is read from kyc.rip. Paste the tracking secret with it when you have one.</p>
 </main>`
   return documentPage({
     title: 'Track a swap — Leprechaun Swap',

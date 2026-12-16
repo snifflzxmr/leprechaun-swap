@@ -156,8 +156,14 @@
       "rate": "ᚱᚨᛏᛖ",
       "floatingRate": "ᚠᛚᛟᚨᛏᛁᛜ",
       "floatingRateTooltip": "ᚨ ᛈᚱᛁᚹᚨᛏᛖ ᛊᚹᚨᛈ ᛁᛊ ᛈᚱᛁᚲᛖᛞ ᚹᚺᛖᚾ ᛁᛟᚢᚱ ᛞᛖᛈᛟᛊᛁᛏ ᛁᛊ ᚲᛟᚾᚠᛁᚱᛗᛖᛞ ᛒᛁ ᚦᛖ ᛖᚲᛊᚲᚺᚨᛜᛖ, ᛊᛟ ᚦᛖ ᚨᛗᛟᚢᚾᛏ ᛁᛟᚢ ᚱᛖᚲᛖᛁᚹᛖ ᚲᚨᚾ ᛞᛁᚠᚠᛖᚱ ᚠᚱᛟᛗ ᚦᛖ ᚲᚢᛟᛏᛖ.",
-      "route": "ᚱᛟᚢᛏᛖ",
-      "routeTooltip": "ᚦᛖ ᛖᚲᛊᚲᚺᚨᛜᛖᛊ ᛁᛟᚢᚱ ᛊᚹᚨᛈ ᛁᛊ ᚱᛟᚢᛏᛖᛞ ᚦᚱᛟᚢᚷᚺ. ᚨ ᛈᚱᛁᚹᚨᛏᛖ ᛊᚹᚨᛈ ᛈᚨᛊᛊᛖᛊ ᚦᚱᛟᚢᚷᚺ ᛏᚹᛟ, ᛊᛟ ᚾᛖᛁᚦᛖᚱ ᚲᚨᚾ ᛚᛁᚾᚲ ᚹᚺᛖᚱᛖ ᚦᛖ ᚠᚢᚾᛞᛊ ᚲᚨᛗᛖ ᚠᚱᛟᛗ ᛏᛟ ᚹᚺᛖᚱᛖ ᚦᛖᛁ ᚷᛟ."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "ᛁ ᚢᚾᛞᛖᚱᛊᛏᚨᚾᛞ ᚦᛖ ᛈᚱᛁᚲᛖ ᛁᛗᛈᚨᚲᛏ ᛁᛊ ᛁᚾ ᚨᛞᛞᛁᛏᛁᛟᚾ ᛏᛟ ᚦᛖ ᛊᛚᛁᛈᛈᚨᚷᛖ ᛏᛟᛚᛖᚱᚨᚾᚲᛖ. ᛁ ᚨᚲᚲᛖᛈᛏ ᚦᛖ ᚺᛁᚷᚺ ᛈᚱᛁᚲᛖ ᛁᛗᛈᚨᚲᛏ ᛟᚾ ᚦᛁᛊ ᛊᚹᚨᛈ",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "ᛊᛖᚾᛞ {asset}",
       "sendDescription": "ᛊᛖᚾᛞ ᛖᚲᛊᚨᚲᛏᛚᛁ <b>{amount} {ticker}</b> ᛏᛟ ᚦᛖ ᚨᛞᛞᚱᛖᛊᛊ ᛒᛖᛚᛟᚹ ᚠᚱᛟᛗ ᚨ ᛊᛖᛚᚠ ᚲᚢᛊᛏᛟᛞᛁ ᚹᚨᛚᛚᛖᛏ.",
-      "sendDescriptionHoudini": "ᛊᛖᚾᛞ <b>{amount} {ticker}</b> ᛏᛟ ᚦᛖ ᚨᛞᛞᚱᛖᛊᛊ ᛒᛖᛚᛟᚹ.",
       "qrCodeAlt": "ᚲᚱ ᚲᛟᛞᛖ",
       "expiresIn": "ᛖᚲᛊᛈᛁᚱᛖᛊ ᛁᚾ",
       "memoRequired": "ᛗᛖᛗᛟ (ᚱᛖᚲᚢᛁᚱᛖᛞ)",
@@ -192,7 +197,8 @@
           "title": "ᛞᛖᛈᛟᛊᛁᛏ ᚹᛁᚾᛞᛟᚹ ᛖᚲᛊᛈᛁᚱᛖᛞ",
           "description": "ᛞᛟ ᚾᛟᛏ ᛊᛖᚾᛞ ᚠᚢᚾᛞᛊ ᛏᛟ ᚦᛁᛊ ᚨᛞᛞᚱᛖᛊᛊ. ᛊᛏᚨᚱᛏ ᚨ ᚾᛖᚹ ᛊᚹᚨᛈ ᛏᛟ ᚷᛖᛏ ᚠᚱᛖᛊᚺ ᛞᛖᛈᛟᛊᛁᛏ ᛞᛖᛏᚨᛁᛚᛊ."
         }
-      }
+      },
+      "sendDescriptionPrivate": "ᛊᛖᚾᛞ <b>{amount} {ticker}</b> ᛏᛟ ᚦᛖ ᚨᛞᛞᚱᛖᛊᛊ ᛒᛖᛚᛟᚹ."
     },
     "error": {
       "memoMissing": "ᛗᛖᛗᛟ ᛁᛊ ᛗᛁᛊᛊᛁᛜ",
@@ -339,8 +345,8 @@
       "modeSend": "ᛊᛖᚾᛞ",
       "modeSwapHint": "ᛁᚾᛏᛟ ᚨᚾᛟᚦᛖᚱ ᚨᛊᛊᛖᛏ, ᛈᚱᛁᚹᚨᛏᛖᛚᛁ",
       "modeSendHint": "ᛏᛟ ᚨᚾᛟᚦᛖᚱ ᚹᚨᛚᛚᛖᛏ, ᛈᚱᛁᚹᚨᛏᛖᛚᛁ",
-      "disclaimer": "ᛈᚱᛁᚹᚨᛏᛖ ᛊᚹᚨᛈ ᛁᛊ ᛈᛟᚹᛖᚱᛖᛞ ᛒᛁ <link>ᚺᛟᚢᛞᛁᚾᛁ</link>",
-      "disclaimerSend": "ᛈᚱᛁᚹᚨᛏᛖ ᛊᛖᚾᛞ ᛁᛊ ᛈᛟᚹᛖᚱᛖᛞ ᛒᛁ <link>ᚺᛟᚢᛞᛁᚾᛁ</link>",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "ᛁ ᚨᚲᚲᛖᛈᛏ ᚦᛖ <link>ᛏᛖᚱᛗᛊ ᛟᚠ ᛊᛖᚱᚹᛁᚲᛖ</link>"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "ᛊᛏᚨᛏᚢᛊ ᚲᛟᚢᛚᛞ ᚾᛟᛏ ᛒᛖ ᛚᛟᚨᛞᛖᛞ",
     "unavailableBody": "ᚦᛖ ᛊᛏᚨᛏᚢᛊ ᛊᛖᚱᚹᛁᚲᛖ ᛞᛁᛞ ᚾᛟᛏ ᚨᚾᛊᚹᛖᚱ. ᛏᚱᛁ ᚨᚷᚨᛁᚾ ᛁᚾ ᚨ ᛗᛟᛗᛖᚾᛏ.",
     "privateUnavailableTitle": "ᛈᚱᛁᚹᚨᛏᛖ ᛟᚱᛞᛖᚱᛊ ᚲᚨᚾᚾᛟᛏ ᛒᛖ ᚲᚺᛖᚲᚲᛖᛞ ᚠᚱᛟᛗ ᚺᛖᚱᛖ",
-    "privateUnavailableBody": "ᚨ ᛈᚱᛁᚹᚨᛏᛖ ᛟᚱᛞᛖᚱ ᛁᛊ ᛚᛟᛟᚲᛖᛞ ᚢᛈ ᚦᚱᛟᚢᚷᚺ ᚦᛖ ᛊᚹᚨᛈ ᛊᛖᚱᚹᛁᚲᛖ. ᚦᛁᛊ ᛊᛖᚱᚹᛖᚱ ᛁᛊ ᚾᛟᛏ ᛊᛖᛏ ᚢᛈ ᛏᛟ ᚱᛖᚨᚲᚺ ᛁᛏ. ᚦᛖ ᛈᚢᛒᛚᛁᚲ ᚱᛖᚲᛟᚱᛞ ᛟᚠ ᚨ ᚾᚨᛏᛁᚹᛖ ᛊᚹᚨᛈ ᚲᚨᚾ ᛊᛏᛁᛚᛚ ᛒᛖ ᚲᚺᛖᚲᚲᛖᛞ ᚹᛁᚦ ᚨᚢᛏᛟ.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "ᛊᛖᚾᛏ",
     "received": "ᚱᛖᚲᛖᛁᚹᛖᛞ",
     "estimated": "ᛖᚲᛊᛈᛖᚲᛏᛖᛞ, ᚾᛟᛏ ᛁᛖᛏ ᛊᛖᚾᛏ",
@@ -805,7 +811,9 @@
       "refunded": "ᚦᛖ ᛊᚹᚨᛈ ᚹᚨᛊ ᚱᛖᚠᚢᚾᛞᛖᛞ.",
       "refunding": "ᚨ ᚱᛖᚠᚢᚾᛞ ᛁᛊ ᛁᚾ ᛈᚱᛟᚷᚱᛖᛊᛊ.",
       "failed": "ᚦᛖ ᛊᚹᚨᛈ ᛞᛁᛞ ᚾᛟᛏ ᚲᛟᛗᛈᛚᛖᛏᛖ."
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "ᚺᛁᛊᛏᛟᚱᛁ",
@@ -882,7 +890,7 @@
       "zecTransparent": "ᛉᚲᚨᛊᚺ ᛁᛊ ᛁᚾ ᛏᚺᛖ ᛈᚨᛏᚺ, ᛒᚢᛏ ᛏᚺᛖ ᚲᚢᛟᛏᛖ ᛞᛟᛖᛊ ᚾᛟᛏ ᛊᚺᛟᚹ ᚨ ᛊᚺᛁᛖᛚᛞᛖᛞ ᚨᛞᛞᚱᛖᛊᛊ, ᛊᛟ ᛏᚺᛁᛊ ᚺᛟᛈ ᛁᛊ ᛊᚲᛟᚱᛖᛞ ᛚᛁᚲᛖ ᚨ ᛈᚢᛒᛚᛁᚲ ᚲᚺᚨᛁᚾ.",
       "oneProtocol": "ᛟᚾᛖ ᛈᚱᛟᛏᛟᚲᛟᛚ ᚺᚨᚾᛞᛚᛖᛊ ᛏᚺᛖ ᛊᚹᚨᛈ.",
       "manyProtocols": "{count} ᛈᚱᛟᛏᛟᚲᛟᛚᛊ ᛊᛖᛖ ᛏᚺᛁᛊ ᚱᛟᚢᛏᛖ.",
-      "privateProvider": "ᚨ ᛈᚱᛁᚹᚨᛏᛖ ᛈᚱᛟᚹᛁᛞᛖᚱ ᚲᛖᛖᛈᛊ ᛏᚺᛖ ᛏᚹᛟ ᚹᚨᛚᛚᛖᛏᛊ ᚠᚱᛟᛗ ᛒᛖᛁᚾᚷ ᛚᛁᚾᚲᛖᛞ ᛟᚾ-ᚲᚺᚨᛁᚾ. ᛏᚺᚨᛏ ᛈᚱᛟᚹᛁᛞᛖᚱ ᛊᛏᛁᛚᛚ ᛊᛖᛖᛊ ᛏᚺᛖ ᛟᚱᛞᛖᚱ.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "ᛏᚺᛖ ᛊᚹᚨᛈ ᛗᛖᛗᛟ ᛁᛊ ᛈᚢᛒᛚᛁᚲ ᛟᚾ ᛏᚺᛖ ᚲᚺᚨᛁᚾ ᛁᛟᚢ ᛊᛖᚾᛞ ᚠᚱᛟᛗ, ᚨᚾᛞ ᛁᛏ ᚲᚨᚾ ᚾᚨᛗᛖ ᛏᚺᛖ ᚱᛖᚲᛖᛁᚹᛁᚾᚷ ᚨᛞᛞᚱᛖᛊᛊ.",
       "memoless": "ᚾᛟ ᛗᛖᛗᛟ ᛁᛊ ᚨᛏᛏᚨᚲᚺᛖᛞ, ᛊᛟ ᛏᚺᛖ ᛊᛖᚾᛞᛁᚾᚷ ᛏᚱᚨᚾᛊᚨᚲᛏᛁᛟᚾ ᛞᛟᛖᛊ ᚾᛟᛏ ᛈᚢᛒᛚᛁᛊᚺ ᚨ ᚱᛖᚲᛖᛁᚹᛁᚾᚷ ᚨᛞᛞᚱᛖᛊᛊ.",
       "streaming": "ᛏᚺᛖ ᛏᚱᚨᛞᛖ ᛁᛊ ᛊᛈᛚᛁᛏ ᛁᚾᛏᛟ ᛗᚨᚾᛁ ᛟᚾ-ᚲᚺᚨᛁᚾ ᛟᛒᛊᛖᚱᚹᚨᛏᛁᛟᚾᛊ.",

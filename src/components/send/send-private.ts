@@ -10,11 +10,11 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { isQuoteFor } from '@/hooks/use-quote'
 import { TokenBalance } from '@/hooks/use-wallet-balances'
 import { getQuotes } from '@/lib/api'
+import { type PrivateRouteInfo } from '@/lib/private-provider'
 import { resolveQuoteError } from '@/lib/errors'
 
-// The Send dialog's Private Send tab is the swap form's private send (see docs/private-swaps.md): a
-// same-asset Houdini order whose deposit the connected wallet pays. Only assets on Houdini's list qualify, and
-// not XRP: its deposit needs Houdini's destination tag, which the toolboxes would sign as a free-text memo.
+// The Send dialog's Private Send tab is the swap form's private send: a same-asset order whose
+// deposit the connected wallet pays. XRP is left out because its deposit tag is not signed in-app.
 export const usePrivateSendAssetLookup = () => {
   const { assets } = useAssets()
 
@@ -27,16 +27,23 @@ export const usePrivateSendAssetLookup = () => {
   }, [assets])
 }
 
-export const privateSendQuote = (asset: Asset, amount: string, sourceAddress: string, destinationAddress?: string, destinationMemo?: string) =>
+export const privateSendQuote = (
+  asset: Asset,
+  amount: string,
+  sourceAddress: string,
+  destinationAddress?: string,
+  destinationMemo?: string,
+  chosen?: PrivateRouteInfo
+) =>
   getQuotes({
     sellAsset: asset.identifier,
     buyAsset: asset.identifier,
     sellAmount: amount,
-    // Without a destination this is the indicative price, as on the swap form; with one it places
-    // the Houdini order, refunded to the sending wallet so the aggregator can pick routes that need one.
+    // Without a destination this is the indicative price. With one, it books the order and
+    // names the sending wallet as the refund address.
     ...(destinationAddress && { sourceAddress, refundAddress: sourceAddress, destinationAddress }),
-    // The memo / tag an exchange deposit address on a memo chain needs; Houdini passes it on with the payout.
     ...(destinationAddress && destinationMemo && { destinationMemo }),
+    ...(chosen && { engine: chosen.engine, routeProvider: chosen.provider }),
     dry: !destinationAddress,
     slippage: 99,
     providers: [AppConfig.privateProvider]

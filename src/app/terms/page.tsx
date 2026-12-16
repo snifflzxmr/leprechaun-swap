@@ -8,7 +8,12 @@ export default function TermsPage() {
         <p>By using this site you agree that:</p>
         <ol>
           <li>You are responsible for your own wallet and private keys.</li>
-          <li>Swaps are executed by the decentralized THORChain protocol — we do not control outcomes, fees, or settlement.</li>
+          <li>Swaps on the Swap and Limit tabs are executed by the decentralized THORChain protocol, or by Maya Protocol — we do not control outcomes, fees, or settlement.</li>
+          <li>
+            An opt-in private swap is not a THORChain or Maya swap. It is sent to a third-party instant exchange chosen through kyc.rip, limited to
+            providers kyc.rip rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.
+            This site does not custody the coins and does not store the address or the trade id.
+          </li>
           <li>Cryptocurrency transactions are irreversible. Verify all details before confirming.</li>
           <li>This interface is provided “as is” with no warranties.</li>
           <li>You will not use the site for illegal activity.</li>

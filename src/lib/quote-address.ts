@@ -78,7 +78,7 @@ export function addressesMatch(expected: string, actual: string): boolean {
 
 // THORChain and Maya put the payout address in the third memo field
 // (`=:ASSET:ADDRESS:...`, including the limit-order `=<:` form). Other memos,
-// such as a Houdini deposit tag, are not addresses and are left alone.
+// such as a private deposit tag, are not addresses and are left alone.
 function memoAddressField(memo: string | undefined): string | undefined {
   if (!memo) return undefined
   const trimmed = memo.trim()

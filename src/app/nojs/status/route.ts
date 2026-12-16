@@ -14,6 +14,7 @@ export async function GET(req: NextRequest) {
   const retryAfter = rateLimit(req, 'nojs-status', 180)
   const theme = parseTheme(req.nextUrl.searchParams.get('theme') ?? undefined)
   const hash = req.nextUrl.searchParams.get('hash') ?? ''
+  const secret = req.nextUrl.searchParams.get('secret') ?? ''
   if (retryAfter !== null) {
     return htmlResponse(renderStatus({ theme, hash, refresh: false, lookup: { kind: 'unavailable' } }), 429, {
       'Retry-After': String(retryAfter)
@@ -22,13 +23,14 @@ export async function GET(req: NextRequest) {
   if (!hash.trim()) return htmlResponse(renderStatus({ theme, refresh: false }))
   if (hash.length > 300) return htmlResponse(renderStatus({ theme, lookup: { kind: 'invalid' }, refresh: false }), 400)
 
-  const result = await lookupNojsStatus(hash)
+  const result = await lookupNojsStatus(hash, secret || undefined)
   const status = result.lookup.kind === 'found' ? result.lookup.swap.status : 'lookup'
   const refresh = result.lookup.kind === 'invalid' ? false : statusRefreshes(status)
   return htmlResponse(
     renderStatus({
       theme,
       hash: result.hash ?? hash,
+      secret,
       lookup: result.lookup,
       stages: result.stages,
       refresh

@@ -10,7 +10,7 @@
     "test:agent-contracts": "node test/agent-contracts.test.mjs",
     "test:i18n": "node test/i18n-protocol.test.mjs",
     "test:security": "node --experimental-strip-types --test test/security-fixes.test.ts",
-    "test:privacy": "node --experimental-strip-types --test test/privacy-score.test.ts test/stealth-choice.test.ts test/fortune.test.ts test/tor-context.test.ts test/swap-features.test.ts",
+    "test:privacy": "node --experimental-strip-types --test test/kyc-rip.test.ts test/privacy-score.test.ts test/stealth-choice.test.ts test/fortune.test.ts test/tor-context.test.ts test/swap-features.test.ts",
     "test:nojs": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/nojs.test.ts",
     "test:rescue": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/rescue.test.ts",
     "test:menu": "node --experimental-strip-types --test test/menu-button.test.ts",

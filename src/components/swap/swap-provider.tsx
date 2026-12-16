@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { ProviderName } from '@tcswap/helpers'
+import { isPrivateProvider } from '@/lib/private-provider'
 import { providerLabel } from '@/lib/swap-helpers'
 
 export const SwapProvider = ({ provider }: { provider: ProviderName }) => {
@@ -13,8 +14,10 @@ export const SwapProvider = ({ provider }: { provider: ProviderName }) => {
     icon = 'near'
   } else if (provider === 'ONEINCH') {
     icon = 'oneinch'
-  } else if (provider === 'HOUDINI') {
-    icon = 'houdini'
+  }
+
+  if (isPrivateProvider(provider) || !icon) {
+    return <span className="text-txt-high-contrast font-semibold">{providerLabel(provider)}</span>
   }
 
   return (

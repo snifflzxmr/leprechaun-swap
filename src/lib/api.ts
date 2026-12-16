@@ -6,6 +6,7 @@ import { normalizeThorBankDenom } from '@/lib/swap-helpers'
 import { referralHeaders } from '@/lib/referral'
 import { moneroSwapAddressError } from '@/lib/monero-address'
 import { isDeniedAssetId } from '@/lib/denied-assets'
+import { isPrivateProvider, type PrivateRouteInfo } from '@/lib/private-provider'
 import { isXmrAssetId, quoteNeedsXmrPath } from '@/lib/xmr'
 
 // No API key here. The aggregator route attaches the server-side key.
@@ -195,14 +196,76 @@ async function fetchXmrQuote(
   return data.routes as Awaited<ReturnType<typeof USwapApi.getSwapQuote>>['routes']
 }
 
-export const getQuotes = async (
-  json: QuoteRequest & { streamingInterval?: number; streamingQuantity?: number; destinationMemo?: string },
-  abortController?: AbortController
-) => {
+type QuoteJson = QuoteRequest & {
+  streamingInterval?: number
+  streamingQuantity?: number
+  destinationMemo?: string
+  engine?: string
+  routeProvider?: string
+  idempotencyKey?: string
+}
+
+type SwapRoutes = Awaited<ReturnType<typeof USwapApi.getSwapQuote>>['routes']
+
+async function fetchPrivateQuotes(json: QuoteJson, abortController?: AbortController): Promise<SwapRoutes> {
+  const ordering = !!json.destinationAddress
+  const response = await fetch(ordering ? '/api/private/order' : '/api/private/estimate', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      sellAsset: json.sellAsset,
+      buyAsset: json.buyAsset,
+      sellAmount: json.sellAmount,
+      destinationAddress: json.destinationAddress,
+      destinationMemo: json.destinationMemo,
+      refundAddress: json.refundAddress,
+      sourceAddress: json.sourceAddress,
+      engine: json.engine,
+      routeProvider: json.routeProvider,
+      idempotencyKey: json.idempotencyKey || (ordering ? crypto.randomUUID() : undefined)
+    }),
+    signal: abortController?.signal
+  })
+  const data = (await response.json().catch(() => null)) as { routes?: SwapRoutes; error?: string } | null
+  if (!response.ok || !data || !Array.isArray(data.routes) || !data.routes[0]) {
+    throw new Error(data?.error || 'No no-KYC, no-log route is available for this pair.')
+  }
+  let route = data.routes[0]
+  const info = (route.meta as { private?: PrivateRouteInfo } | undefined)?.private
+  if (ordering && !route.inboundAddress && info?.tradeId) {
+    const started = Date.now()
+    while (Date.now() - started < 20_000) {
+      if (abortController?.signal.aborted) throw new DOMException('The request was aborted.', 'AbortError')
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      const status = await fetch('/api/private/status', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: info.tradeId, engine: info.engine, secret: info.secret }),
+        signal: abortController?.signal
+      })
+      const body = (await status.json().catch(() => null)) as { depositAddress?: string; depositAmount?: string; depositMemo?: string; status?: string; error?: string } | null
+      if (body?.depositAddress) {
+        route = { ...route, inboundAddress: body.depositAddress, sellAmount: body.depositAmount || route.sellAmount, memo: body.depositMemo || route.memo }
+        break
+      }
+      if (body?.status === 'failed' || body?.status === 'expired') {
+        throw new Error('The order could not be opened. Nothing was sent.')
+      }
+    }
+    if (!route.inboundAddress) {
+      throw new Error(`The deposit address is not ready yet. Look up order ${info.tradeId} on the status page as a private order.`)
+    }
+  }
+  return [route]
+}
+
+export const getQuotes = async (json: QuoteJson, abortController?: AbortController) => {
   if (isDeniedAssetId(json.sellAsset) || isDeniedAssetId(json.buyAsset)) {
     throw new Error('This pair is not available.')
   }
   if (quoteNeedsXmrPath(json.sellAsset, json.buyAsset)) return fetchXmrQuote(json, abortController)
+  const providers = json.providers ?? []
+  if (providers.length === 1 && isPrivateProvider(providers[0])) return fetchPrivateQuotes(json, abortController)
   ensureAggregatorClient()
   return USwapApi.getSwapQuote(json as QuoteRequest, {
     abortController,

@@ -46,11 +46,11 @@ test('a memoless public swap scores higher than one with a memo', () => {
 
 test('a private provider is scored above a plain memo swap and the explanation stays honest', () => {
   const score = scoreRoute(
-    route({ sellAsset: 'BTC.BTC', buyAsset: 'ETH.ETH', expectedBuyAmount: '1', providers: ['HOUDINI'], meta: { houdini: { swapName: 'private' } } })
+    route({ sellAsset: 'BTC.BTC', buyAsset: 'ETH.ETH', expectedBuyAmount: '1', providers: ['KYCRIP'], meta: { private: { provider: 'FromQuote' } } })
   )
   assert.equal(score.clovers, 3)
   assert.ok(score.factors.some(factor => factor.id === 'privateProvider'))
-  assert.equal(routeKind(['HOUDINI']), 'private')
+  assert.equal(routeKind(['KYCRIP']), 'private')
 })
 
 test('an XMR leg outranks a public route and is not treated as three extra hops', () => {
@@ -123,7 +123,7 @@ test('a destination buried in a memo is not mistaken for Monero', () => {
 })
 
 test('the score never leaves 1 to 5', () => {
-  const high = scoreRoute({ sellAsset: 'XMR.XMR', buyAsset: 'XMR.XMR', expectedBuyAmount: '1', providers: ['HOUDINI'], memo: undefined })
+  const high = scoreRoute({ sellAsset: 'XMR.XMR', buyAsset: 'XMR.XMR', expectedBuyAmount: '1', providers: ['KYCRIP'], memo: undefined })
   const low = scoreRoute({
     sellAsset: 'BTC.BTC',
     buyAsset: 'ETH.ETH',

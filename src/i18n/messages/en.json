@@ -170,8 +170,14 @@
       "rate": "Rate",
       "floatingRate": "Floating",
       "floatingRateTooltip": "A private swap is priced when your deposit is confirmed by the exchange, so the amount you receive can differ from the quote.",
-      "route": "Route",
-      "routeTooltip": "The exchanges your swap is routed through. A private swap passes through two, so neither can link where the funds came from to where they go."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "I understand the price impact is in addition to the slippage tolerance. I accept the high price impact on this swap",
@@ -185,7 +191,7 @@
     "instant": {
       "sendTitle": "Send {asset}",
       "sendDescription": "Send exactly <b>{amount} {ticker}</b> to the address below from a self custody wallet.",
-      "sendDescriptionHoudini": "Send <b>{amount} {ticker}</b> to the address below.",
+      "sendDescriptionPrivate": "Send <b>{amount} {ticker}</b> to the address below.",
       "qrCodeAlt": "QR Code",
       "expiresIn": "Expires in",
       "memoRequired": "Memo (required)",
@@ -354,8 +360,8 @@
       "modeSend": "Send",
       "modeSwapHint": "Into another asset, privately",
       "modeSendHint": "To another wallet, privately",
-      "disclaimer": "Private Swap is powered by <link>Houdini</link>",
-      "disclaimerSend": "Private Send is powered by <link>Houdini</link>",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "I accept the <link>Terms of Service</link>"
     },
     "streaming": {
@@ -825,7 +831,9 @@
     "unavailableTitle": "Status could not be loaded",
     "unavailableBody": "The status service did not answer. Try again in a moment.",
     "privateUnavailableTitle": "Private orders cannot be checked from here",
-    "privateUnavailableBody": "A private order is looked up through the swap service. This server is not set up to reach it. The public record of a native swap can still be checked with Auto.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it",
     "sent": "Sent",
     "received": "Received",
     "estimated": "expected, not yet sent",
@@ -929,7 +937,7 @@
       "zecTransparent": "Zcash is in the path, but the quote does not show a shielded address, so this hop is scored like a public chain.",
       "oneProtocol": "One protocol handles the swap.",
       "manyProtocols": "{count} protocols see this route.",
-      "privateProvider": "A private provider keeps the two wallets from being linked on-chain. That provider still sees the order.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "The swap memo is public on the chain you send from, and it can name the receiving address.",
       "memoless": "No memo is attached, so the sending transaction does not publish a receiving address.",
       "streaming": "The trade is split into many on-chain observations.",

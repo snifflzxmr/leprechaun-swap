@@ -156,8 +156,14 @@
       "rate": "汇率",
       "floatingRate": "浮动",
       "floatingRateTooltip": "隐私兑换的价格在交易所确认你的存入后才确定，因此你实际收到的数量可能与报价不同。",
-      "route": "路由",
-      "routeTooltip": "你的兑换所经过的交易所。隐私兑换会经过两家交易所，因此任何一家都无法将资金来源与去向关联起来。"
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "我理解价格影响是在Slippage容差之外的额外部分。我接受本次兑换的高价格影响。",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "发送{asset}",
       "sendDescription": "请从自托管钱包向下方地址精确发送<b>{amount} {ticker}</b>。",
-      "sendDescriptionHoudini": "请将 <b>{amount} {ticker}</b> 发送至以下地址。",
       "qrCodeAlt": "二维码",
       "expiresIn": "剩余时间",
       "memoRequired": "备注（必填）",
@@ -192,7 +197,8 @@
           "title": "存入时限已过期",
           "description": "请勿向此地址发送资金。请发起新的兑换以获取新的存入信息。"
         }
-      }
+      },
+      "sendDescriptionPrivate": "请将 <b>{amount} {ticker}</b> 发送至以下地址。"
     },
     "error": {
       "memoMissing": "缺少Memo",
@@ -339,8 +345,8 @@
       "modeSend": "发送",
       "modeSwapHint": "私密兑换为其他资产",
       "modeSendHint": "私密发送至其他钱包",
-      "disclaimer": "Private Swap 由 <link>Houdini</link> 提供支持",
-      "disclaimerSend": "Private Send 由 <link>Houdini</link> 提供支持",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "我接受<link>服务条款</link>"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "无法加载状态",
     "unavailableBody": "状态服务没有响应。请稍后再试。",
     "privateUnavailableTitle": "无法在这里查询私人订单",
-    "privateUnavailableBody": "私人订单通过兑换服务查询。此服务器尚未配置为访问该服务。原生兑换的公开记录仍可用“自动”查询。",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "已发送",
     "received": "已收到",
     "estimated": "预计数量，尚未发送",
@@ -805,7 +811,9 @@
       "refunded": "兑换已退款。",
       "refunding": "退款正在进行。",
       "failed": "兑换没有完成。"
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "历史记录",
@@ -882,7 +890,7 @@
       "zecTransparent": "路径中有 Zcash，但报价没有显示屏蔽地址，因此这一跳按公开链计分。",
       "oneProtocol": "由一个协议完成兑换。",
       "manyProtocols": "{count} 个协议能看到这条路线。",
-      "privateProvider": "隐私服务商让两个钱包在链上无法关联。该服务商仍然能看到这笔订单。",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "兑换备注写在你发送的那条链上，并且可能写明收款地址。",
       "memoless": "没有备注，因此发送交易不会公开收款地址。",
       "streaming": "这笔兑换被拆成许多次链上记录。",

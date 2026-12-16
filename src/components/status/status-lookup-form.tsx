@@ -21,22 +21,28 @@ export function StatusLookupForm() {
   const searchParams = useSearchParams()
   const currentHash = pathname.startsWith('/status/') ? decodeURIComponent(pathname.slice('/status/'.length)) : ''
   const currentNetwork = networkFrom(searchParams.get('network'))
+  const currentSecret = searchParams.get('secret') ?? ''
   const [hash, setHash] = useState(currentHash)
   const [network, setNetwork] = useState<StatusNetwork>(currentNetwork)
+  const [secret, setSecret] = useState(currentSecret)
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     setHash(currentHash)
     setNetwork(currentNetwork)
+    setSecret(currentSecret)
     setSubmitting(false)
-  }, [currentHash, currentNetwork])
+  }, [currentHash, currentNetwork, currentSecret])
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const next = hash.trim()
     if (!next) return
-    const params = network === 'auto' ? '' : `?network=${network}`
-    const path = `/status/${encodeURIComponent(next)}${params}`
+    const params = new URLSearchParams()
+    if (network !== 'auto') params.set('network', network)
+    if (network === 'private' && secret.trim()) params.set('secret', secret.trim())
+    const query = params.size ? `?${params}` : ''
+    const path = `/status/${encodeURIComponent(next)}${query}`
     const here = `${window.location.pathname}${window.location.search}`
     if (here === path) {
       router.refresh()
@@ -84,6 +90,26 @@ export function StatusLookupForm() {
           ))}
         </select>
       </div>
+      {network === 'private' && (
+        <div>
+          <label htmlFor="swap-status-secret" className="text-txt-high-contrast mb-2 block text-sm font-medium">
+            {t('secretLabel')}
+          </label>
+          <Input
+            id="swap-status-secret"
+            name="secret"
+            value={secret}
+            maxLength={200}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={t('secretPlaceholder')}
+            onChange={event => {
+              setSubmitting(false)
+              setSecret(event.target.value)
+            }}
+          />
+        </div>
+      )}
       <GenericButton type="submit" colorType="3" size="medium" disabled={submitting || !hash.trim()}>
         {submitting ? t('looking') : t('submit')}
       </GenericButton>

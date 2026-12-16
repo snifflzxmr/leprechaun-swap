@@ -8,7 +8,7 @@ const MAX_BPS = 1000
 const THOR_PROVIDERS = new Set(['THORCHAIN', 'THORCHAIN_STREAMING'])
 const MAYA_PROVIDERS = new Set(['MAYACHAIN', 'MAYACHAIN_STREAMING'])
 
-type Family = 'thor' | 'maya' | 'houdini' | 'other'
+type Family = 'thor' | 'maya' | 'private' | 'other'
 
 export type QuoteAffiliate = { affiliate: string; affiliateFee: number }
 
@@ -25,7 +25,7 @@ function readPair(nameKey: string, bpsKey: string): QuoteAffiliate | undefined {
 }
 
 export function familyOfProvider(provider: string): Family {
-  if (provider === 'HOUDINI') return 'houdini'
+  if (provider === 'KYCRIP') return 'private'
   if (THOR_PROVIDERS.has(provider)) return 'thor'
   if (MAYA_PROVIDERS.has(provider)) return 'maya'
   return 'other'
@@ -34,7 +34,7 @@ export function familyOfProvider(provider: string): Family {
 // THOR and Maya each have their own pair. The generic pair is only for a
 // provider that is neither, so a THOR address is never used as Maya's fallback.
 export function affiliateForFamily(family: Family): QuoteAffiliate | undefined {
-  if (family === 'houdini') return undefined
+  if (family === 'private') return undefined
   if (family === 'thor') return readPair('AFFILIATE_THOR_NAME', 'AFFILIATE_THOR_BPS')
   if (family === 'maya') return readPair('AFFILIATE_MAYA_NAME', 'AFFILIATE_MAYA_BPS')
   return readPair('AFFILIATE_NAME', 'AFFILIATE_BPS')

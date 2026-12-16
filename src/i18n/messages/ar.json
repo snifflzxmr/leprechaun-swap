@@ -156,8 +156,14 @@
       "rate": "السعر",
       "floatingRate": "متغيّر",
       "floatingRateTooltip": "يُحدَّد سعر المبادلة الخاصة عند تأكيد إيداعك من قِبل المنصة، لذا قد يختلف المبلغ الذي تستلمه عن السعر المعروض.",
-      "route": "المسار",
-      "routeTooltip": "المنصات التي تمر عبرها مبادلتك. تمر المبادلة الخاصة عبر منصتين، بحيث لا تستطيع أي منهما الربط بين مصدر الأموال ووجهتها."
+      "route": "Provider",
+      "routeTooltip": "The instant exchange named on this quote. kyc.rip rates it no-KYC and no-logs. It holds the coins while the swap is open. The rating is not a guarantee.",
+      "kycRating": "KYC",
+      "logRating": "Logs",
+      "kycValue": "No KYC (A)",
+      "logValue": "No logs (A)",
+      "ratingNote": "Rated by kyc.rip. Not a guarantee.",
+      "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee."
     },
     "warning": {
       "highPriceImpact": "أُدرِك أن تأثير السعر يُضاف إلى حد تحمّل الـ Slippage. أقبل تأثير السعر المرتفع على هذا التبادل",
@@ -171,7 +177,6 @@
     "instant": {
       "sendTitle": "إرسال {asset}",
       "sendDescription": "أرسِل بالضبط <b>{amount} {ticker}</b> إلى العنوان أدناه من محفظة ذاتية الحفظ.",
-      "sendDescriptionHoudini": "أرسل <b>{amount} {ticker}</b> إلى العنوان أدناه.",
       "qrCodeAlt": "رمز QR",
       "expiresIn": "ينتهي خلال",
       "memoRequired": "المذكّرة (مطلوبة)",
@@ -192,7 +197,8 @@
           "title": "انتهت مهلة الإيداع",
           "description": "لا ترسل أي أموال إلى هذا العنوان. ابدأ عملية تبادل جديدة للحصول على تفاصيل إيداع جديدة."
         }
-      }
+      },
+      "sendDescriptionPrivate": "أرسل <b>{amount} {ticker}</b> إلى العنوان أدناه."
     },
     "error": {
       "memoMissing": "الـ Memo مفقود",
@@ -339,8 +345,8 @@
       "modeSend": "إرسال",
       "modeSwapHint": "إلى أصل آخر، بخصوصية",
       "modeSendHint": "إلى محفظة أخرى، بخصوصية",
-      "disclaimer": "التبديل الخاص مدعوم بواسطة <link>Houdini</link>",
-      "disclaimerSend": "الإرسال الخاص مدعوم بواسطة <link>Houdini</link>",
+      "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "أوافق على <link>شروط الخدمة</link>"
     },
     "streaming": {
@@ -779,7 +785,7 @@
     "unavailableTitle": "تعذّر تحميل الحالة",
     "unavailableBody": "لم تستجب خدمة الحالة. أعد المحاولة بعد لحظة.",
     "privateUnavailableTitle": "لا يمكن التحقق من الطلبات الخاصة من هنا",
-    "privateUnavailableBody": "يُستعلم عن الطلب الخاص عبر خدمة المبادلة. هذا الخادم غير مُعد للوصول إليها. ما زال يمكن التحقق من السجل العام لمبادلة أصلية عبر تلقائي.",
+    "privateUnavailableBody": "The private-order service did not answer. Try again in a moment. A native swap can still be checked with Auto.",
     "sent": "تم الإرسال",
     "received": "تم الاستلام",
     "estimated": "متوقع، لم يُرسل بعد",
@@ -805,7 +811,9 @@
       "refunded": "أُعيدت المبادلة.",
       "refunding": "الاسترداد قيد التنفيذ.",
       "failed": "لم تكتمل المبادلة."
-    }
+    },
+    "secretLabel": "Tracking secret",
+    "secretPlaceholder": "From your swap, if you have it"
   },
   "tx": {
     "title": "السجل",
@@ -882,7 +890,7 @@
       "zecTransparent": "Zcash في المسار، لكن العرض لا يُظهر عنوانًا محميًا، لذلك تُحسب هذه القفزة كسلسلة عامة.",
       "oneProtocol": "بروتوكول واحد ينفّذ المبادلة.",
       "manyProtocols": "{count} بروتوكولات ترى هذا المسار.",
-      "privateProvider": "مزود خاص يمنع ربط المحفظتين على السلسلة. هذا المزود ما زال يرى الطلب.",
+      "privateProvider": "A private provider is meant to keep the two wallets from being linked on-chain. That provider still sees the order. The rating is not a guarantee.",
       "memo": "ملاحظة المبادلة علنية على السلسلة التي ترسل منها، وقد تذكر عنوان الاستلام.",
       "memoless": "لا توجد ملاحظة، لذا معاملة الإرسال لا تنشر عنوان استلام.",
       "streaming": "المبادلة مقسّمة إلى ملاحظات كثيرة على السلسلة.",

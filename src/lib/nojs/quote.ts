@@ -322,7 +322,7 @@ function usable(route: RouteLike, destination: string): boolean {
   if (isDeniedAssetId(route.sellAsset) || isDeniedAssetId(route.buyAsset)) return false
   if (isXmrAssetId(route.sellAsset) || isXmrAssetId(route.buyAsset)) return false
   const provider = providerName(route.providers)
-  if (provider.toUpperCase().includes('HOUDINI')) return false
+  if (provider.toUpperCase().includes('KYCRIP')) return false
   return !mayaRejectsTaproot(provider, chainFromId(route.buyAsset), destination)
 }
 

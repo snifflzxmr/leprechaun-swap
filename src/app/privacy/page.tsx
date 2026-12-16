@@ -42,6 +42,13 @@ export default function PrivacyPage() {
           site — so a quote can be priced and a swap can be built. The request this site forwards does not include your IP address, your browser, the
           page you were on, or your cookies. Reading a balance also contacts the chain&apos;s own network. Transactions on those networks are public.
         </p>
+        <p>
+          If you choose a private swap, the amount, the asset pair, and the receiving address are sent from this site&apos;s server to kyc.rip
+          (api.kyc.rip) so it can price a route and open an order with a third-party instant exchange. The request is limited to providers kyc.rip
+          rates as no-KYC and no-logs. That rating is not a guarantee. The exchange holds the coins for the few minutes of the swap. This site does
+          not write the address, the trade id, or the tracking secret to a log or a database. The secret stays in your browser so the status page can
+          ask about that order. kyc.rip and the exchange that fills the order see the order while it is open.
+        </p>
 
         <h2>Connection logs</h2>
         <p>

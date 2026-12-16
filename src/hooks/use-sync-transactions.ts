@@ -1,10 +1,10 @@
 import { useQueries } from '@tanstack/react-query'
 import { getChainConfig } from '@tcswap/core'
-import { ProviderName } from '@tcswap/helpers'
 import { AxiosError } from 'axios'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { getTrack } from '@/lib/api'
+import { isPrivateProvider } from '@/lib/private-provider'
 import { isXmrChain } from '@/lib/xmr'
 import { getTransferStatus, transferDropWindow } from '@/lib/transfer-status'
 import { SendTransaction, TxStatus, usePendingTransactions, useSetTransactionDetails, useSetTransactionStatus } from '@/store/transaction-store'
@@ -59,8 +59,8 @@ export const useSyncTransactions = () => {
   const queries = pendingTransactions.map(tx => {
     return {
       queryKey: ['transaction', tx.uid],
-      // Sends hit public nodes and keyless explorers, so they poll slower.
-      refetchInterval: tx.kind === 'send' ? SEND_POLL_MS : 5_000,
+      // Sends and private orders poll slower. A private order is checked no faster than every 15 seconds.
+      refetchInterval: tx.kind === 'send' || isPrivateProvider(tx.provider) ? SEND_POLL_MS : 5_000,
       // syncSend counts failed lookups itself.
       ...(tx.kind === 'send' && { retry: false }),
       refetchIntervalInBackground: false,
@@ -68,16 +68,38 @@ export const useSyncTransactions = () => {
         if (tx.kind === 'send') return syncSend(tx, setTransactionStatus)
 
         // A deposit channel the provider has not seen a deposit into: once its window closes there
-        // is nothing to track. Not for a Houdini order - Houdini watches the deposit itself and
-        // reports EXPIRED (or a late deposit's CONFIRMING) as the order's own status, so the local
-        // clock must not stop the polling that would deliver it.
+        // is nothing to track. A private order reports EXPIRED itself, so the local clock must not
+        // stop the polling that would deliver that status.
         const isUnpaidChannel = !!tx.qrCodeData && !tx.hash && tx.status === 'not_started'
         const isLapsed = !tx.expiration || tx.expiration < new Date().getTime() / 1000
-        const providerTracksExpiry = tx.provider === ProviderName.HOUDINI
+        const providerTracksExpiry = isPrivateProvider(tx.provider)
 
         if (isUnpaidChannel && isLapsed && !providerTracksExpiry) {
           setTransactionStatus(tx.uid, 'expired')
           return null
+        }
+
+        if (isPrivateProvider(tx.provider) && tx.providerSwapId) {
+          return fetch('/api/private/status', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ id: tx.providerSwapId, engine: tx.providerEngine, secret: tx.providerSwapSecret })
+          })
+            .then(async response => {
+              const data = (await response.json().catch(() => null)) as { status?: string; hash?: string; fromAmount?: string; toAmount?: string; error?: string } | null
+              if (response.status === 404 && isUnpaidChannel && isLapsed) {
+                setTransactionStatus(tx.uid, 'expired')
+                return null
+              }
+              if (!response.ok || !data?.status) throw new Error(data?.error || 'status')
+              const becameComplete = data.status === 'completed' && tx.status !== 'completed'
+              setTransactionDetails(tx.uid, data)
+              if (becameComplete && !luckyToasted.has(tx.uid)) {
+                luckyToasted.add(tx.uid)
+                toast.success(t('toast.luckySwap'))
+              }
+              return data
+            })
         }
 
         return getTrack({
@@ -108,9 +130,8 @@ export const useSyncTransactions = () => {
               return null
             }
 
-            // The provider no longer knows the swap (Houdini forgets an order after 48h) and it
-            // never saw a deposit before the window closed: a lapsed order, not one to keep polling
-            // forever. A 404 is the aggregator's "not found" only - its other failures are 5xx.
+            // The provider no longer knows the swap and never saw a deposit before the window
+            // closed: a lapsed order, not one to keep polling forever. A 404 is "not found" only.
             if (error instanceof AxiosError && error.response?.status === 404 && isUnpaidChannel && isLapsed) {
               setTransactionStatus(tx.uid, 'expired')
               return null

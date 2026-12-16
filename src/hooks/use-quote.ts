@@ -7,7 +7,7 @@ import { useAssetFrom, useAssetTo, useCustomInterval, useCustomQuantity, useSlip
 import { getQuotes } from '@/lib/api'
 import { resolveQuoteError } from '@/lib/errors'
 import { rankRoutes, type RankedRoutes } from '@/lib/privacy-score'
-import { isHoudiniProvider } from '@/lib/swap-helpers'
+import { isPrivateProvider } from '@/lib/private-provider'
 import { useIsLimitSwap } from '@/store/limit-swap-store'
 import { useIsPrivateSend, useIsPrivateSwap } from '@/store/private-swap-store'
 import { useStealthStore } from '@/store/stealth-store'
@@ -93,7 +93,7 @@ export const useQuote = (): UseQuote => {
     placeholderData: previous => {
       const first = previous?.[0]
       if (!first || !isQuoteFor(first, assetFrom?.identifier, assetTo?.identifier)) return undefined
-      if (isHoudiniProvider(first.providers[0]) !== isPrivateSwap) return undefined
+      if (isPrivateProvider(first.providers[0]) !== isPrivateSwap) return undefined
       return previous
     },
     enabled: !!(stealthReady && !valueFrom.eqValue(0) && assetFrom?.identifier && assetTo?.identifier && pairMatchesMode),
