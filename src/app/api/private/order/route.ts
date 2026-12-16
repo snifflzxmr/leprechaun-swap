@@ -64,6 +64,8 @@ export async function POST(req: NextRequest) {
       provider: field(record, 'routeProvider', 80) || undefined,
       idempotencyKey
     })
+    // No swap status and no tx hash here. The deposit screen starts at not_started and
+    // stays there until a later status poll says the deposit was confirmed.
     const sellAmount = order.depositAmount || field(record, 'sellAmount', 40)
     return NextResponse.json(
       {

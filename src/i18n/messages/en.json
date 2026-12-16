@@ -852,6 +852,7 @@
     "viaPrivate": "Private order",
     "state": {
       "pending": "Pending",
+      "awaiting": "Waiting for deposit",
       "confirming": "Confirming",
       "completed": "Completed",
       "refunded": "Refunded",
@@ -859,6 +860,7 @@
     },
     "detail": {
       "pending": "The swap is in progress.",
+      "awaiting": "Waiting for your deposit. Nothing has been received.",
       "confirming": "The inbound transaction has been seen and is waiting for confirmations.",
       "outbound": "The swap is done on the way in. The outbound has not been sent yet.",
       "completed": "The swap finished and the outbound is recorded.",

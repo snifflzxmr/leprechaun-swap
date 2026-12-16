@@ -4,6 +4,7 @@ import { AxiosError } from 'axios'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { getTrack } from '@/lib/api'
+import { chainTxId, privatePollResult } from '@/lib/kyc-rip-map'
 import { isPrivateProvider } from '@/lib/private-provider'
 import { isXmrChain } from '@/lib/xmr'
 import { getTransferStatus, transferDropWindow } from '@/lib/transfer-status'
@@ -86,14 +87,14 @@ export const useSyncTransactions = () => {
             body: JSON.stringify({ id: tx.providerSwapId, engine: tx.providerEngine, secret: tx.providerSwapSecret })
           })
             .then(async response => {
-              const data = (await response.json().catch(() => null)) as { status?: string; hash?: string; fromAmount?: string; toAmount?: string; error?: string } | null
-              if (response.status === 404 && isUnpaidChannel && isLapsed) {
-                setTransactionStatus(tx.uid, 'expired')
-                return null
-              }
-              if (!response.ok || !data?.status) throw new Error(data?.error || 'status')
-              const becameComplete = data.status === 'completed' && tx.status !== 'completed'
-              setTransactionDetails(tx.uid, data)
+              const data = (await response.json().catch(() => null)) as { error?: string } | null
+              // A failed or missing status check is not a deposit. Leave the address and QR up.
+              if (!response.ok) throw new Error(data?.error || 'status')
+              const decision = privatePollResult({ ok: true, body: data })
+              if (!decision.apply) return null
+              const hash = decision.hash || chainTxId(tx.hash)
+              const becameComplete = decision.status === 'completed' && tx.status !== 'completed'
+              setTransactionDetails(tx.uid, { ...(data ?? {}), status: decision.status, hash, depositSeen: decision.depositSeen })
               if (becameComplete && !luckyToasted.has(tx.uid)) {
                 luckyToasted.add(tx.uid)
                 toast.success(t('toast.luckySwap'))

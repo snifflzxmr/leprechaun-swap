@@ -48,7 +48,9 @@ export async function StatusResult({ lookup }: { lookup: StatusLookup }) {
   return (
     <section className="mt-6 space-y-4" role="status">
       <div className="flex flex-wrap items-center gap-3">
-        <span className={`rounded-full border px-3 py-1 text-sm font-semibold ${badgeClass[swap.status]}`}>{t(`state.${swap.status}`)}</span>
+        <span className={`rounded-full border px-3 py-1 text-sm font-semibold ${badgeClass[swap.status] ?? ''}`}>
+          {t(swap.detail === 'awaiting' ? 'state.awaiting' : `state.${swap.status}`)}
+        </span>
         {swap.via === 'maya' && <span className="text-txt-label-small text-xs">{t('viaMaya')}</span>}
         {swap.via === 'private' && <span className="text-txt-label-small text-xs">{t('viaPrivate')}</span>}
       </div>

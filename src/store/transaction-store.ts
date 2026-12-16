@@ -3,6 +3,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { useShallow } from 'zustand/react/shallow'
 import { Asset } from '@/components/swap/asset'
+import { privateDepositDetected } from '@/lib/kyc-rip-map'
+import { isPrivateProvider } from '@/lib/private-provider'
 
 // 'broadcast': a send history cannot confirm on its chain - known to be submitted, nothing more.
 export type TxStatus = 'not_started' | 'pending' | 'swapping' | 'completed' | 'failed' | 'expired' | 'refunded' | 'unknown' | 'broadcast'
@@ -155,9 +157,14 @@ export const useTransaction = (uid?: string) => transactionStore(state => (uid ?
 
 export const isTxPending = (status: string) => status === 'not_started' || status === 'swapping' || status === 'pending'
 export const isTxTerminal = (status: string) => status === 'completed' || status === 'failed' || status === 'expired' || status === 'refunded'
-// The tracker has seen the deposit into a channel: it has a hash, or the swap moved past waiting.
+// A memoless tracker has seen the deposit into a channel: it has a hash, or the swap moved past waiting.
+// A private order does not use that rule. Its `pending` means kyc.rip said CONFIRMING, and a hash,
+// amount, or memo filled in at creation is not a payment. Unknown and failed statuses keep the deposit step.
 const DEPOSIT_SEEN_STATUSES: TxStatus[] = ['pending', 'swapping', 'completed', 'failed', 'refunded']
-export const hasDepositArrived = (tx: Transaction) => !!tx.hash || DEPOSIT_SEEN_STATUSES.includes(tx.status)
+export const hasDepositArrived = (tx: Transaction) => {
+  if (tx.kind !== 'send' && isPrivateProvider(tx.provider)) return privateDepositDetected(tx.status)
+  return !!tx.hash || DEPOSIT_SEEN_STATUSES.includes(tx.status)
+}
 
 // Sends never get tracker details, so they are only polled while pending.
 const isTxSyncable = (tx: Transaction) => isTxPending(tx.status) || (tx.kind !== 'send' && !tx.details && !isTxTerminal(tx.status))

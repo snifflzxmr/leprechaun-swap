@@ -4,7 +4,7 @@
 
 export type SwapViewStatus = 'pending' | 'confirming' | 'completed' | 'refunded' | 'failed'
 
-export type StatusDetail = 'pending' | 'confirming' | 'outbound' | 'completed' | 'refunded' | 'refunding' | 'failed'
+export type StatusDetail = 'pending' | 'awaiting' | 'confirming' | 'outbound' | 'completed' | 'refunded' | 'refunding' | 'failed'
 
 export type StatusNetwork = 'auto' | 'maya' | 'private'
 

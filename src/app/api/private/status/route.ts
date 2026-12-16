@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { KycRipError, lookupPrivateOrder } from '@/lib/kyc-rip'
-import { mapPrivateStatus } from '@/lib/kyc-rip-map'
+import { presentPrivateOrder } from '@/lib/kyc-rip-map'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 
@@ -43,11 +43,16 @@ export async function POST(req: NextRequest) {
   try {
     const order = await lookupPrivateOrder(id, field(record, 'engine', 40) || undefined, field(record, 'secret', 200) || undefined)
     if (!order) return apiError(404, 'not_found', 'No private order was found.', 'Check the id and the tracking secret.')
-    const mapped = mapPrivateStatus(order.status)
+    // depositSeen is only true once kyc.rip reports the deposit (CONFIRMING or later)
+    // or a txIn that is actually an inbound transaction. WAITING, unknown words, the
+    // expected amount, and the deposit memo stay on the deposit step. hash is omitted
+    // until then so a truthy amount or memo cannot be stored as a payment.
+    const tracking = presentPrivateOrder(order)
     return NextResponse.json(
       {
-        status: mapped?.status ?? 'pending',
-        hash: order.txIn,
+        status: tracking.status,
+        depositSeen: tracking.depositSeen,
+        hash: tracking.depositSeen ? tracking.hash : undefined,
         fromAmount: order.fromAmount || order.depositAmount,
         toAmount: order.toAmount,
         depositAddress: order.depositAddress,
