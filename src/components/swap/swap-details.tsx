@@ -5,6 +5,7 @@ import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
 import { useTranslations } from 'next-intl'
 import { privateMeta } from '@/lib/private-provider'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
+import { isZanoAssetId, isZanoChain, showZanoAmount } from '@/lib/zano'
 import { formatExpiration } from '@/lib/swap-helpers'
 import { cn } from '@/lib/utils'
 import { useIsPrivateSend } from '@/store/limit-swap-store'
@@ -27,13 +28,15 @@ export function SwapDetails() {
   const totalBuyAmount = new USwapNumber(quote.expectedBuyAmount).add(...buyAssetFees)
   const price = totalBuyAmount.div(quote.sellAmount)
   const involvesXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier) || isXmrChain(assetTo.chain) || isXmrAssetId(assetTo.identifier)
+  const involvesZano = isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier) || isZanoChain(assetTo.chain) || isZanoAssetId(assetTo.identifier)
+  const priceText = involvesZano ? showZanoAmount(price.getValue('string')) : price.toSignificant()
 
   return (
     <div>
     <div className={cn('text-txt-high-contrast flex justify-between text-[13px] font-semibold', { 'pt-2': isPrivateSend })}>
       {!isPrivateSend && (
         <span className="p-4 pb-2">
-          1 {assetFrom.ticker} = {price.toSignificant()} {assetTo.ticker}
+          1 {assetFrom.ticker} = {priceText} {assetTo.ticker}
         </span>
       )}
 
@@ -51,11 +54,12 @@ export function SwapDetails() {
       </div>
     </div>
     {info && (
-      <p className={cn('text-txt-label-small px-4 text-xs leading-relaxed', involvesXmr ? 'pb-1' : 'pb-3')}>
+      <p className={cn('text-txt-label-small px-4 text-xs leading-relaxed', involvesXmr || involvesZano ? 'pb-1' : 'pb-3')}>
         {t('confirm.privateRoute', { provider: info.provider })}
       </p>
     )}
     {info && involvesXmr && <p className="text-txt-label-small px-4 pb-3 text-xs leading-relaxed">{t('confirm.xmrPrivate')}</p>}
+    {info && involvesZano && <p className="text-txt-label-small px-4 pb-3 text-xs leading-relaxed">{t('confirm.zanoPrivate')}</p>}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { PRIVATE_PROVIDER } from '@/lib/private-provider'
 import { isXmrChain } from '@/lib/xmr'
+import { isZanoChain } from '@/lib/zano'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,8 +23,8 @@ export async function GET(req: NextRequest) {
   try {
     const catalogue = await loadPrivateCatalogue()
     const assets = catalogue.assets.flatMap(asset => {
-      // XMR is not an SDK chain. The form already treats its chain id as "xmr".
-      const chainId = isXmrChain(asset.chain) ? 'xmr' : getChainConfig(asset.chain as Chain).chainId
+      // XMR and ZANO are not SDK chains. The form treats their chain ids as "xmr" and "zano".
+      const chainId = isXmrChain(asset.chain) ? 'xmr' : isZanoChain(asset.chain) ? 'zano' : getChainConfig(asset.chain as Chain).chainId
       if (!chainId) return []
       return [
         {

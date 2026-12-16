@@ -18,6 +18,7 @@ import { useRates, useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSlippage } from '@/hooks/use-swap'
 import { isPrivateProvider, privateMeta } from '@/lib/private-provider'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
+import { isZanoAssetId, isZanoChain, showZanoAmount } from '@/lib/zano'
 import { formatExpiration, isPrivateSend, resolveFees } from '@/lib/swap-helpers'
 import { cn, toCurrencyFixed, truncate } from '@/lib/utils'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
@@ -88,6 +89,12 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
 
   if (!assetFrom || !assetTo) return null
 
+  const sellingZano = isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier)
+  const buyingZano = isZanoChain(assetTo.chain) || isZanoAssetId(assetTo.identifier)
+  // toSignificant keeps 6 digits. Zano has 12 decimal places, so the quote string is shown as returned.
+  const sellText = sellingZano ? showZanoAmount(quote.sellAmount) : sellAmount.toSignificant()
+  const buyText = buyingZano && !(isLimitSwap && limitBuyAmount) ? showZanoAmount(quote.expectedBuyAmount) : displayBuyAmount.toSignificant()
+
   // A private swap is priced floating by the instant exchange: the payout is re-priced when the
   // deposit lands, so slippage protection has nothing to say about it. Price impact stays.
   const isPrivate = isPrivateProvider(quote.providers[0])
@@ -106,7 +113,7 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
               <AssetIcon asset={assetFrom} />
               <div className="flex flex-col">
                 <span className="text-txt-high-contrast text-base font-semibold">
-                  <DecimalText amount={sellAmount.toSignificant()} /> {assetFrom.ticker}
+                  <DecimalText amount={sellText} /> {assetFrom.ticker}
                 </span>
                 <span className="text-txt-label-small text-sm">
                   {rateFrom ? toCurrencyFixed(sellAmount.mul(rateFrom).toCurrency('$', { trimTrailingZeros: false })) : t('confirm.notAvailable')}
@@ -122,7 +129,7 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
             <div className="flex items-center gap-3">
               <div className="flex flex-col items-end">
                 <span className="text-txt-high-contrast text-base font-semibold">
-                  <DecimalText amount={displayBuyAmount.toSignificant()} /> {assetTo.ticker}
+                  <DecimalText amount={buyText} /> {assetTo.ticker}
                 </span>
                 <span className="text-txt-label-small text-sm">
                   {rateTo ? toCurrencyFixed(displayBuyAmount.mul(rateTo).toCurrency('$', { trimTrailingZeros: false })) : t('confirm.notAvailable')}
@@ -262,6 +269,9 @@ export const SwapConfirm = ({ quote, priceImpact }: SwapConfirmProps) => {
                     <p className="text-txt-label-small text-xs leading-relaxed">{t('confirm.ratingNote')}</p>
                     {(isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier) || isXmrChain(assetTo.chain) || isXmrAssetId(assetTo.identifier)) && (
                       <p className="text-txt-label-small text-xs leading-relaxed">{t('confirm.xmrPrivate')}</p>
+                    )}
+                    {(sellingZano || buyingZano) && (
+                      <p className="text-txt-label-small text-xs leading-relaxed">{t('confirm.zanoPrivate')}</p>
                     )}
                   </>
                 )}

@@ -3,6 +3,8 @@ import { Chain } from '@tcswap/core'
 import { getAddressValidator } from '@tcswap/toolboxes'
 import { isSwapMoneroAddress, isValidMoneroAddress } from '@/lib/monero-address'
 import { isXmrChain } from '@/lib/xmr'
+import { isValidZanoAddress } from '@/lib/zano-address'
+import { isZanoChain } from '@/lib/zano'
 import { useIsPrivateSwap } from '@/store/private-swap-store'
 
 export interface AddressCheck {
@@ -34,6 +36,11 @@ export const useValidAddress = (address: string, chain: Chain | string): Address
     if (isXmrChain(chain)) {
       // THORChain pays standard and subaddress only. A private payout also accepts an integrated address.
       done(privateSwap ? isValidMoneroAddress(value) : isSwapMoneroAddress(value))
+      return
+    }
+
+    if (isZanoChain(chain)) {
+      done(isValidZanoAddress(value))
       return
     }
 

@@ -17,6 +17,7 @@ import { useMimir } from '@/hooks/use-mimir'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { isAssetHalted } from '@/lib/swap-helpers'
 import { tokenIsXmr } from '@/lib/xmr'
+import { tokenIsZano } from '@/lib/zano'
 import { cn } from '@/lib/utils'
 import { useIsPrivateSwap } from '@/store/private-swap-store'
 
@@ -40,7 +41,8 @@ const FEATURED_ASSETS = [
   'POL.POL',
   'GNO.xDAI',
   'NEAR.NEAR',
-  'XMR.XMR'
+  'XMR.XMR',
+  'ZANO.ZANO'
 ]
 
 interface SwapSelectAssetProps {
@@ -331,7 +333,13 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                                 )}
                               </div>
                               <div className="text-txt-label-small flex items-center gap-1.5 text-sm">
-                                <span>{isPrivateSwap && tokenIsXmr(asset) ? t('selectAsset.xmrPrivate') : chainLabel(asset.chain)}</span>
+                                <span>
+                                  {isPrivateSwap && tokenIsXmr(asset)
+                                    ? t('selectAsset.xmrPrivate')
+                                    : isPrivateSwap && tokenIsZano(asset)
+                                      ? t('selectAsset.zanoPrivate')
+                                      : chainLabel(asset.chain)}
+                                </span>
                               </div>
                             </div>
                           </div>

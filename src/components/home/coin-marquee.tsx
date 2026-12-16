@@ -1,11 +1,11 @@
-import { marqueeCoins, XMR_PRIVATE_LABEL, XMR_PRIVATE_STRIP_HREF, XMR_PRIVATE_STRIP_NOTE, type MarqueeCoin } from '@/lib/coin-marquee'
+import { marqueeCoins, type MarqueeCoin } from '@/lib/coin-marquee'
 import { xmrSwapsLive } from '@/lib/xmr-availability'
 
 function CoinItem({ coin }: { coin: MarqueeCoin }) {
   if (coin.privateSwap) {
     return (
       <li className="marquee-coin is-private">
-        <a className="marquee-coin-body" href={XMR_PRIVATE_STRIP_HREF} title={XMR_PRIVATE_STRIP_NOTE} aria-label={`${XMR_PRIVATE_LABEL}. ${XMR_PRIVATE_STRIP_NOTE}`}>
+        <a className="marquee-coin-body" href={coin.href} title={coin.note} aria-label={`${coin.label}. ${coin.note}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={coin.src} alt="" width={28} height={28} className="size-7 rounded-full" />
           <span className="marquee-ticker">{coin.ticker}</span>

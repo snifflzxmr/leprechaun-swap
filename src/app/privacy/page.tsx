@@ -49,6 +49,7 @@ export default function PrivacyPage() {
           not write the address, the trade id, or the tracking secret to a log or a database. The secret stays in your browser so the status page can
           ask about that order. kyc.rip and the exchange that fills the order see the order while it is open. XMR on the Private tab uses
           that same route. It is provided by those third-party exchanges. It is not a THORChain Monero swap, and it does not mean an XMR pool is open.
+          ZANO on the Private tab uses that same route. It is not a THORChain swap.
         </p>
 
         <h2>Connection logs</h2>

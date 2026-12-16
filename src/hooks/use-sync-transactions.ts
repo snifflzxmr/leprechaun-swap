@@ -7,6 +7,7 @@ import { getTrack } from '@/lib/api'
 import { chainTxId, privatePollResult } from '@/lib/kyc-rip-map'
 import { isPrivateProvider } from '@/lib/private-provider'
 import { isXmrChain } from '@/lib/xmr'
+import { isZanoChain } from '@/lib/zano'
 import { getTransferStatus, transferDropWindow } from '@/lib/transfer-status'
 import { SendTransaction, TxStatus, usePendingTransactions, useSetTransactionDetails, useSetTransactionStatus } from '@/store/transaction-store'
 
@@ -106,7 +107,7 @@ export const useSyncTransactions = () => {
         return getTrack({
           provider: tx.provider,
           hash: tx.hash,
-          chainId: isXmrChain(tx.assetFrom.chain) ? 'xmr' : getChainConfig(tx.assetFrom.chain).chainId,
+          chainId: isXmrChain(tx.assetFrom.chain) ? 'xmr' : isZanoChain(tx.assetFrom.chain) ? 'zano' : getChainConfig(tx.assetFrom.chain).chainId,
           fromAsset: tx.assetFrom.identifier,
           fromAddress: tx.addressFrom,
           fromAmount: tx.amountFrom,

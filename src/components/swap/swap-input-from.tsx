@@ -15,6 +15,7 @@ import { useAssetFrom, useSetAssetFrom, useSwap } from '@/hooks/use-swap'
 import { useIsPrivateSend } from '@/store/limit-swap-store'
 import { startPrivateSendOnSamePick } from '@/store/swap-store'
 import { toCurrencyFixed } from '@/lib/utils'
+import { tokenIsZano, ZANO_DECIMALS } from '@/lib/zano'
 
 export const SwapInputFrom = () => {
   const t = useTranslations('swap')
@@ -64,6 +65,7 @@ export const SwapInputFrom = () => {
             id="swap-sell-amount"
             className="text-txt-high-contrast min-h-[46px] w-full bg-transparent text-2xl leading-none font-medium tabular-nums outline-none"
             amount={amountFrom}
+            decimalScale={tokenIsZano(assetFrom ?? {}) ? ZANO_DECIMALS : undefined}
             onAmountChange={e => setAmountFrom(e)}
             autoComplete="off"
           />

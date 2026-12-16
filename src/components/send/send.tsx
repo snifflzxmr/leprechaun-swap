@@ -20,6 +20,8 @@ import {
 import { getAddressValidator } from '@tcswap/toolboxes'
 import { isSwapMoneroAddress, isValidMoneroAddress } from '@/lib/monero-address'
 import { isXmrChain } from '@/lib/xmr'
+import { isZanoChain } from '@/lib/zano'
+import { isValidZanoAddress } from '@/lib/zano-address'
 import { estimateTransactionFee } from '@tcswap/toolboxes/cosmos'
 import { LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
@@ -137,6 +139,9 @@ export function Send({ isOpen, onOpenChange, initialToken, account }: SendDialog
     if (recipient.length === 0) return setIsValidRecipient(true)
     if (isXmrChain(selectedToken.balance.chain)) {
       return setIsValidRecipient(isPrivate ? isValidMoneroAddress(recipient) : isSwapMoneroAddress(recipient))
+    }
+    if (isZanoChain(selectedToken.balance.chain)) {
+      return setIsValidRecipient(isValidZanoAddress(recipient))
     }
     getAddressValidator()
       .then(validate => setIsValidRecipient(validate({ address: recipient, chain: selectedToken.balance.chain })))

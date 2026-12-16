@@ -19,6 +19,7 @@ import { isPrivateProvider } from '@/lib/private-provider'
 import { toXrpXAddress } from '@/lib/swap-helpers'
 import { xmrDepositNote, xmrSendDescription } from '@/lib/xmr-deposit'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
+import { isZanoAssetId, isZanoChain } from '@/lib/zano'
 import { cn } from '@/lib/utils'
 import { hasDepositArrived, useTransaction } from '@/store/transaction-store'
 
@@ -83,6 +84,12 @@ export const InstantSwap = ({ assetFrom, assetTo, channel, onClose }: InstantSwa
               ) : (
                 xmrSendDescription(channel.value, assetFrom.ticker)
               )
+            ) : isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier) ? (
+              t.rich('instant.sendDescriptionPrivateZano', {
+                amount: channel.value,
+                ticker: assetFrom.ticker,
+                b: chunks => <b>{chunks}</b>
+              })
             ) : (
               // private settles whatever arrives at a floating rate, so neither the exact amount nor the wallet matters.
               t.rich(isPrivateProvider(channel.provider) ? 'instant.sendDescriptionPrivate' : 'instant.sendDescription', {
@@ -116,6 +123,7 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
   // private's deposit address takes any sender, so the exact-amount / self-custody and LTC MWEB acknowledgements are skipped.
   const isPrivate = isPrivateProvider(channel.provider)
   const isXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
+  const isZano = isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier)
   const isLTC = !isPrivate && (assetFrom.ticker === 'LTC' || assetTo.ticker === 'LTC')
   // A private deposit tag (XRP's destination tag, a TON comment) is how the venue tells this deposit from every
   // other one paid to the same address: without it the funds cannot be credited. The user confirms before seeing it.
@@ -146,6 +154,7 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
 
       {isXmr && !isPrivate && <p className="text-txt-label-small text-xs leading-relaxed">{xmrDepositNote(channel.confirmationBlocks)}</p>}
       {isXmr && isPrivate && <p className="text-txt-label-small text-xs leading-relaxed">{t('instant.xmrPrivateNote')}</p>}
+      {isZano && isPrivate && <p className="text-txt-label-small text-xs leading-relaxed">{t('instant.zanoPrivateNote')}</p>}
 
       {isLTC && (
         <SwapAddressWarning

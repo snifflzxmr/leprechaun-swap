@@ -141,6 +141,9 @@ export function partnerKeyHeader(key: string | undefined): Record<string, string
 const isXmrTicker = (ticker: string) => ticker.toLowerCase() === 'xmr'
 const XMR_CHAIN = 'XMR' as Chain
 const XMR_DECIMALS = 12
+const isZanoTicker = (ticker: string) => ticker.toLowerCase() === 'zano'
+const ZANO_CHAIN = 'ZANO' as Chain
+const ZANO_DECIMALS = 12
 
 export function tokenDecimals(chain: Chain, ticker: string): number | undefined {
   const symbol = ticker.toLowerCase()
@@ -176,6 +179,25 @@ export function mapCurrency(row: KycCurrency): { asset?: PrivateAsset; mark?: Pr
         decimals: XMR_DECIMALS,
         name,
         logoURI: '/networks/xmr.svg',
+        memo: false,
+        network: 'Mainnet'
+      }
+    }
+  }
+  // kyc.rip lists native Zano as ticker zano on Mainnet. A row whose network is
+  // "ZANO" is a token on that chain (for example FUSD) and is not this coin.
+  if (isZanoTicker(ticker)) {
+    if (network !== 'Mainnet') return {}
+    const name = typeof row.name === 'string' && row.name.trim() ? row.name.trim().slice(0, 80) : 'Zano'
+    return {
+      mark: { chain: ZANO_CHAIN, ticker: 'ZANO' },
+      asset: {
+        chain: ZANO_CHAIN,
+        ticker: 'ZANO',
+        identifier: 'ZANO.ZANO',
+        decimals: ZANO_DECIMALS,
+        name,
+        logoURI: '/networks/zano.svg',
         memo: false,
         network: 'Mainnet'
       }
@@ -245,6 +267,7 @@ export function catalogueFromCurrencies(rows: readonly KycCurrency[]): { assets:
 export type AssetPair = { ticker: string; network: string }
 
 // Identifiers this app already uses (BTC.BTC, ETH.USDT-0x…). XMR maps only as XMR.XMR.
+// ZANO maps only as ZANO.ZANO.
 export function pairFromIdentifier(id: string): AssetPair | null {
   const [chain, rest] = id.split('.')
   if (!chain || !rest) return null
@@ -254,6 +277,8 @@ export function pairFromIdentifier(id: string): AssetPair | null {
   const lower = ticker.toLowerCase()
   if (upperChain === 'XMR' && lower === 'xmr' && !rest.includes('-')) return { ticker: 'xmr', network: 'Mainnet' }
   if (isXmrTicker(ticker) || upperChain === 'XMR') return null
+  if (upperChain === 'ZANO' && lower === 'zano' && !rest.includes('-')) return { ticker: 'zano', network: 'Mainnet' }
+  if (isZanoTicker(ticker) || upperChain === 'ZANO') return null
 
   if (upperChain === Chain.THORChain && lower === 'rune') return { ticker: 'rune', network: 'THOR' }
 

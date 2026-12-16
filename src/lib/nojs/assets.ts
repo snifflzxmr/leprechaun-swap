@@ -1,6 +1,7 @@
 import { Chain, getChainConfig } from '@tcswap/core'
 import { isDeniedAssetId, isDeniedChain } from '@/lib/denied-assets'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
+import { isZanoAssetId, isZanoChain } from '@/lib/zano'
 import { upstreamFetch } from '@/lib/upstream'
 import { canValidateChain } from '@/lib/nojs/address'
 
@@ -40,7 +41,7 @@ let cache: { at: number; assets: NojsAsset[] } | undefined
 export function chainOfAsset(id: string): Chain | null {
   const prefix = id.split('.')[0]?.toUpperCase() ?? ''
   if (!prefix || SKIPPED.has(prefix)) return null
-  if (isXmrChain(prefix) || isXmrAssetId(id) || isDeniedChain(prefix) || isDeniedAssetId(id)) return null
+  if (isXmrChain(prefix) || isXmrAssetId(id) || isZanoChain(prefix) || isZanoAssetId(id) || isDeniedChain(prefix) || isDeniedAssetId(id)) return null
   if (!(Object.values(Chain) as string[]).includes(prefix)) return null
   return prefix as Chain
 }

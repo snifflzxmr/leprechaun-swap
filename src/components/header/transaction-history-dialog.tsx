@@ -26,6 +26,7 @@ import { useSyncTransactions } from '@/hooks/use-sync-transactions'
 import { useAccounts, useSelectAccount } from '@/hooks/use-wallets'
 import { AppConfig } from '@/config'
 import { isPrivateProvider } from '@/lib/private-provider'
+import { showZanoAmount, tokenIsZano } from '@/lib/zano'
 import { formatExpiration } from '@/lib/swap-helpers'
 import { cn, toCurrencyFixed, truncate } from '@/lib/utils'
 import { HistoryControls } from '@/components/header/history-controls'
@@ -188,7 +189,11 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                         {tx.assetFrom && <AssetIcon asset={tx.assetFrom} />}
                         <div className="flex flex-col gap-1">
                           <span className="text-txt-high-contrast text-sm font-semibold">
-                            <DecimalText className="break-all" amount={amountFrom.toSignificant()} symbol={tx.assetFrom?.ticker} />
+                            <DecimalText
+                              className="break-all"
+                              amount={tokenIsZano(tx.assetFrom) ? showZanoAmount(tx.amountFrom) : amountFrom.toSignificant()}
+                              symbol={tx.assetFrom?.ticker}
+                            />
                           </span>
                           <span className="text-txt-label-small text-xs font-medium">
                             {fiatFrom && toCurrencyFixed(fiatFrom.toCurrency('$', { trimTrailingZeros: false }))}
@@ -243,7 +248,11 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                       <div className="flex flex-1 items-center justify-end gap-3">
                         <div className="flex flex-col gap-1 text-right">
                           <span className="text-txt-high-contrast text-sm font-semibold">
-                            <DecimalText className="break-all" amount={amountTo.toSignificant()} symbol={tx.assetTo?.ticker} />
+                            <DecimalText
+                              className="break-all"
+                              amount={tokenIsZano(tx.assetTo) && !limitTarget ? showZanoAmount(tx.amountTo) : amountTo.toSignificant()}
+                              symbol={tx.assetTo?.ticker}
+                            />
                           </span>
                           <span className="text-txt-label-small text-xs font-medium">
                             {isSend

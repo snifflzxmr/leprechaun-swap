@@ -6,6 +6,7 @@ import { getAddressValidator } from '@tcswap/toolboxes'
 import { ALL_CHAINS } from '@/components/connect-wallet/config'
 import { foreignChain } from '@/lib/address-safety'
 import { isValidMoneroAddress } from '@/lib/monero-address'
+import { isValidZanoAddress } from '@/lib/zano-address'
 
 // EVM chains share one address shape. A match on any of them, when the field is not one of them, is reported as EVM.
 const EVM_CHAINS: Chain[] = [Chain.Arbitrum, Chain.Avalanche, Chain.Base, Chain.BinanceSmartChain, Chain.Ethereum]
@@ -30,6 +31,7 @@ export function useForeignChain(address: string, chain: string): string | null {
     const run = async () => {
       const matches: string[] = []
       if (isValidMoneroAddress(value)) matches.push('XMR')
+      if (isValidZanoAddress(value)) matches.push('ZANO')
       // The chain toolbox prints invalid attempts. Silence that while probing; the address stays in the browser.
       const log = console.error
       console.error = () => {}

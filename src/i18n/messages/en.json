@@ -178,7 +178,8 @@
       "logValue": "No logs (A)",
       "ratingNote": "Rated by kyc.rip. Not a guarantee.",
       "privateRoute": "{provider} · No KYC (A) · No logs (A). Rated by kyc.rip, not a guarantee.",
-      "xmrPrivate": "XMR on this tab is provided by a third-party no-KYC, no-log exchange via kyc.rip. It is not a THORChain Monero swap."
+      "xmrPrivate": "XMR on this tab is provided by a third-party no-KYC, no-log exchange via kyc.rip. It is not a THORChain Monero swap.",
+      "zanoPrivate": "ZANO on this tab is provided by a third-party no-KYC, no-log exchange via kyc.rip. It is not a THORChain swap."
     },
     "warning": {
       "highPriceImpact": "I understand the price impact is in addition to the slippage tolerance. I accept the high price impact on this swap",
@@ -195,6 +196,8 @@
       "sendDescriptionPrivate": "Send <b>{amount} {ticker}</b> to the address below.",
       "sendDescriptionPrivateXmr": "Send <b>{amount} {ticker}</b> to the address below. The QR code is a monero: link that includes the amount. This deposit goes to a third-party exchange via kyc.rip, not to a THORChain vault.",
       "xmrPrivateNote": "Monero has no memo field. XMR on this tab is provided by a third-party exchange that kyc.rip rates no-KYC and no-logs. It is not a THORChain swap.",
+      "sendDescriptionPrivateZano": "Send <b>{amount} {ticker}</b> to the address below. The QR code is a zano: link that includes the amount. Include any payment id shown with it. This deposit goes to a third-party exchange via kyc.rip, not to a THORChain vault.",
+      "zanoPrivateNote": "ZANO on this tab is provided by a third-party exchange that kyc.rip rates no-KYC and no-logs. It is not a THORChain swap. If a payment id is shown, the deposit needs it.",
       "qrCodeAlt": "QR Code",
       "expiresIn": "Expires in",
       "memoRequired": "Memo (required)",
@@ -337,7 +340,8 @@
       "trade": "Trade",
       "currentlyUnavailable": "Currently unavailable",
       "selected": "Selected",
-      "xmrPrivate": "via kyc.rip · not THORChain"
+      "xmrPrivate": "via kyc.rip · not THORChain",
+      "zanoPrivate": "via kyc.rip · not THORChain"
     },
     "settings": {
       "noProtection": "No Protection",
@@ -367,7 +371,8 @@
       "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "acknowledge": "I accept the <link>Terms of Service</link>",
-      "xmrNote": "XMR on this tab is provided by a third-party no-KYC, no-log exchange via kyc.rip. It is not a THORChain Monero swap."
+      "xmrNote": "XMR on this tab is provided by a third-party no-KYC, no-log exchange via kyc.rip. It is not a THORChain Monero swap.",
+      "zanoNote": "ZANO on this tab is provided by a third-party no-KYC, no-log exchange via kyc.rip. It is not a THORChain swap."
     },
     "streaming": {
       "label": "Stream this swap",
