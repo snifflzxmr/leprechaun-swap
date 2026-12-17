@@ -13,7 +13,7 @@ export function AssetIcon({ asset, className }: { asset: Asset | undefined; clas
         <>
           {asset.logoURI && (
             <img
-              className={cn('shrink-0 rounded-full', { 'opacity-0': !loaded })}
+              className={cn('size-full shrink-0 rounded-full object-contain', { 'opacity-0': !loaded })}
               src={asset.logoURI}
               alt={asset.ticker}
               width={32}
@@ -24,7 +24,7 @@ export function AssetIcon({ asset, className }: { asset: Asset | undefined; clas
           )}
           {l1Chain && !isNativeAsset(l1Chain, asset.ticker) && (
             <Image
-              className={cn('outline-swap-global bg-swap-global absolute -right-1 h-4 w-4 rounded-md', asset.isSecuredAsset ? '-top-1' : '-bottom-1')}
+              className={cn('outline-swap-global bg-swap-global absolute -right-1 h-4 w-4 rounded-md object-contain', asset.isSecuredAsset ? '-top-1' : '-bottom-1')}
               src={`/networks/${l1Chain.toLowerCase()}.svg`}
               alt=""
               width={16}
@@ -33,7 +33,7 @@ export function AssetIcon({ asset, className }: { asset: Asset | undefined; clas
           )}
           {asset.isSecuredAsset && (
             <Image
-              className="outline-swap-global bg-swap-global absolute -right-1 -bottom-1 h-4 w-4 rounded-md"
+              className="outline-swap-global bg-swap-global absolute -right-1 -bottom-1 h-4 w-4 rounded-md object-contain"
               src="/networks/thor.svg"
               alt="thor"
               width={16}

@@ -73,9 +73,9 @@ function leadCopy(assetId: SignalAssetId): ReactNode {
         {asset.logo.endsWith('.svg') ? (
           // Local SVG mark. next/image does not optimize every svg the same way.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={asset.logo} alt="" width={36} height={36} className="h-9 w-9" />
+          <img src={asset.logo} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
         ) : (
-          <Image src={asset.logo} alt="" width={36} height={36} className="h-9 w-9" />
+          <Image src={asset.logo} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
         )}
         <p className="text-xs font-medium tracking-[0.16em] text-[var(--eyebrow)] uppercase">Educational</p>
       </div>

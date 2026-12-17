@@ -23,7 +23,7 @@ export function WalletToken({ token, bordered, account }: TokenRowProps) {
   return (
     <div className={cn('flex items-center gap-3 px-4 py-2', { 'border-b': bordered })}>
       <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
-        {iconUrl && <img src={iconUrl} alt={balance.ticker} width={32} height={32} className="rounded-full" />}
+        {iconUrl && <img src={iconUrl} alt={balance.ticker} width={32} height={32} className="size-full rounded-full object-contain" />}
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-txt-high-contrast text-sm font-medium">{balance.ticker}</div>

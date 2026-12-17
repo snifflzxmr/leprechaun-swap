@@ -74,7 +74,7 @@ export function SendSelectToken({ isOpen, onOpenChange, selected, selectedAccoun
                           className="hover:bg-contrast-2/50 flex cursor-pointer items-center gap-3 border-b px-4 py-3 last:border-b-0"
                         >
                           <div className="relative flex h-8 w-8 items-center justify-center">
-                            {token.logoURI && <img src={token.logoURI} alt={asset.ticker} width={32} height={32} className="rounded-full" />}
+                            {token.logoURI && <img src={token.logoURI} alt={asset.ticker} width={32} height={32} className="size-8 rounded-full object-contain" />}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="text-txt-high-contrast text-sm font-medium">{asset.ticker}</div>

@@ -346,7 +346,7 @@ export const SIGNAL_ASSETS: Record<SignalAssetId, SignalAsset> = {
     name: 'Zano',
     geckoId: 'zano',
     pairs: {},
-    plasmaSpark: '#7E3FFF',
+    plasmaSpark: '#18CFD7',
     feeds: [{ source: 'Zano releases', url: 'https://github.com/hyle-team/zano/releases.atom' }]
   }),
   base: listed({
