@@ -1,9 +1,15 @@
 import type { MetadataRoute } from 'next'
 
+// Android draws the installed-app splash from these icons, inside a circle,
+// and shrinks the artwork a second time when the file already has padding.
+// The `any` files are the mascot (the poster above the wordmark) filling the
+// square. Maskable files keep that artwork in the center 80% safe zone on
+// background_color, so a round mask does not crop the hat or the coin.
 const icons = [72, 96, 128, 144, 152, 180, 192, 384, 512].map(size => ({
   src: `/icons/pwa/icon-${size}.png`,
   sizes: `${size}x${size}`,
-  type: 'image/png'
+  type: 'image/png',
+  purpose: 'any' as const
 }))
 
 export default function manifest(): MetadataRoute.Manifest {
