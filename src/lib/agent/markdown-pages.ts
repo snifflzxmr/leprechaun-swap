@@ -120,9 +120,9 @@ A tip address for the operator is on the HTML page. It is a Monero address, not 
 
 const allSignalsMarkdown = `# All signals — Leprechaun Swap
 
-Educational swing readings for the native coins this site can route, plus Monero. Not financial advice, and not a promise that a price will rise or fall.
+Educational swing readings for the coins on this page. Not financial advice, and not a promise that a price will rise or fall.
 
-Leprechaun Swap cannot swap XMR. This page does not place an order.
+Leprechaun Swap cannot swap XMR. This page does not place an order. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.
 
 - Page: ${AppConfig.baseUrl}/signals/all
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals/all
@@ -139,13 +139,18 @@ function listedSignalMarkdown(id: SignalAssetId): string {
   const confidence = hasHitRate(id)
     ? `On daily swing and position, confidence is the shrunk hit rate of similar past ${asset.pairLabel} calls from 2019 through 2024, not a promise about the next move.`
     : 'Confidence on this coin is an agreement gauge. There were not enough past calls in 2019 through 2024 to fit a hit rate.'
+  const order =
+    id === 'zano'
+      ? 'This page does not place an order. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap. Leprechaun Swap cannot swap XMR.'
+      : 'This page does not place an order. Leprechaun Swap cannot swap XMR.'
+  const swap = asset.swapHref ? `\n- Private swap: ${AppConfig.baseUrl}${asset.swapHref}` : ''
   return `# ${asset.pageTitle} — Leprechaun Swap
 
 Educational reading of the public ${asset.name} price. Not financial advice, and not a promise that a price will rise or fall.
 
-This page does not place an order. Leprechaun Swap cannot swap XMR.
+${order}
 
-- Page: ${AppConfig.baseUrl}${asset.pagePath}
+- Page: ${AppConfig.baseUrl}${asset.pagePath}${swap}
 - No-JavaScript snapshot: ${AppConfig.baseUrl}${asset.nojsPath}
 - All coins: ${AppConfig.baseUrl}/signals/all
 - Monero signals: ${AppConfig.baseUrl}/signals

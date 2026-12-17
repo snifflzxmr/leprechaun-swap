@@ -68,6 +68,17 @@ test('rss and atom escape text and keep a stable guid', () => {
   assert.doesNotMatch(xml, /price < 1/)
 })
 
+test('a zano item names the private route and does not call it a THORChain swap', () => {
+  const entries = signalFeedEntries([stamp('zano', 1, 'HOLD', 3, 2.17)], { now: NOW })
+  assert.equal(entries.length, 1)
+  assert.match(entries[0]?.summary ?? '', /kyc\.rip/)
+  assert.match(entries[0]?.summary ?? '', /not a THORChain swap/)
+  assert.equal(/swaps are live/i.test(entries[0]?.summary ?? ''), false)
+  const rss = renderRss(feedChannel('zano', entries, 'rss', NOW))
+  assert.match(rss, /signals\/zano/)
+  assert.match(rss, /kyc\.rip/)
+})
+
 test('the combined feed orders newer calls first and caps each coin', () => {
   const stamps: SignalStamp[] = []
   for (let day = 0; day < 12; day++) {

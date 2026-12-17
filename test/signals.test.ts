@@ -17,6 +17,9 @@ import { parseFeed } from '../src/lib/signals/news.ts'
 import type { Candle } from '../src/lib/signals/types.ts'
 import { isValidMoneroAddress, moneroAddressKind } from '../src/lib/monero-address.ts'
 import { renderSignalsDocument } from '../src/lib/nojs/signals-view.ts'
+import { parseSignalAsset, signalAsset } from '../src/lib/signals/asset.ts'
+import { hasHitRate } from '../src/lib/signals/calibration.ts'
+import { ZANO_PRIVATE_HREF } from '../src/lib/coin-marquee.ts'
 import jsQR from 'jsqr'
 
 const OWNER_ADDRESS = '85uf8nsQir451XzTt5jGiZEmWjp4Vzwy6WGjdeT9zGYyJmn4XKJRhtACQo8xTG4Q21S4KgNEWQB2z2GXkKk8QJrQ3jM4Kva'
@@ -457,7 +460,8 @@ test('the page stays on our origin and keeps the disclaimer and tip', () => {
   assert.match(btcPage, /asset="btc"/)
   assert.match(page, /Educational only/)
   assert.match(page, /not financial advice/)
-  assert.match(page, /does not place an order/)
+  assert.match(page, /shareCannot/)
+  assert.match(copy, /does not place an order/)
   assert.match(page, /cannot swap XMR/)
   assert.match(copy, /bitcoin-symbol\.svg/)
   assert.match(copy, /\/nojs\/signals\/btc/)
@@ -488,4 +492,71 @@ test('the page stays on our origin and keeps the disclaimer and tip', () => {
   assert.match(btcLines, /Not financial advice/)
   assert.match(btcLines, /does not place an order/)
   assert.equal(/cannot swap BTC/.test(btcLines), false)
+})
+
+test('zano is a signal coin and zec stays out', () => {
+  assert.equal(parseSignalAsset('zano'), 'zano')
+  assert.equal(parseSignalAsset('zec'), null)
+  assert.equal(parseSignalAsset('ZEC'), null)
+  const asset = signalAsset('zano')
+  assert.equal(asset.pagePath, '/signals/zano')
+  assert.equal(asset.cardPath, '/signals/zano/card')
+  assert.equal(asset.nojsPath, '/nojs/signals/zano')
+  assert.equal(asset.geckoId, 'zano')
+  assert.deepEqual(asset.pairs, {})
+  assert.equal(asset.logo, '/networks/zano.svg')
+  assert.equal(asset.cardLogo, 'public/signals/zano.png')
+  assert.equal(asset.swapHref, ZANO_PRIVATE_HREF)
+  assert.equal(asset.swapHref?.includes('private=true'), true)
+  assert.match(asset.pageDescription, /kyc\.rip/)
+  assert.match(asset.pageDescription, /not a THORChain swap/)
+  assert.equal(/swaps are live|guaranteed profit/i.test(asset.pageDescription + asset.shareCannot), false)
+  assert.equal(hasHitRate('zano'), true)
+  assert.equal(hasHitRate('xmr'), true)
+  assert.equal(hasHitRate('btc'), true)
+  const png = readFileSync(new URL('../public/signals/zano.png', import.meta.url))
+  assert.ok(png.length > 1000)
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  const svg = readFileSync(new URL('../public/networks/zano.svg', import.meta.url), 'utf8')
+  assert.match(svg, /<svg/)
+  const text = shareLines(
+    {
+      signal: 'HOLD',
+      score: 4,
+      confidence: 53,
+      regime: 'Chop / range',
+      priceLabel: '$2.17',
+      change24h: '-0.63%',
+      reasons: [{ label: 'RSI is in the middle of its range', detail: '14-bar RSI is 50.0.' }],
+      source: 'CoinGecko',
+      stale: false,
+      asOf: '2026-12-17 00:00 UTC',
+      currency: 'usd',
+      risk: 'normal',
+      timeframe: 'swing',
+      riskLabel: 'Normal',
+      timeframeLabel: 'Swing',
+      stamp: 'HOLD-4-217',
+      asset: 'zano'
+    },
+    'https://www.leprechaunswap.io/signals/zano?c=HOLD-4-217'
+  ).join('\n')
+  assert.match(text, /ZANO signal: HOLD/)
+  assert.match(text, /kyc\.rip/)
+  assert.match(text, /not a THORChain swap/)
+  assert.equal(/swaps are live/i.test(text), false)
+  const page = renderSignalsDocument({
+    theme: 'forest',
+    currency: 'usd',
+    timeframe: 'swing',
+    market: null,
+    marketError: null,
+    reading: null,
+    threat: null,
+    news: { ok: true, stale: false, fetchedAt: null, items: [] },
+    asset: 'zano'
+  })
+  assert.match(page, /\/sell-BTC-buy-ZANO\?private=true/)
+  assert.match(page, /kyc\.rip/)
+  assert.match(page, /ZANO signals/)
 })
