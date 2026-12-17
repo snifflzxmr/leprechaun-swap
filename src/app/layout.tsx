@@ -12,7 +12,7 @@ import { ReactQueryProvider } from '@/components/react-query/react-query-provide
 import { ForgetRetiredStorage } from '@/components/forget-retired-storage'
 import { WalletStoreHydration } from '@/components/wallet-store-hydration'
 import { ReferralCapture } from '@/components/referral-capture'
-import { AppConfig } from '@/config'
+import { AppConfig, officialChannels } from '@/config'
 import { OnionDialogHost } from '@/components/onion-site'
 import { GlobalDialog } from '@/components/global-dialog'
 import { XmrTicker } from '@/components/xmr-ticker'
@@ -88,7 +88,7 @@ const structuredData = {
       name: AppConfig.appName,
       url: AppConfig.baseUrl,
       logo: `${AppConfig.baseUrl}/logo.png`,
-      sameAs: [AppConfig.xUrl],
+      sameAs: officialChannels.map(channel => channel.href),
       contactPoint: {
         '@type': 'ContactPoint',
         email: AppConfig.supportEmail,
@@ -113,7 +113,7 @@ const structuredData = {
       browserRequirements: 'Requires JavaScript',
       image: `${AppConfig.baseUrl}/og-image.png`,
       isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
-      sameAs: [AppConfig.xUrl],
+      sameAs: officialChannels.map(channel => channel.href),
       subjectOf: { '@id': `${AppConfig.baseUrl}/developers#webpage` },
       offers: {
         '@type': 'Offer',

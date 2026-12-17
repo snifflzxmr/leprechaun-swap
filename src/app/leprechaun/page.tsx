@@ -134,6 +134,15 @@ export default function LeprechaunPage() {
               target="_blank"
             >
               {AppConfig.xHandle}
+            </a>{' '}
+            and{' '}
+            <a
+              className="text-txt-high-contrast underline underline-offset-2 hover:text-green-default"
+              href={AppConfig.telegramLink}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Telegram
             </a>
             .
           </p>

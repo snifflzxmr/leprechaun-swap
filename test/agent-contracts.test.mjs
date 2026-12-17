@@ -150,7 +150,11 @@ async function testHomepageMetadataAndStructure() {
   assert.ok(application, 'homepage needs WebApplication JSON-LD')
   assert.deepEqual(application.isPartOf, { '@id': `${CANONICAL_ORIGIN}/#website` })
   assert.deepEqual(application.publisher, { '@id': `${CANONICAL_ORIGIN}/#organization` })
-  assert.ok(application.sameAs?.includes('https://x.com/LeprechaunSwap'))
+  assert.ok(listsProfile(application.sameAs, 'https://x.com/LeprechaunSwap'))
+  assert.ok(listsProfile(application.sameAs, 'https://t.me/leprechaunswap'), 'WebApplication sameAs should list the official Telegram channel')
+  const organization = graphs.find(node => node['@type'] === 'Organization')
+  assert.ok(listsProfile(organization?.sameAs, 'https://x.com/LeprechaunSwap'))
+  assert.ok(listsProfile(organization?.sameAs, 'https://t.me/leprechaunswap'), 'Organization sameAs should list the official Telegram channel')
   assert.deepEqual(application.subjectOf, { '@id': `${CANONICAL_ORIGIN}/developers#webpage` })
   assert.ok(body.includes('rel="ai-catalog"'), 'homepage should advertise the ARD catalog in HTML discovery')
   assert.ok(body.includes('rel="ard"') && body.includes('/.well-known/ard.json'), 'homepage should advertise the canonical ARD catalog')
@@ -181,6 +185,8 @@ async function testTrustPagesAreLinkedAndCanonical() {
 
   const contact = await request('/contact')
   assert.ok(contact.body.includes('mailto:snifflz@leprechaunswap.io'), 'contact page should publish the official support email')
+  assertSafeBlankLink(contact.body, 'https://t.me/leprechaunswap', 'contact page')
+  assertSafeBlankLink(contact.body, 'https://x.com/LeprechaunSwap', 'contact page')
 
   const home = await request('/')
   assert.ok(home.body.includes('href="/about"'), 'homepage should link to About')
@@ -192,6 +198,42 @@ async function testTrustPagesAreLinkedAndCanonical() {
   assert.ok(sitemap.body.includes(`${CANONICAL_ORIGIN}/contact`))
 }
 
+function listsProfile(entries, url) {
+  const wanted = new URL(url)
+  return (entries || []).some(entry => {
+    if (typeof entry !== 'string') return false
+    let parsed
+    try {
+      parsed = new URL(entry)
+    } catch {
+      return false
+    }
+    return parsed.protocol === wanted.protocol && parsed.hostname === wanted.hostname && parsed.pathname === wanted.pathname
+  })
+}
+
+function documentListsProfile(text, url) {
+  const wanted = new URL(url)
+  const candidates = text.match(/https?:\/\/[^\s"'<>)\]]+/g) || []
+  return candidates.some(candidate => {
+    let parsed
+    try {
+      parsed = new URL(candidate.replace(/[.,;:]+$/, ''))
+    } catch {
+      return false
+    }
+    return parsed.protocol === wanted.protocol && parsed.hostname === wanted.hostname && parsed.pathname === wanted.pathname
+  })
+}
+
+function assertSafeBlankLink(html, url, label) {
+  const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const tag = html.match(new RegExp(`<a\\b[^>]*href="${escaped}"[^>]*>`))
+  assert.ok(tag, `${label} should link to ${url}`)
+  assert.match(tag[0], /rel="noopener noreferrer"/, `${label} link to ${url} should set rel="noopener noreferrer"`)
+  assert.match(tag[0], /target="_blank"/, `${label} link to ${url} should open in a new tab`)
+}
+
 async function testTrustPagesHaveMarkdownTwins() {
   for (const path of ['/about.md', '/contact.md']) {
     const { response, body } = await request(path)
@@ -199,6 +241,12 @@ async function testTrustPagesHaveMarkdownTwins() {
     assert.match(response.headers.get('content-type') || '', /^text\/markdown/)
     assert.match(body, /^# /)
     assert.ok(body.includes(CANONICAL_ORIGIN), `${path} should reference the canonical site`)
+  }
+
+  for (const path of ['/contact.md', '/llms.txt', '/llms-full.md', '/AGENTS.md']) {
+    const { body } = await request(path)
+    assert.ok(documentListsProfile(body, 'https://t.me/leprechaunswap'), `${path} should list the official Telegram channel`)
+    assert.ok(documentListsProfile(body, 'https://x.com/LeprechaunSwap'), `${path} should keep the official X account`)
   }
 }
 

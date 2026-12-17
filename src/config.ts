@@ -19,13 +19,19 @@ export const AppConfig = {
   favicon: '/favicon.ico',
   logo: '/logo.png',
   affiliateLink: '',
-  telegramLink: '',
   privacyPolicyLink: '/privacy',
   tosLink: '/terms',
   supportEmail: 'snifflz@leprechaunswap.io',
   xHandle: '@LeprechaunSwap',
-  xUrl: 'https://x.com/LeprechaunSwap'
+  xUrl: 'https://x.com/LeprechaunSwap',
+  telegramLink: 'https://t.me/leprechaunswap'
 }
+
+// Public profiles linked from the footer, menu, contact page, and schema.org sameAs.
+export const officialChannels = [
+  { name: 'X', label: AppConfig.xHandle, href: AppConfig.xUrl, text: AppConfig.xHandle },
+  { name: 'Telegram', label: 'Telegram', href: AppConfig.telegramLink, text: AppConfig.telegramLink }
+] as const
 
 export const PRIMARY_HOST = 'www.leprechaunswap.io'
 
