@@ -41,7 +41,7 @@ export function WalletChain({ data, isExpanded, onToggle, disabled }: WalletChai
         onClick={onToggle}
         disabled={disabled}
       >
-        <Image src={`/networks/${account.network.toLowerCase()}.svg`} alt={chainName} width={32} height={32} className="shrink-0 rounded-full" />
+        <Image src={`/networks/${account.network.toLowerCase()}.svg`} alt={chainName} width={32} height={32} className="size-8 shrink-0 rounded-full object-contain" />
         <div className="min-w-0 flex-1">
           <div className="text-txt-high-contrast truncate text-sm font-medium">{chainName}</div>
           <div className="text-txt-label-small truncate text-xs font-medium">

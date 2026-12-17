@@ -141,7 +141,8 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
         if (tokenIsXmr(asset) && !merged.logoURI) merged.logoURI = '/networks/xmr.svg'
         if (tokenIsZano(asset)) {
           merged.decimals = ZANO_DECIMALS
-          merged.logoURI = merged.logoURI || '/networks/zano.svg'
+          // Always the local official badge. An upstream logo must not replace it.
+          merged.logoURI = '/networks/zano.svg'
           merged.providers = providers.filter(provider => provider === PRIVATE_PROVIDER)
           if (!merged.providers.includes(PRIVATE_PROVIDER)) merged.providers.push(PRIVATE_PROVIDER)
         }

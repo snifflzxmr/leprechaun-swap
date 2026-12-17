@@ -136,14 +136,14 @@ export async function renderSignalCard(model: CardModel, cache: string, asset: S
             {model.setting ? <div style={{ display: 'flex', marginTop: 6, fontSize: 22, color: palette.gold }}>{model.setting}</div> : null}
             {spark ? <div style={{ display: 'flex', marginTop: 18 }}>{spark}</div> : null}
           </div>
-          {/* Local mark: Monero press-kit PNG, or the public-domain Bitcoin roundel rasterized from public/bitcoin-symbol.svg. */}
+          {/* Raster mark. Satori does not paint SVG radialGradient, so Zano's card uses public/signals/zano.png. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={mark}
             alt=""
             width={MONERO_SIZE}
             height={MONERO_SIZE}
-            style={{ width: MONERO_SIZE, height: MONERO_SIZE, marginLeft: 28 }}
+            style={{ width: MONERO_SIZE, height: MONERO_SIZE, marginLeft: 28, objectFit: 'contain' }}
           />
         </div>
         <div style={{ display: 'flex', flex: 1 }} />

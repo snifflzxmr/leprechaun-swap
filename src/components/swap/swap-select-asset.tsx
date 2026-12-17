@@ -247,6 +247,7 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                         alt=""
                         width="24"
                         height="24"
+                        className="size-6 object-contain"
                       />
                     </div>
                     <span className="text-txt-high-contrast text-sm">{chain === Filter.All ? t('selectAsset.allChains') : chainLabel(chain)}</span>

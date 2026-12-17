@@ -7,7 +7,7 @@ function CoinItem({ coin }: { coin: MarqueeCoin }) {
       <li className="marquee-coin is-private">
         <a className="marquee-coin-body" href={coin.href} title={coin.note} aria-label={`${coin.label}. ${coin.note}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={coin.src} alt="" width={28} height={28} className="size-7 rounded-full" />
+          <img src={coin.src} alt="" width={28} height={28} className="size-7 rounded-full object-contain" />
           <span className="marquee-ticker">{coin.ticker}</span>
           <span className="marquee-private">Private swaps</span>
         </a>
@@ -18,7 +18,7 @@ function CoinItem({ coin }: { coin: MarqueeCoin }) {
   return (
     <li className="marquee-coin">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={coin.src} alt="" width={28} height={28} className="size-7 rounded-full" />
+      <img src={coin.src} alt="" width={28} height={28} className="size-7 rounded-full object-contain" />
       <span className="marquee-ticker">{coin.ticker}</span>
     </li>
   )
