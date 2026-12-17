@@ -1,0 +1,28 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+LEPRECHAUN SWAP WARRANT CANARY
+
+Date: December 16, 2026 (2026-12-16)
+Next scheduled update: On or before January 16, 2027 (2027-01-16)
+Domain: https://www.leprechaunswap.io
+Onion: http://leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion
+
+Freshness proof (recent blockchain block headers):
+- - Bitcoin block 980502: 00000000000000000000924385fad0fb113bcfdeed6d3acf09fd5859e9916256
+- - Monero block 3829569: 5350e4879582f5e80d9f837b05a3aebf5e37bdd530118056a43899f816197cb5
+
+As of the date above, Leprechaun Swap states that:
+1. We have never received a subpoena, search warrant, national security letter, court order, gag order, or any other government or third-party demand for user data.
+2. We have never been forced to weaken, backdoor, or log traffic on our clearnet site or Tor onion mirror.
+3. We maintain no user accounts, no KYC records, and no swap or IP logs to turn over.
+4. No third party has been granted covert access to our infrastructure, domains, or signing keys.
+
+This canary is re-signed monthly. If this message is missing, fails PGP signature verification, or is not updated past the next scheduled update date, assume the statements above may no longer hold.
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQTkoy5MAV4XNfmKHqkTm3dgWrJNEwUCayNONAAKCRATm3dgWrJN
+ExL5AP4+SqxPtuoHDWjTNS8l2cK8ZwcmHKq4ityI4iaJ96lKCQEAhPrZzdMy88fe
+6XhrlPZrE7xsXSdpAbfel9aeYrweIw8=
+=XFbK
+-----END PGP SIGNATURE-----

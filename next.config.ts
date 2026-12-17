@@ -29,6 +29,11 @@ const discoveryLinks = [
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // The signed canary is read from public/canary.txt when the proof page and
+  // its markdown twin render. Trace that file into every server bundle.
+  outputFileTracingIncludes: {
+    '/*': ['./public/canary.txt']
+  },
   poweredByHeader: false,
   // Stable path under /_next/static. A random id would change every build.
   generateBuildId: async () => buildIdentity.buildId,

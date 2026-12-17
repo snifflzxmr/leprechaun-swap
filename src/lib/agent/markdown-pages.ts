@@ -7,7 +7,7 @@ import { homeMarkdown } from '@/lib/agent/discovery-files'
 import { faqMarkdown } from '@/lib/faq'
 import { guideBySlug, guideMarkdown, guidesIndexMarkdown } from '@/lib/guides'
 import { PAIR_PAGES, pairBySlug, pairMarkdown } from '@/lib/pair-pages'
-import { WARRANT_CANARY_BODY, WARRANT_CANARY_DATE_LABEL, WARRANT_CANARY_TITLE } from '@/lib/warrant-canary'
+import { warrantCanaryMarkdown } from '@/lib/warrant-canary'
 import { aboutMarkdown, contactMarkdown } from '@/lib/agent/trust-pages'
 import { deploymentBuild, publicSourceRepo, shortCommit } from '@/lib/deployment'
 import { verifyMarkdown } from '@/lib/verify-copy'
@@ -304,12 +304,7 @@ function privacyProofMarkdown(): string {
 
 This page describes what the website handles and which build is deployed. It is a description of the software, not a legal opinion.
 
-## ${WARRANT_CANARY_TITLE}
-
-Dated ${WARRANT_CANARY_DATE_LABEL}.
-
-${WARRANT_CANARY_BODY.join('\n\n')}
-
+${warrantCanaryMarkdown(AppConfig.baseUrl)}
 ## What this site does not do
 
 - It does not ask you to create an account.

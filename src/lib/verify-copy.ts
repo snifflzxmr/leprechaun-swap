@@ -1,4 +1,5 @@
 import { PINNED_NODE_VERSION, PINNED_NPM_VERSION } from './build-identity.ts'
+import { CANARY_PATH, PGP_FINGERPRINT, PGP_KEY_PATH, WARRANT_CANARY_NEXT_UPDATE_LABEL } from './warrant-canary.ts'
 
 export type VerifyFact = { label: string; value: string; href?: string }
 export type VerifyBlock =
@@ -150,6 +151,16 @@ export function verifySections(input: VerifyInput): VerifySection[] {
         {
           type: 'p',
           text: 'GitHub Actions builds every push with the pinned Node version and uploads build-manifest.json as an artifact. A push to main also attaches that file to a release tagged verify-<commit>. Compare that artifact to your own rebuild, and either of them to the live manifest. The artifact is another client build. It is not a copy of the program running on Vercel.'
+        }
+      ]
+    },
+    {
+      id: 'canary',
+      title: 'Warrant canary',
+      blocks: [
+        {
+          type: 'p',
+          text: `The client-file check above is separate from the warrant canary. The clearsigned statement is [canary.txt](${CANARY_PATH}). The public key is [pgp-key.txt](${PGP_KEY_PATH}), fingerprint ${PGP_FINGERPRINT}. It is re-signed monthly. The next update is on or before ${WARRANT_CANARY_NEXT_UPDATE_LABEL}. The statement and the GnuPG commands are on [Proof of privacy](/privacy-proof#canary).`
         }
       ]
     }

@@ -1,13 +1,45 @@
-// A dated public statement. The date is part of the statement. Do not move it
-// forward without a new confirmation, and do not send this wording through a translator.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+// The signed statement is the file at public/canary.txt. Those bytes are what
+// the signature covers. Read them here; do not retype them, reformat them, or
+// send them through a translator. The date moves only when a new statement is signed.
 
 export const WARRANT_CANARY_DATE = '2026-12-16'
 export const WARRANT_CANARY_DATE_LABEL = 'December 16, 2026'
-
+export const WARRANT_CANARY_NEXT_UPDATE = '2027-01-16'
+export const WARRANT_CANARY_NEXT_UPDATE_LABEL = 'January 16, 2027'
 export const WARRANT_CANARY_TITLE = 'Warrant canary'
 
-export const WARRANT_CANARY_BODY = [
-  `As of ${WARRANT_CANARY_DATE_LABEL}, Leprechaun Swap has received zero subpoenas, zero warrants, zero gag orders, and zero third-party data requests.`,
-  'The site holds no user accounts, no user logs, and no KYC records to turn over.',
-  'This is a statement about that date. It is not a legal opinion, and it does not describe any later day.'
-] as const
+export const PGP_FINGERPRINT = 'E4A3 2E4C 015E 1735 F98A 1EA9 139B 7760 5AB2 4D13'
+export const PGP_FINGERPRINT_COMPACT = 'E4A32E4C015E1735F98A1EA9139B77605AB24D13'
+export const PGP_UID = 'Leprechaun Swap <snifflz@leprechaunswap.io>'
+export const PGP_KEY_EXPIRES = '2028-12-16'
+export const CANARY_PATH = '/canary.txt'
+export const PGP_KEY_PATH = '/.well-known/pgp-key.txt'
+
+export const GPG_VERIFY_SNIPPET = `curl -s https://www.leprechaunswap.io/.well-known/pgp-key.txt | gpg --import
+curl -s https://www.leprechaunswap.io/canary.txt | gpg --verify`
+
+export const CANARY_STATEMENT = readFileSync(join(process.cwd(), 'public', 'canary.txt'), 'utf8')
+
+export function warrantCanaryMarkdown(origin = 'https://www.leprechaunswap.io'): string {
+  const statement = CANARY_STATEMENT.endsWith('\n') ? CANARY_STATEMENT : `${CANARY_STATEMENT}\n`
+  return `## ${WARRANT_CANARY_TITLE}
+
+Clearsigned by \`${PGP_UID}\`. The statement is re-signed monthly. The next update is on or before ${WARRANT_CANARY_NEXT_UPDATE_LABEL}.
+
+- Fingerprint: \`${PGP_FINGERPRINT}\`
+- [Clearsigned canary](${origin}${CANARY_PATH})
+- [Public key](${origin}${PGP_KEY_PATH})
+
+\`\`\`
+${statement}\`\`\`
+
+Verify the signature:
+
+\`\`\`bash
+${GPG_VERIFY_SNIPPET}
+\`\`\`
+`
+}
