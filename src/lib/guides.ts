@@ -319,7 +319,7 @@ export const GUIDES: readonly GuidePage[] = [
       {
         question: 'Where is the proof page?',
         answer:
-          'The proof of privacy page describes what this site handles, which build is deployed, and the dated warrant canary. It is linked from the footer.'
+          'The proof of privacy page describes what this site handles, which build is deployed, and the PGP-signed warrant canary. It is linked from the footer.'
       }
     ],
     actions: [

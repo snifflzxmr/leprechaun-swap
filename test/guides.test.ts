@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { GUIDES, guideMarkdown, guidesIndexMarkdown } from '../src/lib/guides.ts'
 import { markdownForPage } from '../src/lib/agent/markdown-pages.ts'
-import { WARRANT_CANARY_BODY, WARRANT_CANARY_DATE_LABEL } from '../src/lib/warrant-canary.ts'
+import { CANARY_STATEMENT, GPG_VERIFY_SNIPPET, PGP_FINGERPRINT, WARRANT_CANARY_DATE_LABEL, WARRANT_CANARY_NEXT_UPDATE_LABEL } from '../src/lib/warrant-canary.ts'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -43,21 +43,30 @@ test('private guides stay accurate and discoverable', async () => {
   assert.match(twin ?? '', /Not a THORChain Monero swap|not a THORChain/)
 })
 
-test('the warrant canary is dated and does not overclaim', async () => {
+test('the warrant canary is the signed statement and does not overclaim', async () => {
   const page = read('src/app/privacy-proof/page.tsx')
   assert.match(page, /WARRANT_CANARY_TITLE/)
   assert.match(page, /dateTime=\{WARRANT_CANARY_DATE\}/)
-  const text = WARRANT_CANARY_BODY.join(' ')
-  assert.match(text, new RegExp(WARRANT_CANARY_DATE_LABEL))
-  assert.match(text, /zero subpoenas/)
-  assert.match(text, /zero warrants/)
-  assert.match(text, /zero gag orders/)
-  assert.match(text, /zero third-party data requests/)
-  assert.match(text, /no user accounts/)
-  assert.match(text, /no KYC records/)
-  assert.equal(text.toLowerCase().includes('audit'), false)
+  assert.match(page, /CANARY_STATEMENT/)
+  assert.match(page, /PGP_FINGERPRINT/)
+  assert.match(page, /href=\{CANARY_PATH\}/)
+  assert.match(page, /href=\{PGP_KEY_PATH\}/)
+  assert.match(page, /GPG_VERIFY_SNIPPET/)
+  assert.match(CANARY_STATEMENT, new RegExp(WARRANT_CANARY_DATE_LABEL))
+  assert.match(CANARY_STATEMENT, /subpoena/)
+  assert.match(CANARY_STATEMENT, /search warrant/)
+  assert.match(CANARY_STATEMENT, /gag order/)
+  assert.match(CANARY_STATEMENT, /no user accounts/)
+  assert.match(CANARY_STATEMENT, /no KYC records/)
+  assert.match(CANARY_STATEMENT, /may no longer hold/)
+  assert.match(CANARY_STATEMENT, new RegExp(WARRANT_CANARY_NEXT_UPDATE_LABEL))
+  assert.equal(CANARY_STATEMENT.toLowerCase().includes('audit'), false)
+  assert.equal(page.toLowerCase().includes('audit'), false)
   const md = await markdownForPage('/privacy-proof')
   assert.match(md ?? '', /Warrant canary/)
-  assert.match(md ?? '', /December 16, 2026/)
-  assert.match(md ?? '', /zero subpoenas/)
+  assert.ok(md?.includes(CANARY_STATEMENT))
+  assert.ok(md?.includes(PGP_FINGERPRINT))
+  assert.ok(md?.includes(GPG_VERIFY_SNIPPET))
+  assert.match(md ?? '', /\/canary\.txt/)
+  assert.match(md ?? '', /\/\.well-known\/pgp-key\.txt/)
 })
