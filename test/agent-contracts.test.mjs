@@ -151,6 +151,10 @@ async function testHomepageMetadataAndStructure() {
   assert.deepEqual(application.isPartOf, { '@id': `${CANONICAL_ORIGIN}/#website` })
   assert.deepEqual(application.publisher, { '@id': `${CANONICAL_ORIGIN}/#organization` })
   assert.ok(application.sameAs?.includes('https://x.com/LeprechaunSwap'))
+  assert.ok(application.sameAs?.includes('https://t.me/leprechaunswap'), 'WebApplication sameAs should list the official Telegram channel')
+  const organization = graphs.find(node => node['@type'] === 'Organization')
+  assert.ok(organization?.sameAs?.includes('https://x.com/LeprechaunSwap'))
+  assert.ok(organization?.sameAs?.includes('https://t.me/leprechaunswap'), 'Organization sameAs should list the official Telegram channel')
   assert.deepEqual(application.subjectOf, { '@id': `${CANONICAL_ORIGIN}/developers#webpage` })
   assert.ok(body.includes('rel="ai-catalog"'), 'homepage should advertise the ARD catalog in HTML discovery')
   assert.ok(body.includes('rel="ard"') && body.includes('/.well-known/ard.json'), 'homepage should advertise the canonical ARD catalog')
@@ -181,6 +185,8 @@ async function testTrustPagesAreLinkedAndCanonical() {
 
   const contact = await request('/contact')
   assert.ok(contact.body.includes('mailto:snifflz@leprechaunswap.io'), 'contact page should publish the official support email')
+  assertSafeBlankLink(contact.body, 'https://t.me/leprechaunswap', 'contact page')
+  assertSafeBlankLink(contact.body, 'https://x.com/LeprechaunSwap', 'contact page')
 
   const home = await request('/')
   assert.ok(home.body.includes('href="/about"'), 'homepage should link to About')
@@ -192,6 +198,14 @@ async function testTrustPagesAreLinkedAndCanonical() {
   assert.ok(sitemap.body.includes(`${CANONICAL_ORIGIN}/contact`))
 }
 
+function assertSafeBlankLink(html, url, label) {
+  const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const tag = html.match(new RegExp(`<a\\b[^>]*href="${escaped}"[^>]*>`))
+  assert.ok(tag, `${label} should link to ${url}`)
+  assert.match(tag[0], /rel="noopener noreferrer"/, `${label} link to ${url} should set rel="noopener noreferrer"`)
+  assert.match(tag[0], /target="_blank"/, `${label} link to ${url} should open in a new tab`)
+}
+
 async function testTrustPagesHaveMarkdownTwins() {
   for (const path of ['/about.md', '/contact.md']) {
     const { response, body } = await request(path)
@@ -199,6 +213,12 @@ async function testTrustPagesHaveMarkdownTwins() {
     assert.match(response.headers.get('content-type') || '', /^text\/markdown/)
     assert.match(body, /^# /)
     assert.ok(body.includes(CANONICAL_ORIGIN), `${path} should reference the canonical site`)
+  }
+
+  for (const path of ['/contact.md', '/llms.txt', '/llms-full.md', '/AGENTS.md']) {
+    const { body } = await request(path)
+    assert.ok(body.includes('https://t.me/leprechaunswap'), `${path} should list the official Telegram channel`)
+    assert.ok(body.includes('https://x.com/LeprechaunSwap'), `${path} should keep the official X account`)
   }
 }
 

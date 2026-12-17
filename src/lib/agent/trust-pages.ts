@@ -1,4 +1,4 @@
-import { AppConfig } from '@/config'
+import { AppConfig, officialChannels } from '@/config'
 
 export const aboutMarkdown = `# About Leprechaun Swap
 
@@ -23,6 +23,10 @@ export const contactMarkdown = `# Contact Leprechaun Swap
 - Email: ${AppConfig.supportEmail}
 - GitHub issues: https://github.com/snifflzxmr/leprechaun-swap/issues
 - Developer resources: ${AppConfig.baseUrl}/developers
+
+## Community
+
+${officialChannels.map(channel => `- ${channel.name}: [${channel.text}](${channel.href})`).join('\n')}
 
 ## Security Warning
 

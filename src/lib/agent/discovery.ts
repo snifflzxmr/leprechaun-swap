@@ -108,7 +108,7 @@ Reference: ${AppConfig.baseUrl}/developers/sdks
 - ${AppConfig.baseUrl}/.well-known/ai-catalog.json — ARD catalog of MCP, A2A, OpenAPI, API catalog, and Agent Skills resources
 - ${AppConfig.baseUrl}/index.md — homepage as markdown; append \`.md\` to any content page URL for its markdown twin
 - ${AppConfig.baseUrl}/about.md — product identity, architecture, and self-custody model
-- ${AppConfig.baseUrl}/contact.md — official support channels and security warning
+- ${AppConfig.baseUrl}/contact.md — official support and community channels (${AppConfig.xUrl}, ${AppConfig.telegramLink}) and the security warning
 - ${AppConfig.baseUrl}/.well-known/agent-card.json
 - ${AppConfig.baseUrl}/pricing.md — pricing and per-swap fee model
 - ${AppConfig.baseUrl}/?mode=agent — structured agent view of the homepage (JSON with \`Accept: application/json\`)
@@ -147,7 +147,7 @@ ${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${AppConfig.bas
 - [SDK packages](${AppConfig.baseUrl}/developers/sdks): ${SDK_PACKAGES.map(pkg => `${pkg.language} (\`${pkg.name}\`)`).join(', ')}
 - [Pricing](${AppConfig.baseUrl}/pricing.md): what Leprechaun Swap costs to use (free) and how per-swap protocol fees work
 - [About](${AppConfig.baseUrl}/about): product identity, architecture, and self-custody model
-- [Contact](${AppConfig.baseUrl}/contact): official support channels and security guidance
+- [Contact](${AppConfig.baseUrl}/contact): official support and community channels (${AppConfig.xUrl}, ${AppConfig.telegramLink})
 - [Source code](https://github.com/snifflzxmr/leprechaun-swap): public repository, with AGENTS.md instructions for AI coding agents
 
 ## Agent Resources
@@ -328,4 +328,9 @@ ${DEVELOPER_DOCS.map(doc => `- ${AppConfig.baseUrl}/developers/${doc.slug} — $
 ## Support
 
 - Email: ${AppConfig.supportEmail}
+
+## Community
+
+- X: ${AppConfig.xUrl}
+- Telegram: ${AppConfig.telegramLink}
 `

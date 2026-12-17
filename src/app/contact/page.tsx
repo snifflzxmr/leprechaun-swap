@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Footer } from '@/components/footer/footer'
-import { AppConfig } from '@/config'
+import { AppConfig, officialChannels } from '@/config'
 import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
 
@@ -54,6 +54,19 @@ export default function ContactPage() {
                   {AppConfig.supportEmail}
                 </a>
               </li>
+            </ul>
+          </section>
+          <section>
+            <h2 className="text-txt-high-contrast text-xl font-semibold">Community</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5">
+              {officialChannels.map(channel => (
+                <li key={channel.href}>
+                  {channel.name}:{' '}
+                  <a className="underline" href={channel.href} rel="noopener noreferrer" target="_blank">
+                    {channel.text}
+                  </a>
+                </li>
+              ))}
             </ul>
           </section>
           <section>

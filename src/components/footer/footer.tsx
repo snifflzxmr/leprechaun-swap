@@ -5,7 +5,7 @@ import { SiteFooter } from '@/components/footer/footer-frame'
 import { ScanGrades } from '@/components/footer/scan-grades'
 import { InstallAppButton } from '@/components/install-app'
 import { OnionSiteButton } from '@/components/onion-site'
-import { AppConfig } from '@/config'
+import { AppConfig, officialChannels } from '@/config'
 
 function FooterCredit() {
   return (
@@ -185,9 +185,17 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
             <a href="/nojs" className="underline-offset-2 hover:underline">
               {t('noJs')}
             </a>
-            <a href={AppConfig.xUrl} rel="noopener noreferrer" target="_blank" className="underline-offset-2 hover:underline">
-              {AppConfig.xHandle}
-            </a>
+            {officialChannels.map(channel => (
+              <a
+                key={channel.href}
+                href={channel.href}
+                rel="noopener noreferrer"
+                target="_blank"
+                className="underline-offset-2 hover:underline"
+              >
+                {channel.label}
+              </a>
+            ))}
             <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
             <FooterCredit />
             <BuildStamp />
