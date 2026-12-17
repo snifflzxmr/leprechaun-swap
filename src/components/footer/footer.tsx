@@ -107,6 +107,7 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
       title: 'Learn',
       links: [
         { href: '/#how', label: 'How it works' },
+        { href: '/guides', label: 'Guides' },
         { href: '/about', label: 'About' },
         { href: '/leprechaun', label: 'The leprechaun' },
         { href: '/faq', label: 'FAQ' }

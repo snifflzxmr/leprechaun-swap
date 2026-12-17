@@ -109,6 +109,9 @@ export async function estimatePrivateSwap(
   const amount = sell.ticker === 'zano' ? exactCoinAmount(rawAmount, ZANO_DECIMALS) : rawAmount
   if (!amount) throw new KycRipError('Zano amounts use at most 12 decimal places.', 400, 'invalid_amount')
 
+  // kyc.rip can set fixed:true on a route and accepts fixed_rate on create, but the
+  // A/A routes checked for the pairs this tab offers were fixed:false. Do not send
+  // fixed_rate unless a route that passed the A/A filter actually has fixed:true.
   const query = estimateQuery({ from: sell.ticker, to: buy.ticker, fromNet: sell.network, toNet: buy.network, amount, pin: input.pin })
   const response = await call(`${ORIGIN}/v2/exchange/estimate?${query}`, { signal: AbortSignal.timeout(20_000) }, env)
   if (!response.ok) throw await readError(response)

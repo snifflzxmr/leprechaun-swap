@@ -6,7 +6,7 @@ import { AssetValue, Chain, FeeOption, USwapNumber } from '@tcswap/core'
 import { ChevronDown, Info } from 'lucide-react'
 import { toast } from 'sonner'
 import { AnimatedButton } from '@/components/animated-button'
-import { ConnectWallet } from '@/components/connect-wallet/connect-wallet'
+import { openConnectDialog } from '@/components/connect-wallet/open-connect-dialog'
 import { chainLabel } from '@/components/connect-wallet/config'
 import { AssetIcon } from '@/components/asset-icon'
 import { useDialog } from '@/components/global-dialog'
@@ -513,7 +513,7 @@ export function SendMemoPool() {
         <AnimatedButton
           colorType={needConnect ? 'default' : 'accent'}
           className="w-full"
-          onClick={needConnect ? () => openDialog(ConnectWallet, { chain: Chain.THORChain }) : handleSend}
+          onClick={needConnect ? () => void openConnectDialog(openDialog, Chain.THORChain) : handleSend}
           disabled={!needConnect && !canSend}
           loading={submitting}
         >

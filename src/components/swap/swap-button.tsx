@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { AnimatedButton } from '@/components/animated-button'
 import { chainLabel } from '@/components/connect-wallet/config'
-import { ConnectWallet } from '@/components/connect-wallet/connect-wallet'
+import { openConnectDialog } from '@/components/connect-wallet/open-connect-dialog'
 import { useDialog } from '@/components/global-dialog'
 import { InstantSwapDialog } from '@/components/swap/instant-swap-dialog'
 import { SwapDialog } from '@/components/swap/swap-dialog'
@@ -165,7 +165,7 @@ export const SwapButton = ({ instantSwapSupported, instantSwapAvailable }: SwapB
               if (!isMemolessHalted) toast.warning(tWallet('externalWalletAssetUnsupported'))
               setExternalWalletMode(false)
             }
-            openDialog(ConnectWallet, { chain: assetFrom.chain })
+            void openConnectDialog(openDialog, assetFrom.chain)
           }
         }
       }

@@ -3,21 +3,27 @@ import { USwapConfig } from '@tcswap/helpers'
 import { EVMPlugin } from '@tcswap/plugins/evm'
 import { SolanaPlugin } from '@tcswap/plugins/solana'
 import { MayachainPlugin, ThorchainPlugin } from '@tcswap/plugins/thorchain'
-import { binanceWallet } from '@tcswap/wallets/binance'
-import { braveWallet, getBraveEVMProvider, getBraveSolanaProvider, watchBraveAccounts } from '@tcswap/wallets/brave'
-import { evmWallet } from '@tcswap/wallets/evm-extensions'
-import { exodusWallet } from '@tcswap/wallets/exodus'
-import { keplrWallet } from '@tcswap/wallets/keplr'
-import { keystoreWallet } from '@tcswap/wallets/keystore'
-import { okxWallet } from '@tcswap/wallets/okx'
-import { phantomWallet } from '@tcswap/wallets/phantom'
 import { LEDGER_CHAINS, lazyHardwareWallet, TREZOR_CHAINS } from '@/lib/hardware-wallets'
-import { tronlinkWallet } from '@/lib/tronlink'
-import { vultisigWallet } from '@tcswap/wallets/vultisig'
-import { preloadWalletconnect, walletconnectWallet } from '@tcswap/wallets/walletconnect'
+import { lazyNamedWallet } from '@/lib/lazy-wallet'
+import {
+  BINANCE_CONNECT_CHAINS,
+  BRAVE_CHAINS,
+  EVM_WALLET_CHAINS,
+  EXODUS_CHAINS,
+  KEPLR_CHAINS,
+  KEYSTORE_CHAINS,
+  OKX_CHAINS,
+  PHANTOM_CHAINS,
+  TRON_CHAINS,
+  VULTISIG_CHAINS,
+  WALLETCONNECT_CHAINS,
+  walletConnectEnabled
+} from '@/lib/wallet-chains'
+
+export { walletConnectEnabled }
 import { AppConfig } from '@/config'
 import { aggregatorBaseUrl, ensureAggregatorClient, memolessBaseUrl } from '@/lib/aggregator'
-import { useWalletStore } from '@/store/wallets-store'
+import { onWalletconnectSessionEnded, useWalletStore } from '@/store/wallets-store'
 import { BTC_PURPOSE_ADDRESS_TYPE, btcAddressType } from '@/lib/swap-helpers'
 
 const defaultPlugins = {
@@ -27,20 +33,21 @@ const defaultPlugins = {
   ...SolanaPlugin
 }
 
+// Each connector imports its package on the first connect. Registering the stub does not.
 const defaultWallets = {
-  ...binanceWallet,
-  ...braveWallet,
-  ...evmWallet,
-  ...exodusWallet,
-  ...keplrWallet,
-  ...keystoreWallet,
+  ...lazyNamedWallet('connectBinance', BINANCE_CONNECT_CHAINS, async () => (await import('@tcswap/wallets/binance')).binanceWallet.connectBinance),
+  ...lazyNamedWallet('connectBrave', BRAVE_CHAINS, async () => (await import('@tcswap/wallets/brave')).braveWallet.connectBrave),
+  ...lazyNamedWallet('connectEVMWallet', EVM_WALLET_CHAINS, async () => (await import('@tcswap/wallets/evm-extensions')).evmWallet.connectEVMWallet),
+  ...lazyNamedWallet('connectExodus', EXODUS_CHAINS, async () => (await import('@tcswap/wallets/exodus')).exodusWallet.connectExodus),
+  ...lazyNamedWallet('connectKeplr', KEPLR_CHAINS, async () => (await import('@tcswap/wallets/keplr')).keplrWallet.connectKeplr),
+  ...lazyNamedWallet('connectKeystore', KEYSTORE_CHAINS, async () => (await import('@tcswap/wallets/keystore')).keystoreWallet.connectKeystore),
   ...lazyHardwareWallet('ledger', LEDGER_CHAINS),
-  ...okxWallet,
-  ...phantomWallet,
+  ...lazyNamedWallet('connectOkx', OKX_CHAINS, async () => (await import('@tcswap/wallets/okx')).okxWallet.connectOkx),
+  ...lazyNamedWallet('connectPhantom', PHANTOM_CHAINS, async () => (await import('@tcswap/wallets/phantom')).phantomWallet.connectPhantom),
   ...lazyHardwareWallet('trezor', TREZOR_CHAINS),
-  ...tronlinkWallet,
-  ...vultisigWallet,
-  ...walletconnectWallet
+  ...lazyNamedWallet('connectTronLink', TRON_CHAINS, async () => (await import('@/lib/tronlink')).tronlinkWallet.connectTronLink),
+  ...lazyNamedWallet('connectVultisig', VULTISIG_CHAINS, async () => (await import('@tcswap/wallets/vultisig')).vultisigWallet.connectVultisig),
+  ...lazyNamedWallet('connectWalletconnect', WALLETCONNECT_CHAINS, async () => (await loadWalletconnect()).walletconnectWallet.connectWalletconnect)
 }
 
 function createUSwap(config: Parameters<typeof USwap>[0] = {}) {
@@ -156,7 +163,7 @@ export async function connectWallet(option: WalletOption, chains: Chain[], confi
     case WalletOption.RABBY:
       return connectEach(c => uSwap.connectEVMWallet(c, WalletOption.RABBY))
     case WalletOption.BRAVE:
-      assertBraveAccounts(chains)
+      await assertBraveAccounts(chains)
       braveConnects++
       try {
         return await connectEach(c => uSwap.connectBrave(c))
@@ -221,7 +228,8 @@ function vultisigCosmosTransfer(chain: Chain, from: string) {
 }
 
 // Brave can hold only one of its two accounts; name the missing one, since `connectEach` swallows the SDK's error.
-function assertBraveAccounts(chains: Chain[]) {
+async function assertBraveAccounts(chains: Chain[]) {
+  const { getBraveEVMProvider, getBraveSolanaProvider } = await import('@tcswap/wallets/brave')
   if (chains.includes(Chain.Solana) && !getBraveSolanaProvider()) {
     throw new Error('Brave Wallet has no Solana account available. Create or enable one in Brave Wallet, or deselect Solana.')
   }
@@ -233,16 +241,25 @@ function assertBraveAccounts(chains: Chain[]) {
 // Brave signs with its current account, not the connected one, so reload on a switch (as TronLink does).
 // Watched while a Brave account is connected; events during a connect are the grant itself.
 let braveConnects = 0
+let braveWatchLoading = false
 let unwatchBrave: (() => void) | undefined
 
 export function syncBraveAccountWatch(accounts: { provider: WalletOption }[]) {
   const connected = accounts.some(a => a.provider === WalletOption.BRAVE)
 
-  if (connected && !unwatchBrave) unwatchBrave = watchBraveAccounts(onBraveAccountChange)
   if (!connected && unwatchBrave) {
     unwatchBrave()
     unwatchBrave = undefined
+    return
   }
+  if (!connected || unwatchBrave || braveWatchLoading) return
+  braveWatchLoading = true
+  void import('@tcswap/wallets/brave').then(({ watchBraveAccounts }) => {
+    braveWatchLoading = false
+    const still = useWalletStore.getState().accounts.some(a => a.provider === WalletOption.BRAVE)
+    if (!still || unwatchBrave) return
+    unwatchBrave = watchBraveAccounts(onBraveAccountChange)
+  })
 }
 
 // A switch only matters on a side the user connected; `undefined` comes from Solana, EVM addresses are 0x.
@@ -311,8 +328,6 @@ function btcPathMismatch(chain: Chain, address: string, derivationPath?: number[
   )
 }
 
-export const walletConnectEnabled = () => !!process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
-
 // What the wallet shows on its approval screen; the SDK's default names TCSwap and fills in the page's origin as `url`.
 const walletConnectMetadata = {
   name: AppConfig.appName,
@@ -320,12 +335,23 @@ const walletConnectMetadata = {
   icons: [`${AppConfig.baseUrl}/apple-touch-icon.png`]
 }
 
+let walletconnectModule: Promise<typeof import('@tcswap/wallets/walletconnect')> | undefined
+
+// One import of the WalletConnect package, and one disconnect listener. The homepage does not load it.
+function loadWalletconnect() {
+  walletconnectModule ??= import('@tcswap/wallets/walletconnect').then(mod => {
+    if (typeof window !== 'undefined') mod.onWalletconnectDisconnect(chains => onWalletconnectSessionEnded(chains))
+    return mod
+  })
+  return walletconnectModule
+}
+
 // Starts loading WalletConnect and its relay connection while the user picks a wallet, so its window
 // opens as soon as they press connect and the QR code follows quickly.
 export function preloadWalletConnect() {
   if (!walletConnectEnabled()) return
   getUSwap()
-  preloadWalletconnect({ metadata: walletConnectMetadata })
+  void loadWalletconnect().then(mod => mod.preloadWalletconnect({ metadata: walletConnectMetadata }))
 }
 
 const BTC_ADDRESS_TYPE_LABEL = {
@@ -335,28 +361,4 @@ const BTC_ADDRESS_TYPE_LABEL = {
   legacy: 'Legacy'
 } as const
 
-export const supportedChains = {
-  // The Binance Chrome extension exposes no Bitcoin provider to dApps (EVM, Solana and TRON only);
-  // the SDK connector keeps BTC for the Binance App's in-app dApp browser, where it does exist.
-  [WalletOption.BINANCE]: binanceWallet.connectBinance.supportedChains.filter(c => c !== Chain.Bitcoin),
-  [WalletOption.BRAVE]: braveWallet.connectBrave.supportedChains,
-  [WalletOption.COINBASE_WEB]: evmWallet.connectEVMWallet.supportedChains,
-  [WalletOption.EIP6963]: evmWallet.connectEVMWallet.supportedChains,
-  [WalletOption.EXODUS]: exodusWallet.connectExodus.supportedChains,
-  [WalletOption.KEPLR]: keplrWallet.connectKeplr.supportedChains,
-  [WalletOption.KEYSTORE]: keystoreWallet.connectKeystore.supportedChains,
-  [WalletOption.LEAP]: keplrWallet.connectKeplr.supportedChains,
-  [WalletOption.LEDGER]: LEDGER_CHAINS,
-  [WalletOption.LEDGER_LIVE]: LEDGER_CHAINS,
-  [WalletOption.METAMASK]: evmWallet.connectEVMWallet.supportedChains,
-  [WalletOption.RABBY]: evmWallet.connectEVMWallet.supportedChains,
-  [WalletOption.OKX]: okxWallet.connectOkx.supportedChains,
-  [WalletOption.OKX_MOBILE]: evmWallet.connectEVMWallet.supportedChains,
-  [WalletOption.PHANTOM]: phantomWallet.connectPhantom.supportedChains,
-  [WalletOption.TREZOR]: TREZOR_CHAINS,
-  [WalletOption.TRONLINK]: tronlinkWallet.connectTronLink.supportedChains,
-  [WalletOption.TRUSTWALLET_WEB]: evmWallet.connectEVMWallet.supportedChains,
-  [WalletOption.VULTISIG]: vultisigWallet.connectVultisig.supportedChains,
-  [WalletOption.WALLETCONNECT]: walletconnectWallet.connectWalletconnect.supportedChains,
-  [WalletOption.WALLET_SELECTOR]: [Chain.Near]
-} satisfies Partial<Record<WalletOption, Chain[]>>
+export { supportedChains } from '@/lib/wallet-chains'

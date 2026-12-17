@@ -88,6 +88,8 @@ export function LaunchTracker({
         <a href="/nojs/monero">No-JavaScript version</a>
         <span aria-hidden="true"> · </span>
         <a href="/monero.md">Markdown</a>
+        <span aria-hidden="true"> · </span>
+        <a href="/guides/private-xmr">Private swap guide</a>
       </p>
       <p className="xmr-trademark">{trademark}</p>
     </article>

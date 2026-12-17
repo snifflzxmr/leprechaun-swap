@@ -12,9 +12,6 @@ import {
   UTXOChain,
   UTXOChains
 } from '@tcswap/core'
-import { estimateTransactionFee } from '@tcswap/toolboxes/cosmos'
-import { getProvider } from '@tcswap/toolboxes/evm'
-import { Contract } from 'ethers'
 import { useAssetFrom } from '@/hooks/use-swap'
 import { useWallets } from '@/hooks/use-wallets'
 import { getAssetBalance, getThorBankBalances } from '@/lib/api'
@@ -102,6 +99,7 @@ export const useBalance = (): UseBalance => {
       // Aggregator /balance omits some ERC-20s (e.g. ETH.THOR); read them directly on-chain.
       if (!value.gt(0) && EVMChains.includes(assetFrom.chain as EVMChain) && assetFrom.address) {
         try {
+          const [{ getProvider }, { Contract }] = await Promise.all([import('@tcswap/toolboxes/evm'), import('ethers')])
           const provider = await getProvider(assetFrom.chain as EVMChain)
           const erc20 = new Contract(assetFrom.address, ['function balanceOf(address owner) view returns (uint256)'], provider)
           const raw: bigint = await erc20.balanceOf(wallet.address)
@@ -120,6 +118,7 @@ export const useBalance = (): UseBalance => {
 
             // Use the chain's configured RPC for gas, not the wallet's injected provider (which a
             // multi-chain wallet keeps on one network — e.g. Polygon's gwei would zero out ETH).
+            const { getProvider } = await import('@tcswap/toolboxes/evm')
             const provider = await getProvider(assetFrom.chain as EVMChain)
             const { gasPrice, maxFeePerGas, maxPriorityFeePerGas } = await provider.getFeeData()
 
@@ -143,6 +142,7 @@ export const useBalance = (): UseBalance => {
               feeOptionKey: FeeOption.Fast
             })
           } else if (CosmosChains.includes(assetFrom.chain as CosmosChain)) {
+            const { estimateTransactionFee } = await import('@tcswap/toolboxes/cosmos')
             return estimateTransactionFee({ assetValue: value })
           } else if (assetFrom.chain === Chain.Tron) {
             return new USwapNumber(1)

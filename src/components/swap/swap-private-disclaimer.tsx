@@ -24,6 +24,11 @@ export const SwapPrivateDisclaimer = ({ send }: { send?: boolean }) => {
           link: externalLink('https://kyc.rip')
         })}
       </p>
+      <p>
+        <a className="underline" href="/guides">
+          {t('guideLink')}
+        </a>
+      </p>
       <label className="flex cursor-pointer items-center gap-3 pt-1">
         <Checkbox className="size-5" checked={acknowledged} onCheckedChange={checked => setAcknowledged(checked === true)} />
         <span className="text-txt-high-contrast">

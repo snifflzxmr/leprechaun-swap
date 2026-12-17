@@ -7,7 +7,7 @@ import { Info } from 'lucide-react'
 import { toast } from 'sonner'
 import { Textarea } from '@/components/ui/textarea'
 import { AnimatedButton } from '@/components/animated-button'
-import { ConnectWallet } from '@/components/connect-wallet/connect-wallet'
+import { openConnectDialog } from '@/components/connect-wallet/open-connect-dialog'
 import { AssetIcon } from '@/components/asset-icon'
 import { DecimalInput } from '@/components/decimal/decimal-input'
 import { DecimalText } from '@/components/decimal/decimal-text'
@@ -209,7 +209,7 @@ export function SendMemo() {
         <AnimatedButton
           colorType={!thorAccount ? 'default' : 'accent'}
           className="w-full"
-          onClick={!thorAccount ? () => openDialog(ConnectWallet, { chain: Chain.THORChain }) : handleSend}
+          onClick={!thorAccount ? () => void openConnectDialog(openDialog, Chain.THORChain) : handleSend}
           disabled={!!thorAccount && !canSend}
           loading={submitting}
         >

@@ -2,6 +2,7 @@ import { Footer } from '@/components/footer/footer'
 import { getTranslations } from 'next-intl/server'
 import { deploymentBuild, publicSourceRepo, shortCommit } from '@/lib/deployment'
 import { buildPageMetadata } from '@/lib/page-metadata'
+import { WARRANT_CANARY_BODY, WARRANT_CANARY_DATE, WARRANT_CANARY_DATE_LABEL, WARRANT_CANARY_TITLE } from '@/lib/warrant-canary'
 
 export const revalidate = 86_400
 
@@ -20,6 +21,16 @@ export default async function PrivacyProofPage() {
       <div className="proof-sheet mx-auto mt-6 mb-28 w-[min(42rem,calc(100%-2rem))] px-6 py-8 md:mt-12 md:px-10 md:py-12">
         <h1 className="text-txt-high-contrast text-3xl font-semibold">{t('title')}</h1>
         <p className="mt-4 text-sm leading-relaxed text-[var(--ink-muted)]">{t('intro')}</p>
+
+        <h2 className="text-txt-high-contrast mt-8 text-xl font-semibold">{WARRANT_CANARY_TITLE}</h2>
+        <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
+          Dated <time dateTime={WARRANT_CANARY_DATE}>{WARRANT_CANARY_DATE_LABEL}</time>.
+        </p>
+        <div className="mt-3 space-y-3 text-sm leading-relaxed text-[var(--ink-muted)]">
+          {WARRANT_CANARY_BODY.map(paragraph => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
 
         <h2 className="text-txt-high-contrast mt-8 text-xl font-semibold">{t('doesNotTitle')}</h2>
         <ul className="mt-3 list-disc space-y-2 ps-5 text-sm leading-relaxed text-[var(--ink-muted)]">

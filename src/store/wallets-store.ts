@@ -1,6 +1,5 @@
 import { Chain, WalletOption } from '@tcswap/core'
 import { toast } from 'sonner'
-import { isWalletconnectDismissed, onWalletconnectDisconnect } from '@tcswap/wallets/walletconnect'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { readWalletLink, writeWalletLink } from '@/store/wallets-store-cookie'
@@ -65,7 +64,11 @@ export const useWalletStore = create<WalletState>()(
 
           return newAccounts
         } catch (err: any) {
-          if (!isWalletconnectDismissed(err)) toast.error(describeError?.(err) ?? err.message)
+          if (wallet === WalletOption.WALLETCONNECT) {
+            const { isWalletconnectDismissed } = await import('@tcswap/wallets/walletconnect')
+            if (isWalletconnectDismissed(err)) return []
+          }
+          toast.error(describeError?.(err) ?? err.message)
           return []
         }
       },
@@ -146,14 +149,15 @@ export const useWalletStore = create<WalletState>()(
 
 // The phone ended a WalletConnect session (or it expired): its chains are no longer connected. Core decides
 // what is left, as the store's accounts may not be in yet (rehydration, a connect in flight).
-onWalletconnectDisconnect(chains => {
+// Registered from the WalletConnect import, which loads on connect rather than with the page.
+export function onWalletconnectSessionEnded(chains: Chain[]) {
   getUSwap().disconnectWallet(WalletOption.WALLETCONNECT, chains)
 
   useWalletStore.setState(state => {
     const accounts = state.accounts.filter(a => a.provider !== WalletOption.WALLETCONNECT || isInCore(a))
     return { accounts, connectedWallets: Array.from(new Set(accounts.map(a => a.provider))) }
   })
-})
+}
 
 // Whether core still holds the account's wallet; a WalletConnect chain the phone ended is dropped from it.
 function isInCore(account: WalletAccount): boolean {

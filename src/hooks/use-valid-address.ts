@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Chain } from '@tcswap/core'
-import { getAddressValidator } from '@tcswap/toolboxes'
 import { isSwapMoneroAddress, isValidMoneroAddress } from '@/lib/monero-address'
 import { isXmrChain } from '@/lib/xmr'
 import { isValidZanoAddress } from '@/lib/zano-address'
@@ -44,7 +43,8 @@ export const useValidAddress = (address: string, chain: Chain | string): Address
       return
     }
 
-    getAddressValidator()
+    void import('@tcswap/toolboxes')
+      .then(mod => mod.getAddressValidator())
       .then(validateAddress => done(validateAddress({ address: value, chain: chain as Chain })))
       .catch(() => done(false))
 
