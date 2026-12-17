@@ -125,7 +125,7 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
   const isXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
   const isZano = isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier)
   const isLTC = !isPrivate && (assetFrom.ticker === 'LTC' || assetTo.ticker === 'LTC')
-  // A private deposit tag (XRP's destination tag, a TON comment) is how the venue tells this deposit from every
+  // A private deposit tag (an XRP destination tag, or a comment the venue requires) is how the venue tells this deposit from every
   // other one paid to the same address: without it the funds cannot be credited. The user confirms before seeing it.
   const needsMemoAck = isPrivate && !!channel.memo
   // For a wallet with no tag field (OKX Wallet's XRP send): the same deposit, tag included in the address.

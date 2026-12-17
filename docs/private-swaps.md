@@ -6,6 +6,8 @@ XMR is on this tab. kyc.rip lists it as ticker `xmr` on network `Mainnet`. It ca
 
 Native ZANO is on this tab too. kyc.rip lists it as ticker `zano` on network `Mainnet`. It can be the source or the destination. THORChain does not list ZANO, so it is not on the Swap or Limit tabs. A payout or refund address must be a mainnet standard address (Zx), an integrated address (iZ), or an auxiliary address (aZx or aiZ). Zano uses 12 decimal places. Selling ZANO is not signed in a wallet: the deposit screen shows the exchange address, a `zano:` link in the QR, and any payment id the exchange returns. A pair with no no-KYC, no-log route fails with that message. Pairs are not hidden.
 
+Native TON stays out of this catalogue. kyc.rip lists ticker `ton` and ticker `gram` (native `ton` on `Mainnet`, `gram` on `TON`, and the Ethereum and BSC wrappers). None of those listings has a no-KYC, no-log route, so the catalogue skips every `ton` and `gram` row and the picker has no `TON.TON`. THORChain and Maya have no TON pool, so the Swap and Limit tabs have no TON asset either.
+
 Monero on THORChain, when the server flag allows it, stays a separate native route. The Private tab does not use that pool, and a quote here does not mean the pool is open.
 
 ## Where the pieces live

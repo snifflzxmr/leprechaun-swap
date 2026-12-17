@@ -84,6 +84,11 @@ test('identifiers map back to kyc.rip ticker and network, including XMR on Mainn
   assert.deepEqual(pairFromIdentifier('ZANO.ZANO'), { ticker: 'zano', network: 'Mainnet' })
   assert.equal(pairFromIdentifier('ZANO.FUSD'), null)
   assert.equal(pairFromIdentifier('ETH.ZANO-0xabc'), null)
+  assert.equal(pairFromIdentifier('TON.TON'), null)
+  assert.equal(pairFromIdentifier('TON.GRAM'), null)
+  assert.equal(pairFromIdentifier('TON.USDT-EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'), null)
+  assert.equal(pairFromIdentifier('ETH.TON-0x582d872a1b094fc48f5de31d3b73f2d9be47def1'), null)
+  assert.equal(pairFromIdentifier('BSC.GRAM-0x76a797a59ba2df87069a739a8c9d4b1f0d4c0c0c'), null)
 })
 
 const SOL_ADDRESS = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU'
@@ -251,6 +256,47 @@ test('the partner key header is sent only when the server env var is set', () =>
   assert.deepEqual(partnerKeyHeader('   '), {})
   assert.deepEqual(partnerKeyHeader('test-partner-key'), { 'X-Api-Key': 'test-partner-key' })
   assert.equal('authorization' in partnerKeyHeader('test-partner-key'), false)
+})
+
+test('native TON and gram on TON stay out of the private catalogue', () => {
+  const ton = mapCurrency({ ticker: 'ton', network: 'Mainnet', name: 'Gram (prev. Toncoin)', memo: true, popular: true })
+  assert.equal(ton.asset, undefined)
+  assert.equal(ton.mark, undefined)
+  const gram = mapCurrency({ ticker: 'gram', network: 'TON', name: 'Gram (prev. TON/Toncoin)', memo: true })
+  assert.equal(gram.asset, undefined)
+  assert.equal(gram.mark, undefined)
+  const tonAlias = mapCurrency({ ticker: 'TON', network: 'TON', name: 'Toncoin', memo: true })
+  assert.equal(tonAlias.asset, undefined)
+  assert.equal(tonAlias.mark, undefined)
+  const wrapped = mapCurrency({ ticker: 'ton', network: 'Ethereum', name: 'Toncoin (ERC20)', popular: true })
+  assert.equal(wrapped.asset, undefined)
+  assert.equal(wrapped.mark, undefined)
+  const gramBsc = mapCurrency({ ticker: 'GRAM', network: 'BSC', name: 'Gram (prev. Toncoin)' })
+  assert.equal(gramBsc.asset, undefined)
+  assert.equal(gramBsc.mark, undefined)
+  const usdtOnTon = mapCurrency({
+    ticker: 'usdt',
+    network: 'TON',
+    name: 'Tether (Toncoin)',
+    memo: true,
+    contractAddress: 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'
+  })
+  assert.equal(usdtOnTon.asset, undefined)
+  assert.equal(usdtOnTon.mark, undefined)
+  const catalogue = catalogueFromCurrencies([
+    { ticker: 'ton', network: 'Mainnet', name: 'Gram (prev. Toncoin)', popular: true },
+    { ticker: 'gram', network: 'TON', name: 'Gram (prev. TON/Toncoin)' },
+    { ticker: 'TON', network: 'TON', name: 'Toncoin' },
+    { ticker: 'ton', network: 'Ethereum', name: 'Toncoin (ERC20)', popular: true },
+    { ticker: 'ton', network: 'BSC', name: 'Toncoin (BEP20)', popular: true },
+    { ticker: 'GRAM', network: 'BSC', name: 'Gram (prev. Toncoin)' },
+    { ticker: 'btc', network: 'Mainnet', name: 'Bitcoin' },
+    { ticker: 'xmr', network: 'Mainnet', name: 'Monero' }
+  ])
+  assert.equal(catalogue.assets.some(asset => asset.identifier === 'TON.TON' || asset.ticker === 'TON' || asset.chain === 'TON'), false)
+  assert.equal(catalogue.marks.some(mark => mark.chain === 'TON' || mark.ticker === 'TON' || mark.ticker === 'GRAM'), false)
+  assert.equal(catalogue.assets.some(asset => asset.identifier === 'BTC.BTC'), true)
+  assert.equal(catalogue.assets.some(asset => asset.identifier === 'XMR.XMR'), true)
 })
 
 test('the catalogue dedupes and lists XMR once', () => {

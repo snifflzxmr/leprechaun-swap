@@ -46,8 +46,7 @@ const NATIVE: Record<string, { chain: Chain; ticker: string; decimals: number; n
   op: { chain: Chain.Optimism, ticker: 'OP', decimals: 18, network: 'Mainnet' },
   avax: { chain: Chain.Avalanche, ticker: 'AVAX', decimals: 18, network: 'Mainnet' },
   pol: { chain: Chain.Polygon, ticker: 'POL', decimals: 18, network: 'Mainnet' },
-  sui: { chain: Chain.Sui, ticker: 'SUI', decimals: 9, network: 'Mainnet' },
-  ton: { chain: Chain.Ton, ticker: 'TON', decimals: 9, network: 'Mainnet' }
+  sui: { chain: Chain.Sui, ticker: 'SUI', decimals: 9, network: 'Mainnet' }
 }
 
 const TOKEN_NETWORK: Record<string, { chain: Chain; network: string }> = {
@@ -60,7 +59,6 @@ const TOKEN_NETWORK: Record<string, { chain: Chain; network: string }> = {
   Base: { chain: Chain.Base, network: 'Base' },
   Optimism: { chain: Chain.Optimism, network: 'Optimism' },
   Avalanche: { chain: Chain.Avalanche, network: 'Avalanche' },
-  TON: { chain: Chain.Ton, network: 'TON' },
   Sui: { chain: Chain.Sui, network: 'Sui' },
   Near: { chain: Chain.Near, network: 'Near' }
 }
@@ -85,7 +83,6 @@ const ICON: Partial<Record<Chain, string>> = {
   [Chain.Solana]: '/networks/sol.svg',
   [Chain.Sui]: '/networks/sui.svg',
   [Chain.THORChain]: '/networks/thor.svg',
-  [Chain.Ton]: '/networks/ton.svg',
   [Chain.Tron]: '/networks/tron.svg'
 }
 
@@ -138,6 +135,14 @@ export function partnerKeyHeader(key: string | undefined): Record<string, string
   return { 'X-Api-Key': trimmed }
 }
 
+// TON and its gram alias, on every network kyc.rip lists. Native ton/Mainnet is
+// this app's TON.TON. gram/TON, and the Ethereum and BSC wrappers, have no
+// no-KYC, no-log route either. A row or a mark would only offer a dead quote.
+const isUnquotedTon = (ticker: string) => {
+  const symbol = ticker.toLowerCase()
+  return symbol === 'ton' || symbol === 'gram'
+}
+
 const isXmrTicker = (ticker: string) => ticker.toLowerCase() === 'xmr'
 const XMR_CHAIN = 'XMR' as Chain
 const XMR_DECIMALS = 12
@@ -166,6 +171,8 @@ export function mapCurrency(row: KycCurrency): { asset?: PrivateAsset; mark?: Pr
   const ticker = typeof row.ticker === 'string' ? row.ticker.trim() : ''
   const network = typeof row.network === 'string' ? row.network.trim() : ''
   if (!ticker || !network) return {}
+  // TON and gram, including the native TON.TON row and the wrapped listings.
+  if (isUnquotedTon(ticker)) return {}
   // kyc.rip lists Monero as ticker xmr on Mainnet. It is a private-tab asset only.
   if (isXmrTicker(ticker)) {
     if (network !== 'Mainnet') return {}
@@ -279,6 +286,8 @@ export function pairFromIdentifier(id: string): AssetPair | null {
   if (isXmrTicker(ticker) || upperChain === 'XMR') return null
   if (upperChain === 'ZANO' && lower === 'zano' && !rest.includes('-')) return { ticker: 'zano', network: 'Mainnet' }
   if (isZanoTicker(ticker) || upperChain === 'ZANO') return null
+  // TON.TON, jettons on TON, and wrapped ton/gram on other chains.
+  if (upperChain === 'TON' || isUnquotedTon(ticker)) return null
 
   if (upperChain === Chain.THORChain && lower === 'rune') return { ticker: 'rune', network: 'THOR' }
 
