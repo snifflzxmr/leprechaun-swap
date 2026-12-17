@@ -370,6 +370,7 @@
       "modeSendHint": "To another wallet, privately",
       "disclaimer": "Private Swap is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
       "disclaimerSend": "Private Send is opt-in. It is routed through a third-party instant exchange that <link>kyc.rip</link> rates as no-KYC and no-logs. That exchange holds the coins for the few minutes of the swap. The rating is not a guarantee.",
+      "guideLink": "How private swaps work",
       "acknowledge": "I accept the <link>Terms of Service</link>",
       "xmrNote": "XMR on this tab is provided by a third-party no-KYC, no-log exchange via kyc.rip. It is not a THORChain Monero swap.",
       "zanoNote": "ZANO on this tab is provided by a third-party no-KYC, no-log exchange via kyc.rip. It is not a THORChain swap."

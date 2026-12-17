@@ -43,7 +43,7 @@ Two-component architecture:
   `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` is set. One QR scan connects every selected chain the wallet supports; the app warns about the rest.
   A reload restores the stored sessions without a QR code (`restoreOnly`), and a session ended from the phone removes its chains
   (`onWalletconnectDisconnect`, then `disconnectWallet(WALLETCONNECT, chains)`). The connect dialog calls `preloadWalletconnect` when it opens, so
-  the QR modal opens at once, and `isWalletconnectDismissed` tells a closed QR modal from a real error. Needs `@tcswap/wallets` 4.3.36 or later.
+  the QR modal opens at once, and `isWalletconnectDismissed` tells a closed QR modal from a real error. Needs `@tcswap/wallets` 4.3.36 or later. Wallet adapter packages are loaded with dynamic `import()` when a wallet connects, or when the connect dialog preloads WalletConnect. The homepage must not statically import `@tcswap/wallets/*`. Picker chain lists live in `src/lib/wallet-chains.ts`.
 - Disconnect a wallet with core's `disconnectWallet` (`@tcswap/core` 4.1.36 or later), not `disconnectChain` per chain. A chain holds only
   the last wallet connected on it, so `disconnectChain` may hit another wallet; `disconnectWallet` ends only this wallet's sessions and
   hands each chain back to another connected wallet.

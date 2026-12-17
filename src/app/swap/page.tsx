@@ -27,7 +27,8 @@ export default function SwapPairsPage() {
         <p className="text-txt-med-contrast mt-3 text-sm leading-relaxed">
           Each page below is one pair the swap form can open with the assets already selected. The coins are native on their own chains, except USDC
           and USDT, which are the Ethereum tokens. You do not create an account or pass an identity check. The quote for an amount lives on the form,
-          not on these pages.
+          not on these pages. XMR and ZANO are not in this list. They are Private-tab routes through exchanges kyc.rip rates no-KYC and no-logs, explained in
+          the <Link className="underline" href="/guides">guides</Link>. They are not THORChain swaps.
         </p>
         <ul className="mt-8 space-y-3">
           {PAIR_PAGES.map(page => (

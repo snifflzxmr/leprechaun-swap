@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Chain, EVMChain, EVMChains } from '@tcswap/core'
-import { getProvider } from '@tcswap/toolboxes/evm'
 
 // An EIP-7702 delegated account stores a 23-byte designator - 0xef0100 followed by the address it
 // delegates to - where a plain EOA stores no code at all.
@@ -39,7 +38,8 @@ export const useAddressCode = (address: string, chain: Chain, enabled = true): A
     let cancelled = false
     const done = (code: string) => !cancelled && setChecked({ key, code: code.toLowerCase() })
 
-    getProvider(chain as EVMChain)
+    void import('@tcswap/toolboxes/evm')
+      .then(mod => mod.getProvider(chain as EVMChain))
       .then(provider => provider.getCode(value))
       .then(done, () => done(NO_CODE))
 

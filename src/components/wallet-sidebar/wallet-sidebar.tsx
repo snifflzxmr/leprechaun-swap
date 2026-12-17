@@ -5,7 +5,7 @@ import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { WalletOption } from '@tcswap/core'
 import { Icon } from '@/components/icons'
-import { ConnectWallet } from '@/components/connect-wallet/connect-wallet'
+import { openConnectDialog } from '@/components/connect-wallet/open-connect-dialog'
 import { useDialog } from '@/components/global-dialog'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -58,7 +58,7 @@ export function WalletSidebar({ isOpen, onOpenChange }: WalletSidebarProps) {
 
   const handleConnectWallet = () => {
     if (externalWalletMode) return
-    openDialog(ConnectWallet, {})
+    void openConnectDialog(openDialog)
   }
 
   return (

@@ -6,7 +6,7 @@ import { AssetValue, Chain, USwapNumber } from '@tcswap/core'
 import { Info } from 'lucide-react'
 import { toast } from 'sonner'
 import { AnimatedButton } from '@/components/animated-button'
-import { ConnectWallet } from '@/components/connect-wallet/connect-wallet'
+import { openConnectDialog } from '@/components/connect-wallet/open-connect-dialog'
 import { chainLabel } from '@/components/connect-wallet/config'
 import { AssetIcon } from '@/components/asset-icon'
 import { useDialog } from '@/components/global-dialog'
@@ -285,7 +285,7 @@ export function SendMemoStake({ account, initialTab = 'stake', stakedAmount }: S
         <AnimatedButton
           colorType={!thorAccount ? 'default' : 'accent'}
           className="w-full"
-          onClick={!thorAccount ? () => openDialog(ConnectWallet, { chain: Chain.THORChain }) : handleSend}
+          onClick={!thorAccount ? () => void openConnectDialog(openDialog, Chain.THORChain) : handleSend}
           disabled={!!thorAccount && !canSend}
           loading={submitting}
         >

@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Chain } from '@tcswap/core'
-import { getAddressValidator } from '@tcswap/toolboxes'
-import { ALL_CHAINS } from '@/components/connect-wallet/config'
+import { ALL_CHAINS } from '@/components/connect-wallet/chains'
 import { foreignChain } from '@/lib/address-safety'
 import { isValidMoneroAddress } from '@/lib/monero-address'
 import { isValidZanoAddress } from '@/lib/zano-address'
@@ -36,6 +35,7 @@ export function useForeignChain(address: string, chain: string): string | null {
       const log = console.error
       console.error = () => {}
       try {
+        const { getAddressValidator } = await import('@tcswap/toolboxes')
         const validate = await getAddressValidator()
         for (const candidate of ALL_CHAINS) {
           try {

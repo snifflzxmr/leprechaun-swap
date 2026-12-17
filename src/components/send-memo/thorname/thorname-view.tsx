@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { CheckCircle2, Info, LoaderCircle, Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { useDialog } from '@/components/global-dialog'
-import { ConnectWallet } from '@/components/connect-wallet/connect-wallet'
+import { openConnectDialog } from '@/components/connect-wallet/open-connect-dialog'
 import { chainLabel } from '@/components/connect-wallet/config'
 import { GenericButton } from '@/components/generic-button'
 import { NameRecord, ThornameConfig, aliasesOf, formatPreferredAsset, preferredAssetOf } from '@/components/send-memo/thorname/thorname-config'
@@ -46,7 +46,7 @@ export function ThornameView({ config }: { config: ThornameConfig }) {
   const withWallet = (proceed: (account: WalletAccount) => void) => {
     if (externalWalletMode) setExternalWalletMode(false)
     if (account) proceed(account)
-    else openDialog(ConnectWallet, { chain: config.chain })
+    else void openConnectDialog(openDialog, config.chain)
   }
 
   const openRegister = (name: string) => withWallet(acc => openDialog(ThornameRegisterDialog, { config, name, account: acc }))

@@ -5,7 +5,9 @@ import { developerDocBySlug } from '@/lib/agent/developer-docs'
 import { developersMarkdown } from '@/lib/agent/developer-portal'
 import { homeMarkdown } from '@/lib/agent/discovery-files'
 import { faqMarkdown } from '@/lib/faq'
+import { guideBySlug, guideMarkdown, guidesIndexMarkdown } from '@/lib/guides'
 import { PAIR_PAGES, pairBySlug, pairMarkdown } from '@/lib/pair-pages'
+import { WARRANT_CANARY_BODY, WARRANT_CANARY_DATE_LABEL, WARRANT_CANARY_TITLE } from '@/lib/warrant-canary'
 import { aboutMarkdown, contactMarkdown } from '@/lib/agent/trust-pages'
 import { deploymentBuild, publicSourceRepo, shortCommit } from '@/lib/deployment'
 import { verifyMarkdown } from '@/lib/verify-copy'
@@ -233,6 +235,8 @@ const swapIndexMarkdown = `# Swap pairs — Leprechaun Swap
 
 Curated pages for pairs the swap form can open with the assets already selected. USDC and USDT on these pages are the Ethereum tokens. Each page links to the form and does not publish a rate, a fee, or a settlement time.
 
+XMR and ZANO are not in this list. They are Private-tab routes through exchanges kyc.rip rates no-KYC and no-logs. See ${AppConfig.baseUrl}/guides. They are not THORChain swaps. Native THORChain Monero swaps are not live.
+
 ${PAIR_PAGES.map(page => `- [${page.title}](${AppConfig.baseUrl}/swap/${page.slug}) — ${page.blurb}`).join('\n')}
 `
 
@@ -300,6 +304,12 @@ function privacyProofMarkdown(): string {
 
 This page describes what the website handles and which build is deployed. It is a description of the software, not a legal opinion.
 
+## ${WARRANT_CANARY_TITLE}
+
+Dated ${WARRANT_CANARY_DATE_LABEL}.
+
+${WARRANT_CANARY_BODY.join('\n\n')}
+
 ## What this site does not do
 
 - It does not ask you to create an account.
@@ -351,6 +361,11 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/verify') {
     const build = deploymentBuild()
     return verifyMarkdown({ commit: build.commit, sourceDate: build.builtAt, sourceUrl: await publicSourceRepo() })
+  }
+  if (pathname === '/guides') return guidesIndexMarkdown()
+  if (pathname.startsWith('/guides/')) {
+    const page = guideBySlug(pathname.slice('/guides/'.length))
+    return page ? guideMarkdown(page) : null
   }
   if (pathname === '/swap') return swapIndexMarkdown
   if (pathname.startsWith('/swap/')) {
