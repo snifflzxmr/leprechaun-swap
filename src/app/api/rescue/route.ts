@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { viewForBody } from '@/lib/rescue/lookup'
 
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
   try {
     const result = await viewForBody(body)
     if (result.view) {
-      return NextResponse.json(result.view, { status: result.status, headers: { 'cache-control': 'no-store' } })
+      return NextResponse.json(result.view, { status: result.status, headers: NO_STORE_HEADERS })
     }
     const hint =
       result.error === 'empty'

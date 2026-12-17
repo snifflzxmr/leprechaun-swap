@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
 import { buildNetworkHealth } from '@/lib/network-health'
-import { xmrSwapsLive } from '@/lib/xmr-availability'
-import { isXmrAssetId } from '@/lib/xmr'
 import { rateLimit } from '@/lib/rate-limit'
+import { isXmrAssetId } from '@/lib/xmr'
+import { xmrSwapsLive } from '@/lib/xmr-availability'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
     return apiError(429, 'rate_limited', 'Too many requests', `Retry after ${retryAfter} seconds.`, { 'Retry-After': String(retryAfter) })
   }
   if (cached && Date.now() - cached.at < TTL_MS) {
-    return NextResponse.json(cached.body, { headers: { 'cache-control': 'public, max-age=30' } })
+    return NextResponse.json(cached.body, { headers: publicCdnHeaders(CDN.networkHealth) })
   }
   const [inbound, mimir, pools, stats, queue] = await Promise.all([
     readJson(`${GATEWAY}/inbound_addresses`),
@@ -57,7 +58,10 @@ export async function GET(req: NextRequest) {
   const offered = await xmrSwapsLive()
   if (!offered) body.pools = body.pools.filter(pool => !isXmrAssetId(pool.asset))
   if (body.chains.length) cached = { at: Date.now(), body }
-  return NextResponse.json(body.chains.length ? body : (cached?.body ?? body), { headers: { 'cache-control': 'public, max-age=30' } })
+  const payload = body.chains.length ? body : (cached?.body ?? body)
+  // An empty snapshot is an outage, not a document to pin at the edge.
+  const headers = payload.chains.length ? publicCdnHeaders(CDN.networkHealth) : NO_STORE_HEADERS
+  return NextResponse.json(payload, { headers })
 }
 
 const unsupported = methodNotAllowed(['GET'])

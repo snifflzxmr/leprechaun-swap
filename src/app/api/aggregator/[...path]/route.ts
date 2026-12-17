@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { mergeQuoteResponses, splitQuoteBodies, stripSiteAffiliateQuery } from '@/lib/affiliate'
 import { apiError } from '@/lib/api-error'
+import { aggregatorCacheHeaders, NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { filterListedAssetsJson, queryNamesDeniedAsset, requestNamesDeniedAsset } from '@/lib/denied-assets'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
@@ -116,7 +117,7 @@ async function forward(req: NextRequest, path: string[]) {
       return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
     }
     const merged = mergeQuoteResponses(reached)
-    return NextResponse.json(merged.body, { status: merged.status, headers: { 'cache-control': 'no-store' } })
+    return NextResponse.json(merged.body, { status: merged.status, headers: NO_STORE_HEADERS })
   }
 
   const upstream = await callUpstream(target, req.method, key, referral, bodies?.[0])
@@ -129,7 +130,13 @@ async function forward(req: NextRequest, path: string[]) {
     status: upstream.status,
     headers: {
       'content-type': upstream.contentType,
-      'cache-control': 'no-store'
+      ...aggregatorCacheHeaders({
+        method: req.method,
+        path,
+        status: upstream.status,
+        searchParams: req.nextUrl.searchParams,
+        callerKey: !!incoming
+      })
     }
   })
 }

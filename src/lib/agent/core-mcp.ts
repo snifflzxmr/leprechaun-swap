@@ -1,4 +1,5 @@
 import { AppConfig } from '@/config'
+import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
 
 // The core service owns its tool surface and Registry publication. The swap
 // interface links to it; it must never publish the retired three-tool server
@@ -62,7 +63,7 @@ export function redirectToCoreMcp() {
   // not compatible merely because a client follows this redirect.
   return new Response(null, {
     status: 308,
-    headers: { Location: CORE_MCP.endpoint, 'Cache-Control': 'public, max-age=300' }
+    headers: { Location: CORE_MCP.endpoint, ...publicCdnHeaders(CDN.mcpRedirect) }
   })
 }
 
@@ -89,7 +90,7 @@ export async function coreMcpServerCardResponse(method: string) {
     return new Response(method === 'HEAD' ? null : body, {
       headers: {
         'Content-Type': 'application/mcp-server-card+json; charset=utf-8',
-        'Cache-Control': 'public, max-age=60',
+        ...publicCdnHeaders(CDN.mcpCard),
         Link: `<${CORE_MCP.serverCard}>; rel="canonical"`
       }
     })
@@ -99,7 +100,7 @@ export async function coreMcpServerCardResponse(method: string) {
       { error: 'Canonical MCP server card unavailable', canonical: CORE_MCP.serverCard },
       {
         status: 502,
-        headers: { 'Cache-Control': 'no-store' }
+        headers: NO_STORE_HEADERS
       }
     )
   }

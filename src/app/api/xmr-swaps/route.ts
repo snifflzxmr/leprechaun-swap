@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { CDN, publicCdnHeaders } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { xmrSwapsLive } from '@/lib/xmr-availability'
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
     })
   }
   const enabled = await xmrSwapsLive()
-  return NextResponse.json({ enabled }, { headers: { 'cache-control': 'no-store' } })
+  return NextResponse.json({ enabled }, { headers: publicCdnHeaders(CDN.xmrFlag) })
 }
 
 const unsupported = methodNotAllowed(['GET'])

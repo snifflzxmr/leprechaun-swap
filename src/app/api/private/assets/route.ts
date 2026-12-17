@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Chain, getChainConfig } from '@tcswap/core'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { CDN, publicCdnHeaders } from '@/lib/cdn-cache'
 import { KycRipError, loadPrivateCatalogue } from '@/lib/kyc-rip'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
@@ -44,7 +45,7 @@ export async function GET(req: NextRequest) {
     })
     return NextResponse.json(
       { assets, marks: catalogue.marks },
-      { headers: { 'cache-control': 'no-store' } }
+      { headers: publicCdnHeaders(CDN.privateAssets) }
     )
   } catch (error) {
     if (error instanceof KycRipError && error.status === 429) {

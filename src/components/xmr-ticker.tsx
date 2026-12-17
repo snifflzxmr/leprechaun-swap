@@ -63,11 +63,17 @@ export function XmrTicker() {
       }
     }
 
-    void load()
-    const timer = window.setInterval(() => void load(), REFRESH_MS)
+    const tick = () => {
+      if (document.visibilityState === 'hidden') return
+      void load()
+    }
+    tick()
+    const timer = window.setInterval(tick, REFRESH_MS)
+    document.addEventListener('visibilitychange', tick)
     return () => {
       active = false
       window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
     }
   }, [hidden])
 

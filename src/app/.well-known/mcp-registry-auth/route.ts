@@ -1,3 +1,5 @@
+import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
+
 // Legacy domain proof retained for existing deployments. The canonical core
 // MCP identity and registry publication are owned by the core repository;
 // this swap deployment must not publish a competing listing.
@@ -8,9 +10,9 @@
 // See docs/agent-readiness/mcp-registry.md.
 export function GET() {
   const proof = process.env.MCP_REGISTRY_AUTH?.trim()
-  if (!proof) return new Response('Not found', { status: 404 })
+  if (!proof) return new Response('Not found', { status: 404, headers: NO_STORE_HEADERS })
 
   return new Response(`${proof}\n`, {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', ...NO_STORE_HEADERS }
   })
 }

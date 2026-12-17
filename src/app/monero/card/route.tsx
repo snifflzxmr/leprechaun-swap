@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { renderMoneroCard } from '@/lib/monero-card'
 import { loadMoneroLaunch, moneroCardModel, parseCardTheme } from '@/lib/monero-launch'
+import { CDN, NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
     if (retryAfter !== null) {
       return new Response('Too many requests', {
         status: 429,
-        headers: { 'retry-after': String(retryAfter), 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' }
+        headers: { 'retry-after': String(retryAfter), ...NO_STORE_HEADERS, 'content-type': 'text/plain; charset=utf-8' }
       })
     }
   }
@@ -31,8 +32,7 @@ export async function GET(req: NextRequest) {
   if (saved && Date.now() - saved.at < PNG_TTL_MS) {
     return new Response(Buffer.from(saved.body), { headers: saved.headers })
   }
-  const cache = 'public, max-age=60, s-maxage=60'
-  const image = await renderMoneroCard(model, cache)
+  const image = await renderMoneroCard(model, CDN.moneroCard)
   image.headers.set('content-type', 'image/png')
   image.headers.set('Cross-Origin-Resource-Policy', 'cross-origin')
   image.headers.set('x-content-type-options', 'nosniff')

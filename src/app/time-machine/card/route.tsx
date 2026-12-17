@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
+import { CDN, publicCdnHeaders } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { samplePoints, type PathPoint } from '@/lib/time-machine/calc'
 import { DISCLAIMER, formatPct, formatQty, formatUsd } from '@/lib/time-machine/format'
@@ -80,7 +81,7 @@ function card(lines: { kicker: string; title: string; detail: string; accent: st
     {
       ...size,
       headers: {
-        'cache-control': 'public, max-age=600, s-maxage=600, stale-while-revalidate=86400',
+        ...publicCdnHeaders(CDN.shareCard),
         'content-type': 'image/png',
         'Cross-Origin-Resource-Policy': 'cross-origin',
         'x-content-type-options': 'nosniff'

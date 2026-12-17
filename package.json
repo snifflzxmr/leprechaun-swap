@@ -15,6 +15,7 @@
     "test:rescue": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/rescue.test.ts",
     "test:menu": "node --experimental-strip-types --test test/menu-button.test.ts",
     "test:verify": "node --experimental-strip-types --test test/verify-build.test.ts",
+    "test:cdn": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/cdn-cache.test.ts",
     "i18n:translate": "node tools/i18n-translate.mjs",
     "i18n:check": "node tools/i18n-translate.mjs --check"
   },

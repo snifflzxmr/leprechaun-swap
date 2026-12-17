@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { alertAvailability, parseAlertRequest, sendAlert } from '@/lib/alert-ping'
 import { apiError } from '@/lib/api-error'
+import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
 // Tells the page which optional pings the operator turned on. The tokens themselves are not included.
 export function GET() {
-  return NextResponse.json(alertAvailability(), { headers: { 'cache-control': 'no-store' } })
+  return NextResponse.json(alertAvailability(), { headers: publicCdnHeaders(CDN.alerts) })
 }
 
 // One completion ping. The body is two tickers and a destination the browser kept locally.
@@ -34,5 +35,5 @@ export async function POST(req: NextRequest) {
   } catch {
     return apiError(502, 'alert_failed', 'The ping was not delivered.', 'Try again later.')
   }
-  return NextResponse.json({ ok: true }, { headers: { 'cache-control': 'no-store' } })
+  return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS })
 }

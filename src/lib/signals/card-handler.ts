@@ -1,8 +1,9 @@
 import { NextRequest } from 'next/server'
+import { CDN, NO_STORE_HEADERS } from '@/lib/cdn-cache'
+import { rateLimit } from '@/lib/rate-limit'
 import type { SignalAssetId } from '@/lib/signals/asset'
 import { loadCardModel, parseCardQuery } from '@/lib/signals/card'
 import { renderSignalCard } from '@/lib/signals/card-image'
-import { rateLimit } from '@/lib/rate-limit'
 
 const PNG_TTL_MS = 10 * 60 * 1000
 const pngCache = new Map<string, { at: number; body: Uint8Array; headers: Headers }>()
@@ -24,7 +25,7 @@ export async function handleSignalCard(req: NextRequest, asset: SignalAssetId): 
     if (retryAfter !== null) {
       return new Response('Too many requests', {
         status: 429,
-        headers: { 'retry-after': String(retryAfter), 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' }
+        headers: { 'retry-after': String(retryAfter), ...NO_STORE_HEADERS, 'content-type': 'text/plain; charset=utf-8' }
       })
     }
   }
@@ -34,8 +35,7 @@ export async function handleSignalCard(req: NextRequest, asset: SignalAssetId): 
     return new Response(Buffer.from(saved.body), { headers: saved.headers })
   }
   const model = await loadCardModel(query, asset)
-  const cache = query.preview ? 'public, max-age=86400' : 'public, max-age=600, s-maxage=600, stale-while-revalidate=86400'
-  const image = await renderSignalCard(model, cache, asset)
+  const image = await renderSignalCard(model, query.preview ? CDN.shareCardPreview : CDN.shareCard, asset)
   image.headers.set('content-type', 'image/png')
   image.headers.set('Cross-Origin-Resource-Policy', 'cross-origin')
   image.headers.set('x-content-type-options', 'nosniff')

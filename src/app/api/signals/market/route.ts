@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { parseSignalAsset, signalAsset } from '@/lib/signals/asset'
 import { getSignalMarket } from '@/lib/signals/market'
@@ -8,8 +9,8 @@ import { parseCurrency } from '@/lib/signals/profiles'
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-function json(body: unknown, cache: string, status = 200) {
-  return NextResponse.json(body, { status, headers: { 'cache-control': cache } })
+function json(body: unknown, headers: Record<string, string>, status = 200) {
+  return NextResponse.json(body, { status, headers })
 }
 
 export async function GET(req: NextRequest) {
@@ -29,8 +30,8 @@ export async function GET(req: NextRequest) {
     return apiError(400, 'bad_currency', 'Unsupported currency', signalAsset(asset).currencyError)
   }
   const market = await getSignalMarket(currency, asset)
-  if (!market.ok) return json(market, 'no-store')
-  const cache = market.stale ? 'public, max-age=30' : 'public, max-age=60, stale-while-revalidate=120'
+  if (!market.ok) return json(market, NO_STORE_HEADERS)
+  const cache = publicCdnHeaders(market.stale ? CDN.signalMarketStale : CDN.signalMarket)
   return json(market, cache)
 }
 

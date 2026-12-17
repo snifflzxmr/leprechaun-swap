@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { BLOCKCHAIR_CHAINS } from '@/lib/blockchair'
 import { isSameOrigin } from '@/lib/same-origin'
@@ -113,7 +114,7 @@ async function forward(req: NextRequest, path: string[], endpoints: string[], bo
     status: upstream.status,
     headers: {
       'Content-Type': upstream.headers.get('content-type') ?? 'application/json',
-      'Cache-Control': 'no-store'
+      ...NO_STORE_HEADERS
     }
   })
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { upstreamFetch } from '@/lib/upstream'
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
 
   const mapped = routeFromThorQuote(data, request)
   if ('error' in mapped) return apiError(502, 'upstream_unreachable', mapped.error, 'Try a different amount, or try again in a moment.')
-  return NextResponse.json({ routes: [mapped.route] }, { headers: { 'cache-control': 'no-store' } })
+  return NextResponse.json({ routes: [mapped.route] }, { headers: NO_STORE_HEADERS })
 }
 
 const unsupported = methodNotAllowed(['POST'])

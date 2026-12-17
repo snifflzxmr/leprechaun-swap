@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { KycRipError, lookupPrivateOrder } from '@/lib/kyc-rip'
 import { presentPrivateOrder } from '@/lib/kyc-rip-map'
+import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
         logPolicy: order.logPolicy,
         pending: order.pending || undefined
       },
-      { headers: { 'cache-control': 'no-store' } }
+      { headers: NO_STORE_HEADERS }
     )
   } catch (error) {
     if (error instanceof KycRipError && error.status === 429) {

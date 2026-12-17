@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
+import { publicCdnHeaders, type CdnPolicy } from '@/lib/cdn-cache'
 import type { MoneroCardModel, StageState } from '@/lib/monero-launch'
 
 export const CARD_WIDTH = 1200
@@ -71,7 +72,7 @@ function pipColor(state: StageState, palette: Palette): string {
   return 'transparent'
 }
 
-export async function renderMoneroCard(model: MoneroCardModel, cache: string): Promise<ImageResponse> {
+export async function renderMoneroCard(model: MoneroCardModel, policy: CdnPolicy): Promise<ImageResponse> {
   const { logo, monero, medium, bold, display } = await loadAssets()
   const palette = model.theme === 'plasma' ? PLASMA : FOREST
   const headlineSize = model.headline.length > 16 ? 58 : 84
@@ -141,7 +142,7 @@ export async function renderMoneroCard(model: MoneroCardModel, cache: string): P
         { name: 'DM Sans', data: bold, weight: 700 },
         { name: 'Fraunces', data: display, weight: 700 }
       ],
-      headers: { 'cache-control': cache, 'content-type': 'image/png' }
+      headers: { ...publicCdnHeaders(policy), 'content-type': 'image/png' }
     }
   )
 }
