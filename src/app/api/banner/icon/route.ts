@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError } from '@/lib/api-error'
 import { BANNER_API_URL } from '@/lib/banner'
+import { CDN, NO_STORE_HEADERS, immutableCdnHeaders, publicCdnHeaders } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { upstreamFetch } from '@/lib/upstream'
 
@@ -25,27 +26,27 @@ export async function GET(request: NextRequest) {
   }
 
   const version = request.nextUrl.searchParams.get('v') ?? ''
-  if (version && !VERSION.test(version)) return new NextResponse(null, { status: 404 })
+  if (version && !VERSION.test(version)) return new NextResponse(null, { status: 404, headers: NO_STORE_HEADERS })
 
   try {
     const res = await upstreamFetch(`${ICON_URL}?v=${encodeURIComponent(version)}`, {
       signal: AbortSignal.timeout(5000)
     })
-    if (!res.ok) return new NextResponse(null, { status: 404 })
+    if (!res.ok) return new NextResponse(null, { status: 404, headers: NO_STORE_HEADERS })
 
     const contentType = (res.headers.get('content-type') ?? '').split(';')[0].trim()
-    if (!ALLOWED.includes(contentType)) return new NextResponse(null, { status: 404 })
+    if (!ALLOWED.includes(contentType)) return new NextResponse(null, { status: 404, headers: NO_STORE_HEADERS })
 
     return new NextResponse(await res.arrayBuffer(), {
       headers: {
         'content-type': contentType,
         // The `v` is a hash of the bytes, so this answer never changes.
-        'cache-control': version ? 'public, max-age=31536000, immutable' : 'public, max-age=60',
+        ...(version ? immutableCdnHeaders() : publicCdnHeaders(CDN.bannerIcon)),
         'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
         'x-content-type-options': 'nosniff'
       }
     })
   } catch {
-    return new NextResponse(null, { status: 404 })
+    return new NextResponse(null, { status: 404, headers: NO_STORE_HEADERS })
   }
 }

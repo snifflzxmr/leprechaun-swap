@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { stagesFromNode } from '@/lib/track-stages'
 import { getThorActionsByTxid, getThorTxStatus } from '@/lib/thorchain-api'
@@ -26,10 +27,10 @@ export async function GET(req: NextRequest, context: { params: Promise<{ hash: s
     const action = Array.isArray(actions?.actions) ? actions.actions[0] : undefined
     return NextResponse.json(
       { ...snapshot, actionStatus: typeof action?.status === 'string' ? action.status : undefined },
-      { headers: { 'cache-control': 'no-store' } }
+      { headers: NO_STORE_HEADERS }
     )
   } catch {
-    return NextResponse.json({ found: false, complete: false, refunded: false, stages: [] }, { headers: { 'cache-control': 'no-store' } })
+    return NextResponse.json({ found: false, complete: false, refunded: false, stages: [] }, { headers: NO_STORE_HEADERS })
   }
 }
 

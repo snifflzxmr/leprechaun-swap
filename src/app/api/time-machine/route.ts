@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { DISCLAIMER } from '@/lib/time-machine/format'
 import { failureMessage, loadComparison } from '@/lib/time-machine/load'
@@ -8,8 +9,8 @@ import { rawFromSearch } from '@/lib/time-machine/query'
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-function json(body: unknown, cache: string, status = 200) {
-  return NextResponse.json(body, { status, headers: { 'cache-control': cache } })
+function json(body: unknown, headers: Record<string, string>, status = 200) {
+  return NextResponse.json(body, { status, headers })
 }
 
 export async function GET(req: NextRequest) {
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
   const loaded = await loadComparison(raw)
   if (!loaded.ok) {
     const status = loaded.failure.code === 'bad_amount' || loaded.failure.code === 'bad_date' || loaded.failure.code === 'unknown_asset' || loaded.failure.code === 'same_asset' || loaded.failure.code === 'not_past' ? 400 : 200
-    return json({ ok: false, code: loaded.failure.code, error: failureMessage(loaded.failure), disclaimer: DISCLAIMER }, 'no-store', status)
+    return json({ ok: false, code: loaded.failure.code, error: failureMessage(loaded.failure), disclaimer: DISCLAIMER }, NO_STORE_HEADERS, status)
   }
   return json(
     {
@@ -57,7 +58,7 @@ export async function GET(req: NextRequest) {
       swapHref: loaded.swapHref,
       disclaimer: DISCLAIMER
     },
-    'public, max-age=300, stale-while-revalidate=3600'
+    publicCdnHeaders(CDN.timeMachine)
   )
 }
 

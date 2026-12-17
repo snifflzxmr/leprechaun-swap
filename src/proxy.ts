@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
+import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
 import { onionUrl } from '@/lib/onion'
 import { contentSecurityPolicy, corpForPath, documentSecurityHeaders } from '@/lib/security-headers'
 import { agentModeJson, agentModeMarkdown } from '@/lib/agent/agent-mode'
@@ -82,7 +83,7 @@ export async function proxy(req: NextRequest) {
       // Generated once per build and identical for every caller, so a short
       // shared-cache window costs nothing but a minute of staleness after a
       // deploy, and keeps agent fetches off the origin.
-      const headers: Record<string, string> = { 'Content-Type': file.contentType, 'Cache-Control': 'public, max-age=60' }
+      const headers: Record<string, string> = { 'Content-Type': file.contentType, ...publicCdnHeaders(CDN.discovery) }
       if (req.nextUrl.pathname === '/.well-known/api-catalog') {
         headers.Link = `<${AppConfig.baseUrl}/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"`
       }
@@ -120,7 +121,7 @@ export async function proxy(req: NextRequest) {
         headers: {
           'Content-Type': wantsJson ? 'application/json; charset=utf-8' : 'text/markdown; charset=utf-8',
           Vary: 'Accept',
-          'Cache-Control': 'no-store'
+          ...NO_STORE_HEADERS
         }
       }),
       pathname,
@@ -138,7 +139,7 @@ export async function proxy(req: NextRequest) {
         headers: {
           'Content-Type': 'text/markdown; charset=utf-8',
           Vary: 'Accept',
-          'Cache-Control': 'no-store',
+          ...NO_STORE_HEADERS,
           'x-markdown-tokens': String(Math.ceil(negotiated.split(/\s+/).length * 1.35))
         }
       }),

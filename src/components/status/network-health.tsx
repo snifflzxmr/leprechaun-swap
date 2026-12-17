@@ -23,11 +23,17 @@ export function NetworkHealthPanel() {
         })
         .catch(() => undefined)
     }
-    pull()
-    const timer = window.setInterval(pull, 45_000)
+    const pullIfVisible = () => {
+      if (document.visibilityState === 'hidden') return
+      pull()
+    }
+    pullIfVisible()
+    const timer = window.setInterval(pullIfVisible, 60_000)
+    document.addEventListener('visibilitychange', pullIfVisible)
     return () => {
       active = false
       window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', pullIfVisible)
     }
   }, [])
 

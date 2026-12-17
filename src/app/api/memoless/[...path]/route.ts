@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { filterListedAssetsJson, requestNamesDeniedAsset } from '@/lib/denied-assets'
+import { memolessCacheHeaders } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { upstreamFetch } from '@/lib/upstream'
@@ -93,7 +94,7 @@ async function forward(req: NextRequest, path: string[]) {
     status: upstream.status,
     headers: {
       'content-type': upstream.headers.get('content-type') ?? 'application/json',
-      'cache-control': 'no-store'
+      ...memolessCacheHeaders(req.method, path, upstream.status)
     }
   })
 }

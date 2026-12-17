@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { estimatePrivateSwap, KycRipError } from '@/lib/kyc-rip'
+import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { PRIVATE_PROVIDER } from '@/lib/private-provider'
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest) {
           }
         ]
       },
-      { headers: { 'cache-control': 'no-store' } }
+      { headers: NO_STORE_HEADERS }
     )
   } catch (error) {
     return fromKyc(error)

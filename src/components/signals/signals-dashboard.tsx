@@ -132,7 +132,7 @@ export function SignalsDashboard({ lead, asset = 'xmr' }: { lead?: ReactNode; as
     const ctrl = new AbortController()
     setLoading(true)
     const marketUrl = asset === 'xmr' ? `/api/signals/market?currency=${currency}` : `/api/signals/market?asset=${asset}&currency=${currency}`
-    void fetch(marketUrl, { signal: ctrl.signal, cache: 'no-store' })
+    void fetch(marketUrl, { signal: ctrl.signal })
       .then(async res => {
         const data = await readBody(res)
         if (ctrl.signal.aborted) return
@@ -168,7 +168,7 @@ export function SignalsDashboard({ lead, asset = 'xmr' }: { lead?: ReactNode; as
       return
     }
     const newsUrl = asset === 'xmr' ? '/api/signals/news' : `/api/signals/news?asset=${asset}`
-    void fetch(newsUrl, { signal: ctrl.signal, cache: 'no-store' })
+    void fetch(newsUrl, { signal: ctrl.signal })
       .then(async res => {
         const data = await readBody(res)
         if (!ctrl.signal.aborted && data && typeof data === 'object' && 'items' in data && Array.isArray(data.items)) setNews(data as NewsPayload)

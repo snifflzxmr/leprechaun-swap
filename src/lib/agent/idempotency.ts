@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError } from '@/lib/api-error'
+import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 
 // In-memory store, same single-instance trade-off as src/lib/rate-limit.ts.
 // Keys last one hour or until restart. The client-supplied Idempotency-Key is
@@ -50,7 +51,7 @@ export function withIdempotency(scope: string, handler: (req: NextRequest) => Pr
     if (cached && cached.expires > now) {
       return NextResponse.json(cached.body, {
         status: cached.status,
-        headers: { 'Idempotency-Replayed': 'true', 'Cache-Control': 'no-store' }
+        headers: { 'Idempotency-Replayed': 'true', ...NO_STORE_HEADERS }
       })
     }
 

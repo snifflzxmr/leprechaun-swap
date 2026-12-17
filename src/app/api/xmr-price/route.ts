@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { getXmrQuote } from '@/lib/xmr-price'
 
 export const dynamic = 'force-dynamic'
 
-const CACHE_CONTROL = 'public, max-age=30, stale-while-revalidate=60'
-
-function json(body: unknown, status = 200) {
-  return NextResponse.json(body, { status, headers: { 'cache-control': status === 200 ? CACHE_CONTROL : 'no-store' } })
+function json(body: unknown, status = 200, cache = status === 200) {
+  return NextResponse.json(body, { status, headers: cache ? publicCdnHeaders(CDN.xmrPrice) : NO_STORE_HEADERS })
 }
 
 export async function GET(req: NextRequest) {
@@ -20,7 +19,8 @@ export async function GET(req: NextRequest) {
   }
 
   const quote = await getXmrQuote()
-  if (!quote) return json({ usd: null, change24h: null, sparkline: [] })
+  // A miss is not a price. Leave it uncached so the next poll can try again.
+  if (!quote) return json({ usd: null, change24h: null, sparkline: [] }, 200, false)
   return json({ usd: quote.usd, change24h: quote.change24h, sparkline: quote.sparkline })
 }
 

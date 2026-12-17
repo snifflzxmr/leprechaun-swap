@@ -1,3 +1,4 @@
+import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
 import { SIGNAL_ASSET_IDS, parseSignalAsset, type SignalAssetId } from '@/lib/signals/asset'
 import { loadSignalStamps } from '@/lib/signals/feed-history'
 import { feedChannel, renderAtom, renderRss, signalFeedEntries } from '@/lib/signals/rss'
@@ -10,7 +11,7 @@ export async function signalFeedResponse(assetRaw: string | null, kind: 'rss' | 
   if (!wantsAll && !asset) {
     return new Response('Unknown signal asset.\n', {
       status: 404,
-      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
+      headers: { 'content-type': 'text/plain; charset=utf-8', ...NO_STORE_HEADERS }
     })
   }
   const ids: SignalAssetId[] = asset ? [asset] : [...SIGNAL_ASSET_IDS]
@@ -27,7 +28,7 @@ export async function signalFeedResponse(assetRaw: string | null, kind: 'rss' | 
   return new Response(body, {
     headers: {
       'content-type': kind === 'atom' ? 'application/atom+xml; charset=utf-8' : 'application/rss+xml; charset=utf-8',
-      'cache-control': 'public, max-age=600, s-maxage=600, stale-while-revalidate=600'
+      ...publicCdnHeaders(CDN.feed)
     }
   })
 }

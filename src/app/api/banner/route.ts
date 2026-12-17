@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError } from '@/lib/api-error'
 import { BANNER_API_URL, FALLBACK_BANNER, normalizeBanner, type Banner } from '@/lib/banner'
+import { CDN, publicCdnHeaders } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { upstreamFetch } from '@/lib/upstream'
 
@@ -39,4 +40,4 @@ export async function GET(req: NextRequest) {
   }
 }
 
-const json = (banner: Banner) => NextResponse.json(banner, { headers: { 'cache-control': `public, max-age=${TTL_MS / 1000}` } })
+const json = (banner: Banner) => NextResponse.json(banner, { headers: publicCdnHeaders(CDN.banner) })

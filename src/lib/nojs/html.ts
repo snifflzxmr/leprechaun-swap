@@ -1,4 +1,5 @@
 import { AppConfig } from '@/config'
+import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { MONERO_NODE_NAME } from '@/lib/monero-node'
 import { cachedObservatoryGrade, securityScanBadges } from '@/lib/security-scans'
 
@@ -284,7 +285,7 @@ export function htmlResponse(document: string, status = 200, headers?: Record<st
     status,
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'private, no-store',
+      ...NO_STORE_HEADERS,
       'referrer-policy': 'no-referrer',
       ...headers
     }

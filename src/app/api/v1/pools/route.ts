@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
+import { CDN, publicCdnHeaders } from '@/lib/cdn-cache'
 import { loadPoolBoard } from '@/lib/pools/load'
 import { poolTotals } from '@/lib/pools/stats'
 import { rateLimit } from '@/lib/rate-limit'
@@ -47,7 +48,7 @@ export async function GET(req: NextRequest) {
       })),
       note: board.note
     },
-    { headers: { 'cache-control': 'public, max-age=60' } }
+    { headers: publicCdnHeaders(CDN.pools) }
   )
 }
 

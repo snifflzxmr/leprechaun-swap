@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
+import { publicCdnHeaders, type CdnPolicy } from '@/lib/cdn-cache'
 import type { SignalAssetId } from '@/lib/signals/asset'
 import { signalAsset } from '@/lib/signals/asset'
 import { cardPalette, type CardModel } from '@/lib/signals/card'
@@ -82,7 +83,7 @@ function sparkline(values: number[], color: string) {
   )
 }
 
-export async function renderSignalCard(model: CardModel, cache: string, asset: SignalAssetId = 'xmr'): Promise<ImageResponse> {
+export async function renderSignalCard(model: CardModel, policy: CdnPolicy, asset: SignalAssetId = 'xmr'): Promise<ImageResponse> {
   const [{ logo, medium, bold, display }, mark] = await Promise.all([loadAssets(), markFor(asset)])
   const copy = signalAsset(asset)
   const palette = cardPalette(model.theme, model.signal, asset)
@@ -161,7 +162,7 @@ export async function renderSignalCard(model: CardModel, cache: string, asset: S
         { name: 'DM Sans', data: bold, weight: 700 },
         { name: 'Fraunces', data: display, weight: 700 }
       ],
-      headers: { 'cache-control': cache, 'content-type': 'image/png' }
+      headers: { ...publicCdnHeaders(policy), 'content-type': 'image/png' }
     }
   )
 }
