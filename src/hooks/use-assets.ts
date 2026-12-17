@@ -14,6 +14,7 @@ import { useIsPrivateSwap } from '@/store/private-swap-store'
 // Chains a private swap may start or end on. kyc.rip lists more, but an asset is only
 // offered where this app can validate the address it pays out to and show the chain - so every
 // entry has a validator in the SDK and an icon under public/networks.
+// TON is omitted. kyc.rip's ton and gram listings, native and wrapped, have no no-KYC, no-log route.
 export const PRIVATE_SWAP_CHAINS: Chain[] = [
   Chain.Arbitrum,
   Chain.Avalanche,
@@ -34,7 +35,6 @@ export const PRIVATE_SWAP_CHAINS: Chain[] = [
   Chain.Solana,
   Chain.Sui,
   Chain.THORChain,
-  Chain.Ton,
   Chain.Tron
 ]
 

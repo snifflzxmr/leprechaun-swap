@@ -38,6 +38,8 @@ test('XMR leads the strip in both gate states', () => {
     live.map(coin => coin.ticker)
   )
   assert.equal(waiting.map(coin => coin.ticker).indexOf('XMR') < waiting.map(coin => coin.ticker).indexOf('SOL'), true)
+  assert.equal(waiting.some(coin => coin.ticker === 'TON' || coin.href?.toUpperCase().includes('TON')), false)
+  assert.equal(live.some(coin => coin.ticker === 'TON' || coin.href?.toUpperCase().includes('TON')), false)
 })
 
 test('a closed native gate links XMR to the private tab, and a live gate matches the other coins', () => {

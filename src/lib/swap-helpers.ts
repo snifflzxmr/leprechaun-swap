@@ -159,7 +159,7 @@ export const isPrivateSend = (isPrivateSwap: boolean, from?: { identifier: strin
 
 // Chains whose payout can carry a memo, destination tag, or comment. An exchange deposit address
 // needs one to credit the right account. Other memo chains are not in the private asset list.
-const PRIVATE_MEMO_CHAINS: Chain[] = [Chain.Cosmos, Chain.Near, Chain.Ripple, Chain.THORChain, Chain.Ton]
+const PRIVATE_MEMO_CHAINS: Chain[] = [Chain.Cosmos, Chain.Near, Chain.Ripple, Chain.THORChain]
 
 export const supportsPrivateMemo = (asset?: { chain: Chain; memo?: boolean }) =>
   !!asset && (asset.memo === true || PRIVATE_MEMO_CHAINS.includes(asset.chain))
