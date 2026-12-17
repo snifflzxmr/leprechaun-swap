@@ -145,7 +145,8 @@ const EXAMPLE_USD: Partial<Record<SignalAssetId, number>> = {
   xrp: 1.2,
   sol: 140,
   trx: 0.28,
-  base: 1400
+  base: 1400,
+  zano: 2.2
 }
 
 function examplePrice(asset: SignalAssetId, preview: CardPreview): number {

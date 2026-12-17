@@ -50,8 +50,13 @@ export function signalGuid(asset: string, at: number, signal: string): string {
 function summaryFor(stamp: SignalStamp, name: string, ticker: string): string {
   const price = formatPrice(stamp.price, 'usd')
   const score = Math.round(stamp.score)
-  const xmr = stamp.asset === 'xmr' ? ' Leprechaun Swap cannot swap XMR.' : ''
-  return `${name} (${ticker}) swing reading: ${stamp.signal}. Score ${score}. Price ${price}. Educational only. This is not financial advice and this feed does not place an order.${xmr}`
+  const extra =
+    stamp.asset === 'xmr'
+      ? ' Leprechaun Swap cannot swap XMR.'
+      : stamp.asset === 'zano'
+        ? ' ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.'
+        : ''
+  return `${name} (${ticker}) swing reading: ${stamp.signal}. Score ${score}. Price ${price}. Educational only. This is not financial advice and this feed does not place an order.${extra}`
 }
 
 function entryFrom(stamp: SignalStamp): FeedEntry {
@@ -115,7 +120,8 @@ export function feedChannel(id: SignalAssetId | 'all', entries: FeedEntry[], kin
       title: 'Leprechaun Swap signals',
       link: `${AppConfig.baseUrl}/signals/all`,
       self,
-      description: 'Educational buy, sell, and hold readings for the native coins on Leprechaun Swap. Not financial advice. Leprechaun Swap cannot swap XMR.',
+      description:
+        'Educational buy, sell, and hold readings for the coins on Leprechaun Swap. Not financial advice. Leprechaun Swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.',
       updated: entries[0]?.at ?? now,
       entries
     }

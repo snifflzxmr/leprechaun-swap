@@ -14,6 +14,8 @@
  * Other coins: Yahoo Finance daily through the day before that coin's Kraken
  * window, then Kraken public OHLC through 2026-12-15. The in-progress session
  * is omitted. No API key is read.
+ * ZANO: Yahoo Finance daily ZANO-USD only. Kraken has no ZANO pair, and the
+ * public CoinGecko history call stops at 365 days.
  *
  * Train (parameters may be chosen here): 2019-01-01 through 2024-12-31.
  * Validation (reported once, not used to pick a candidate): 2025-01-01 through 2026-12-13.
@@ -41,7 +43,7 @@ function assetArg(): SignalAssetId {
   if (process.argv.includes('--btc')) return 'btc'
   const named = process.argv.find(arg => arg.startsWith('--asset='))
   const id = named?.slice('--asset='.length)
-  if (id === 'xmr' || id === 'btc' || id === 'eth' || id === 'ltc' || id === 'bch' || id === 'doge' || id === 'avax' || id === 'bnb' || id === 'atom' || id === 'rune' || id === 'xrp' || id === 'sol' || id === 'trx') {
+  if (id === 'xmr' || id === 'zano' || id === 'btc' || id === 'eth' || id === 'ltc' || id === 'bch' || id === 'doge' || id === 'avax' || id === 'bnb' || id === 'atom' || id === 'rune' || id === 'xrp' || id === 'sol' || id === 'trx') {
     return id
   }
   return 'xmr'

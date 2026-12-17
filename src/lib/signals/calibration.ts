@@ -106,7 +106,9 @@ export const BTC_CALIBRATION: CalibrationTable = {
  * Hit-rate tables for coins other than XMR and BTC, fit on each coin's USD
  * series with the same bins, shrinkage, and train window as CALIBRATION.
  * Base reads the Ether table through calibrateAs. An empty table keeps the
- * agreement gauge.
+ * agreement gauge. ZANO is fit on Yahoo Finance ZANO-USD daily from
+ * 2020-01-17. Kraken has no ZANO pair, and the public CoinGecko history
+ * call stops at 365 days.
  */
 export const LISTED_CALIBRATION: Partial<Record<SignalAssetId, CalibrationTable>> = {
   eth: {
@@ -525,6 +527,43 @@ export const LISTED_CALIBRATION: Partial<Record<SignalAssetId, CalibrationTable>
         { trend: false, minAbs: 25, maxAbs: 45, hit: 0.3888888888888889, calls: 28 },
         { trend: false, minAbs: 45, maxAbs: 101, hit: 0.5205479452054794, calls: 65 },
         { trend: false, minAbs: 0, maxAbs: 101, hit: 0.5043478260869565, calls: 107 },
+      ],
+    },
+  },
+  zano: {
+    swing: {
+      conservative: [
+        { trend: false, minAbs: 25, maxAbs: 45, hit: 0.47619047619047616, calls: 55 },
+        { trend: false, minAbs: 45, maxAbs: 101, hit: 0.5579710144927537, calls: 130 },
+        { trend: false, minAbs: 0, maxAbs: 101, hit: 0.533678756476684, calls: 185 },
+      ],
+      normal: [
+        { trend: false, minAbs: 25, maxAbs: 45, hit: 0.5357142857142857, calls: 76 },
+        { trend: false, minAbs: 45, maxAbs: 101, hit: 0.5190839694656488, calls: 123 },
+        { trend: false, minAbs: 0, maxAbs: 101, hit: 0.5280373831775701, calls: 206 },
+      ],
+      aggressive: [
+        { trend: false, minAbs: 0, maxAbs: 25, hit: 0.5675675675675675, calls: 29 },
+        { trend: false, minAbs: 25, maxAbs: 45, hit: 0.5373134328358209, calls: 59 },
+        { trend: false, minAbs: 45, maxAbs: 101, hit: 0.5241379310344828, calls: 137 },
+        { trend: false, minAbs: 0, maxAbs: 101, hit: 0.5364806866952789, calls: 225 },
+      ],
+    },
+    position: {
+      conservative: [
+        { trend: false, minAbs: 25, maxAbs: 45, hit: 0.6896551724137931, calls: 21 },
+        { trend: false, minAbs: 45, maxAbs: 101, hit: 0.6229508196721312, calls: 53 },
+        { trend: false, minAbs: 0, maxAbs: 101, hit: 0.6585365853658537, calls: 74 },
+      ],
+      normal: [
+        { trend: false, minAbs: 25, maxAbs: 45, hit: 0.59375, calls: 24 },
+        { trend: false, minAbs: 45, maxAbs: 101, hit: 0.6349206349206349, calls: 55 },
+        { trend: false, minAbs: 0, maxAbs: 101, hit: 0.625, calls: 80 },
+      ],
+      aggressive: [
+        { trend: false, minAbs: 25, maxAbs: 45, hit: 0.6, calls: 17 },
+        { trend: false, minAbs: 45, maxAbs: 101, hit: 0.5714285714285714, calls: 55 },
+        { trend: false, minAbs: 0, maxAbs: 101, hit: 0.5494505494505495, calls: 83 },
       ],
     },
   },

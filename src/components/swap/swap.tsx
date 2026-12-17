@@ -53,6 +53,7 @@ const DEFAULT_BUY = 'ETH.ETH'
 
 export const Swap = () => {
   const t = useTranslations('swap')
+  const menu = useTranslations('menu')
   const assetFrom = useAssetFrom()
   const assetTo = useAssetTo()
   const setAssetFrom = useSetAssetFrom()
@@ -223,7 +224,12 @@ export const Swap = () => {
             <p className="text-txt-label-small px-2 text-xs leading-relaxed">{t('private.xmrNote')}</p>
           )}
           {isPrivateTab && (isZanoChain(assetFrom?.chain) || isZanoAssetId(assetFrom?.identifier) || isZanoChain(assetTo?.chain) || isZanoAssetId(assetTo?.identifier)) && (
-            <p className="text-txt-label-small px-2 text-xs leading-relaxed">{t('private.zanoNote')}</p>
+            <p className="text-txt-label-small px-2 text-xs leading-relaxed">
+              {t('private.zanoNote')}{' '}
+              <a className="underline underline-offset-2" href="/signals/zano">
+                {menu('signals')}
+              </a>
+            </p>
           )}
           {isPrivateTab && <SwapPrivateDisclaimer />}
           <SwapButton instantSwapSupported={instantSwapSupported} instantSwapAvailable={!memolessError} />

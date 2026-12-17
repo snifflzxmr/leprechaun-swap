@@ -1,12 +1,14 @@
+import { ZANO_PRIVATE_HREF } from '@/lib/coin-marquee'
 import type { Currency } from '@/lib/signals/profiles'
 
 /**
- * Native gas coins with a THORChain pool, plus Monero.
+ * Native gas coins with a THORChain pool, plus Monero and Zano.
+ * Zano is on the Private tab through kyc.rip. It is not a THORChain pool.
  * ZEC is omitted on purpose. Tokens and stablecoins are omitted.
  * Base is Ether's price under its own page, because BASE.ETH is Ether.
- * Order: Monero and Bitcoin first, then the site's usual chain order.
+ * Order: Monero, Zano, Bitcoin, then the site's usual chain order.
  */
-export const SIGNAL_ASSET_IDS = ['xmr', 'btc', 'eth', 'ltc', 'bch', 'doge', 'avax', 'bnb', 'atom', 'rune', 'xrp', 'sol', 'trx', 'base'] as const
+export const SIGNAL_ASSET_IDS = ['xmr', 'zano', 'btc', 'eth', 'ltc', 'bch', 'doge', 'avax', 'bnb', 'atom', 'rune', 'xrp', 'sol', 'trx', 'base'] as const
 export type SignalAssetId = (typeof SIGNAL_ASSET_IDS)[number]
 
 export function parseSignalAsset(value: string | null | undefined): SignalAssetId | null {
@@ -70,6 +72,9 @@ export type SignalAsset = {
   priceAs?: SignalAssetId
   /** Use this coin's hit-rate table. Base uses the Ether fit. */
   calibrateAs?: SignalAssetId
+  /** Swap form for this coin. Absent when the page should not offer a swap. */
+  swapHref?: string
+  swapLabel?: string
 }
 
 const XMR_CURRENCIES = ['usd', 'eur', 'gbp', 'btc'] as const satisfies readonly Currency[]
@@ -335,6 +340,15 @@ export const SIGNAL_ASSETS: Record<SignalAssetId, SignalAsset> = {
     plasmaSpark: '#EF0027',
     feeds: [{ source: 'java-tron releases', url: 'https://github.com/tronprotocol/java-tron/releases.atom' }]
   }),
+  zano: listed({
+    id: 'zano',
+    ticker: 'ZANO',
+    name: 'Zano',
+    geckoId: 'zano',
+    pairs: {},
+    plasmaSpark: '#7E3FFF',
+    feeds: [{ source: 'Zano releases', url: 'https://github.com/hyle-team/zano/releases.atom' }]
+  }),
   base: listed({
     id: 'base',
     ticker: 'ETH',
@@ -361,6 +375,17 @@ base.nojsDescription = 'Educational Ether-on-Base signal snapshot. Not financial
 base.ogTitle = 'Base ETH signals — educational, not advice'
 base.nojsTitle = 'Base ETH signals — Leprechaun Swap'
 base.nojsLede = 'A server-rendered reading of the public Ether price. Base gas is Ether. No script, no account, no holdings on this page.'
+
+const ZANO_PRIVATE = 'ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.'
+const zano = SIGNAL_ASSETS.zano
+zano.logo = '/networks/zano.svg'
+zano.swapHref = ZANO_PRIVATE_HREF
+zano.swapLabel = 'Private swap'
+zano.shareCannot = `This page does not place an order. ${ZANO_PRIVATE}`
+zano.pageDescription = `An educational Zano reading from public prices. Not financial advice. This page does not place an order. ${ZANO_PRIVATE}`
+zano.nojsDescription = `Educational Zano signal snapshot. Not financial advice. This page does not place an order. ${ZANO_PRIVATE}`
+zano.nojsDisclaimer = `Educational only. This is not financial advice, not a recommendation, and not a promise that a price will rise or fall. The snapshot uses the normal risk profile. This page does not place an order. ${ZANO_PRIVATE}`
+zano.nojsLede = `A server-rendered reading of the public Zano price. No script, no account, no holdings on this page. ${ZANO_PRIVATE}`
 
 export function signalAsset(id: SignalAssetId = 'xmr'): SignalAsset {
   return SIGNAL_ASSETS[id]
