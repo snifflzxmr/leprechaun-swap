@@ -24,7 +24,7 @@ export function Header() {
     <>
       <ReplacementOrderWatcher />
       <AnnouncementBanner />
-      <header className="site-header sticky inset-x-0 top-11 z-50 flex h-[68px] items-center border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_74%,transparent)] backdrop-blur-xl md:h-[96px]">
+      <header className="site-header sticky inset-x-0 top-11 z-50 flex h-[80px] items-center border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_74%,transparent)] backdrop-blur-xl md:h-[114px]">
         <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-2 px-4">
           <a href={logoHref()} className="flex shrink-0 items-center gap-2.5">
             {/* The file is the full poster (mascot plus wordmark, 1152×1712).
@@ -35,17 +35,19 @@ export function Header() {
               alt="Leprechaun Swap"
               width={1152}
               height={1712}
-              sizes="(min-width: 768px) 72px, 48px"
+              sizes="(min-width: 768px) 90px, 60px"
               quality={90}
               priority
-              className="size-12 shrink-0 object-cover object-top md:size-[72px]"
+              className="size-[60px] shrink-0 object-cover object-top md:size-[90px]"
             />
             <span className="footer-name text-txt-high-contrast hidden text-lg leading-none sm:inline md:text-xl">Leprechaun Swap</span>
           </a>
 
-          <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2 sm:gap-3">
+          <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1.5 min-[390px]:gap-2 sm:gap-3">
             {/* Onion and theme also live in the menu. Below 370px the full row
-                wraps out of the 68px bar and the menu button lands on the headline. */}
+                wraps out of the bar and the menu button lands on the headline.
+                Under 390px the control gap is one step tighter so the larger
+                mark still fits on a 375px screen. */}
             <span className="max-[369px]:hidden">
               <OnionSiteButton tone="header" />
             </span>
