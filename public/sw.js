@@ -1,5 +1,5 @@
 // Static assets only. API responses, quote responses, and documents are never cached.
-const CACHE = 'leprechaun-static-v3'
+const CACHE = 'leprechaun-static-v4'
 const STATIC_EXT = /\.(?:js|css|png|jpe?g|webp|gif|svg|ico|woff2?|ttf)$/i
 
 function cacheable(url) {
