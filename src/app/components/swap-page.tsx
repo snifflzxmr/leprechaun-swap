@@ -6,6 +6,7 @@ import { CoinMarquee } from '@/components/home/coin-marquee'
 import { GroveLight } from '@/components/home/grove-light'
 import { HomePitch, NetworkStat } from '@/components/home/home-pitch'
 import { Swap } from '@/components/swap/swap'
+import { TelegramSupportButton } from '@/components/telegram-support-button'
 
 export async function SwapPage() {
   const t = await getTranslations('home')
@@ -34,6 +35,9 @@ export async function SwapPage() {
             </h1>
             <p className="hero-sub mt-5 max-w-lg text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">{t('heroSub')}</p>
           </section>
+          <div className="support-inline">
+            <TelegramSupportButton tone="inline" />
+          </div>
           <Suspense>
             <Swap />
           </Suspense>

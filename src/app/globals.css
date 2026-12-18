@@ -1666,7 +1666,9 @@ html.reveal-ready .reveal.is-in {
   button.swap-cta.swap-cta-loading,
   .onion-pill,
   .onion-open,
-  .onion-copy {
+  .onion-copy,
+  .support-btn,
+  .support-btn-mark svg {
     animation: none;
     transition: none;
   }
@@ -1805,6 +1807,171 @@ html:not([data-onion]) .onion-here {
 .onion-close:focus-visible {
   outline: 2px solid var(--gold-line);
   outline-offset: 3px;
+}
+
+/* Telegram support. One pill, three homes: the header from 1100px, the hero
+   on the swap page below that, and a corner dock on every other page. The
+   dock stays on the left so it clears the chat launcher on the right. */
+.support-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 0.95rem 0 0.4rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--green-default) 62%, var(--gold-line));
+  background-color: color-mix(in oklab, var(--lawrence) 86%, transparent);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--green-default) 24%, transparent),
+    color-mix(in oklab, var(--green-default) 6%, transparent)
+  );
+  color: var(--txt-high-contrast);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 32%, transparent),
+    0 10px 24px -16px color-mix(in oklab, var(--green-default) 85%, transparent);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.support-btn-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 999px;
+  background: var(--green-default);
+  color: var(--txt-green-default);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 35%, transparent);
+}
+
+.support-btn-mark svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  transition: transform 160ms ease;
+}
+
+.support-btn:focus-visible {
+  outline: 2px solid var(--green-default);
+  outline-offset: 3px;
+}
+
+.support-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+@media (hover: hover) {
+  .support-btn:hover {
+    border-color: var(--green-default);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 40%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--green-default) 45%, transparent),
+      0 16px 32px -14px color-mix(in oklab, var(--green-default) 75%, transparent);
+  }
+
+  .support-btn:hover .support-btn-mark svg {
+    transform: translate(1px, -1px);
+  }
+}
+
+.support-header {
+  display: none;
+}
+
+.support-inline {
+  display: flex;
+  justify-content: center;
+  padding: 0.15rem 1rem 0.35rem;
+}
+
+.support-footer-wide {
+  display: none;
+}
+
+.support-dock {
+  position: fixed;
+  z-index: 40;
+  left: 1rem;
+  bottom: calc(var(--fixed-footer-h, 0px) + 1rem + env(safe-area-inset-bottom, 0px));
+}
+
+.support-btn-footer {
+  height: 32px;
+  padding-inline: 0.7rem 0.8rem;
+  font-size: 0.75rem;
+}
+
+.support-btn-footer .support-btn-mark {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.support-btn-footer .support-btn-mark svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.support-btn-menu {
+  width: 100%;
+  height: 44px;
+  justify-content: flex-start;
+  padding-inline: 0.7rem 0.95rem;
+  color: #f4fbf6;
+  background-color: #0e2820;
+  background-image: linear-gradient(180deg, color-mix(in oklab, #3ee6a2 30%, transparent), color-mix(in oklab, #0c6e42 55%, #0e2820));
+  border-color: color-mix(in oklab, #3ee6a2 72%, #e0b03a);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 18%, transparent),
+    0 0 22px -12px color-mix(in oklab, #3ee6a2 80%, transparent);
+}
+
+.support-btn-menu .support-btn-mark {
+  background: #3ee6a2;
+  color: #042016;
+}
+
+.support-btn-menu:focus-visible {
+  outline-color: var(--menu-gold);
+}
+
+@media (min-width: 1100px) {
+  .support-header,
+  .support-footer-wide {
+    display: inline-flex;
+  }
+
+  .support-inline,
+  .support-dock {
+    display: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  html[data-support-dock] .support-clear {
+    padding-left: 10.5rem;
+  }
+}
+
+@media print {
+  .support-dock,
+  .support-inline,
+  .support-header {
+    display: none;
+  }
 }
 
 .onion-overlay {

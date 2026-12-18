@@ -9,20 +9,22 @@ import { Dialog, DialogPortal } from '@/components/ui/dialog'
 import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
 import { LanguageSwitchButton } from '@/components/header/language-switch-button'
 import { OnionSiteButton } from '@/components/onion-site'
+import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { AppConfig, officialChannels, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
 import { logoHref } from '@/lib/onion'
 import { MONERO_NODE_LOGO_PNG, MONERO_NODE_LOGO_WEBP } from '@/lib/monero-node'
 
 const SOCIAL_ICONS: Record<string, string> = {
-  [AppConfig.xUrl]: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15.8014 0H18.867L12.136 8.06273L20 19H13.8287L8.997 12.3535L3.46551 19H0.399867L7.53082 10.3764L0 0H6.32456L10.6898 6.07159L15.8014 0ZM14.7284 17.107H16.4279L5.43152 1.82288H3.60546L14.7284 17.107Z" fill="currentColor"/></svg>`,
-  [AppConfig.telegramLink]: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.1949 3.38774L2.10065 8.98083C2.09167 8.98414 2.08296 8.9881 2.0746 8.99267C1.9522 9.05907 1.09801 9.55937 2.30248 10.0079L2.31485 10.0123L5.90905 11.1242C5.93647 11.1327 5.96551 11.1354 5.99413 11.1321C6.02275 11.1287 6.05026 11.1194 6.07474 11.1048L14.9894 5.7789C15.0113 5.76583 15.0356 5.75704 15.0611 5.75302C15.1851 5.73339 15.5422 5.6966 15.3163 5.97122C15.0607 6.28294 8.97165 11.5079 8.29585 12.0874C8.25688 12.1209 8.23277 12.1674 8.22846 12.2174L7.93353 15.5839C7.93349 15.6182 7.9418 15.652 7.95779 15.6827C7.97378 15.7133 7.99702 15.74 8.02566 15.7606C8.06629 15.7851 8.11408 15.7965 8.16197 15.793C8.20986 15.7895 8.25531 15.7714 8.29162 15.7413L10.4271 13.9137C10.4608 13.8848 10.5039 13.8679 10.5491 13.8657C10.5942 13.8635 10.6389 13.8761 10.6755 13.9015L14.4012 16.4919L14.4132 16.4997C14.5034 16.553 15.4774 17.0957 15.7587 15.8837L18.3304 4.17419C18.334 4.1371 18.3688 3.72938 18.0644 3.48842C17.7447 3.23656 17.2923 3.36374 17.2242 3.37745C17.2142 3.38013 17.2044 3.38357 17.1949 3.38774Z" fill="currentColor"/></svg>`
+  [AppConfig.xUrl]: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15.8014 0H18.867L12.136 8.06273L20 19H13.8287L8.997 12.3535L3.46551 19H0.399867L7.53082 10.3764L0 0H6.32456L10.6898 6.07159L15.8014 0ZM14.7284 17.107H16.4279L5.43152 1.82288H3.60546L14.7284 17.107Z" fill="currentColor"/></svg>`
 }
 
-const SOCIAL_LINKS = officialChannels.map(channel => ({
-  label: channel.label,
-  href: channel.href,
-  icon: SOCIAL_ICONS[channel.href]
-}))
+const SOCIAL_LINKS = officialChannels
+  .filter(channel => channel.href !== AppConfig.telegramLink)
+  .map(channel => ({
+    label: channel.label,
+    href: channel.href,
+    icon: SOCIAL_ICONS[channel.href]
+  }))
 
 function RollingText({ text }: { text: string }) {
   return (
@@ -233,6 +235,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                 </div>
                 <div className="flex flex-col gap-2">
                   <span className="text-sm font-medium text-white/70">{t('socials')}</span>
+                  <TelegramSupportButton tone="menu" />
                   <ul>
                     {SOCIAL_LINKS.map(link => (
                       <li key={link.label}>

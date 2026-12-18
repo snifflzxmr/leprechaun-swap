@@ -6,6 +6,7 @@ import { getLocale, getMessages } from 'next-intl/server'
 import { Toaster } from '@/components/ui/sonner'
 import { WebMcpTools } from '@/components/webmcp-tools'
 import { ChatwootWidget } from '@/components/chatwoot-widget'
+import { TelegramSupportDock } from '@/components/telegram-support-button'
 import { SwapWatch } from '@/components/swap/swap-watch'
 import { InstallPrompt, PwaRegister } from '@/components/install-app'
 import { ReactQueryProvider } from '@/components/react-query/react-query-provider'
@@ -182,6 +183,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <PwaRegister />
               <InstallPrompt />
               <ChatwootWidget />
+              <TelegramSupportDock />
               <SwapWatch />
             </ThemeProvider>
           </NextIntlClientProvider>
