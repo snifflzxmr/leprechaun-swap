@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/footer/footer-frame'
 import { ScanGrades } from '@/components/footer/scan-grades'
 import { InstallAppButton } from '@/components/install-app'
 import { OnionSiteButton } from '@/components/onion-site'
+import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { AppConfig, officialChannels } from '@/config'
 
 function FooterCredit() {
@@ -59,6 +60,9 @@ function MinimalFooterBar({ noJs }: { noJs: string }) {
   return (
     <div className="container mx-auto flex flex-col gap-2 px-4 py-2.5 pr-16 text-xs md:pr-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="support-footer-wide">
+          <TelegramSupportButton tone="footer" />
+        </span>
         <FooterCredit />
         <BuildStamp />
         <OnionSiteButton tone="footer" />
@@ -178,7 +182,7 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
           </div>
         ))}
       </div>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 pr-16 text-xs sm:flex-row sm:items-center sm:justify-between md:pr-4">
+      <div className="support-clear mx-auto flex w-full max-w-6xl flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 pr-16 text-xs sm:flex-row sm:items-center sm:justify-between md:pr-4">
         <span>© Leprechaun Swap</span>
         <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-wrap items-center gap-3">
@@ -186,17 +190,21 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
             <a href="/nojs" className="underline-offset-2 hover:underline">
               {t('noJs')}
             </a>
-            {officialChannels.map(channel => (
-              <a
-                key={channel.href}
-                href={channel.href}
-                rel="noopener noreferrer"
-                target="_blank"
-                className="underline-offset-2 hover:underline"
-              >
-                {channel.label}
-              </a>
-            ))}
+            {officialChannels.map(channel =>
+              channel.name === 'Telegram' ? (
+                <TelegramSupportButton key={channel.href} tone="footer" />
+              ) : (
+                <a
+                  key={channel.href}
+                  href={channel.href}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  className="underline-offset-2 hover:underline"
+                >
+                  {channel.label}
+                </a>
+              )
+            )}
             <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
             <FooterCredit />
             <BuildStamp />
@@ -204,7 +212,7 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
           <ScanGrades align="end" />
         </div>
       </div>
-      <div className="mx-auto w-full max-w-6xl px-4 pb-6 pr-16 md:pr-4">{trademark}</div>
+      <div className="support-clear mx-auto w-full max-w-6xl px-4 pb-6 pr-16 md:pr-4">{trademark}</div>
     </SiteFooter>
   )
 }

@@ -13,6 +13,7 @@ import { GenericButton } from '@/components/generic-button'
 import { Icon } from '@/components/icons'
 import { WalletSidebar } from '@/components/wallet-sidebar/wallet-sidebar'
 import { ReplacementOrderWatcher } from '@/components/swap/replacement-order-watcher'
+import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { AppConfig } from '@/config'
 import { logoHref } from '@/lib/onion'
 
@@ -66,6 +67,11 @@ export function Header() {
               className="sm:hidden"
               onClick={() => openDialog(WalletSidebar, {})}
             />
+            {/* The action row is full below 1100px. The pill moves into the
+                hero on the swap page and to the corner on other pages. */}
+            <span className="support-header">
+              <TelegramSupportButton tone="header" />
+            </span>
             <GlobalMenuButton />
           </div>
         </div>
