@@ -37,18 +37,21 @@ function parsePair(slug: string) {
 
 const moneroMarkdown = `# Monero launch status — Leprechaun Swap
 
-A live reading of the public steps between THORChain v3.21.1 and XMR trading. There is no launch date. The page does not invent one.
+A live reading of public THORNode data for native XMR. There is no launch date. The page does not invent one.
 
-The five steps are: the v3.21.1 code (already shipped), node churning resumed (mimir HALTCHURNING clear), XMR listed on inbound addresses, an XMR.XMR pool with status Staged, and trading open. Trading is reported open only when the pool is Available, inbound is not halted, and this site's server switch is on. Until then this page does not open a THORChain Monero swap. There is no launch date for that pool.
+The checklist is the rollout order. Active nodes on v3.22.0 or newer. The economic mimir ENABLEMONOVAULTKEYGEN, which passes at two thirds of active nodes (the smallest vote count where three times the votes is at least twice the active set). Vault keygen and the next churn, from the newest active vault height plus CHURNINTERVAL. XMR scanners (HALTSCANNERXMR) and how many active nodes report an XMR observe height. Then the XMR.XMR pool, its depth, and the inbound address.
+
+The same read lists HALTMONOVAULTKEYGEN, HALTXMRCHAIN, HALTXMRTRADING, and PAUSELPXMR, with the effective value and the active-node votes. Operational gates use OperationalVotesMin. Trading is reported open only when the pool is Available, inbound is not halted, and this site's server switch is on. Until then the page links to the Private tab and does not open a THORChain Monero swap.
 
 XMR is available now on the swap form's Private tab, through third-party exchanges that kyc.rip rates no-KYC and no-logs. That route is not a THORChain Monero swap and it does not mean the pool is open.
 
 - Private swap: ${AppConfig.baseUrl}/sell-XMR-buy-BTC?private=true
 - Page: ${AppConfig.baseUrl}/monero
+- JSON: ${AppConfig.baseUrl}/api/monero
 - No JavaScript: ${AppConfig.baseUrl}/nojs/monero
 - Share card: ${AppConfig.baseUrl}/monero/card
 
-No account, no email signup, and no identity check. The reading is cached for about a minute. A failed THORNode read is shown as status unavailable.
+No account, no email signup, and no identity check. The reading is cached for about a minute. A failed THORNode read is shown as status unavailable. A section that did not answer is left blank rather than filled with a zero.
 `
 
 const nodeMarkdown = `# ${MONERO_NODE_NAME}

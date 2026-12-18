@@ -57,6 +57,8 @@ export const CDN = {
   shareCardPreview: { maxAge: 86400, sMaxAge: 86400, swr: 86400 },
   /** Monero launch card. */
   moneroCard: { maxAge: 60, sMaxAge: 60, swr: 300 },
+  /** Live Monero launch tracker. The same THORNode snapshot for every visitor. */
+  moneroTracker: { maxAge: 30, sMaxAge: 60, swr: 180 },
   /** Mirrored MCP server card. */
   mcpCard: { maxAge: 60, sMaxAge: 60, swr: 300 },
   /** 308 to the canonical MCP endpoint. */
