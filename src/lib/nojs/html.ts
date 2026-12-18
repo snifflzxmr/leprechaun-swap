@@ -133,6 +133,14 @@ html:has(#ack-impact):not(:has(#ack-impact:checked)) .gated {
   filter: blur(7px); user-select: none;
 }
 .stages { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.meter { height: 8px; margin-top: 8px; border-radius: 999px; background: color-mix(in srgb, var(--line) 75%, transparent); overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--gold); }
+.gates, .voters { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.gates li, .voters { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: var(--inset); }
+.voters summary { cursor: pointer; font-weight: 650; }
+.voters ul { list-style: none; padding: 8px 0 0; margin: 0; display: grid; gap: 6px; }
+.voters li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 14px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 6px; }
+.voters li span:last-child { text-align: right; }
 .stages li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; }
 .mark { width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; border: 2px solid var(--muted); }
 .done .mark { background: var(--accent); border-color: var(--accent); }

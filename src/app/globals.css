@@ -3664,6 +3664,127 @@ h2 {
   margin-top: 1rem;
 }
 
+.xmr-meter {
+  height: 0.55rem;
+  margin-top: 0.75rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--hairline) 80%, transparent);
+}
+
+.xmr-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--eyebrow);
+}
+
+.xmr-meter-label,
+.xmr-gate-kind {
+  margin: 0.35rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.xmr-gates {
+  margin-top: 0.5rem;
+}
+
+.xmr-gates h2,
+.xmr-voters summary,
+.xmr-inbound p {
+  margin: 0;
+  color: var(--txt-high-contrast);
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.xmr-gates ul,
+.xmr-voters ul {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xmr-gates li,
+.xmr-voters,
+.xmr-inbound {
+  margin-top: 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--inset) 70%, transparent);
+  padding: 0.9rem 1rem;
+}
+
+.xmr-gates li p,
+.xmr-inbound code {
+  margin: 0.4rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.xmr-gate-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+}
+
+.xmr-gate-top code,
+.xmr-addr,
+.xmr-inbound code {
+  color: var(--txt-high-contrast);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.xmr-pill {
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.xmr-pill.is-open {
+  border-color: transparent;
+  background: var(--eyebrow);
+  color: var(--lp-on-bright);
+}
+
+.xmr-voters summary {
+  cursor: pointer;
+}
+
+.xmr-voters li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem auto;
+  align-items: baseline;
+  column-gap: 0.85rem;
+  border-top: 1px solid var(--hairline);
+  padding: 0.55rem 0;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.xmr-voters li span:last-child {
+  text-align: right;
+}
+
+.xmr-voters li:first-child {
+  margin-top: 0.35rem;
+}
+
+.xmr-inbound {
+  display: grid;
+  gap: 0.55rem;
+}
+
 @media (min-width: 640px) {
   .xmr-panel {
     padding: 1.6rem 1.5rem 1.7rem;

@@ -3,14 +3,12 @@ import { headers } from 'next/headers'
 import { getTranslations } from 'next-intl/server'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
-import { LaunchTracker } from '@/components/monero/launch-tracker'
+import { LaunchLive } from '@/components/monero/launch-live'
 import { NonceScript } from '@/components/nonce-script'
 import { AppConfig } from '@/config'
 import { jsonForInlineScript } from '@/lib/json-script'
 import {
   launchCardPath,
-  launchIntentUrl,
-  launchShareText,
   launchShareUrl,
   loadMoneroLaunch,
   moneroOrigin,
@@ -66,9 +64,7 @@ export default async function MoneroPage() {
     originsFromHeaders(),
     getTranslations('footer').then(t => t('moneroNote'))
   ])
-  const shareUrl = launchShareUrl(origins.browsing, report.stamp)
   const canonicalShare = launchShareUrl(origins.canonical, report.stamp)
-  const intentUrl = launchIntentUrl(launchShareText(report, canonicalShare))
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -90,9 +86,9 @@ export default async function MoneroPage() {
         </div>
       </noscript>
       <Header />
-      <div className="mx-auto w-full max-w-2xl px-4 py-8 pb-28">
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 pb-28">
         <NonceScript type="application/ld+json" html={jsonForInlineScript(jsonLd)} />
-        <LaunchTracker report={report} shareUrl={shareUrl} intentUrl={intentUrl} trademark={trademark} />
+        <LaunchLive initial={report} shareOrigin={origins.browsing} canonicalOrigin={origins.canonical} trademark={trademark} />
       </div>
       <Footer />
     </main>
