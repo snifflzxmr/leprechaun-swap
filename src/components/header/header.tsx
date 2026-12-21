@@ -11,10 +11,8 @@ import { TransactionHistoryButton } from '@/components/header/transaction-histor
 import { useDialog } from '@/components/global-dialog'
 import { GenericButton } from '@/components/generic-button'
 import { Icon } from '@/components/icons'
-import { WalletSidebar } from '@/components/wallet-sidebar/wallet-sidebar'
 import { ReplacementOrderWatcher } from '@/components/swap/replacement-order-watcher'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
-import { AppConfig } from '@/config'
 import { logoHref } from '@/lib/onion'
 
 export function Header() {
@@ -32,14 +30,14 @@ export function Header() {
                 The bar shows the top square — the mascot — so the face matches
                 the control size. The name sits beside it as text. */}
             <Image
-              src={AppConfig.logo}
+              src="/logo-mark.png"
               alt="Leprechaun Swap"
-              width={1152}
-              height={1712}
+              width={256}
+              height={256}
               sizes="(min-width: 768px) 90px, 60px"
-              quality={90}
+              quality={80}
               priority
-              className="size-[60px] shrink-0 object-cover object-top md:size-[90px]"
+              className="size-[60px] shrink-0 object-cover md:size-[90px]"
             />
             <span className="footer-name text-txt-high-contrast hidden text-lg leading-none sm:inline md:text-xl">Leprechaun Swap</span>
           </a>
@@ -57,7 +55,13 @@ export function Header() {
             </span>
             <LanguageSwitchButton />
             <TransactionHistoryButton />
-            <GenericButton size="medium" className="max-sm:hidden" onClick={() => openDialog(WalletSidebar, {})}>
+            <GenericButton
+              size="medium"
+              className="max-sm:hidden"
+              onClick={() => {
+                void import('@/components/wallet-sidebar/wallet-sidebar').then(({ WalletSidebar }) => openDialog(WalletSidebar, {}))
+              }}
+            >
               {t('wallet')}
             </GenericButton>
             <GenericButton
@@ -65,7 +69,9 @@ export function Header() {
               icon={<Icon name="wallet" />}
               aria-label={t('wallet')}
               className="sm:hidden"
-              onClick={() => openDialog(WalletSidebar, {})}
+              onClick={() => {
+                void import('@/components/wallet-sidebar/wallet-sidebar').then(({ WalletSidebar }) => openDialog(WalletSidebar, {}))
+              }}
             />
             {/* The action row is full below 1100px. The pill moves into the
                 hero on the swap page and to the corner on other pages. */}

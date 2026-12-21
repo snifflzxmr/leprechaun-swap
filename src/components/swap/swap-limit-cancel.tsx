@@ -26,6 +26,7 @@ import { useMemolessAssets } from '@/hooks/use-memoless-assets'
 import { useIsLimitSwapPaused, useIsMemolessHalted, useLimitSwapMaxBlocks } from '@/hooks/use-mimir'
 import { useLiveBlockCount } from '@/hooks/use-block-time'
 import { useSelectedAccount } from '@/hooks/use-wallets'
+import { ensureAggregatorClient } from '@/lib/aggregator'
 import { getInboundAddresses, getLimitSwaps, getTxStatus } from '@/lib/api'
 import { placeLimitOrder } from '@/lib/place-limit-order'
 import { readableError } from '@/lib/errors'
@@ -33,7 +34,7 @@ import { generateId } from '@/lib/utils'
 import { blocksPer3Days, blocksPerDay, blocksPerHour, blocksToDate, blocksToDuration, formatBlockDuration, ORDER_POLL_MS } from '@/lib/limit-swap'
 import { createCancelLimitSwapMemo, createModifyLimitSwapMemo, createModifyLimitSwapMemoFromOrder, findLimitSwapOrder } from '@/lib/memo-helpers'
 import { cn } from '@/lib/utils'
-import { getUSwap } from '@/lib/wallets'
+import { loadUSwap } from '@/lib/load-uswap'
 import {
   type ReplacementOrder,
   useMarkReplacementConsumed,
@@ -67,7 +68,6 @@ interface SwapLimitCancelProps {
 
 export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: SwapLimitCancelProps) => {
   const t = useTranslations('swap')
-  const uSwap = getUSwap()
   const selectedAccount = useSelectedAccount()
   const { openDialog } = useDialog()
   const { assets: memolessAssets } = useMemolessAssets()
@@ -391,6 +391,7 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
         // Memoless minimum: 10^-(decimals - 5) in source units.
         const requestedAmount = new USwapNumber(10 ** -(memolessAsset.decimals - 5)).toSignificant()
 
+        ensureAggregatorClient()
         const reg = await USwapApi.registerMemoless(
           { asset: assetFrom.identifier, memo, requested_in_asset_amount: requestedAmount },
           { retry: { maxRetries: 0 } }
@@ -432,6 +433,8 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
       }
 
       if (!selectedAccount) return
+
+      const uSwap = await loadUSwap()
 
       if (isThorNative) {
         const wallet = uSwap.getWallet(selectedAccount.provider, Chain.THORChain)

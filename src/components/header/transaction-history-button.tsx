@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl'
 import { useDialog } from '@/components/global-dialog'
-import { TransactionHistoryDialog } from '@/components/header/transaction-history-dialog'
 import { Icon } from '@/components/icons'
 import { GenericButton } from '@/components/generic-button'
 import { usePendingTransactions } from '@/store/transaction-store'
@@ -14,7 +13,9 @@ export const TransactionHistoryButton = () => {
   const pendingTransactions = usePendingTransactions()
 
   const onClick = () => {
-    openDialog(TransactionHistoryDialog, {})
+    void import('@/components/header/transaction-history-dialog').then(({ TransactionHistoryDialog }) => {
+      openDialog(TransactionHistoryDialog, {})
+    })
   }
 
   return (

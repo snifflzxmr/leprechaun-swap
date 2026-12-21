@@ -5,7 +5,7 @@ import { useBalance } from '@/hooks/use-balance'
 import { useQuote } from '@/hooks/use-quote'
 import { useAssetFrom, useSwap } from '@/hooks/use-swap'
 import { useWallets } from '@/hooks/use-wallets'
-import { getUSwap } from '@/lib/wallets'
+import { loadUSwap } from '@/lib/load-uswap'
 
 type UseSimulation = {
   approveData?: {
@@ -18,7 +18,6 @@ type UseSimulation = {
 }
 
 export const useSimulation = (): UseSimulation => {
-  const uSwap = getUSwap()
   const assetFrom = useAssetFrom()
   const { selected } = useWallets()
   const { valueFrom } = useSwap()
@@ -39,6 +38,8 @@ export const useSimulation = (): UseSimulation => {
       if (!EVMChains.includes(assetFrom.chain as EVMChain)) {
         return null
       }
+
+      const uSwap = await loadUSwap()
 
       const assetValue = await AssetValue.from({
         asset: quote.sellAsset,

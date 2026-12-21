@@ -118,7 +118,8 @@ test('share cards stamp every asset and keep live TTLs close to the market readi
   assert.equal(share.includes('cardUrl(view, theme)'), false)
   assert.match(handler, /NO_STORE_HEADERS/)
   assert.equal(handler.includes('pngCache'), false)
-  assert.match(screen, /loadCardModel\(query, assetId\)/)
+  assert.match(screen, /cardPath\(origin, query, requested, assetId\)/)
+  assert.equal(screen.includes('loadCardModel'), false)
   assert.equal(screen.includes("assetId === 'xmr' || assetId === 'btc'"), false)
   for (const id of SIGNAL_ASSET_IDS) {
     assert.equal(paprikaIdFor(id).includes('-'), true)

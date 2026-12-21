@@ -1,6 +1,6 @@
 import { Chain } from '@tcswap/core'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { wallet } from '@/components/connect-wallet/config'
+import { wallet } from '@/components/connect-wallet/catalog'
 import { WalletIcon } from '@/components/wallet-icon'
 import { DropdownWalletButton } from '@/components/dropdown-wallet-button'
 import { useAssetFrom } from '@/hooks/use-swap'

@@ -358,6 +358,7 @@ export const getTcyClaimer = async (address: string): Promise<TcyClaimer[]> => {
 }
 
 export const getInboundAddresses = () => {
+  ensureAggregatorClient()
   return USwapApi.thornode.getInboundAddresses()
 }
 

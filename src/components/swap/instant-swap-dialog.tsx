@@ -13,6 +13,7 @@ import { SwapRecipient } from '@/components/swap/swap-recipient'
 import { GenericButton } from '@/components/generic-button'
 import { useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
+import { ensureAggregatorClient } from '@/lib/aggregator'
 import { quoteAddressMismatch } from '@/lib/quote-address'
 import { moneroPaymentUri, xmrDeposit } from '@/lib/xmr-deposit'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
@@ -156,6 +157,7 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
     setCreatingChannel(true)
     setError(undefined)
 
+    ensureAggregatorClient()
     USwapApi.registerMemoless(
       {
         asset: assetFrom.identifier,

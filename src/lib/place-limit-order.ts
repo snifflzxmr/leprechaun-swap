@@ -5,7 +5,7 @@ import type { Asset } from '@/components/swap/asset'
 import { getQuotes } from '@/lib/api'
 import { quoteAddressMismatch } from '@/lib/quote-address'
 import { prepareQuoteForLimitSwap } from '@/lib/memo-helpers'
-import { getUSwap } from '@/lib/wallets'
+import { loadUSwap } from '@/lib/load-uswap'
 
 interface PlaceLimitOrderParams {
   provider: ProviderName
@@ -67,7 +67,7 @@ export async function placeLimitOrder({
   const route =
     assetFrom.chain === Chain.Tron && limitRoute.expiration ? ({ ...limitRoute, expiration: undefined } as QuoteResponseRoute) : limitRoute
 
-  const hash = await getUSwap().swap({ route: route as never, feeOptionKey: FeeOption.Fast })
+  const hash = await (await loadUSwap()).swap({ route: route as never, feeOptionKey: FeeOption.Fast })
 
   return { hash, route }
 }

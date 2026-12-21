@@ -7,7 +7,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { WebMcpTools } from '@/components/webmcp-tools'
 import { ChatwootWidget } from '@/components/chatwoot-widget'
 import { TelegramSupportDock } from '@/components/telegram-support-button'
-import { SwapWatch } from '@/components/swap/swap-watch'
+import { SwapWatchGate } from '@/components/swap/swap-watch-gate'
 import { InstallPrompt, PwaRegister } from '@/components/install-app'
 import { ReactQueryProvider } from '@/components/react-query/react-query-provider'
 import { ForgetRetiredStorage } from '@/components/forget-retired-storage'
@@ -23,6 +23,7 @@ import { jsonForInlineScript } from '@/lib/json-script'
 import { themeInitScript } from '@/lib/theme-init'
 import { torInitScript } from '@/lib/tor-context'
 import { getLangDir, type Locale } from '@/i18n/config'
+import { clientMessagesForPath } from '@/i18n/client-messages'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -145,13 +146,17 @@ const notoRunic = Noto_Sans_Runic({
   variable: '--font-runic',
   display: 'swap',
   weight: '400',
-  subsets: ['runic']
+  subsets: ['runic'],
+  preload: false
 })
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // headers() opts the tree into dynamic rendering, which a per-request nonce requires.
   const [locale, messages, headerList] = await Promise.all([getLocale(), getMessages(), headers()])
   const nonce = headerList.get('x-nonce') ?? undefined
+  const pathname = headerList.get('x-pathname') ?? ''
+  const clientMessages = clientMessagesForPath(pathname, messages as Record<string, unknown>)
+  const runic = locale === 'en-Runr'
 
   return (
     <html lang={locale as Locale} dir={getLangDir(locale as Locale)} data-brand={AppConfig.id} suppressHydrationWarning>
@@ -160,7 +165,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <NonceScript id="onion-host" html={torInitScript} />
         <NonceScript id="reveal-ready" html={`document.documentElement.classList.add('reveal-ready')`} />
       </head>
-      <body className={`${dmSans.variable} ${fraunces.variable} ${notoRunic.variable} bg-body font-sans antialiased`}>
+      <body className={`${dmSans.variable} ${fraunces.variable} ${runic ? notoRunic.variable : ''} bg-body font-sans antialiased`}>
         {/* Agent discovery links; React hoists them into <head>. */}
         <link rel="mcp-server-card" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json" />
         <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
@@ -172,7 +177,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ForgetRetiredStorage />
         <ReferralCapture />
         <ReactQueryProvider>
-          <NextIntlClientProvider locale={locale} messages={messages}>
+          <NextIntlClientProvider locale={locale} messages={clientMessages}>
             <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero']} storageKey="theme">
               <XmrTicker />
               {children}
@@ -184,7 +189,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <InstallPrompt />
               <ChatwootWidget />
               <TelegramSupportDock />
-              <SwapWatch />
+              <SwapWatchGate />
             </ThemeProvider>
           </NextIntlClientProvider>
         </ReactQueryProvider>

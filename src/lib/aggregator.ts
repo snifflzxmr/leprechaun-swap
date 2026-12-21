@@ -19,4 +19,5 @@ export function memolessBaseUrl() {
 
 export function ensureAggregatorClient() {
   USwapConfig.setEnv('apiUrl', aggregatorBaseUrl())
+  USwapConfig.setEnv('memolessApiUrl', memolessBaseUrl())
 }

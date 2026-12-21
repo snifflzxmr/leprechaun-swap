@@ -12,7 +12,7 @@ import { jsonForInlineScript } from '@/lib/json-script'
 import { hasHitRate } from '@/lib/signals/calibration'
 import { signalAsset, type SignalAssetId } from '@/lib/signals/asset'
 import { signalFeedPaths } from '@/lib/signals/rss'
-import { cardOrigin, cardPath, loadCardModel } from '@/lib/signals/card'
+import { cardOrigin, cardPath } from '@/lib/signals/card'
 import { safeShareStamp, sharePageUrl } from '@/lib/signals/share'
 
 type Search = { c?: string | string[]; asset?: string | string[] }
@@ -27,11 +27,11 @@ export async function signalMetadata(assetId: SignalAssetId, requested: string |
   const feeds = signalFeedPaths(assetId)
   const origin = cardOrigin(headerStore)
   const query = { currency: 'usd' as const, timeframe: 'swing' as const, risk: 'normal' as const, theme: 'forest' as const, preview: null }
-  const model = await loadCardModel(query, assetId)
-  const stamp = requested ?? model.stamp
-  const page = sharePageUrl(origin, stamp, assetId)
-  const image = cardPath(origin, query, stamp, assetId)
-  const alt = model.signal === 'NONE' ? `${asset.pageTitle}. Educational, not financial advice.` : `${asset.ticker} ${model.signal} signal. Educational, not financial advice.`
+  // Live price and score stay on the page and the card PNG. Metadata must not
+  // wait on the market read, or every /signals HTML response pays that TTFB.
+  const page = requested ? sharePageUrl(origin, requested, assetId) : `${origin}${asset.pagePath}`
+  const image = cardPath(origin, query, requested, assetId)
+  const alt = `${asset.pageTitle}. Educational, not financial advice.`
   return {
     title: asset.pageTitle,
     description: asset.pageDescription,
