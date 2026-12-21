@@ -83,6 +83,28 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 }
 
+function requestUrl(url: string): URL | null {
+  try {
+    return new URL(url)
+  } catch {
+    return null
+  }
+}
+
+function hostIs(url: string, host: string): boolean {
+  const parsed = requestUrl(url)
+  if (!parsed) return false
+  return parsed.hostname === host || parsed.hostname.endsWith(`.${host}`)
+}
+
+function pathHas(url: string, part: string): boolean {
+  return requestUrl(url)?.pathname.includes(part) ?? false
+}
+
+function queryHas(url: string, part: string): boolean {
+  return requestUrl(url)?.search.includes(part) ?? false
+}
+
 test('share cards stamp every asset and keep live TTLs close to the market reading', () => {
   const share = readFileSync(new URL('../src/components/signals/share-card.tsx', import.meta.url), 'utf8')
   const handler = readFileSync(new URL('../src/lib/signals/card-handler.ts', import.meta.url), 'utf8')
@@ -140,12 +162,12 @@ test('Zano falls back to CoinPaprika after CoinGecko misses, and retries a 429',
   const hits = new Map<string, number>()
   await withFetch(url => {
     hits.set(url, (hits.get(url) ?? 0) + 1)
-    if (url.includes('api.coingecko.com')) {
+    if (hostIs(url, 'api.coingecko.com')) {
       if ((hits.get(url) ?? 0) === 1) return json({ error: 'rate' }, 429)
       return json({ error: 'still down' }, 503)
     }
-    if (url.includes('/historical')) return json(paprikaHistory(40, 2.0, now))
-    if (url.includes('coinpaprika.com')) return json(paprikaTicker(2.17))
+    if (pathHas(url, '/historical')) return json(paprikaHistory(40, 2.0, now))
+    if (hostIs(url, 'api.coinpaprika.com')) return json(paprikaTicker(2.17))
     return json({ error: 'unexpected' }, 500)
   }, async () => {
     const market = await getSignalMarket('usd', 'zano')
@@ -156,7 +178,7 @@ test('Zano falls back to CoinPaprika after CoinGecko misses, and retries a 429',
       assert.equal(market.daily.length >= 30, true)
     }
   })
-  assert.ok([...hits.keys()].some(url => url.includes('coins/zano/market_chart')))
+  assert.ok([...hits.keys()].some(url => pathHas(url, '/coins/zano/market_chart')))
   assert.ok([...hits.values()].some(count => count >= 2))
 })
 
@@ -164,11 +186,11 @@ test('Zano EUR converts a USD fallback when the euro feed is down', async () => 
   resetSignalMarketCache()
   const now = Date.now()
   await withFetch(url => {
-    if (url.includes('vs_currency=eur') || url.includes('vs_currency=eur&')) return json({ error: 'no eur' }, 500)
-    if (url.includes('api.coingecko.com') && url.includes('zano')) return json({ error: 'down' }, 503)
-    if (url.includes('/historical')) return json(paprikaHistory(40, 2.0, now))
-    if (url.includes('coinpaprika.com')) return json(paprikaTicker(2.17))
-    if (url.includes('bitcoin')) return json({ bitcoin: { usd: 45000, eur: 41400, gbp: 35100 } })
+    if (queryHas(url, 'vs_currency=eur')) return json({ error: 'no eur' }, 500)
+    if (hostIs(url, 'api.coingecko.com') && (pathHas(url, '/zano') || queryHas(url, 'ids=zano'))) return json({ error: 'down' }, 503)
+    if (pathHas(url, '/historical')) return json(paprikaHistory(40, 2.0, now))
+    if (hostIs(url, 'api.coinpaprika.com')) return json(paprikaTicker(2.17))
+    if (queryHas(url, 'ids=bitcoin')) return json({ bitcoin: { usd: 45000, eur: 41400, gbp: 35100 } })
     return json({ error: 'unexpected' }, 404)
   }, async () => {
     const market = await getSignalMarket('eur', 'zano')
@@ -184,10 +206,10 @@ test('a failed live fetch keeps the last saved Zano reading', async () => {
   resetSignalMarketCache()
   const now = Date.now()
   await withFetch(url => {
-    if (url.includes('market_chart') && url.includes('zano')) return json(geckoChart(40, 2.1, now))
-    if (url.includes('coins/markets') && url.includes('zano')) return json(geckoTicker(2.17))
-    if (url.includes('/historical')) return json(paprikaHistory(40, 2.0, now))
-    if (url.includes('coinpaprika.com')) return json(paprikaTicker(2.17))
+    if (pathHas(url, '/market_chart') && pathHas(url, '/zano')) return json(geckoChart(40, 2.1, now))
+    if (pathHas(url, '/coins/markets') && queryHas(url, 'ids=zano')) return json(geckoTicker(2.17))
+    if (pathHas(url, '/historical')) return json(paprikaHistory(40, 2.0, now))
+    if (hostIs(url, 'api.coinpaprika.com')) return json(paprikaTicker(2.17))
     return json([])
   }, async () => {
     const first = await getSignalMarket('usd', 'zano')
@@ -222,12 +244,12 @@ test('a No data card is private no-store and does not poison the PNG cache', asy
 
   const now = Date.now()
   await withFetch(url => {
-    if (url.includes('market_chart') && url.includes('days=365')) return json(geckoChart(80, 2.0, now))
-    if (url.includes('market_chart')) return json(geckoChart(48, 2.1, now))
-    if (url.includes('coins/markets')) return json(geckoTicker(2.17))
-    if (url.includes('/historical')) return json(paprikaHistory(40, 2.0, now))
-    if (url.includes('coinpaprika.com')) return json(paprikaTicker(2.17))
-    if (url.includes('github.com') || url.includes('feed')) return new Response('<rss></rss>', { status: 200 })
+    if (pathHas(url, '/market_chart') && queryHas(url, 'days=365')) return json(geckoChart(80, 2.0, now))
+    if (pathHas(url, '/market_chart')) return json(geckoChart(48, 2.1, now))
+    if (pathHas(url, '/coins/markets')) return json(geckoTicker(2.17))
+    if (pathHas(url, '/historical')) return json(paprikaHistory(40, 2.0, now))
+    if (hostIs(url, 'api.coinpaprika.com')) return json(paprikaTicker(2.17))
+    if (hostIs(url, 'github.com')) return new Response('<rss></rss>', { status: 200 })
     return json([])
   }, async () => {
     const live = await handleSignalCard(request(path, '203.0.113.41'), 'zano')
