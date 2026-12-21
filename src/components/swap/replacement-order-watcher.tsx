@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react'
 import { useDialog } from '@/components/global-dialog'
-import { SwapDialog } from '@/components/swap/swap-dialog'
 import { useWatchReplacementOrder } from '@/hooks/use-watch-replacement-order'
 import { useMarkReplacementConsumed, useReplacementOrder, useSeedReplacementForm } from '@/store/replacement-order-store'
 
@@ -23,7 +22,9 @@ export const ReplacementOrderWatcher = () => {
 
     seedForm(replacement)
     markConsumed()
-    openDialog(SwapDialog, { provider: replacement.provider })
+    void import('@/components/swap/swap-dialog').then(({ SwapDialog }) => {
+      openDialog(SwapDialog, { provider: replacement.provider })
+    })
   }, [replacement, markConsumed, openDialog, seedForm])
 
   return null

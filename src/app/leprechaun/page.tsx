@@ -78,13 +78,13 @@ export default function LeprechaunPage() {
       <div className="container mx-auto max-w-5xl px-4 pt-10 pb-16 md:pb-24">
         <section className="flex flex-col items-center text-center">
           <Image
-            src="/logo.png"
+            src="/logo-mark.png"
             alt=""
-            width={1152}
-            height={1712}
+            width={256}
+            height={256}
             sizes="(min-width: 768px) 168px, 120px"
             priority
-            className="size-[120px] object-cover object-top md:size-[168px]"
+            className="size-[120px] object-cover md:size-[168px]"
           />
           <h1 className="text-txt-high-contrast mt-6 text-4xl font-bold tracking-tight sm:text-5xl">Leprechaun Swap</h1>
           <p className="text-txt-med-contrast mx-auto mt-4 max-w-xl text-base leading-relaxed sm:text-lg">

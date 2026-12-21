@@ -44,7 +44,9 @@ export async function SwapPage() {
         </div>
       </div>
       <div className="mx-auto w-full max-w-6xl px-4 pt-2 pb-4">
-        <CoinMarquee />
+        <Suspense fallback={<div className="marquee py-2" aria-hidden="true" />}>
+          <CoinMarquee />
+        </Suspense>
       </div>
       <HomePitch>
         <Suspense fallback={null}>

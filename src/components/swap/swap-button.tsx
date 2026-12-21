@@ -7,8 +7,6 @@ import { AnimatedButton } from '@/components/animated-button'
 import { chainLabel } from '@/components/connect-wallet/config'
 import { openConnectDialog } from '@/components/connect-wallet/open-connect-dialog'
 import { useDialog } from '@/components/global-dialog'
-import { InstantSwapDialog } from '@/components/swap/instant-swap-dialog'
-import { SwapDialog } from '@/components/swap/swap-dialog'
 import { useBalance } from '@/hooks/use-balance'
 import { useIsLimitSwapPaused, useIsMemolessHalted, useMimir } from '@/hooks/use-mimir'
 import { useQuote } from '@/hooks/use-quote'
@@ -19,7 +17,7 @@ import { readableError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 import { isDepositOnlyPrivateSell, isMayaProvider, isPrivateSend, isTaprootAddress, waitForAllowance } from '@/lib/swap-helpers'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
-import { getUSwap } from '@/lib/wallets'
+import { loadUSwap } from '@/lib/load-uswap'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 import { useIsPrivateSwap, usePrivateSwapAcknowledged } from '@/store/private-swap-store'
 
@@ -40,7 +38,6 @@ export const SwapButton = ({ instantSwapSupported, instantSwapAvailable }: SwapB
   const tWallet = useTranslations('wallet')
   const assetFrom = useAssetFrom()
   const assetTo = useAssetTo()
-  const uSwap = getUSwap()
   const selectedAccount = useSelectedAccount()
   const isLimitSwap = useIsLimitSwap()
   const limitSwapBuyAmount = useLimitSwapBuyAmount()
@@ -68,16 +65,21 @@ export const SwapButton = ({ instantSwapSupported, instantSwapAvailable }: SwapB
   const { openDialog } = useDialog()
 
   const onSwap = (quote: QuoteResponseRoute) => {
-    openDialog(SwapDialog, { provider: quote.providers[0] })
+    void import('@/components/swap/swap-dialog').then(({ SwapDialog }) => {
+      openDialog(SwapDialog, { provider: quote.providers[0] })
+    })
   }
 
   const onInstantSwap = (quote: QuoteResponseRoute) => {
-    openDialog(InstantSwapDialog, { provider: quote.providers[0] })
+    void import('@/components/swap/instant-swap-dialog').then(({ InstantSwapDialog }) => {
+      openDialog(InstantSwapDialog, { provider: quote.providers[0] })
+    })
   }
 
   const onApprove = async () => {
     if (!approveData || !selectedAccount) return
 
+    const uSwap = await loadUSwap()
     const wallet = uSwap.getWallet<EVMChain>(selectedAccount.provider, selectedAccount.network as EVMChain)
     if (!wallet) return
 

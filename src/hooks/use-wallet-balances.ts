@@ -6,7 +6,7 @@ import { useRates } from '@/hooks/use-rates'
 import { useAccounts } from '@/hooks/use-wallets'
 import { getAlchemyTokenBalances, getThorBankBalances } from '@/lib/api'
 import { isThorNativeToken, thorBalanceKey } from '@/lib/swap-helpers'
-import { getUSwap } from '@/lib/wallets'
+import { loadUSwap } from '@/lib/load-uswap'
 import { WalletAccount } from '@/store/wallets-store'
 
 const ETH_RPC_URL = process.env.NEXT_PUBLIC_ALCHEMY_ETH_RPC_URL || 'https://eth.llamarpc.com'
@@ -52,7 +52,6 @@ export interface ChainWalletData {
 export const useWalletBalances = () => {
   const { assets } = useAssets()
   const accounts = useAccounts()
-  const uSwap = getUSwap()
   const queryClient = useQueryClient()
 
   const { iconMap, curatedIdentifiers } = useMemo(() => {
@@ -72,6 +71,7 @@ export const useWalletBalances = () => {
   const { data: allBalances, isLoading } = useQuery({
     queryKey: ['wallet-all-balances', queryKey],
     queryFn: async () => {
+      const uSwap = await loadUSwap()
       const results = await Promise.allSettled(
         accounts.map(async account => {
           const wallet = uSwap.getWallet(account.provider, account.network)

@@ -227,14 +227,14 @@ export async function loadCardModel(query: CardQuery, asset: SignalAssetId = 'xm
   }
 }
 
-export function cardPath(origin: string, query: CardQuery, stamp: string, asset: SignalAssetId = 'xmr'): string {
+export function cardPath(origin: string, query: CardQuery, stamp: string | null, asset: SignalAssetId = 'xmr'): string {
   const params = new URLSearchParams({
     currency: query.currency,
     timeframe: query.timeframe,
     risk: query.risk,
-    theme: query.theme,
-    v: stamp
+    theme: query.theme
   })
+  if (stamp) params.set('v', stamp)
   return `${origin}${signalAsset(asset).cardPath}?${params.toString()}`
 }
 

@@ -20,7 +20,7 @@ import { isPrivateProvider, privateMeta } from '@/lib/private-provider'
 import { quoteAddressMismatch } from '@/lib/quote-address'
 import { resolvePriceImpact } from '@/lib/swap-helpers'
 import { generateId } from '@/lib/utils'
-import { getUSwap } from '@/lib/wallets'
+import { loadUSwap } from '@/lib/load-uswap'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 import { useReplacementOrderStore, useSetReplacementOrder } from '@/store/replacement-order-store'
 import { useSetTransaction } from '@/store/transaction-store'
@@ -33,7 +33,6 @@ interface SwapDialogProps {
 
 export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) => {
   const t = useTranslations('swap')
-  const uSwap = getUSwap()
   const selectedAccount = useSelectedAccount()
   const assetFrom = useAssetFrom()
   const assetTo = useAssetTo()
@@ -66,35 +65,36 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
 
     setSubmitting(true)
 
-    // THORchain returns `route.expiration` as an absolute Unix timestamp (seconds),
-    // but the TRON toolbox passes it straight to `tronWeb.extendExpiration(tx, seconds)`
-    // which expects an *extension in seconds* (chain max ~24h). The huge value yields
-    // an expiration ~56 years in the future: the fullnode accepts the broadcast and
-    // returns a txid, but consensus silently drops the tx. THORchain TRON deposits
-    // are plain TRC20 transfers with no on-chain expiry, so dropping the field is safe.
-    const route = assetFrom.chain === Chain.Tron && quote.expiration ? ({ ...quote, expiration: undefined } as QuoteResponseRoute) : quote
-    const info = privateMeta(quote)
-    const privately = isPrivateProvider(provider)
+    const broadcast = loadUSwap().then(uSwap => {
+      // THORchain returns `route.expiration` as an absolute Unix timestamp (seconds),
+      // but the TRON toolbox passes it straight to `tronWeb.extendExpiration(tx, seconds)`
+      // which expects an *extension in seconds* (chain max ~24h). The huge value yields
+      // an expiration ~56 years in the future: the fullnode accepts the broadcast and
+      // returns a txid, but consensus silently drops the tx. THORchain TRON deposits
+      // are plain TRC20 transfers with no on-chain expiry, so dropping the field is safe.
+      const route = assetFrom.chain === Chain.Tron && quote.expiration ? ({ ...quote, expiration: undefined } as QuoteResponseRoute) : quote
+      const info = privateMeta(quote)
+      const privately = isPrivateProvider(provider)
 
-    const broadcast = (privately
-      ? (async () => {
-          if (!selectedAccount || !quote.inboundAddress || !info?.tradeId) throw new Error(t('error.privateOrderFailed'))
-          const wallet = uSwap.getWallet(selectedAccount.provider, assetFrom.chain)
-          if (!wallet) throw new Error(t('error.privateOrderFailed'))
-          const assetValue = await AssetValue.from({ asset: assetFrom.identifier, value: quote.sellAmount, fromBaseDecimal: assetFrom.decimals })
-          return (wallet as { transfer: (args: unknown) => Promise<string> }).transfer({
-            assetValue,
-            recipient: quote.inboundAddress,
-            feeOptionKey: FeeOption.Fast,
-            ...(quote.memo ? { memo: quote.memo } : {})
-          })
-        })()
-      : uSwap.swap({
-          route: route as never,
-          feeOptionKey: FeeOption.Fast
-        })
-    )
-      .then((hash: string) => {
+      return (
+        privately
+          ? (async () => {
+              if (!selectedAccount || !quote.inboundAddress || !info?.tradeId) throw new Error(t('error.privateOrderFailed'))
+              const wallet = uSwap.getWallet(selectedAccount.provider, assetFrom.chain)
+              if (!wallet) throw new Error(t('error.privateOrderFailed'))
+              const assetValue = await AssetValue.from({ asset: assetFrom.identifier, value: quote.sellAmount, fromBaseDecimal: assetFrom.decimals })
+              return (wallet as { transfer: (args: unknown) => Promise<string> }).transfer({
+                assetValue,
+                recipient: quote.inboundAddress,
+                feeOptionKey: FeeOption.Fast,
+                ...(quote.memo ? { memo: quote.memo } : {})
+              })
+            })()
+          : uSwap.swap({
+              route: route as never,
+              feeOptionKey: FeeOption.Fast
+            })
+      ).then((hash: string) => {
         const uid = generateId()
         setTransaction({
           uid,
@@ -128,7 +128,9 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
         setReplacementOrder(undefined)
 
         onOpenChange(false)
+        return hash
       })
+    })
       .catch((err: any) => {
         setSubmitting(false)
         throw err

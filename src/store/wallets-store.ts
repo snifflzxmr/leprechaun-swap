@@ -3,7 +3,6 @@ import { toast } from 'sonner'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { readWalletLink, writeWalletLink } from '@/store/wallets-store-cookie'
-import { getAccounts, getUSwap, syncBraveAccountWatch } from '@/lib/wallets'
 
 export interface WalletAccount {
   address: string
@@ -31,9 +30,13 @@ interface WalletState {
   setExternalWalletMode: (enabled: boolean) => void
 }
 
+function loadWallets() {
+  return import('@/lib/wallets')
+}
+
 export const useWalletStore = create<WalletState>()(
   persist(
-    (set, get) => ({
+    set => ({
       accounts: [],
       connectedWallets: [],
       selected: undefined,
@@ -46,6 +49,7 @@ export const useWalletStore = create<WalletState>()(
 
       connect: async (wallet, chains, config, describeError) => {
         try {
+          const { getAccounts } = await loadWallets()
           const newAccounts = await getAccounts(wallet, chains, config)
           if (!newAccounts.length) {
             throw new Error(`Failed to get addresses for ${wallet}`)
@@ -79,8 +83,6 @@ export const useWalletStore = create<WalletState>()(
 
       disconnect: (wallet: WalletOption) => {
         // Ends the wallet's session even on chains another wallet has since taken over, leaving those to it.
-        getUSwap().disconnectWallet(wallet)
-
         set(state => {
           const accounts = state.accounts.filter(acc => acc.provider !== wallet)
           const wallets = state.connectedWallets.filter(w => w !== wallet)
@@ -89,6 +91,9 @@ export const useWalletStore = create<WalletState>()(
             accounts,
             connectedWallets: wallets
           }
+        })
+        void loadWallets().then(({ getUSwap }) => {
+          getUSwap().disconnectWallet(wallet)
         })
       }
     }),
@@ -101,12 +106,13 @@ export const useWalletStore = create<WalletState>()(
         externalWalletMode: state.externalWalletMode
       }),
       onRehydrateStorage: () => async () => {
-
         const link = readWalletLink()
         if (link.length === 0) {
           useWalletStore.setState({ accounts: [], connectedWallets: [], selected: undefined, hasHydrated: true })
           return
         }
+
+        const { getAccounts, getUSwap } = await loadWallets()
 
         // Chains with a stored derivation path reconnect one by one — hardware wallets share a single transport.
         const reconnect = async (w: (typeof link)[number]) => {
@@ -128,7 +134,7 @@ export const useWalletStore = create<WalletState>()(
           .then(res => {
             const rehydrated = res
               .reduce((a: WalletAccount[], v) => (v.status === 'fulfilled' ? [...v.value, ...a] : a), [])
-              .filter(isInCore)
+              .filter(account => !!getUSwap().getWallet(account.provider, account.network))
 
             // Accounts connected while rehydration was in flight win.
             useWalletStore.setState(state => {
@@ -151,22 +157,26 @@ export const useWalletStore = create<WalletState>()(
 // what is left, as the store's accounts may not be in yet (rehydration, a connect in flight).
 // Registered from the WalletConnect import, which loads on connect rather than with the page.
 export function onWalletconnectSessionEnded(chains: Chain[]) {
-  getUSwap().disconnectWallet(WalletOption.WALLETCONNECT, chains)
+  void loadWallets().then(({ getUSwap }) => {
+    getUSwap().disconnectWallet(WalletOption.WALLETCONNECT, chains)
 
-  useWalletStore.setState(state => {
-    const accounts = state.accounts.filter(a => a.provider !== WalletOption.WALLETCONNECT || isInCore(a))
-    return { accounts, connectedWallets: Array.from(new Set(accounts.map(a => a.provider))) }
+    useWalletStore.setState(state => {
+      const accounts = state.accounts.filter(
+        a => a.provider !== WalletOption.WALLETCONNECT || !!getUSwap().getWallet(a.provider, a.network)
+      )
+      return { accounts, connectedWallets: Array.from(new Set(accounts.map(a => a.provider))) }
+    })
   })
 }
 
-// Whether core still holds the account's wallet; a WalletConnect chain the phone ended is dropped from it.
-function isInCore(account: WalletAccount): boolean {
-  return !!getUSwap().getWallet(account.provider, account.network)
-}
-
 // Mirror connected providers/chains to the shared cookie when they change.
+let watchingBrave = false
 useWalletStore.subscribe(state => {
-  syncBraveAccountWatch(state.accounts)
+  const brave = state.accounts.some(account => account.provider === WalletOption.BRAVE)
+  if (brave || watchingBrave) {
+    watchingBrave = brave
+    void loadWallets().then(({ syncBraveAccountWatch }) => syncBraveAccountWatch(state.accounts))
+  }
   if (!state.hasHydrated) return
   writeWalletLink(state.accounts)
 })

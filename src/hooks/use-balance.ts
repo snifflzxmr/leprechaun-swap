@@ -18,7 +18,7 @@ import { getAssetBalance, getThorBankBalances } from '@/lib/api'
 import { thorBalanceKey } from '@/lib/swap-helpers'
 import { isXmrChain } from '@/lib/xmr'
 import { isZanoChain } from '@/lib/zano'
-import { getUSwap } from '@/lib/wallets'
+import { loadUSwap } from '@/lib/load-uswap'
 
 type UseBalance = {
   balance?: {
@@ -31,7 +31,6 @@ type UseBalance = {
 }
 
 export const useBalance = (): UseBalance => {
-  const uSwap = getUSwap()
   const assetFrom = useAssetFrom()
   const { selected } = useWallets()
   const queryClient = useQueryClient()
@@ -48,6 +47,7 @@ export const useBalance = (): UseBalance => {
         return null
       }
 
+      const uSwap = await loadUSwap()
       const wallet = uSwap.getWallet(selected.provider, assetFrom.chain)
 
       if (!wallet) {

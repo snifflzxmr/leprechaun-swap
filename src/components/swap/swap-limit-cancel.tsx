@@ -33,7 +33,7 @@ import { generateId } from '@/lib/utils'
 import { blocksPer3Days, blocksPerDay, blocksPerHour, blocksToDate, blocksToDuration, formatBlockDuration, ORDER_POLL_MS } from '@/lib/limit-swap'
 import { createCancelLimitSwapMemo, createModifyLimitSwapMemo, createModifyLimitSwapMemoFromOrder, findLimitSwapOrder } from '@/lib/memo-helpers'
 import { cn } from '@/lib/utils'
-import { getUSwap } from '@/lib/wallets'
+import { loadUSwap } from '@/lib/load-uswap'
 import {
   type ReplacementOrder,
   useMarkReplacementConsumed,
@@ -67,7 +67,6 @@ interface SwapLimitCancelProps {
 
 export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: SwapLimitCancelProps) => {
   const t = useTranslations('swap')
-  const uSwap = getUSwap()
   const selectedAccount = useSelectedAccount()
   const { openDialog } = useDialog()
   const { assets: memolessAssets } = useMemolessAssets()
@@ -432,6 +431,8 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
       }
 
       if (!selectedAccount) return
+
+      const uSwap = await loadUSwap()
 
       if (isThorNative) {
         const wallet = uSwap.getWallet(selectedAccount.provider, Chain.THORChain)

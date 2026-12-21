@@ -63,6 +63,7 @@ function nextWithNonce(req: NextRequest) {
   const csp = contentSecurityPolicy(allowsFraming(req.nextUrl.pathname), nonce)
   const requestHeaders = new Headers(req.headers)
   requestHeaders.set('x-nonce', nonce)
+  requestHeaders.set('x-pathname', req.nextUrl.pathname)
   requestHeaders.set('Content-Security-Policy', csp)
   const response = NextResponse.next({ request: { headers: requestHeaders } })
   response.headers.set('Content-Security-Policy', csp)
