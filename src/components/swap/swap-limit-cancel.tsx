@@ -26,6 +26,7 @@ import { useMemolessAssets } from '@/hooks/use-memoless-assets'
 import { useIsLimitSwapPaused, useIsMemolessHalted, useLimitSwapMaxBlocks } from '@/hooks/use-mimir'
 import { useLiveBlockCount } from '@/hooks/use-block-time'
 import { useSelectedAccount } from '@/hooks/use-wallets'
+import { ensureAggregatorClient } from '@/lib/aggregator'
 import { getInboundAddresses, getLimitSwaps, getTxStatus } from '@/lib/api'
 import { placeLimitOrder } from '@/lib/place-limit-order'
 import { readableError } from '@/lib/errors'
@@ -390,6 +391,7 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
         // Memoless minimum: 10^-(decimals - 5) in source units.
         const requestedAmount = new USwapNumber(10 ** -(memolessAsset.decimals - 5)).toSignificant()
 
+        ensureAggregatorClient()
         const reg = await USwapApi.registerMemoless(
           { asset: assetFrom.identifier, memo, requested_in_asset_amount: requestedAmount },
           { retry: { maxRetries: 0 } }

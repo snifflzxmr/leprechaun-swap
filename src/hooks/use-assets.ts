@@ -5,6 +5,7 @@ import { USwapApi } from '@tcswap/helpers/api'
 import { Asset } from '@/components/swap/asset'
 import { AppConfig } from '@/config'
 import { useXmrSwapsEnabled } from '@/hooks/use-xmr-swaps'
+import { ensureAggregatorClient } from '@/lib/aggregator'
 import { isDeniedAssetId, isDeniedChain } from '@/lib/denied-assets'
 import { isXmrAssetId, isXmrChain, syntheticXmrAsset, THOR_BASE_DECIMALS, tokenIsXmr } from '@/lib/xmr'
 import { tokenIsZano, ZANO_DECIMALS } from '@/lib/zano'
@@ -56,6 +57,7 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
   const { data, isLoading } = useQuery({
     queryKey: ['assets', xmrEnabled],
     queryFn: async () => {
+      ensureAggregatorClient()
       const providers: ProviderName[] = [...AppConfig.providers]
       // Each list is its own product. A down aggregator must not hide the private catalogue, and a
       // down private catalogue must not hide THORChain and Maya.
