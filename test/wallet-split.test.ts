@@ -73,6 +73,8 @@ test('the homepage wallet path does not statically import wallet packages', () =
   assert.match(store, /import\('@\/lib\/wallets'\)/)
   const balance = read('src/hooks/use-balance.ts')
   assert.equal(/from ['"]@\/lib\/wallets['"]/.test(balance), false)
+  const config = read('src/components/connect-wallet/config.tsx')
+  assert.equal(config.includes("from '@/components/connect-wallet/catalog'"), false)
   const header = read('src/components/header/header.tsx')
   assert.equal(header.includes("from '@/components/wallet-sidebar/wallet-sidebar'"), false)
   assert.match(header, /import\('@\/components\/wallet-sidebar\/wallet-sidebar'\)/)
