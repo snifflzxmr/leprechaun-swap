@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError, methodNotAllowed } from '@/lib/api-error'
-import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
+import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { rateLimit } from '@/lib/rate-limit'
 import { parseSignalAsset, signalAsset } from '@/lib/signals/asset'
 import { getSignalMarket } from '@/lib/signals/market'
 import { parseCurrency } from '@/lib/signals/profiles'
 
-export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 function json(body: unknown, headers: Record<string, string>, status = 200) {
@@ -30,9 +29,10 @@ export async function GET(req: NextRequest) {
     return apiError(400, 'bad_currency', 'Unsupported currency', signalAsset(asset).currencyError)
   }
   const market = await getSignalMarket(currency, asset)
+  // The dashboard and the share card must read the same origin snapshot. A CDN
+  // HIT or stale-while-revalidate copy can be minutes behind the card render.
   if (!market.ok) return json(market, NO_STORE_HEADERS)
-  const cache = publicCdnHeaders(market.stale ? CDN.signalMarketStale : CDN.signalMarket)
-  return json(market, cache)
+  return json(market, NO_STORE_HEADERS)
 }
 
 const unsupported = methodNotAllowed(['GET'])

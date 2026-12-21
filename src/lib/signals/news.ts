@@ -77,7 +77,7 @@ async function readFeed(source: string, url: string): Promise<NewsItem[]> {
   try {
     const res = await fetch(url, {
       headers: { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml', 'user-agent': 'LeprechaunSwap/signals' },
-      cache: 'no-store',
+      next: { revalidate: 60 },
       redirect: 'manual',
       referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(8000)

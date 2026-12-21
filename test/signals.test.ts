@@ -301,6 +301,11 @@ test('the share card query is the reading, not the planner', () => {
   assert.match(cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854'), /\/signals\/card\?/)
   assert.match(cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854', 'btc'), /\/signals\/btc\/card\?/)
   assert.equal(cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854', 'btc').includes('/signals/card?'), false)
+  for (const id of ['xmr', 'zano', 'btc', 'eth', 'ltc', 'bch', 'doge', 'avax', 'bnb', 'atom', 'rune', 'xrp', 'sol', 'trx', 'base']) {
+    const path = cardPath('https://www.leprechaunswap.io', query, 'HOLD-4-217', id)
+    assert.match(path, /[?&]v=HOLD-4-217/)
+    assert.equal(path.includes(signalAsset(id).cardPath), true)
+  }
   const share = readFileSync(new URL('../src/components/signals/share-card.tsx', import.meta.url), 'utf8')
   const page = readFileSync(new URL('../src/components/signals/signals-screen.tsx', import.meta.url), 'utf8')
   assert.match(share, /navigator\.canShare/)
@@ -308,6 +313,8 @@ test('the share card query is the reading, not the planner', () => {
   assert.match(share, /x\.com\/intent\/post/)
   assert.equal(/holdings=|budget=/.test(share), false)
   assert.match(share, /does not include holdings/)
+  assert.match(share, /\/api\/signals\/card/)
+  assert.match(share, /price: view\.price/)
   assert.match(page, /summary_large_image/)
   assert.match(page, /width: 1200/)
   assert.match(page, /height: 630/)

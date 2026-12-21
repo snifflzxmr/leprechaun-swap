@@ -52,9 +52,11 @@ export const CDN = {
   alerts: { maxAge: 60, sMaxAge: 300, swr: 3600 },
   /** RSS and Atom feeds. */
   feed: { maxAge: 120, sMaxAge: 600, swr: 3600 },
-  /** Share-card PNG. */
+  /** Time-machine share-card PNG. The comparison is historical, so a longer cache is fine. */
   shareCard: { maxAge: 120, sMaxAge: 600, swr: 86400 },
   shareCardPreview: { maxAge: 86400, sMaxAge: 86400, swr: 86400 },
+  /** Live signal share-card PNG. Same lifetime as the market reading so the card price cannot sit hours behind the page. */
+  signalCard: { maxAge: 30, sMaxAge: 60, swr: 180 },
   /** Monero launch card. */
   moneroCard: { maxAge: 60, sMaxAge: 60, swr: 300 },
   /** Live Monero launch tracker. The same THORNode snapshot for every visitor. */

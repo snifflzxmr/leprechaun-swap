@@ -3,7 +3,6 @@ import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { parseSignalAsset } from '@/lib/signals/asset'
 import { serveNojsSignals } from '@/lib/nojs/signals-request'
 
-export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 export async function GET(req: NextRequest) {

@@ -1,5 +1,7 @@
 import { SIGNAL_ASSET_IDS, pricedAsset, signalAsset, type SignalAssetId } from '@/lib/signals/asset'
-import { candlesFromCoinGecko, candlesFromKraken } from '@/lib/signals/parse'
+import { paprikaIdFor } from '@/lib/signals/market'
+import { candlesFromCoinGecko, candlesFromKraken, candlesFromPaprika } from '@/lib/signals/parse'
+import { paprikaDailyStart, readSignalJson } from '@/lib/signals/upstream'
 import { signalSeries } from '@/lib/signals/score'
 import type { SignalStamp } from '@/lib/signals/rss'
 import type { Candle } from '@/lib/signals/types'
@@ -26,19 +28,7 @@ function occupy(): Promise<() => void> {
 }
 
 async function readJson(url: string): Promise<unknown | null> {
-  try {
-    const res = await fetch(url, {
-      headers: { accept: 'application/json', 'user-agent': 'LeprechaunSwap/signals' },
-      cache: 'no-store',
-      redirect: 'manual',
-      referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(8000)
-    })
-    if (!res.ok || (res.status >= 300 && res.status < 400)) return null
-    return (await res.json()) as unknown
-  } catch {
-    return null
-  }
+  return readSignalJson(url)
 }
 
 async function candlesFor(id: SignalAssetId): Promise<Candle[] | null> {
@@ -52,7 +42,10 @@ async function candlesFor(id: SignalAssetId): Promise<Candle[] | null> {
       if (candles && candles.length >= 40) return candles
     }
     const body = await readJson(`https://api.coingecko.com/api/v3/coins/${asset.geckoId}/market_chart?vs_currency=usd&days=365&interval=daily`)
-    return candlesFromCoinGecko(body, 'usd')
+    const gecko = candlesFromCoinGecko(body, 'usd')
+    if (gecko && gecko.length >= 40) return gecko
+    const paprika = await readJson(`https://api.coinpaprika.com/v1/tickers/${paprikaIdFor(id)}/historical?start=${paprikaDailyStart()}&interval=1d`)
+    return candlesFromPaprika(paprika, 'usd') ?? gecko
   } finally {
     release()
   }

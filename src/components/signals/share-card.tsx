@@ -11,18 +11,29 @@ function themeNow(): CardTheme {
   return document.documentElement.classList.contains('plasma') ? 'plasma' : 'forest'
 }
 
-function cardUrl(view: ShareView, theme: CardTheme): string {
-  const params = new URLSearchParams({
-    currency: view.currency,
-    timeframe: view.timeframe,
-    risk: view.risk,
-    theme
-  })
-  return `${signalAsset(view.asset ?? 'xmr').cardPath}?${params.toString()}`
-}
-
 async function cardFile(view: ShareView, theme: CardTheme): Promise<File> {
-  const res = await fetch(cardUrl(view, theme), { cache: 'no-store' })
+  const res = await fetch('/api/signals/card', {
+    method: 'POST',
+    cache: 'no-store',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      asset: view.asset ?? 'xmr',
+      currency: view.currency,
+      timeframe: view.timeframe,
+      risk: view.risk,
+      theme,
+      signal: view.signal,
+      score: view.score,
+      price: view.price,
+      priceLabel: view.priceLabel,
+      change24h: view.change24h,
+      changeUp: view.changeUp ?? null,
+      confidence: view.confidence,
+      regime: view.regime,
+      stale: view.stale,
+      spark: view.spark ?? []
+    })
+  })
   if (!res.ok) throw new Error('The card image did not load.')
   const blob = await res.blob()
   const png = blob.type === 'image/png' ? blob : new Blob([blob], { type: 'image/png' })
@@ -42,6 +53,7 @@ export function ShareActions({ view }: { view: ShareView }) {
   const [note, setNote] = useState('')
   const [theme, setTheme] = useState<CardTheme>('forest')
   const [canFileShare, setCanFileShare] = useState(false)
+  const [preview, setPreview] = useState('')
 
   useEffect(() => {
     const read = () => setTheme(themeNow())
@@ -56,6 +68,24 @@ export function ShareActions({ view }: { view: ShareView }) {
     }
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    let gone = false
+    let objectUrl = ''
+    void cardFile(view, theme)
+      .then(file => {
+        if (gone) return
+        objectUrl = URL.createObjectURL(file)
+        setPreview(objectUrl)
+      })
+      .catch(() => {
+        if (!gone) setPreview('')
+      })
+    return () => {
+      gone = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [view, theme])
 
   async function shareImage() {
     try {
@@ -113,14 +143,12 @@ export function ShareActions({ view }: { view: ShareView }) {
     }
   }
 
-  const preview = cardUrl(view, theme)
-
   return (
     <section aria-label="Share the reading" className="mx-auto w-full max-w-[480px] text-center">
-      {/* Same-origin PNG. The query is currency, risk, timeframe, and theme. This frame only caps the on-page preview; the file stays 1200×630. */}
+      {/* The preview is rendered from the reading already on this page, so the card cannot drift from that price. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={preview}
+        src={preview || undefined}
         alt={`${view.signal} signal card`}
         width={1200}
         height={630}

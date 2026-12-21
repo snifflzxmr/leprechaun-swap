@@ -4,7 +4,6 @@ import { renderSignalsBoard } from '@/lib/nojs/signals-view'
 import { htmlResponse, parseTheme } from '@/lib/nojs/html'
 import { rateLimit } from '@/lib/rate-limit'
 
-export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 export async function GET(req: NextRequest) {

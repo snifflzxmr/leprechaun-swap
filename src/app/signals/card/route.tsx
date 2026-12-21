@@ -4,7 +4,6 @@ import { parseSignalAsset } from '@/lib/signals/asset'
 import { handleSignalCard } from '@/lib/signals/card-handler'
 
 export const runtime = 'nodejs'
-export const dynamic = 'force-dynamic'
 
 export async function GET(req: NextRequest) {
   const requested = req.nextUrl.searchParams.get('asset')
