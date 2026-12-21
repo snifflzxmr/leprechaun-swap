@@ -309,6 +309,6 @@ test('catalogues and public reads are cached and orders, quotes, and lookups are
   const cardRoute = read('../src/app/signals/card/route.tsx')
   const dashboard = read('../src/components/signals/signals-dashboard.tsx')
   assert.match(cardRoute, /NO_STORE_HEADERS/)
-  assert.equal(dashboard.includes("cache: 'no-store'"), false)
+  assert.equal(dashboard.includes("cache: 'no-store'"), true)
   assert.match(dashboard, /\/api\/signals\/market/)
 })

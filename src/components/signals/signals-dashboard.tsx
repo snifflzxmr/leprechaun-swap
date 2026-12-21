@@ -24,7 +24,7 @@ import {
 import { backtestSignals } from '@/lib/signals/backtest'
 import { computeSignal, readingReasonsSum } from '@/lib/signals/score'
 import { seriesFor, sliceRange } from '@/lib/signals/series'
-import { cardStamp, type ShareView } from '@/lib/signals/share'
+import { cardStamp, sparkBars, type ShareView } from '@/lib/signals/share'
 import { applyThreat, buildThreat } from '@/lib/signals/threat'
 import { isSignalMarket, type NewsPayload, type SignalPayload, type SignalReading } from '@/lib/signals/types'
 
@@ -132,7 +132,7 @@ export function SignalsDashboard({ lead, asset = 'xmr' }: { lead?: ReactNode; as
     const ctrl = new AbortController()
     setLoading(true)
     const marketUrl = asset === 'xmr' ? `/api/signals/market?currency=${currency}` : `/api/signals/market?asset=${asset}&currency=${currency}`
-    void fetch(marketUrl, { signal: ctrl.signal })
+    void fetch(marketUrl, { signal: ctrl.signal, cache: 'no-store' })
       .then(async res => {
         const data = await readBody(res)
         if (ctrl.signal.aborted) return
@@ -168,7 +168,7 @@ export function SignalsDashboard({ lead, asset = 'xmr' }: { lead?: ReactNode; as
       return
     }
     const newsUrl = asset === 'xmr' ? '/api/signals/news' : `/api/signals/news?asset=${asset}`
-    void fetch(newsUrl, { signal: ctrl.signal })
+    void fetch(newsUrl, { signal: ctrl.signal, cache: 'no-store' })
       .then(async res => {
         const data = await readBody(res)
         if (!ctrl.signal.aborted && data && typeof data === 'object' && 'items' in data && Array.isArray(data.items)) setNews(data as NewsPayload)
@@ -247,6 +247,9 @@ export function SignalsDashboard({ lead, asset = 'xmr' }: { lead?: ReactNode; as
     })
   }, [model, market, prefs, copy])
 
+  const shown = model?.shown ?? null
+  const share = useMemo(() => (prefs ? shareView(shown, prefs, market, asset) : null), [shown, prefs, market, asset])
+
   if (!prefs) {
     return (
       <>
@@ -256,9 +259,6 @@ export function SignalsDashboard({ lead, asset = 'xmr' }: { lead?: ReactNode; as
       </>
     )
   }
-
-  const shown = model?.shown ?? null
-  const share = shareView(shown, prefs, market, asset)
 
   return (
     <>
@@ -304,7 +304,10 @@ function shareView(shown: SignalReading | null, prefs: Prefs, market: SignalPayl
     riskLabel: RISK[prefs.risk].label,
     timeframeLabel: TIMEFRAME[prefs.timeframe].label,
     stamp: cardStamp(shown.signal, shown.score, shown.price),
-    asset
+    asset,
+    price: shown.price,
+    changeUp: shown.change24h > 0 ? true : shown.change24h < 0 ? false : null,
+    spark: sparkBars(seriesFor(market, prefs.timeframe).candles.map(candle => candle.c))
   }
 }
 

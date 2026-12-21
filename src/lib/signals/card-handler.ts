@@ -5,11 +5,9 @@ import type { SignalAssetId } from '@/lib/signals/asset'
 import { loadCardModel, parseCardQuery } from '@/lib/signals/card'
 import { renderSignalCard } from '@/lib/signals/card-image'
 
-const PNG_TTL_MS = 60_000
-const pngCache = new Map<string, { at: number; body: Uint8Array; headers: Headers }>()
-
 export function resetSignalCardCache(): void {
-  pngCache.clear()
+  // Live cards are not stored in process memory. A cached PNG can outlive the
+  // market snapshot the page is showing.
 }
 
 function applyNoStore(headers: Headers) {
@@ -18,11 +16,6 @@ function applyNoStore(headers: Headers) {
 
 function crawler(req: NextRequest): boolean {
   return /Twitterbot|facebookexternalhit/i.test(req.headers.get('user-agent') ?? '')
-}
-
-function cacheKey(asset: SignalAssetId, req: NextRequest): string {
-  const params = req.nextUrl.searchParams
-  return [asset, params.get('preview') ?? '', params.get('currency') ?? '', params.get('timeframe') ?? '', params.get('risk') ?? '', params.get('theme') ?? '', params.get('v') ?? ''].join('|')
 }
 
 export async function handleSignalCard(req: NextRequest, asset: SignalAssetId): Promise<Response> {
@@ -37,23 +30,15 @@ export async function handleSignalCard(req: NextRequest, asset: SignalAssetId): 
       })
     }
   }
-  const key = cacheKey(asset, req)
-  const saved = pngCache.get(key)
-  if (saved && Date.now() - saved.at < PNG_TTL_MS) {
-    return new Response(Buffer.from(saved.body), { headers: saved.headers })
-  }
   const model = await loadCardModel(query, asset)
-  const failed = !query.preview && model.signal === 'NONE'
   const image = await renderSignalCard(model, query.preview ? CDN.shareCardPreview : CDN.signalCard, asset)
   image.headers.set('content-type', 'image/png')
   image.headers.set('Cross-Origin-Resource-Policy', 'cross-origin')
   image.headers.set('x-content-type-options', 'nosniff')
   if (query.preview) image.headers.set('x-robots-tag', 'noindex')
-  if (failed) applyNoStore(image.headers)
+  // Live cards follow the current market snapshot. Do not let the CDN or a
+  // process cache replay a PNG after the page reading has moved.
+  if (!query.preview) applyNoStore(image.headers)
   const body = new Uint8Array(await image.arrayBuffer())
-  if (!failed) {
-    if (pngCache.size > 24) pngCache.clear()
-    pngCache.set(key, { at: Date.now(), body, headers: image.headers })
-  }
   return new Response(Buffer.from(body), { headers: image.headers })
 }

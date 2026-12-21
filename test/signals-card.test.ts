@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { NextRequest } from 'next/server'
-import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '../src/lib/cdn-cache.ts'
+import { NO_STORE_HEADERS } from '../src/lib/cdn-cache.ts'
 import { SIGNAL_ASSET_IDS, signalAsset } from '../src/lib/signals/asset.ts'
 import { loadCardModel } from '../src/lib/signals/card.ts'
 import { handleSignalCard, resetSignalCardCache } from '../src/lib/signals/card-handler.ts'
@@ -113,14 +113,11 @@ test('share cards stamp every asset and keep live TTLs close to the market readi
   const share = readFileSync(new URL('../src/components/signals/share-card.tsx', import.meta.url), 'utf8')
   const handler = readFileSync(new URL('../src/lib/signals/card-handler.ts', import.meta.url), 'utf8')
   const screen = readFileSync(new URL('../src/components/signals/signals-screen.tsx', import.meta.url), 'utf8')
-  assert.match(share, /v: view\.stamp/)
-  assert.equal(CDN.signalCard.maxAge, CDN.signalMarket.maxAge)
-  assert.equal(CDN.signalCard.sMaxAge, CDN.signalMarket.sMaxAge)
-  assert.equal(CDN.signalCard.swr, CDN.signalMarket.swr)
-  assert.ok(CDN.signalCard.swr < 3600)
-  assert.match(handler, /CDN\.signalCard/)
+  assert.match(readFileSync(new URL('../src/app/api/signals/market/route.ts', import.meta.url), 'utf8'), /NO_STORE_HEADERS/)
+  assert.match(share, /\/api\/signals\/card/)
+  assert.equal(share.includes('cardUrl(view, theme)'), false)
   assert.match(handler, /NO_STORE_HEADERS/)
-  assert.match(handler, /model\.signal === 'NONE'/)
+  assert.equal(handler.includes('pngCache'), false)
   assert.match(screen, /loadCardModel\(query, assetId\)/)
   assert.equal(screen.includes("assetId === 'xmr' || assetId === 'btc'"), false)
   for (const id of SIGNAL_ASSET_IDS) {
@@ -258,13 +255,10 @@ test('a No data card is private no-store and does not poison the PNG cache', asy
   }, async () => {
     const live = await handleSignalCard(request(path, '203.0.113.41'), 'zano')
     assert.equal(live.status, 200)
-    const expected = publicCdnHeaders(CDN.signalCard)
-    assert.equal(live.headers.get('cache-control'), expected['Cache-Control'])
-    assert.equal(live.headers.get('vercel-cdn-cache-control'), expected['Vercel-CDN-Cache-Control'])
-    assert.match(live.headers.get('cache-control') ?? '', /s-maxage=60/)
-    assert.match(live.headers.get('cache-control') ?? '', /stale-while-revalidate=180/)
+    assert.equal(live.headers.get('cache-control'), NO_STORE_HEADERS['Cache-Control'])
+    assert.equal(live.headers.get('vercel-cdn-cache-control'), NO_STORE_HEADERS['Vercel-CDN-Cache-Control'])
     const again = await handleSignalCard(request(path, '203.0.113.42'), 'zano')
-    assert.equal(again.headers.get('cache-control'), expected['Cache-Control'])
+    assert.equal(again.headers.get('cache-control'), NO_STORE_HEADERS['Cache-Control'])
   })
 })
 
@@ -382,6 +376,63 @@ test('market and card routes share one cached reading instead of a per-instance 
   assert.match(upstream, /next: \{ revalidate: 60 \}/)
   assert.equal(route.includes("dynamic = 'force-dynamic'"), false)
   assert.equal(card.includes("dynamic = 'force-dynamic'"), false)
+})
+
+test('Zano BTC is converted from the same USD source as Zano USD', async () => {
+  resetSignalMarketCache()
+  const now = Date.now()
+  await withFetch(url => {
+    if (queryHas(url, 'vs_currency=btc')) return json({ error: 'native btc down' }, 503)
+    if (pathHas(url, '/market_chart') && queryHas(url, 'days=365')) return json(geckoChart(80, 2.0, now))
+    if (pathHas(url, '/market_chart')) return json(geckoChart(48, 2.1, now))
+    if (pathHas(url, '/coins/markets')) return json(geckoTicker(2.17))
+    if (queryHas(url, 'ids=bitcoin')) return json({ bitcoin: { usd: 45000, eur: 41400, gbp: 35100, btc: 1 } })
+    if (pathHas(url, '/historical')) return json(paprikaHistory(40, 9.0, now))
+    if (hostIs(url, 'api.coinpaprika.com')) return json(paprikaTicker(9.5))
+    return json({ error: 'unexpected' }, 404)
+  }, async () => {
+    const usd = await getSignalMarket('usd', 'zano')
+    const btc = await getSignalMarket('btc', 'zano')
+    assert.equal(usd.ok, true)
+    assert.equal(btc.ok, true)
+    if (usd.ok && btc.ok) {
+      assert.equal(usd.source, 'CoinGecko')
+      assert.equal(btc.source, usd.source)
+      assert.ok(btc.price > 0 && btc.price < 0.001)
+    }
+  })
+})
+
+test('the on-page card renderer draws the posted reading', async () => {
+  const { POST } = await import('../src/app/api/signals/card/route.ts')
+  const res = await POST(
+    new NextRequest('https://www.leprechaunswap.io/api/signals/card', {
+      method: 'POST',
+      headers: { host: 'www.leprechaunswap.io', 'x-vercel-forwarded-for': '203.0.113.77', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        asset: 'zano',
+        currency: 'usd',
+        timeframe: 'swing',
+        risk: 'normal',
+        theme: 'forest',
+        signal: 'SELL',
+        score: -41,
+        price: 2.05,
+        priceLabel: '$2.05',
+        change24h: '+3.05%',
+        changeUp: true,
+        confidence: 54,
+        regime: 'Bear trend',
+        stale: false,
+        spark: [2.1, 2.08, 2.05]
+      })
+    })
+  )
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('cache-control'), NO_STORE_HEADERS['Cache-Control'])
+  const bytes = new Uint8Array(await res.arrayBuffer())
+  assert.equal(bytes[0], 0x89)
+  assert.equal(bytes[1], 0x50)
 })
 
 test('every signal card route uses the shared handler', () => {

@@ -16,11 +16,11 @@ import {
 } from '@/lib/signals/profiles'
 import { computeSignal } from '@/lib/signals/score'
 import { seriesFor } from '@/lib/signals/series'
-import { cardStamp } from '@/lib/signals/share'
+import { cardStamp, sparkBars } from '@/lib/signals/share'
 import { applyThreat, buildThreat } from '@/lib/signals/threat'
 import type { SignalSide } from '@/lib/signals/types'
 
-export { cardStamp } from '@/lib/signals/share'
+export { cardStamp, sparkBars } from '@/lib/signals/share'
 
 export type CardTheme = 'forest' | 'plasma'
 export type CardPreview = 'buy' | 'sell' | 'hold'
@@ -107,16 +107,6 @@ export function parseCardQuery(params: URLSearchParams): CardQuery {
     theme: params.get('theme') === 'plasma' ? 'plasma' : 'forest',
     preview
   }
-}
-
-export function sparkBars(values: number[], count = 42): number[] {
-  const clean = values.filter(value => Number.isFinite(value) && value > 0)
-  if (clean.length < 2) return []
-  if (clean.length <= count) return clean
-  const out: number[] = []
-  const step = (clean.length - 1) / (count - 1)
-  for (let i = 0; i < count; i++) out.push(clean[Math.round(i * step)]!)
-  return out
 }
 
 function cardPrice(value: number, currency: Currency): string {

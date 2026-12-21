@@ -230,7 +230,27 @@ async function loadLocal(currency: Currency, asset: SignalAssetId): Promise<Sign
   return job
 }
 
+async function marketFromUsd(asset: SignalAssetId, currency: Currency): Promise<SignalMarket | null> {
+  if (currency === 'usd') return null
+  const usd = await getSignalMarket('usd', asset)
+  if (!usd.ok) return null
+  const paprika = usd.source.includes('CoinPaprika') ? await readSignalJson(paprikaTickerUrl(asset)) : null
+  const geckoFx = usd.source.includes('CoinPaprika') ? null : bitcoinFxRate(await readSignalJson(bitcoinFxUrl()), currency)
+  const rate = geckoFx ?? (await fxRate(asset, currency, paprika))
+  if (!rate) return null
+  const converted = convertUsdMarket(usd, currency, rate)
+  if (!converted) return null
+  return { ...converted, source: usd.source, stale: usd.stale, fetchedAt: usd.fetchedAt }
+}
+
 export async function getSignalMarket(currency: Currency, asset: SignalAssetId = 'xmr'): Promise<SignalPayload> {
+  if (currency !== 'usd') {
+    const converted = await marketFromUsd(asset, currency)
+    if (converted) {
+      memory.set(cacheKey(asset, currency), { at: Date.now(), market: converted })
+      return converted
+    }
+  }
   const key = cacheKey(asset, currency)
   const shared = await readSharedMarket(asset, currency)
   if (shared && shared !== 'local') {
