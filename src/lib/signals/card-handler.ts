@@ -5,8 +5,16 @@ import type { SignalAssetId } from '@/lib/signals/asset'
 import { loadCardModel, parseCardQuery } from '@/lib/signals/card'
 import { renderSignalCard } from '@/lib/signals/card-image'
 
-const PNG_TTL_MS = 10 * 60 * 1000
+const PNG_TTL_MS = 60_000
 const pngCache = new Map<string, { at: number; body: Uint8Array; headers: Headers }>()
+
+export function resetSignalCardCache(): void {
+  pngCache.clear()
+}
+
+function applyNoStore(headers: Headers) {
+  for (const [key, value] of Object.entries(NO_STORE_HEADERS)) headers.set(key, value)
+}
 
 function crawler(req: NextRequest): boolean {
   return /Twitterbot|facebookexternalhit/i.test(req.headers.get('user-agent') ?? '')
@@ -35,13 +43,17 @@ export async function handleSignalCard(req: NextRequest, asset: SignalAssetId): 
     return new Response(Buffer.from(saved.body), { headers: saved.headers })
   }
   const model = await loadCardModel(query, asset)
-  const image = await renderSignalCard(model, query.preview ? CDN.shareCardPreview : CDN.shareCard, asset)
+  const failed = !query.preview && model.signal === 'NONE'
+  const image = await renderSignalCard(model, query.preview ? CDN.shareCardPreview : CDN.signalCard, asset)
   image.headers.set('content-type', 'image/png')
   image.headers.set('Cross-Origin-Resource-Policy', 'cross-origin')
   image.headers.set('x-content-type-options', 'nosniff')
   if (query.preview) image.headers.set('x-robots-tag', 'noindex')
+  if (failed) applyNoStore(image.headers)
   const body = new Uint8Array(await image.arrayBuffer())
-  if (pngCache.size > 24) pngCache.clear()
-  pngCache.set(key, { at: Date.now(), body, headers: image.headers })
+  if (!failed) {
+    if (pngCache.size > 24) pngCache.clear()
+    pngCache.set(key, { at: Date.now(), body, headers: image.headers })
+  }
   return new Response(Buffer.from(body), { headers: image.headers })
 }

@@ -1,7 +1,9 @@
 import { SIGNAL_ASSET_IDS, pricedAsset, signalAsset, type SignalAssetId } from '@/lib/signals/asset'
 import { hasHitRate } from '@/lib/signals/calibration'
 import { formatPrice } from '@/lib/signals/format'
-import { assembleMarket, candlesFromCoinGecko, candlesFromKraken, tickerFromCoinGecko, type SpotTicker } from '@/lib/signals/parse'
+import { assembleMarket, candlesFromCoinGecko, candlesFromKraken, candlesFromPaprika, tickerFromCoinGecko, tickerFromPaprika, type SpotTicker } from '@/lib/signals/parse'
+import { paprikaIdFor } from '@/lib/signals/market'
+import { paprikaDailyStart, readSignalJson } from '@/lib/signals/upstream'
 import { computeSignal } from '@/lib/signals/score'
 import { seriesFor } from '@/lib/signals/series'
 import type { SignalMarket } from '@/lib/signals/types'
@@ -54,19 +56,7 @@ async function limited<T>(job: () => Promise<T>): Promise<T> {
 }
 
 async function readJson(url: string): Promise<unknown | null> {
-  try {
-    const res = await fetch(url, {
-      headers: { accept: 'application/json', 'user-agent': 'LeprechaunSwap/signals' },
-      cache: 'no-store',
-      redirect: 'manual',
-      referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(8000)
-    })
-    if (!res.ok || (res.status >= 300 && res.status < 400)) return null
-    return (await res.json()) as unknown
-  } catch {
-    return null
-  }
+  return readSignalJson(url)
 }
 
 function tickersById(data: unknown): Map<string, SpotTicker> {
@@ -91,7 +81,7 @@ async function loadMarket(id: SignalAssetId, tickers: Map<string, SpotTicker>): 
     limited(() => readJson(dailyUrl)),
     krakenUrl ? limited(() => readJson(krakenUrl)) : Promise.resolve(null)
   ])
-  return assembleMarket({
+  const assembled = assembleMarket({
     currency: 'usd',
     now: Date.now(),
     geckoDaily: candlesFromCoinGecko(dailyBody, 'usd'),
@@ -99,6 +89,23 @@ async function loadMarket(id: SignalAssetId, tickers: Map<string, SpotTicker>): 
     ticker: tickers.get(asset.geckoId) ?? null,
     krakenDaily: candlesFromKraken(krakenBody, 'usd'),
     krakenHourly: null
+  })
+  if (assembled) return assembled
+  const paprikaId = paprikaIdFor(id)
+  const [paprikaDailyBody, paprikaTickerBody] = await Promise.all([
+    limited(() => readJson(`https://api.coinpaprika.com/v1/tickers/${paprikaId}/historical?start=${paprikaDailyStart()}&interval=1d`)),
+    limited(() => readJson(`https://api.coinpaprika.com/v1/tickers/${paprikaId}?quotes=USD,EUR,GBP,BTC`))
+  ])
+  return assembleMarket({
+    currency: 'usd',
+    now: Date.now(),
+    geckoDaily: null,
+    geckoHourly: null,
+    ticker: tickers.get(asset.geckoId) ?? tickerFromPaprika(paprikaTickerBody, 'usd'),
+    krakenDaily: null,
+    krakenHourly: null,
+    fallbackDaily: candlesFromPaprika(paprikaDailyBody, 'usd'),
+    fallbackSource: 'CoinPaprika'
   })
 }
 

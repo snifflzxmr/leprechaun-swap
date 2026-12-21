@@ -1,18 +1,47 @@
 import type { SignalAssetId } from '@/lib/signals/asset'
 import { pricedAsset, signalAsset } from '@/lib/signals/asset'
 import type { Currency } from '@/lib/signals/profiles'
-import { assembleMarket, candlesFromCoinGecko, candlesFromKraken, tickerFromCoinGecko, type SpotTicker } from '@/lib/signals/parse'
+import {
+  assembleMarket,
+  candlesFromCoinGecko,
+  candlesFromKraken,
+  candlesFromPaprika,
+  convertUsdMarket,
+  paprikaFxRate,
+  tickerFromCoinGecko,
+  tickerFromPaprika,
+  type SpotTicker
+} from '@/lib/signals/parse'
 import type { SignalMarket, SignalPayload } from '@/lib/signals/types'
+import { paprikaDailyStart, readSignalJson } from '@/lib/signals/upstream'
 
 const FRESH_MS = 120_000
 const STALE_MS = 6 * 60 * 60 * 1000
 
 type Memory = { at: number; market: SignalMarket }
 
-function sourceFor(asset: SignalAssetId): { id: SignalAssetId; geckoId: string; pairs: Partial<Record<Currency, string>> } {
+const PAPRIKA_ID: Record<SignalAssetId, string> = {
+  xmr: 'xmr-monero',
+  zano: 'zano-zano',
+  btc: 'btc-bitcoin',
+  eth: 'eth-ethereum',
+  ltc: 'ltc-litecoin',
+  bch: 'bch-bitcoin-cash',
+  doge: 'doge-dogecoin',
+  avax: 'avax-avalanche',
+  bnb: 'bnb-binance-coin',
+  atom: 'atom-cosmos',
+  rune: 'rune-thorchain',
+  xrp: 'xrp-xrp',
+  sol: 'sol-solana',
+  trx: 'trx-tron',
+  base: 'eth-ethereum'
+}
+
+function sourceFor(asset: SignalAssetId): { id: SignalAssetId; geckoId: string; paprikaId: string; pairs: Partial<Record<Currency, string>> } {
   const id = pricedAsset(asset)
   const row = signalAsset(id)
-  return { id, geckoId: row.geckoId, pairs: row.pairs }
+  return { id, geckoId: row.geckoId, paprikaId: PAPRIKA_ID[id], pairs: row.pairs }
 }
 
 const memory = new Map<string, Memory>()
@@ -20,22 +49,6 @@ const inflight = new Map<string, Promise<SignalPayload>>()
 
 function cacheKey(asset: SignalAssetId, currency: Currency): string {
   return `${pricedAsset(asset)}:${currency}`
-}
-
-async function readJson(url: string): Promise<unknown | null> {
-  try {
-    const res = await fetch(url, {
-      headers: { accept: 'application/json', 'user-agent': 'LeprechaunSwap/signals' },
-      cache: 'no-store',
-      redirect: 'manual',
-      referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(8000)
-    })
-    if (!res.ok || (res.status >= 300 && res.status < 400)) return null
-    return (await res.json()) as unknown
-  } catch {
-    return null
-  }
 }
 
 function geckoDailyUrl(asset: SignalAssetId, currency: Currency): string {
@@ -54,15 +67,63 @@ function krakenUrl(pair: string, interval: number): string {
   return `https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=${interval}`
 }
 
+function paprikaTickerUrl(asset: SignalAssetId): string {
+  return `https://api.coinpaprika.com/v1/tickers/${sourceFor(asset).paprikaId}?quotes=USD,EUR,GBP,BTC`
+}
+
+function paprikaDailyUrl(asset: SignalAssetId): string {
+  return `https://api.coinpaprika.com/v1/tickers/${sourceFor(asset).paprikaId}/historical?start=${paprikaDailyStart()}&interval=1d`
+}
+
+function bitcoinFxUrl(): string {
+  return 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,eur,gbp,btc'
+}
+
+async function paprikaHistory(asset: SignalAssetId): Promise<{ daily: ReturnType<typeof candlesFromPaprika>; tickerBody: unknown | null }> {
+  const [dailyBody, tickerBody] = await Promise.all([readSignalJson(paprikaDailyUrl(asset)), readSignalJson(paprikaTickerUrl(asset))])
+  return { daily: candlesFromPaprika(dailyBody, 'usd'), tickerBody }
+}
+
+function bitcoinFxRate(body: unknown, currency: Currency): number | null {
+  if (currency === 'usd') return 1
+  if (!body || typeof body !== 'object') return null
+  const bitcoin = (body as { bitcoin?: Record<string, unknown> }).bitcoin
+  if (!bitcoin) return null
+  const usd = typeof bitcoin.usd === 'number' ? bitcoin.usd : null
+  if (currency === 'btc') return usd && usd > 0 ? 1 / usd : null
+  const quote = typeof bitcoin[currency] === 'number' ? (bitcoin[currency] as number) : null
+  if (!usd || !quote || !(usd > 0) || !(quote > 0)) return null
+  return quote / usd
+}
+
+async function fxRate(asset: SignalAssetId, currency: Currency, paprikaTicker: unknown | null): Promise<number | null> {
+  if (currency === 'usd') return 1
+  const fromPaprika = paprikaFxRate(paprikaTicker, currency) ?? paprikaFxRate(await readSignalJson(paprikaTickerUrl(asset)), currency)
+  if (fromPaprika) return fromPaprika
+  return bitcoinFxRate(await readSignalJson(bitcoinFxUrl()), currency)
+}
+
+async function convertFromUsd(asset: SignalAssetId, currency: Currency, paprikaTicker: unknown | null): Promise<SignalMarket | null> {
+  if (currency === 'usd') return null
+  const usd = await getSignalMarket('usd', asset)
+  if (!usd.ok) return null
+  const rate = await fxRate(asset, currency, paprikaTicker)
+  if (!rate) return null
+  return convertUsdMarket(usd, currency, rate)
+}
+
 async function load(asset: SignalAssetId, currency: Currency): Promise<SignalPayload> {
   const pair = sourceFor(asset).pairs[currency]
+  const geckoOnly = !pair
   const key = cacheKey(asset, currency)
-  const [geckoDailyBody, geckoHourlyBody, tickerBody, krakenDailyBody, krakenHourlyBody] = await Promise.all([
-    readJson(geckoDailyUrl(asset, currency)),
-    readJson(geckoHourlyUrl(asset, currency)),
-    readJson(geckoTickerUrl(asset, currency)),
-    pair ? readJson(krakenUrl(pair, 1440)) : Promise.resolve(null),
-    pair ? readJson(krakenUrl(pair, 60)) : Promise.resolve(null)
+  const [geckoDailyBody, geckoHourlyBody, tickerBody, krakenDailyBody, krakenHourlyBody, paprikaDailyBody, paprikaTickerBody] = await Promise.all([
+    readSignalJson(geckoDailyUrl(asset, currency)),
+    readSignalJson(geckoHourlyUrl(asset, currency)),
+    readSignalJson(geckoTickerUrl(asset, currency)),
+    pair ? readSignalJson(krakenUrl(pair, 1440)) : Promise.resolve(null),
+    pair ? readSignalJson(krakenUrl(pair, 60)) : Promise.resolve(null),
+    geckoOnly ? readSignalJson(paprikaDailyUrl(asset)) : Promise.resolve(null),
+    geckoOnly ? readSignalJson(paprikaTickerUrl(asset)) : Promise.resolve(null)
   ])
 
   const geckoDaily = candlesFromCoinGecko(geckoDailyBody, currency)
@@ -70,17 +131,53 @@ async function load(asset: SignalAssetId, currency: Currency): Promise<SignalPay
   const ticker: SpotTicker | null = tickerFromCoinGecko(tickerBody)
   const krakenDaily = candlesFromKraken(krakenDailyBody, currency)
   const krakenHourly = candlesFromKraken(krakenHourlyBody, currency)
+  let paprikaDailyUsd = candlesFromPaprika(paprikaDailyBody, 'usd')
+  let paprikaQuotes = paprikaTickerBody
+  const paprikaTicker = tickerFromPaprika(paprikaTickerBody, currency)
 
   const now = Date.now()
-  const market = assembleMarket({
+  let market = assembleMarket({
     currency,
     now,
     geckoDaily,
     geckoHourly,
-    ticker,
+    ticker: ticker ?? paprikaTicker,
     krakenDaily,
-    krakenHourly
+    krakenHourly,
+    fallbackDaily: currency === 'usd' ? paprikaDailyUsd : null,
+    fallbackSource: 'CoinPaprika'
   })
+
+  if (!market) {
+    if (!paprikaDailyUsd) {
+      const paprika = await paprikaHistory(asset)
+      paprikaDailyUsd = paprika.daily
+      paprikaQuotes = paprika.tickerBody
+    }
+    if (paprikaDailyUsd) {
+      const usd = assembleMarket({
+        currency: 'usd',
+        now,
+        geckoDaily: null,
+        geckoHourly: null,
+        ticker: tickerFromPaprika(paprikaQuotes, 'usd'),
+        krakenDaily: null,
+        krakenHourly: null,
+        fallbackDaily: paprikaDailyUsd,
+        fallbackSource: 'CoinPaprika'
+      })
+      if (usd && currency === 'usd') market = usd
+      else if (usd) {
+        const rate = await fxRate(asset, currency, paprikaQuotes)
+        market = rate ? convertUsdMarket(usd, currency, rate) : null
+      }
+    }
+  }
+
+  if (!market && currency !== 'usd') {
+    market = await convertFromUsd(asset, currency, paprikaQuotes)
+  }
+
   if (market) {
     memory.set(key, { at: now, market })
     return market
@@ -99,6 +196,7 @@ async function load(asset: SignalAssetId, currency: Currency): Promise<SignalPay
   if (!geckoDaily) failures.push('CoinGecko')
   if (pair && !krakenDaily) failures.push('Kraken')
   if (!pair) failures.push(signalAsset(asset).krakenMiss)
+  if (!paprikaDailyUsd) failures.push('CoinPaprika')
   return {
     ok: false,
     currency,
@@ -116,4 +214,19 @@ export function getSignalMarket(currency: Currency, asset: SignalAssetId = 'xmr'
   const job = load(asset, currency).finally(() => inflight.delete(key))
   inflight.set(key, job)
   return job
+}
+
+/** Test helper. Production traffic never needs to drop a still-fresh reading. */
+export function resetSignalMarketCache(): void {
+  memory.clear()
+  inflight.clear()
+}
+
+/** Test helper. Ages every saved reading so the next call refetches and can fall back to it. */
+export function ageSignalMarketCache(ms: number): void {
+  for (const [key, row] of memory) memory.set(key, { at: row.at - ms, market: row.market })
+}
+
+export function paprikaIdFor(asset: SignalAssetId): string {
+  return sourceFor(asset).paprikaId
 }

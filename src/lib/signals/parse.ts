@@ -92,6 +92,85 @@ export function tickerFromCoinGecko(data: unknown): SpotTicker | null {
   }
 }
 
+function paprikaQuote(data: unknown, currency: Currency): Record<string, unknown> | null {
+  const quotes = asRecord(asRecord(data)?.quotes)
+  if (!quotes) return null
+  return asRecord(quotes[currency.toUpperCase()])
+}
+
+/** CoinPaprika daily history is USD. Other quotes are converted after assembly. */
+export function candlesFromPaprika(data: unknown, currency: Currency): Candle[] | null {
+  if (!Array.isArray(data) || currency !== 'usd') return null
+  const candles: Candle[] = []
+  for (const point of data) {
+    const row = asRecord(point)
+    if (!row) continue
+    const stamp = typeof row.timestamp === 'string' ? Date.parse(row.timestamp) : asNumber(row.timestamp)
+    const close = asNumber(row.price)
+    if (stamp === null || !Number.isFinite(stamp) || close === null) continue
+    const volume = asNumber(row.volume_24h)
+    candles.push({ t: stamp, o: close, h: close, l: close, c: close, v: volume })
+  }
+  const cleaned = cleanCandles(candles, currency)
+  return cleaned.length ? cleaned : null
+}
+
+export function tickerFromPaprika(data: unknown, currency: Currency): SpotTicker | null {
+  const row = paprikaQuote(data, currency)
+  if (!row) return null
+  return {
+    price: asNumber(row.price),
+    change24h: changeOk(asNumber(row.percent_change_24h)),
+    change7d: changeOk(asNumber(row.percent_change_7d)),
+    marketCap: asNumber(row.market_cap),
+    volume24h: asNumber(row.volume_24h),
+    high24h: null,
+    low24h: null
+  }
+}
+
+/** Target-currency units per 1 USD, from the same CoinPaprika ticker. */
+export function paprikaFxRate(data: unknown, currency: Currency): number | null {
+  if (currency === 'usd') return 1
+  const usd = asNumber(paprikaQuote(data, 'usd')?.price)
+  const quote = asNumber(paprikaQuote(data, currency)?.price)
+  if (usd === null || quote === null || !(usd > 0) || !(quote > 0)) return null
+  const rate = quote / usd
+  return Number.isFinite(rate) && rate > 0 ? rate : null
+}
+
+function scaleCandle(candle: Candle, rate: number): Candle {
+  return {
+    t: candle.t,
+    o: candle.o * rate,
+    h: candle.h * rate,
+    l: candle.l * rate,
+    c: candle.c * rate,
+    v: candle.v
+  }
+}
+
+/** Reprice a USD reading into EUR, GBP, or BTC. Volume stays in coin units. */
+export function convertUsdMarket(market: SignalMarket, currency: Currency, rate: number): SignalMarket | null {
+  if (currency === 'usd' || !Number.isFinite(rate) || !(rate > 0)) return null
+  const daily = cleanCandles(market.daily.map(candle => scaleCandle(candle, rate)), currency)
+  const hourly = cleanCandles(market.hourly.map(candle => scaleCandle(candle, rate)), currency)
+  const price = market.price * rate
+  if (!priceOk(price, currency) || daily.length < 30) return null
+  const scale = (value: number | null) => (value !== null && Number.isFinite(value) ? value * rate : null)
+  return {
+    ...market,
+    currency,
+    price,
+    marketCap: scale(market.marketCap),
+    high24h: scale(market.high24h),
+    low24h: scale(market.low24h),
+    daily,
+    hourly,
+    note: `${market.note} Converted from USD.`.trim()
+  }
+}
+
 export function candlesFromKraken(data: unknown, currency: Currency): Candle[] | null {
   const result = asRecord(asRecord(data)?.result)
   if (!result) return null
@@ -175,13 +254,17 @@ export function assembleMarket(input: {
   ticker: SpotTicker | null
   krakenDaily: Candle[] | null
   krakenHourly: Candle[] | null
+  fallbackDaily?: Candle[] | null
+  fallbackHourly?: Candle[] | null
+  fallbackSource?: string
 }): SignalMarket | null {
   const gecko = input.geckoDaily && input.geckoDaily.length >= 30 ? input.geckoDaily : null
   const kraken = input.krakenDaily && input.krakenDaily.length >= 30 ? input.krakenDaily : null
-  if (!gecko && !kraken) return null
+  const fallback = input.fallbackDaily && input.fallbackDaily.length >= 30 ? input.fallbackDaily : null
+  if (!gecko && !kraken && !fallback) return null
 
-  let daily = (gecko ?? kraken)!
-  let source = gecko ? 'CoinGecko' : 'Kraken'
+  let daily = (gecko ?? kraken ?? fallback)!
+  let source = gecko ? 'CoinGecko' : kraken ? 'Kraken' : (input.fallbackSource ?? 'CoinPaprika')
   const notes: string[] = []
   let ohlc = false
 
@@ -196,6 +279,8 @@ export function assembleMarket(input: {
   } else if (!gecko && kraken) {
     ohlc = kraken.some(candle => candle.h > candle.l)
     notes.push('CoinGecko did not return a daily history, so this reading uses Kraken candles.')
+  } else if (!gecko && !kraken && fallback) {
+    notes.push('CoinGecko did not return a daily history, so this reading uses CoinPaprika closes.')
   } else {
     notes.push('High and low were not in the daily feed, so the volatility band is a close-to-close proxy.')
   }
@@ -210,10 +295,16 @@ export function assembleMarket(input: {
   const price = daily[daily.length - 1]?.c
   if (!price || !priceOk(price, input.currency)) return null
 
-  const hourlySource = input.krakenHourly && input.krakenHourly.length >= 24 ? input.krakenHourly : input.geckoHourly
+  const hourlySource =
+    input.krakenHourly && input.krakenHourly.length >= 24
+      ? input.krakenHourly
+      : input.geckoHourly && input.geckoHourly.length
+        ? input.geckoHourly
+        : input.fallbackHourly
   const hourly = (hourlySource ?? []).slice(-200)
   if (input.krakenHourly && hourlySource === input.krakenHourly) notes.push('The 7-day range uses Kraken hourly candles.')
-  else if (hourly.length) notes.push('Hourly candles are closes from CoinGecko.')
+  else if (hourly.length && hourlySource === input.geckoHourly) notes.push('Hourly candles are closes from CoinGecko.')
+  else if (hourly.length) notes.push('Hourly candles are closes from CoinPaprika.')
 
   const span = range24(hourly, daily)
   const high24h = input.ticker?.high24h && priceOk(input.ticker.high24h, input.currency) ? input.ticker.high24h : (span?.high ?? null)

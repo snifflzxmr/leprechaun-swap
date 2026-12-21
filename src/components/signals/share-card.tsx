@@ -16,7 +16,8 @@ function cardUrl(view: ShareView, theme: CardTheme): string {
     currency: view.currency,
     timeframe: view.timeframe,
     risk: view.risk,
-    theme
+    theme,
+    v: view.stamp
   })
   return `${signalAsset(view.asset ?? 'xmr').cardPath}?${params.toString()}`
 }
@@ -117,7 +118,7 @@ export function ShareActions({ view }: { view: ShareView }) {
 
   return (
     <section aria-label="Share the reading" className="mx-auto w-full max-w-[480px] text-center">
-      {/* Same-origin PNG. The query is currency, risk, timeframe, and theme. This frame only caps the on-page preview; the file stays 1200×630. */}
+      {/* Same-origin PNG. The query is currency, risk, timeframe, theme, and the reading stamp. This frame only caps the on-page preview; the file stays 1200×630. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={preview}

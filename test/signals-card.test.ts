@@ -1,0 +1,252 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { NextRequest } from 'next/server'
+import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '../src/lib/cdn-cache.ts'
+import { SIGNAL_ASSET_IDS, signalAsset } from '../src/lib/signals/asset.ts'
+import { handleSignalCard, resetSignalCardCache } from '../src/lib/signals/card-handler.ts'
+import { ageSignalMarketCache, getSignalMarket, paprikaIdFor, resetSignalMarketCache } from '../src/lib/signals/market.ts'
+import {
+  assembleMarket,
+  candlesFromPaprika,
+  convertUsdMarket,
+  paprikaFxRate,
+  tickerFromPaprika
+} from '../src/lib/signals/parse.ts'
+import { cardStamp } from '../src/lib/signals/share.ts'
+
+const DAY = 86_400_000
+
+function request(path: string, ip: string) {
+  return new NextRequest(`https://www.leprechaunswap.io${path}`, {
+    headers: {
+      host: 'www.leprechaunswap.io',
+      'x-vercel-forwarded-for': ip
+    }
+  })
+}
+
+function geckoChart(days: number, price: number, now: number) {
+  const prices = Array.from({ length: days }, (_, index) => [now - (days - 1 - index) * DAY, price + index * 0.01])
+  return { prices, total_volumes: prices.map(point => [point[0], 1000]) }
+}
+
+function geckoTicker(price: number) {
+  return [
+    {
+      current_price: price,
+      price_change_percentage_24h: 1.2,
+      price_change_percentage_7d_in_currency: 3.4,
+      market_cap: 30_000_000,
+      total_volume: 90_000,
+      high_24h: price * 1.02,
+      low_24h: price * 0.98
+    }
+  ]
+}
+
+function paprikaHistory(days: number, price: number, now: number) {
+  return Array.from({ length: days }, (_, index) => ({
+    timestamp: new Date(now - (days - 1 - index) * DAY).toISOString(),
+    price: price + index * 0.01,
+    volume_24h: 1200,
+    market_cap: 31_000_000
+  }))
+}
+
+function paprikaTicker(usd: number) {
+  return {
+    id: 'zano-zano',
+    quotes: {
+      USD: { price: usd, percent_change_24h: 0.5, percent_change_7d: -1.2, market_cap: 31_000_000, volume_24h: 8000 },
+      EUR: { price: usd * 0.92, percent_change_24h: 0.4, percent_change_7d: -1.1, market_cap: 28_000_000, volume_24h: 7000 },
+      GBP: { price: usd * 0.78, percent_change_24h: 0.3, percent_change_7d: -1.0, market_cap: 24_000_000, volume_24h: 6000 },
+      BTC: { price: usd / 45_000, percent_change_24h: 0.2, percent_change_7d: -0.9, market_cap: 700, volume_24h: 0.2 }
+    }
+  }
+}
+
+async function withFetch(impl: (url: string) => Response | Promise<Response>, run: () => Promise<void>) {
+  const original = globalThis.fetch
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+    return impl(url)
+  }) as typeof fetch
+  try {
+    await run()
+  } finally {
+    globalThis.fetch = original
+  }
+}
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+}
+
+test('share cards stamp every asset and keep live TTLs close to the market reading', () => {
+  const share = readFileSync(new URL('../src/components/signals/share-card.tsx', import.meta.url), 'utf8')
+  const handler = readFileSync(new URL('../src/lib/signals/card-handler.ts', import.meta.url), 'utf8')
+  const screen = readFileSync(new URL('../src/components/signals/signals-screen.tsx', import.meta.url), 'utf8')
+  assert.match(share, /v: view\.stamp/)
+  assert.equal(CDN.signalCard.maxAge, CDN.signalMarket.maxAge)
+  assert.equal(CDN.signalCard.sMaxAge, CDN.signalMarket.sMaxAge)
+  assert.equal(CDN.signalCard.swr, CDN.signalMarket.swr)
+  assert.ok(CDN.signalCard.swr < 3600)
+  assert.match(handler, /CDN\.signalCard/)
+  assert.match(handler, /NO_STORE_HEADERS/)
+  assert.match(handler, /model\.signal === 'NONE'/)
+  assert.match(screen, /loadCardModel\(query, assetId\)/)
+  assert.equal(screen.includes("assetId === 'xmr' || assetId === 'btc'"), false)
+  for (const id of SIGNAL_ASSET_IDS) {
+    assert.equal(paprikaIdFor(id).includes('-'), true)
+    assert.equal(signalAsset(id).cardPath.startsWith('/signals'), true)
+  }
+  assert.equal(paprikaIdFor('zano'), 'zano-zano')
+  assert.equal(cardStamp('HOLD', 4, 2.17), 'HOLD-4-217')
+})
+
+test('CoinPaprika history and FX quotes convert a USD reading', () => {
+  const now = Date.UTC(2026, 11, 21)
+  const daily = candlesFromPaprika(paprikaHistory(40, 2.0, now), 'usd')
+  assert.equal(daily?.length, 40)
+  assert.equal(candlesFromPaprika(paprikaHistory(40, 2.0, now), 'eur'), null)
+  const ticker = tickerFromPaprika(paprikaTicker(2.17), 'usd')
+  assert.equal(ticker?.price, 2.17)
+  const market = assembleMarket({
+    currency: 'usd',
+    now: now + 3_600_000,
+    geckoDaily: null,
+    geckoHourly: null,
+    ticker,
+    krakenDaily: null,
+    krakenHourly: null,
+    fallbackDaily: daily,
+    fallbackSource: 'CoinPaprika'
+  })
+  assert.ok(market)
+  assert.equal(market.source, 'CoinPaprika')
+  assert.match(market.note, /CoinPaprika/)
+  const rate = paprikaFxRate(paprikaTicker(2.17), 'eur')
+  assert.ok(rate && rate > 0.9 && rate < 0.94)
+  const eur = convertUsdMarket(market, 'eur', rate ?? 0)
+  assert.ok(eur)
+  assert.equal(eur.currency, 'eur')
+  assert.ok(Math.abs(eur.price - market.price * (rate ?? 0)) < 1e-9)
+})
+
+test('Zano falls back to CoinPaprika after CoinGecko misses, and retries a 429', async () => {
+  resetSignalMarketCache()
+  const now = Date.now()
+  const hits = new Map<string, number>()
+  await withFetch(url => {
+    hits.set(url, (hits.get(url) ?? 0) + 1)
+    if (url.includes('api.coingecko.com')) {
+      if ((hits.get(url) ?? 0) === 1) return json({ error: 'rate' }, 429)
+      return json({ error: 'still down' }, 503)
+    }
+    if (url.includes('/historical')) return json(paprikaHistory(40, 2.0, now))
+    if (url.includes('coinpaprika.com')) return json(paprikaTicker(2.17))
+    return json({ error: 'unexpected' }, 500)
+  }, async () => {
+    const market = await getSignalMarket('usd', 'zano')
+    assert.equal(market.ok, true)
+    if (market.ok) {
+      assert.equal(market.source, 'CoinPaprika')
+      assert.ok(market.price > 2)
+      assert.equal(market.daily.length >= 30, true)
+    }
+  })
+  assert.ok([...hits.keys()].some(url => url.includes('coins/zano/market_chart')))
+  assert.ok([...hits.values()].some(count => count >= 2))
+})
+
+test('Zano EUR converts a USD fallback when the euro feed is down', async () => {
+  resetSignalMarketCache()
+  const now = Date.now()
+  await withFetch(url => {
+    if (url.includes('vs_currency=eur') || url.includes('vs_currency=eur&')) return json({ error: 'no eur' }, 500)
+    if (url.includes('api.coingecko.com') && url.includes('zano')) return json({ error: 'down' }, 503)
+    if (url.includes('/historical')) return json(paprikaHistory(40, 2.0, now))
+    if (url.includes('coinpaprika.com')) return json(paprikaTicker(2.17))
+    if (url.includes('bitcoin')) return json({ bitcoin: { usd: 45000, eur: 41400, gbp: 35100 } })
+    return json({ error: 'unexpected' }, 404)
+  }, async () => {
+    const market = await getSignalMarket('eur', 'zano')
+    assert.equal(market.ok, true)
+    if (market.ok) {
+      assert.equal(market.currency, 'eur')
+      assert.ok(market.price > 1.5 && market.price < 3)
+    }
+  })
+})
+
+test('a failed live fetch keeps the last saved Zano reading', async () => {
+  resetSignalMarketCache()
+  const now = Date.now()
+  await withFetch(url => {
+    if (url.includes('market_chart') && url.includes('zano')) return json(geckoChart(40, 2.1, now))
+    if (url.includes('coins/markets') && url.includes('zano')) return json(geckoTicker(2.17))
+    if (url.includes('/historical')) return json(paprikaHistory(40, 2.0, now))
+    if (url.includes('coinpaprika.com')) return json(paprikaTicker(2.17))
+    return json([])
+  }, async () => {
+    const first = await getSignalMarket('usd', 'zano')
+    assert.equal(first.ok, true)
+  })
+  ageSignalMarketCache(180_000)
+  await withFetch(() => json({ error: 'down' }, 503), async () => {
+    const stale = await getSignalMarket('usd', 'zano')
+    assert.equal(stale.ok, true)
+    if (stale.ok) {
+      assert.equal(stale.stale, true)
+      assert.match(stale.note, /last saved reading/)
+    }
+  })
+})
+
+test('a No data card is private no-store and does not poison the PNG cache', async () => {
+  resetSignalMarketCache()
+  resetSignalCardCache()
+  const path = '/signals/zano/card?currency=usd&timeframe=swing&risk=normal&theme=forest&v=NONE-na-na'
+  await withFetch(() => json({ error: 'down' }, 503), async () => {
+    const failed = await handleSignalCard(request(path, '203.0.113.40'), 'zano')
+    assert.equal(failed.status, 200)
+    assert.equal(failed.headers.get('content-type'), 'image/png')
+    assert.equal(failed.headers.get('cache-control'), NO_STORE_HEADERS['Cache-Control'])
+    assert.equal(failed.headers.get('vercel-cdn-cache-control'), NO_STORE_HEADERS['Vercel-CDN-Cache-Control'])
+    assert.match(failed.headers.get('cache-control') ?? '', /private, no-store/)
+    const bytes = new Uint8Array(await failed.arrayBuffer())
+    assert.equal(bytes[0], 0x89)
+    assert.equal(bytes[1], 0x50)
+  })
+
+  const now = Date.now()
+  await withFetch(url => {
+    if (url.includes('market_chart') && url.includes('days=365')) return json(geckoChart(80, 2.0, now))
+    if (url.includes('market_chart')) return json(geckoChart(48, 2.1, now))
+    if (url.includes('coins/markets')) return json(geckoTicker(2.17))
+    if (url.includes('/historical')) return json(paprikaHistory(40, 2.0, now))
+    if (url.includes('coinpaprika.com')) return json(paprikaTicker(2.17))
+    if (url.includes('github.com') || url.includes('feed')) return new Response('<rss></rss>', { status: 200 })
+    return json([])
+  }, async () => {
+    const live = await handleSignalCard(request(path, '203.0.113.41'), 'zano')
+    assert.equal(live.status, 200)
+    const expected = publicCdnHeaders(CDN.signalCard)
+    assert.equal(live.headers.get('cache-control'), expected['Cache-Control'])
+    assert.equal(live.headers.get('vercel-cdn-cache-control'), expected['Vercel-CDN-Cache-Control'])
+    assert.match(live.headers.get('cache-control') ?? '', /s-maxage=60/)
+    assert.match(live.headers.get('cache-control') ?? '', /stale-while-revalidate=180/)
+    const again = await handleSignalCard(request(path, '203.0.113.42'), 'zano')
+    assert.equal(again.headers.get('cache-control'), expected['Cache-Control'])
+  })
+})
+
+test('every signal card route uses the shared handler', () => {
+  const listed = readFileSync(new URL('../src/app/signals/[asset]/card/route.tsx', import.meta.url), 'utf8')
+  const xmr = readFileSync(new URL('../src/app/signals/card/route.tsx', import.meta.url), 'utf8')
+  const btc = readFileSync(new URL('../src/app/signals/btc/card/route.tsx', import.meta.url), 'utf8')
+  assert.match(listed, /handleSignalCard/)
+  assert.match(xmr, /handleSignalCard/)
+  assert.match(btc, /handleSignalCard/)
+})
