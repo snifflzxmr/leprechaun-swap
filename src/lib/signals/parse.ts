@@ -225,6 +225,13 @@ function applySpot(candles: Candle[], spot: number | null, now: number, currency
   return [...candles, { t: now, o: last.c, h: Math.max(last.c, spot), l: Math.min(last.c, spot), c: spot, v: null }]
 }
 
+/** A quoted 0% is kept only when the candles also show no move. Some fallbacks report 0 when the change is missing. */
+function quoteChange(quoted: number | null, derived: number | null): number | null {
+  if (quoted !== null && quoted !== 0) return quoted
+  if (derived !== null) return derived
+  return quoted
+}
+
 function changeOver(candles: Candle[], bars: number): number | null {
   if (candles.length < bars + 1) return null
   const end = candles[candles.length - 1]?.c
@@ -318,8 +325,8 @@ export function assembleMarket(input: {
     fetchedAt: input.now,
     stale,
     price,
-    change24h: input.ticker?.change24h ?? changeOver(hourly.length >= 25 ? hourly : daily, hourly.length >= 25 ? 24 : 1),
-    change7d: input.ticker?.change7d ?? changeOver(daily, 7),
+    change24h: quoteChange(input.ticker?.change24h ?? null, changeOver(hourly.length >= 25 ? hourly : daily, hourly.length >= 25 ? 24 : 1)),
+    change7d: quoteChange(input.ticker?.change7d ?? null, changeOver(daily, 7)),
     marketCap: input.ticker?.marketCap && input.ticker.marketCap > 0 ? input.ticker.marketCap : null,
     volume24h: input.ticker?.volume24h && input.ticker.volume24h > 0 ? input.ticker.volume24h : null,
     high24h,

@@ -4,8 +4,11 @@ import test from 'node:test'
 import { NextRequest } from 'next/server'
 import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '../src/lib/cdn-cache.ts'
 import { SIGNAL_ASSET_IDS, signalAsset } from '../src/lib/signals/asset.ts'
+import { loadCardModel } from '../src/lib/signals/card.ts'
 import { handleSignalCard, resetSignalCardCache } from '../src/lib/signals/card-handler.ts'
 import { ageSignalMarketCache, getSignalMarket, paprikaIdFor, resetSignalMarketCache } from '../src/lib/signals/market.ts'
+import { computeSignal } from '../src/lib/signals/score.ts'
+import { seriesFor } from '../src/lib/signals/series.ts'
 import {
   assembleMarket,
   candlesFromPaprika,
@@ -13,6 +16,7 @@ import {
   paprikaFxRate,
   tickerFromPaprika
 } from '../src/lib/signals/parse.ts'
+import { formatPrice } from '../src/lib/signals/format.ts'
 import { cardStamp } from '../src/lib/signals/share.ts'
 
 const DAY = 86_400_000
@@ -262,6 +266,122 @@ test('a No data card is private no-store and does not poison the PNG cache', asy
     const again = await handleSignalCard(request(path, '203.0.113.42'), 'zano')
     assert.equal(again.headers.get('cache-control'), expected['Cache-Control'])
   })
+})
+
+test('Zano keeps CoinGecko when that feed answers, even if CoinPaprika is also up', async () => {
+  resetSignalMarketCache()
+  const now = Date.now()
+  const hits: string[] = []
+  await withFetch(url => {
+    hits.push(url)
+    if (pathHas(url, '/market_chart') && queryHas(url, 'days=365')) return json(geckoChart(80, 2.0, now))
+    if (pathHas(url, '/market_chart')) return json(geckoChart(48, 2.1, now))
+    if (pathHas(url, '/coins/markets')) return json(geckoTicker(2.17))
+    if (pathHas(url, '/historical')) return json(paprikaHistory(40, 9.0, now))
+    if (hostIs(url, 'api.coinpaprika.com')) return json(paprikaTicker(9.5))
+    return json({ error: 'unexpected' }, 500)
+  }, async () => {
+    const first = await getSignalMarket('usd', 'zano')
+    const second = await getSignalMarket('usd', 'zano')
+    assert.equal(first.ok, true)
+    assert.equal(second.ok, true)
+    if (first.ok && second.ok) {
+      assert.equal(first.source, 'CoinGecko')
+      assert.equal(second.source, first.source)
+      assert.equal(second.price, first.price)
+      assert.equal(first.price, 2.17)
+      assert.equal(first.change24h, 1.2)
+    }
+  })
+  assert.equal(hits.some(url => hostIs(url, 'api.coinpaprika.com')), false)
+})
+
+test('the share card reading matches the market snapshot for Zano, BTC, and XMR', async () => {
+  resetSignalMarketCache()
+  const now = Date.now()
+  await withFetch(url => {
+    if (pathHas(url, '/market_chart') && queryHas(url, 'days=365')) return json(geckoChart(220, 100, now))
+    if (pathHas(url, '/market_chart')) return json(geckoChart(48, 110, now))
+    if (pathHas(url, '/coins/markets')) return json(geckoTicker(102.19))
+    if (pathHas(url, '/OHLC')) {
+      return json({
+        error: [],
+        result: {
+          XXBTZUSD: Array.from({ length: 80 }, (_, index) => [Math.floor((now - (79 - index) * DAY) / 1000), '100', '101', '99', '100.5', '100.5', '10', 1])
+        }
+      })
+    }
+    if (hostIs(url, 'github.com') || pathHas(url, '/feed') || pathHas(url, '/rss')) return new Response('<rss></rss>', { status: 200 })
+    return json([])
+  }, async () => {
+    for (const asset of ['zano', 'btc', 'xmr'] as const) {
+      resetSignalMarketCache()
+      const market = await getSignalMarket('usd', asset)
+      assert.equal(market.ok, true)
+      if (!market.ok) continue
+      const series = seriesFor(market, 'swing')
+      const reading = computeSignal({
+        candles: series.candles,
+        risk: 'normal',
+        timeframe: 'swing',
+        change24h: market.change24h,
+        change7d: market.change7d,
+        stale: market.stale,
+        barHours: series.barHours,
+        asset
+      })
+      assert.ok(reading)
+      const card = await loadCardModel({ currency: 'usd', timeframe: 'swing', risk: 'normal', theme: 'forest', preview: null }, asset)
+      assert.equal(card.signal === 'NONE', false)
+      assert.equal(card.priceLabel, formatPrice(market.price, 'usd'))
+      assert.equal(card.stamp.endsWith(`-${Math.round(market.price * 100)}`), true)
+      assert.equal(reading.price, market.price)
+      const again = await getSignalMarket('usd', asset)
+      assert.equal(again.ok, true)
+      if (again.ok) {
+        assert.equal(again.price, market.price)
+        assert.equal(again.source, market.source)
+      }
+    }
+  })
+})
+
+test('a quoted 0% 24h change yields to the candle move when the quote is empty', () => {
+  const now = Date.UTC(2026, 11, 21)
+  const daily = Array.from({ length: 40 }, (_, index) => ({
+    t: now - (39 - index) * DAY,
+    o: 2 + index * 0.01,
+    h: 2 + index * 0.01,
+    l: 2 + index * 0.01,
+    c: 2 + index * 0.01,
+    v: 1000
+  }))
+  const market = assembleMarket({
+    currency: 'usd',
+    now: now + 3_600_000,
+    geckoDaily: null,
+    geckoHourly: null,
+    ticker: { price: 2.4, change24h: 0, change7d: 0, marketCap: null, volume24h: null, high24h: null, low24h: null },
+    krakenDaily: null,
+    krakenHourly: null,
+    fallbackDaily: daily,
+    fallbackSource: 'CoinPaprika'
+  })
+  assert.ok(market)
+  assert.equal(market.source, 'CoinPaprika')
+  assert.ok(market.change24h !== null && Math.abs(market.change24h) > 0.1)
+})
+
+test('market and card routes share one cached reading instead of a per-instance force-dynamic fetch', () => {
+  const market = readFileSync(new URL('../src/lib/signals/market.ts', import.meta.url), 'utf8')
+  const upstream = readFileSync(new URL('../src/lib/signals/upstream.ts', import.meta.url), 'utf8')
+  const route = readFileSync(new URL('../src/app/api/signals/market/route.ts', import.meta.url), 'utf8')
+  const card = readFileSync(new URL('../src/app/signals/[asset]/card/route.tsx', import.meta.url), 'utf8')
+  assert.match(market, /unstable_cache/)
+  assert.match(market, /signal-market/)
+  assert.match(upstream, /next: \{ revalidate: 60 \}/)
+  assert.equal(route.includes("dynamic = 'force-dynamic'"), false)
+  assert.equal(card.includes("dynamic = 'force-dynamic'"), false)
 })
 
 test('every signal card route uses the shared handler', () => {

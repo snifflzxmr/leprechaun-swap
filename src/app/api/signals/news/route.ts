@@ -5,7 +5,6 @@ import { rateLimit } from '@/lib/rate-limit'
 import { parseSignalAsset } from '@/lib/signals/asset'
 import { getSignalNews } from '@/lib/signals/news'
 
-export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 export async function GET(req: NextRequest) {

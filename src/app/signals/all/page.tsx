@@ -6,7 +6,6 @@ import { getSignalBoard } from '@/lib/signals/board'
 import { signalFeedPaths } from '@/lib/signals/rss'
 import { AppConfig } from '@/config'
 
-export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 const title = 'All signals'

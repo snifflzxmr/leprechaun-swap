@@ -6,7 +6,6 @@ import { parseSignalAsset, signalAsset } from '@/lib/signals/asset'
 import { getSignalMarket } from '@/lib/signals/market'
 import { parseCurrency } from '@/lib/signals/profiles'
 
-export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 function json(body: unknown, headers: Record<string, string>, status = 200) {

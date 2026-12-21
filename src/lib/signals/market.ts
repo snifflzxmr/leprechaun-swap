@@ -15,8 +15,9 @@ import {
 import type { SignalMarket, SignalPayload } from '@/lib/signals/types'
 import { paprikaDailyStart, readSignalJson } from '@/lib/signals/upstream'
 
-const FRESH_MS = 120_000
+const FRESH_MS = 60_000
 const STALE_MS = 6 * 60 * 60 * 1000
+const SHARED_REVALIDATE_S = 60
 
 type Memory = { at: number; market: SignalMarket }
 
@@ -114,16 +115,13 @@ async function convertFromUsd(asset: SignalAssetId, currency: Currency, paprikaT
 
 async function load(asset: SignalAssetId, currency: Currency): Promise<SignalPayload> {
   const pair = sourceFor(asset).pairs[currency]
-  const geckoOnly = !pair
   const key = cacheKey(asset, currency)
-  const [geckoDailyBody, geckoHourlyBody, tickerBody, krakenDailyBody, krakenHourlyBody, paprikaDailyBody, paprikaTickerBody] = await Promise.all([
+  const [geckoDailyBody, geckoHourlyBody, tickerBody, krakenDailyBody, krakenHourlyBody] = await Promise.all([
     readSignalJson(geckoDailyUrl(asset, currency)),
     readSignalJson(geckoHourlyUrl(asset, currency)),
     readSignalJson(geckoTickerUrl(asset, currency)),
     pair ? readSignalJson(krakenUrl(pair, 1440)) : Promise.resolve(null),
-    pair ? readSignalJson(krakenUrl(pair, 60)) : Promise.resolve(null),
-    geckoOnly ? readSignalJson(paprikaDailyUrl(asset)) : Promise.resolve(null),
-    geckoOnly ? readSignalJson(paprikaTickerUrl(asset)) : Promise.resolve(null)
+    pair ? readSignalJson(krakenUrl(pair, 60)) : Promise.resolve(null)
   ])
 
   const geckoDaily = candlesFromCoinGecko(geckoDailyBody, currency)
@@ -131,21 +129,19 @@ async function load(asset: SignalAssetId, currency: Currency): Promise<SignalPay
   const ticker: SpotTicker | null = tickerFromCoinGecko(tickerBody)
   const krakenDaily = candlesFromKraken(krakenDailyBody, currency)
   const krakenHourly = candlesFromKraken(krakenHourlyBody, currency)
-  let paprikaDailyUsd = candlesFromPaprika(paprikaDailyBody, 'usd')
-  let paprikaQuotes = paprikaTickerBody
-  const paprikaTicker = tickerFromPaprika(paprikaTickerBody, currency)
+  let paprikaDailyUsd: ReturnType<typeof candlesFromPaprika> = null
+  let paprikaQuotes: unknown | null = null
 
   const now = Date.now()
+  // CoinGecko first, then Kraken. CoinPaprika is only a fallback, never a mixed spot overlay.
   let market = assembleMarket({
     currency,
     now,
     geckoDaily,
     geckoHourly,
-    ticker: ticker ?? paprikaTicker,
+    ticker,
     krakenDaily,
-    krakenHourly,
-    fallbackDaily: currency === 'usd' ? paprikaDailyUsd : null,
-    fallbackSource: 'CoinPaprika'
+    krakenHourly
   })
 
   if (!market) {
@@ -205,15 +201,52 @@ async function load(asset: SignalAssetId, currency: Currency): Promise<SignalPay
   }
 }
 
-export function getSignalMarket(currency: Currency, asset: SignalAssetId = 'xmr'): Promise<SignalPayload> {
+async function readSharedMarket(asset: SignalAssetId, currency: Currency): Promise<SignalMarket | null | 'local'> {
+  try {
+    const { unstable_cache } = await import('next/cache')
+    return await unstable_cache(
+      async () => {
+        const result = await load(asset, currency)
+        if (!result.ok) throw new Error('signal-market-miss')
+        return result
+      },
+      ['signal-market', 'v2', pricedAsset(asset), currency],
+      { revalidate: SHARED_REVALIDATE_S }
+    )()
+  } catch (error) {
+    if (error instanceof Error && error.message === 'signal-market-miss') return null
+    return 'local'
+  }
+}
+
+async function loadLocal(currency: Currency, asset: SignalAssetId): Promise<SignalPayload> {
   const key = cacheKey(asset, currency)
   const saved = memory.get(key)
-  if (saved && Date.now() - saved.at < FRESH_MS) return Promise.resolve(saved.market)
+  if (saved && Date.now() - saved.at < FRESH_MS) return saved.market
   const pending = inflight.get(key)
   if (pending) return pending
   const job = load(asset, currency).finally(() => inflight.delete(key))
   inflight.set(key, job)
   return job
+}
+
+export async function getSignalMarket(currency: Currency, asset: SignalAssetId = 'xmr'): Promise<SignalPayload> {
+  const key = cacheKey(asset, currency)
+  const shared = await readSharedMarket(asset, currency)
+  if (shared && shared !== 'local') {
+    memory.set(key, { at: Date.now(), market: shared })
+    return shared
+  }
+  if (shared === 'local') return loadLocal(currency, asset)
+  const saved = memory.get(key)
+  if (saved && Date.now() - saved.at < STALE_MS) {
+    return {
+      ...saved.market,
+      stale: true,
+      note: `Live sources did not answer. Showing the last saved reading from ${new Date(saved.market.fetchedAt).toISOString().replace('T', ' ').slice(0, 16)} UTC. ${saved.market.note}`
+    }
+  }
+  return load(asset, currency)
 }
 
 /** Test helper. Production traffic never needs to drop a still-fresh reading. */

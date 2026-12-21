@@ -15,7 +15,8 @@ async function readOnce(url: string): Promise<{ body: unknown | null; status: nu
   try {
     const res = await fetch(url, {
       headers: { accept: 'application/json', 'user-agent': 'LeprechaunSwap/signals' },
-      cache: 'no-store',
+      // Shared across serverless instances. Next.js stores only HTTP 200 bodies.
+      next: { revalidate: 60 },
       redirect: 'manual',
       referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(8000)
