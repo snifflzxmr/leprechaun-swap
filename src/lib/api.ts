@@ -9,6 +9,7 @@ import { isDeniedAssetId } from '@/lib/denied-assets'
 import { type PrivateRouteInfo } from '@/lib/private-provider'
 import { selectQuoteChannel } from '@/lib/quote-channel'
 import { isXmrAssetId } from '@/lib/xmr'
+import { haltedNotices, quoteFailureMessage, type ProviderErrorLike } from '@/lib/halted-quote'
 
 // No API key here. The aggregator route attaches the server-side key.
 const uSwap = axios.create()
@@ -208,6 +209,11 @@ type QuoteJson = QuoteRequest & {
 
 type SwapRoutes = Awaited<ReturnType<typeof USwapApi.getSwapQuote>>['routes']
 
+export type QuoteBundle = {
+  routes: SwapRoutes
+  haltedNotices: string[]
+}
+
 async function fetchPrivateQuotes(json: QuoteJson, abortController?: AbortController): Promise<SwapRoutes> {
   const ordering = !!json.destinationAddress
   const response = await fetch(ordering ? '/api/private/order' : '/api/private/estimate', {
@@ -260,21 +266,33 @@ async function fetchPrivateQuotes(json: QuoteJson, abortController?: AbortContro
   return [route]
 }
 
-export const getQuotes = async (json: QuoteJson, abortController?: AbortController) => {
+export const getQuoteBundle = async (json: QuoteJson, abortController?: AbortController): Promise<QuoteBundle> => {
   if (isDeniedAssetId(json.sellAsset) || isDeniedAssetId(json.buyAsset)) {
     throw new Error('This pair is not available.')
   }
   const providers = json.providers ?? []
   const channel = selectQuoteChannel(json.sellAsset, json.buyAsset, providers)
-  if (channel === 'private') return fetchPrivateQuotes(json, abortController)
-  if (channel === 'xmr') return fetchXmrQuote(json, abortController)
+  if (channel === 'private') return { routes: await fetchPrivateQuotes(json, abortController), haltedNotices: [] }
+  if (channel === 'xmr') return { routes: await fetchXmrQuote(json, abortController), haltedNotices: [] }
   ensureAggregatorClient()
-  return USwapApi.getSwapQuote(json as QuoteRequest, {
+  const res = await USwapApi.getSwapQuote(json as QuoteRequest, {
     abortController,
     retry: { maxRetries: 0 },
     // Merged with the SDK's own x-api-key header, not substituted for it.
     headers: referralHeaders()
-  }).then(res => res.routes.map(route => ({ ...route, sellAsset: requestCase(route.sellAsset, json.sellAsset), buyAsset: requestCase(route.buyAsset, json.buyAsset) })))
+  })
+  const routes = (Array.isArray(res.routes) ? res.routes : []).map(route => ({
+    ...route,
+    sellAsset: requestCase(route.sellAsset, json.sellAsset),
+    buyAsset: requestCase(route.buyAsset, json.buyAsset)
+  }))
+  const errors = (Array.isArray(res.providerErrors) ? res.providerErrors : []) as ProviderErrorLike[]
+  if (!routes.length) throw new Error(quoteFailureMessage(res))
+  return { routes, haltedNotices: haltedNotices(errors) }
+}
+
+export const getQuotes = async (json: QuoteJson, abortController?: AbortController) => {
+  return (await getQuoteBundle(json, abortController)).routes
 }
 
 // The aggregator upper-cases the asset identifiers it echoes back, which breaks case-sensitive base58 contracts: the

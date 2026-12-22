@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
 import { Footer } from '@/components/footer/footer'
-import { GenericButton } from '@/components/generic-button'
 import { Header } from '@/components/header/header'
-import { AppConfig } from '@/config'
-import { buildPageMetadata } from '@/lib/page-metadata'
 import { NonceScript } from '@/components/nonce-script'
+import { Swap } from '@/components/swap/swap'
+import { AppConfig } from '@/config'
 import { jsonForInlineScript } from '@/lib/json-script'
-import { PAIR_PAGES, pairBySlug, pairPath, swapHref, type PairPage } from '@/lib/pair-pages'
+import { buildPageMetadata } from '@/lib/page-metadata'
+import { PAIR_PAGES, pairBySlug, pairMode, pairPath, type PairPage } from '@/lib/pair-pages'
 
 type PairRouteProps = { params: Promise<{ pair: string }> }
 
@@ -52,6 +53,7 @@ export default async function PairLandingPage({ params }: PairRouteProps) {
   if (!page) notFound()
 
   const related = page.related.map(slug => pairBySlug(slug)).filter((item): item is PairPage => !!item)
+  const privatePair = pairMode(page) === 'private'
 
   return (
     <main lang="en" className="bg-body min-h-screen">
@@ -64,27 +66,20 @@ export default async function PairLandingPage({ params }: PairRouteProps) {
           </Link>
         </p>
         <h1 className="text-txt-high-contrast mt-3 text-3xl font-bold">{page.title}</h1>
-        <div className="mt-5 flex items-center gap-3">
-          <span className="bg-modal text-txt-high-contrast rounded-2xl border border-menu-gold px-4 py-3 text-lg font-semibold">{page.sell.ticker}</span>
-          <span aria-hidden="true" className="text-menu-gold text-xl">
-            →
-          </span>
-          <span className="bg-modal text-txt-high-contrast rounded-2xl border px-4 py-3 text-lg font-semibold">{page.buy.ticker}</span>
+        <p className="text-txt-med-contrast mt-3 text-sm leading-relaxed">
+          {privatePair
+            ? `Private tab. ${page.sell.ticker} to ${page.buy.ticker}. No account. No KYC. You keep the wallet.`
+            : `Standard swap. ${page.sell.ticker} to ${page.buy.ticker}. No account. No KYC. You keep the wallet.`}
+        </p>
+        <div className="mt-6 overflow-x-clip">
+          <Suspense>
+            <Swap />
+          </Suspense>
         </div>
-        <div className="text-txt-med-contrast mt-6 space-y-4 text-sm leading-relaxed">
+        <div className="text-txt-med-contrast mt-8 space-y-4 text-sm leading-relaxed">
           {page.intro.map(paragraph => (
             <p key={paragraph}>{paragraph}</p>
           ))}
-        </div>
-        <div className="mt-6 flex flex-col items-start gap-3">
-          <GenericButton asChild colorType="3" size="medium">
-            <Link href={swapHref(page)}>
-              Swap {page.sell.ticker} to {page.buy.ticker}
-            </Link>
-          </GenericButton>
-          <p className="text-txt-label-small text-xs leading-relaxed">
-            The form shows the quote for the amount you enter. This page does not publish a rate, a fee, or a settlement time.
-          </p>
         </div>
 
         <section className="mt-10" aria-labelledby="pair-faq">

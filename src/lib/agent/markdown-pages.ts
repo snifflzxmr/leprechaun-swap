@@ -236,9 +236,9 @@ Very new transactions can take until the first confirmation to appear. A private
 
 const swapIndexMarkdown = `# Swap pairs — Leprechaun Swap
 
-Curated pages for pairs the swap form can open with the assets already selected. USDC and USDT on these pages are the Ethereum tokens. Each page links to the form and does not publish a rate, a fee, or a settlement time.
+Curated pages for pairs the swap form can open with the assets already selected. USDC and USDT on these pages are the Ethereum tokens. Each page includes the form and does not publish a rate, a fee, or a settlement time.
 
-XMR and ZANO are not in this list. They are Private-tab routes through exchanges kyc.rip rates no-KYC and no-logs. See ${AppConfig.baseUrl}/guides. They are not THORChain swaps. Native THORChain Monero swaps are not live.
+XMR pairs open the Private tab. They are routes through exchanges kyc.rip rates no-KYC and no-logs. See ${AppConfig.baseUrl}/guides. They are not THORChain swaps. Native THORChain Monero swaps are not live. ZANO stays on the Private tab and is not in this list.
 
 ${PAIR_PAGES.map(page => `- [${page.title}](${AppConfig.baseUrl}/swap/${page.slug}) — ${page.blurb}`).join('\n')}
 `

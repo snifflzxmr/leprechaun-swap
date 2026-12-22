@@ -1,6 +1,13 @@
+import { haltedTradingMessage, isHaltedQuoteMessage, quoteFailureMessage } from '@/lib/halted-quote'
+
 // `sourceChain` names the chain the user is spending from, so a fee error can say which
 // network's fee is short instead of a bare "the network fee".
 export const translateError = (message: string, sourceChain?: string): string => {
+  if (isHaltedQuoteMessage(message)) {
+    if (message.includes('temporarily paused trading') || message.includes('is temporarily halted')) return message
+    return haltedTradingMessage()
+  }
+
   if (
     message.includes('failed to simulate swap') &&
     message.includes('fail to add outbound tx') &&
@@ -91,44 +98,30 @@ export const readableError = (error: unknown, fallback: string, sourceChain?: st
 
 // A halted chain reports it in prose, e.g. "failed to simulate swap: trading is halted, can't
 // process swap", so the wording is all the aggregator gives us to go on.
-export const isTradingHaltedError = (message: string): boolean => message.includes('trading is halted')
+export const isTradingHaltedError = (message: string): boolean => isHaltedQuoteMessage(message)
 
-// THORChain reaches the aggregator wrapped in a JSON envelope, e.g.
-// {"code":2,"message":"amount less than dust threshold","details":[]}, so unwrap it before the
-// message is matched on or shown - the envelope is noise to both.
-const unwrapProviderError = (message: string): string => {
-  if (!message.startsWith('{')) return message
-
-  try {
-    const parsed = JSON.parse(message)
-    return typeof parsed?.message === 'string' ? parsed.message : message
-  } catch {
-    return message
-  }
+function quoteErrorPayload(error: unknown): unknown {
+  const cause = (error as { cause?: { errorData?: unknown; message?: unknown } })?.cause
+  if (cause?.errorData) return cause.errorData
+  if (cause && typeof cause === 'object') return cause
+  return undefined
 }
 
-// A provider that does not list one of the assets answers "Token with identifier BASE.ETH not found".
-const isAssetMissingError = (message: string): boolean => message.includes('not found')
-
-// The aggregator answers a failed quote with one error per provider, and only one of them explains
-// why the swap the user asked for cannot be routed:
-//   - a provider that never listed the asset says "not found" and explains nothing, so it goes last;
-//   - a halt explains the failure only when every other provider is in that "not found" group. A
-//     provider that did list the asset and failed for another reason (dust, slippage, liquidity)
-//     wins over it, otherwise Maya being halted surfaces as "trading is halted" on a swap that
-//     THORChain declined for an entirely different - and fixable - reason.
-const errorRank = (message: string): number => (isAssetMissingError(message) ? 2 : isTradingHaltedError(message) ? 1 : 0)
-
 export const resolveQuoteError = (error: unknown): Error => {
-  const cause = (error as any)?.cause
-  const providerErrors: { message?: string; error?: string }[] | undefined = cause?.errorData?.providerErrors
-
-  if (providerErrors?.length) {
-    const messages = providerErrors.map(e => unwrapProviderError(e.message || e.error || ''))
-    return new Error(messages.reduce((best, message) => (errorRank(message) < errorRank(best) ? message : best)))
+  const data = quoteErrorPayload(error)
+  if (data) {
+    const resolved = quoteFailureMessage(data)
+    if (resolved && resolved !== 'No route is available for this pair right now.') return new Error(resolved)
   }
 
-  if (cause?.errorData?.error) return new Error(cause.errorData.error)
+  const message = (error as { message?: string })?.message || ''
+  if (isHaltedQuoteMessage(message)) {
+    return new Error(message.includes('temporarily paused trading') ? message : haltedTradingMessage())
+  }
+  if (message.startsWith('api_v2_server_error')) {
+    const causeMessage = (error as { cause?: { message?: unknown } })?.cause?.message
+    if (typeof causeMessage === 'string' && causeMessage.trim()) return new Error(causeMessage)
+  }
 
   return error as Error
 }

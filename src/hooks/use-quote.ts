@@ -4,7 +4,7 @@ import { USwapError } from '@tcswap/helpers'
 import { QuoteResponseRoute } from '@tcswap/helpers/api'
 import { AppConfig } from '@/config'
 import { useAssetFrom, useAssetTo, useCustomInterval, useCustomQuantity, useSlippage, useSwap } from '@/hooks/use-swap'
-import { getQuotes } from '@/lib/api'
+import { getQuoteBundle } from '@/lib/api'
 import { resolveQuoteError } from '@/lib/errors'
 import { rankRoutes, type RankedRoutes } from '@/lib/privacy-score'
 import { isPrivateProvider } from '@/lib/private-provider'
@@ -24,6 +24,7 @@ type UseQuote = {
   stealth: boolean
   setStealth: (on: boolean) => void
   error: Error | null
+  haltedNotices: string[]
 }
 
 export const useQuote = (): UseQuote => {
@@ -68,7 +69,7 @@ export const useQuote = (): UseQuote => {
   ]
 
   const {
-    data: routes,
+    data: quoteBundle,
     refetch,
     isLoading,
     isRefetching,
@@ -81,7 +82,7 @@ export const useQuote = (): UseQuote => {
       if (!assetFrom?.identifier || !assetTo?.identifier) return
 
       // The PRIVATE tab quotes the private provider alone; streaming is a native-protocol option.
-      return getQuotes(
+      return getQuoteBundle(
         {
           buyAsset: assetTo.identifier,
           sellAsset: assetFrom.identifier,
@@ -91,10 +92,10 @@ export const useQuote = (): UseQuote => {
           ...(!isPrivateSwap && { streamingInterval: interval, streamingQuantity: quantity })
         },
         createAbortController(signal)
-      ).then(quotes => quotes)
+      )
     },
     placeholderData: previous => {
-      const first = previous?.[0]
+      const first = previous?.routes[0]
       if (!first || !isQuoteFor(first, assetFrom?.identifier, assetTo?.identifier)) return undefined
       if (isPrivateProvider(first.providers[0]) !== isPrivateSwap) return undefined
       return previous
@@ -104,6 +105,7 @@ export const useQuote = (): UseQuote => {
     refetchOnMount: false
   })
 
+  const routes = quoteBundle?.routes
   const newError = error instanceof USwapError ? resolveQuoteError(error) : error
   const ranked = useMemo(
     () =>
@@ -123,7 +125,8 @@ export const useQuote = (): UseQuote => {
     ranked: hide ? undefined : ranked,
     stealth: stealthOn,
     setStealth,
-    error: newError
+    error: newError,
+    haltedNotices: hide ? [] : (quoteBundle?.haltedNotices ?? [])
   }
 }
 

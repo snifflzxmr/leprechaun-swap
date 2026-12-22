@@ -32,6 +32,7 @@ function extraNamespaces(pathname: string): readonly string[] | 'all' {
     pathname === '/' ||
     pathname === '/widget' ||
     pathname.startsWith('/widget/') ||
+    pathname.startsWith('/swap/') ||
     /^\/sell-.+-buy-.+$/.test(pathname)
   ) {
     return ['privacy', 'compare']
@@ -57,8 +58,7 @@ function extraNamespaces(pathname: string): readonly string[] | 'all' {
     pathname === '/pools' ||
     pathname === '/pool' ||
     pathname === '/time-machine' ||
-    pathname === '/swap' ||
-    pathname.startsWith('/swap/')
+    pathname === '/swap'
   ) {
     return []
   }

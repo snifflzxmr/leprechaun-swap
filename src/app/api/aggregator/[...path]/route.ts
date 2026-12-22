@@ -3,6 +3,7 @@ import { mergeQuoteResponses, splitQuoteBodies, stripSiteAffiliateQuery } from '
 import { apiError } from '@/lib/api-error'
 import { aggregatorCacheHeaders, NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { filterListedAssetsJson, queryNamesDeniedAsset, requestNamesDeniedAsset } from '@/lib/denied-assets'
+import { normalizeQuoteResponse } from '@/lib/halted-quote'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { upstreamFetch } from '@/lib/upstream'
@@ -123,6 +124,14 @@ async function forward(req: NextRequest, path: string[]) {
   const upstream = await callUpstream(target, req.method, key, referral, bodies?.[0])
   if (!upstream) {
     return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
+  }
+
+  if (path[0] === 'quote') {
+    const parsed = parsedJson(upstream.text)
+    if (parsed !== undefined) {
+      const normalized = normalizeQuoteResponse(upstream.status, parsed)
+      return NextResponse.json(normalized.body, { status: normalized.status, headers: NO_STORE_HEADERS })
+    }
   }
 
   const text = path[0] === 'tokens' ? (filterListedAssetsJson(upstream.text) ?? upstream.text) : upstream.text
