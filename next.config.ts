@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
     '/*': ['./public/canary.txt']
   },
   poweredByHeader: false,
+  serverExternalPackages: ['xmr-pay', 'monero-ts'],
+  // Next blocks dev assets when the browser host is not localhost. Local checks use 127.0.0.1.
+  allowedDevOrigins: ['127.0.0.1'],
   // Stable path under /_next/static. A random id would change every build.
   generateBuildId: async () => buildIdentity.buildId,
   // deploymentId is intentionally unset. Vercel sets NEXT_DEPLOYMENT_ID and

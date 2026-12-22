@@ -20,6 +20,15 @@ export async function resolve(specifier, context, nextResolve) {
     const url = new URL(`../src/${base}.ts`, import.meta.url)
     return nextResolve(url.href, context)
   }
+  if ((specifier.startsWith('./') || specifier.startsWith('../')) && !specifier.match(/\.[cm]?[jt]sx?$/)) {
+    const parent = context.parentURL ? fileURLToPath(context.parentURL) : ''
+    if (parent) {
+      for (const ext of ['.ts', '.tsx']) {
+        const candidate = join(dirname(parent), `${specifier}${ext}`)
+        if (existsSync(candidate)) return nextResolve(pathToFileURL(candidate).href, context)
+      }
+    }
+  }
   if ((specifier === 'next' || specifier.startsWith('next/')) && !specifier.endsWith('.js')) {
     const candidate = join(root, '../node_modules', `${specifier}.js`)
     if (existsSync(candidate)) return nextResolve(pathToFileURL(candidate).href, context)
