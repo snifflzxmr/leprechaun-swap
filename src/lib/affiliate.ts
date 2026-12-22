@@ -1,4 +1,4 @@
-import { normalizeQuoteResponse } from './halted-quote.ts'
+import { isHaltQuoteOutcome, normalizeQuoteResponse } from './halted-quote.ts'
 
 // Interface fee for quotes the site's own API key authenticates.
 // The names are public once a swap is signed (they are written into the memo)
@@ -118,7 +118,13 @@ export function mergeQuoteResponses(results: UpstreamQuote[]): { status: number;
     if (Array.isArray(json.routes)) routes.push(...json.routes)
     if (Array.isArray(json.providerErrors)) providerErrors.push(...json.providerErrors)
     else if (typeof json.error === 'string' && json.error && !Array.isArray(json.routes)) providerErrors.push({ message: json.error })
+    else if (typeof json.message === 'string' && json.message && !Array.isArray(json.routes)) providerErrors.push({ message: json.message })
     else if (item.status < 200 || item.status >= 300) providerErrors.push({ message: `quote failed (${item.status})` })
+  }
+
+  if (routes.length === 0 && usable.every(item => item.status >= 400 && !isHaltQuoteOutcome(item.json))) {
+    const failed = usable.find(item => item.status >= 400) ?? usable[0]
+    return { status: failed?.status || 400, body: failed?.json ?? { error: 'The quote service did not respond.' } }
   }
 
   return normalizeQuoteResponse(200, { routes, providerErrors })

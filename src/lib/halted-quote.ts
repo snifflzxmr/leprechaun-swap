@@ -90,7 +90,7 @@ export function readProviderErrors(body: unknown): ProviderErrorLike[] {
     if (typeof item === 'string') errors.push({ message: item })
     else if (item && typeof item === 'object') errors.push(item as ProviderErrorLike)
   }
-  const top = textField(record.error)
+  const top = textField(record.error) || textField(record.message)
   if (top && errors.length === 0) errors.push({ message: top })
   return errors
 }
@@ -122,6 +122,10 @@ export function haltedNotices(errors: readonly ProviderErrorLike[]): string[] {
 }
 
 export function quoteFailureMessage(body: unknown): string {
+  const record = asRecord(body)
+  const top = textField(record?.error) || textField(record?.message)
+  if (top && (top.includes('temporarily paused trading') || top.includes('is temporarily halted'))) return top
+
   const errors = readProviderErrors(body)
   if (errors.length === 0) {
     const top = textField(asRecord(body)?.error)
@@ -143,13 +147,17 @@ export function quoteFailureMessage(body: unknown): string {
   return preferred?.message || 'No route is available for this pair right now.'
 }
 
+export function isHaltQuoteOutcome(body: unknown): boolean {
+  const errors = readProviderErrors(body)
+  return errors.length > 0 && errors.every(entry => humanizeProviderError(entry).halted)
+}
+
 /** True when the payload is a quote result the form can interpret, including an all-halted miss. */
 export function isQuoteResult(status: number, body: unknown): boolean {
   if (status === 401 || status === 403 || status === 429) return false
   const record = asRecord(body)
   if (!record) return false
-  if (Array.isArray(record.routes) || Array.isArray(record.providerErrors)) return true
-  return status >= 400 && typeof record.error === 'string'
+  return Array.isArray(record.routes) || Array.isArray(record.providerErrors)
 }
 
 export function normalizeQuoteBody(body: unknown): { routes: unknown[]; providerErrors: { provider?: string; message: string }[] } {
@@ -162,17 +170,17 @@ export function normalizeQuoteBody(body: unknown): { routes: unknown[]; provider
 }
 
 export function normalizeQuoteResponse(status: number, body: unknown): { status: number; body: unknown } {
-  if (!isQuoteResult(status, body)) return { status, body }
+  // The quote SDK throws api_v2_server_error whenever the body has a top-level
+  // `error`, so a halt or empty-route result must not carry that field.
+  if (status >= 400 && !isHaltQuoteOutcome(body) && readRoutes(body).length === 0) {
+    return { status, body }
+  }
+  if (!isQuoteResult(status, body) && !isHaltQuoteOutcome(body)) return { status, body }
   const normalized = normalizeQuoteBody(body)
-  if (normalized.routes.length > 0) {
-    const next: Record<string, unknown> = { routes: normalized.routes }
-    if (normalized.providerErrors.length > 0) next.providerErrors = normalized.providerErrors
+  const next: Record<string, unknown> = { routes: normalized.routes }
+  if (normalized.providerErrors.length > 0) next.providerErrors = normalized.providerErrors
+  if (normalized.routes.length > 0 || isHaltQuoteOutcome(body) || status < 400) {
     return { status: 200, body: next }
   }
-  const next: Record<string, unknown> = {
-    routes: [],
-    providerErrors: normalized.providerErrors,
-    error: quoteFailureMessage({ ...normalized, error: asRecord(body)?.error })
-  }
-  return { status: 200, body: next }
+  return { status, body: next }
 }

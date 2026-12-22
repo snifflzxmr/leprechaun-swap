@@ -21,10 +21,11 @@ const THOR_ROUTE = {
 test('a Maya halt is rewritten to a plain notice', () => {
   const normalized = normalizeQuoteResponse(404, MAYA_HALT)
   assert.equal(normalized.status, 200)
-  const body = normalized.body as { routes: unknown[]; providerErrors: { message: string }[]; error: string }
+  const body = normalized.body as { routes: unknown[]; providerErrors: { message: string }[]; error?: string }
   assert.deepEqual(body.routes, [])
   assert.equal(body.providerErrors[0]?.message, 'Maya Protocol is temporarily halted')
-  assert.match(body.error, /Maya Protocol has temporarily paused trading/)
+  assert.equal('error' in body, false)
+  assert.match(quoteFailureMessage(body), /Maya Protocol has temporarily paused trading/)
   assert.equal(JSON.stringify(body).includes('failed to simulate'), false)
   assert.equal(JSON.stringify(body).includes("can't process swap"), false)
 })
@@ -49,10 +50,12 @@ test('when every selected protocol is halted the message stays plain', () => {
     { status: 404, text: JSON.stringify({ providerErrors: [{ provider: 'THORCHAIN', error: 'trading is halted' }] }) },
     { status: 404, text: JSON.stringify(MAYA_HALT) }
   ])
-  const body = merged.body as { routes: unknown[]; error: string }
+  const body = merged.body as { routes: unknown[]; error?: string; providerErrors: { message: string }[] }
+  assert.equal(merged.status, 200)
   assert.deepEqual(body.routes, [])
-  assert.equal(body.error, haltedTradingMessage(['THORCHAIN', 'MAYACHAIN']))
-  assert.match(body.error, /temporarily paused trading/)
+  assert.equal('error' in body, false)
+  assert.equal(quoteFailureMessage(body), haltedTradingMessage(['THORCHAIN', 'MAYACHAIN']))
+  assert.match(quoteFailureMessage(body), /temporarily paused trading/)
 })
 
 test('a halt does not hide a different THORChain quote failure', () => {
@@ -73,4 +76,30 @@ test('quote errors shown in the form are human-readable', () => {
   })
   assert.match(resolved.message, /Maya Protocol has temporarily paused trading/)
   assert.equal(resolved.message.includes('failed to simulate'), false)
+})
+
+test('an all-halted SDK server error resolves to the paused-trading sentence', () => {
+  const paused = haltedTradingMessage(['MAYACHAIN'])
+  const resolved = resolveQuoteError({
+    message: 'api_v2_server_error',
+    cause: { message: paused }
+  })
+  assert.equal(resolved.message, paused)
+  assert.equal(resolved.message.includes('api_v2_server_error'), false)
+  assert.equal(translateError(resolved.message), paused)
+})
+
+test('a validation 400 keeps its upstream status', () => {
+  const body = { message: 'Invalid input: expected string, received undefined' }
+  const normalized = normalizeQuoteResponse(400, body)
+  assert.equal(normalized.status, 400)
+  assert.deepEqual(normalized.body, body)
+
+  const merged = mergeQuoteResponses([
+    { status: 400, text: JSON.stringify(body) },
+    { status: 400, text: JSON.stringify(body) }
+  ])
+  assert.equal(merged.status, 400)
+  assert.equal((merged.body as { message: string }).message, body.message)
+  assert.equal(JSON.stringify(merged.body).includes('quote failed (400)'), false)
 })

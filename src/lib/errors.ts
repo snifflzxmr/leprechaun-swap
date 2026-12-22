@@ -3,7 +3,10 @@ import { haltedTradingMessage, isHaltedQuoteMessage, quoteFailureMessage } from 
 // `sourceChain` names the chain the user is spending from, so a fee error can say which
 // network's fee is short instead of a bare "the network fee".
 export const translateError = (message: string, sourceChain?: string): string => {
-  if (isHaltedQuoteMessage(message)) return haltedTradingMessage()
+  if (isHaltedQuoteMessage(message)) {
+    if (message.includes('temporarily paused trading') || message.includes('is temporarily halted')) return message
+    return haltedTradingMessage()
+  }
 
   if (
     message.includes('failed to simulate swap') &&
@@ -97,13 +100,28 @@ export const readableError = (error: unknown, fallback: string, sourceChain?: st
 // process swap", so the wording is all the aggregator gives us to go on.
 export const isTradingHaltedError = (message: string): boolean => isHaltedQuoteMessage(message)
 
+function quoteErrorPayload(error: unknown): unknown {
+  const cause = (error as { cause?: { errorData?: unknown; message?: unknown } })?.cause
+  if (cause?.errorData) return cause.errorData
+  if (cause && typeof cause === 'object') return cause
+  return undefined
+}
+
 export const resolveQuoteError = (error: unknown): Error => {
-  const cause = (error as { cause?: { errorData?: unknown } })?.cause
-  const data = cause?.errorData
-  if (data) return new Error(quoteFailureMessage(data))
+  const data = quoteErrorPayload(error)
+  if (data) {
+    const resolved = quoteFailureMessage(data)
+    if (resolved && resolved !== 'No route is available for this pair right now.') return new Error(resolved)
+  }
 
   const message = (error as { message?: string })?.message || ''
-  if (isHaltedQuoteMessage(message)) return new Error(haltedTradingMessage())
+  if (isHaltedQuoteMessage(message)) {
+    return new Error(message.includes('temporarily paused trading') ? message : haltedTradingMessage())
+  }
+  if (message.startsWith('api_v2_server_error')) {
+    const causeMessage = (error as { cause?: { message?: unknown } })?.cause?.message
+    if (typeof causeMessage === 'string' && causeMessage.trim()) return new Error(causeMessage)
+  }
 
   return error as Error
 }
