@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createRequire } from 'node:module'
 import { isFreshEventTs, twelveDecimal, makeOrderAmount, paymentBundle } from '../src/lib/bazaar/xmrpay.ts'
 import { isValidMoneroAddress } from '../src/lib/monero-address.ts'
-import { readFileSync } from 'node:fs'
+import { readFileSync, unlinkSync } from 'node:fs'
 
 const require = createRequire(import.meta.url)
 const { signPayload, verifySignature } = require('xmr-pay/webhook') as {
@@ -34,6 +34,126 @@ test('seeded demo addresses pass the site checksum check', () => {
   const addresses = [...seed.matchAll(/'([1-9A-HJ-NP-Za-km-z]{95})'/g)].map(match => match[1])
   assert.equal(addresses.length, 10)
   for (const address of addresses) assert.equal(isValidMoneroAddress(address), true)
+})
+
+test('bazaar store stays on sqlite until a postgres url is set', async () => {
+  const previousDatabase = process.env.DATABASE_URL
+  const previousPostgres = process.env.POSTGRES_URL
+  const previousPath = process.env.BAZAAR_DB_PATH
+  const dbPath = `/tmp/bazaar-store-${process.pid}.sqlite`
+  delete process.env.DATABASE_URL
+  delete process.env.POSTGRES_URL
+  process.env.BAZAAR_DB_PATH = dbPath
+  for (const suffix of ['', '-wal', '-shm']) {
+    try {
+      unlinkSync(`${dbPath}${suffix}`)
+    } catch {
+      // Fresh file for this process.
+    }
+  }
+  try {
+    const db = await import('../src/lib/bazaar/db.ts')
+    const source = readFileSync(new URL('../src/lib/bazaar/db.ts', import.meta.url), 'utf8')
+    assert.equal(source.includes('new Proxy'), false)
+    assert.match(source, /export function getDb\(/)
+    assert.equal(/^\s*(?:const|let|var)\s+\w+\s*=\s*neon\(/m.test(source), false)
+    assert.equal(db.bazaarStoreKind(), 'sqlite')
+    assert.equal(db.getDb(), null)
+    assert.equal(db.BAZAAR_SCHEMA.every(statement => statement.includes('create table if not exists')), true)
+    for (const table of ['users', 'sessions', 'listings', 'orders', 'messages', 'escrow', 'bids', 'reviews', 'webhook_logs', 'app_kv']) {
+      assert.equal(db.BAZAAR_SCHEMA.some(statement => statement.includes(`create table if not exists ${table}`)), true)
+    }
+    const store = await db.bazaarStore()
+    assert.equal(store.kind, 'sqlite')
+    const users = await db.sqlGet<{ n: number }>('select count(*) as n from users')
+    const listings = await db.sqlGet<{ n: number }>('select count(*) as n from listings')
+    assert.equal(Number(users?.n), 10)
+    assert.equal(Number(listings?.n), 13)
+    process.env.POSTGRES_URL = 'postgresql://bazaar:bazaar@127.0.0.1/bazaar'
+    assert.equal(db.bazaarStoreKind(), 'postgres')
+    process.env.DATABASE_URL = 'postgresql://bazaar:bazaar@127.0.0.1/bazaar'
+    assert.equal(db.bazaarStoreKind(), 'postgres')
+    assert.notEqual(db.getDb(), null)
+  } finally {
+    if (previousDatabase === undefined) delete process.env.DATABASE_URL
+    else process.env.DATABASE_URL = previousDatabase
+    if (previousPostgres === undefined) delete process.env.POSTGRES_URL
+    else process.env.POSTGRES_URL = previousPostgres
+    if (previousPath === undefined) delete process.env.BAZAAR_DB_PATH
+    else process.env.BAZAAR_DB_PATH = previousPath
+  }
+})
+
+test('rpc fallback keeps the Leprechaun node first and labels a clearnet answer', async () => {
+  const previousNode = process.env.MONERO_NODE_URL
+  const previousFallback = process.env.MONERO_FALLBACK_NODES
+  const previousFetch = globalThis.fetch
+  const rpcCache = globalThis as unknown as { bazaarNodeStatus?: unknown; bazaarRpcNodes?: unknown }
+  delete process.env.MONERO_NODE_URL
+  delete process.env.MONERO_FALLBACK_NODES
+  try {
+    const bridge = await import('../src/lib/bazaar/node-bridge.ts')
+    assert.deepEqual(bridge.fallbackNodes(), [
+      'https://xmr-node.cakewallet.com:18081',
+      'https://nodes.hashvault.pro:18081',
+      'https://node.sethforprivacy.com:443',
+      'https://node.monerodevs.org:18089'
+    ])
+    assert.equal(bridge.rpcLabel('leprechaun'), 'Leprechaun Monero Node')
+    assert.equal(bridge.rpcLabel('fallback'), 'Mainnet RPC (clearnet fallback)')
+    process.env.MONERO_FALLBACK_NODES = 'https://example.test:18081, https://example.test:18081/'
+    assert.deepEqual(bridge.fallbackNodes(), ['https://example.test:18081'])
+    const source = readFileSync(new URL('../src/lib/bazaar/node-bridge.ts', import.meta.url), 'utf8')
+    assert.match(source, /MONERO_NODE_ONION/)
+    assert.equal(source.includes('t26mm'), false)
+
+    process.env.MONERO_NODE_URL = 'https://primary.test'
+    process.env.MONERO_FALLBACK_NODES = 'https://dead.test,https://fallback.test'
+    delete rpcCache.bazaarNodeStatus
+    delete rpcCache.bazaarRpcNodes
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.startsWith('https://primary.test/')) return new Response('down', { status: 503 })
+      if (url.startsWith('https://dead.test/')) return new Response('down', { status: 502 })
+      if (url.startsWith('https://fallback.test/get_info')) {
+        return Response.json({ status: 'OK', height: 3833337, mainnet: true, restricted: true })
+      }
+      return new Response('missing', { status: 404 })
+    }) as typeof fetch
+
+    const status = await bridge.probeMoneroNode()
+    assert.equal(status.online, true)
+    assert.equal(status.fallback, true)
+    assert.equal(status.rpc, 'Mainnet RPC (clearnet fallback)')
+    assert.equal(status.height, 3833337)
+    assert.deepEqual(await bridge.verificationNodes(), ['https://fallback.test'])
+
+    delete rpcCache.bazaarNodeStatus
+    delete rpcCache.bazaarRpcNodes
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.startsWith('https://primary.test/get_info')) {
+        return Response.json({ status: 'OK', height: 42, mainnet: true, restricted: true })
+      }
+      if (url.startsWith('https://fallback.test/get_info')) {
+        return Response.json({ status: 'OK', height: 42, mainnet: true, restricted: true })
+      }
+      return new Response('down', { status: 503 })
+    }) as typeof fetch
+    const primary = await bridge.probeMoneroNode()
+    assert.equal(primary.fallback, false)
+    assert.equal(primary.rpc, 'configured node')
+    assert.equal(primary.height, 42)
+    assert.equal((await bridge.verificationNodes())[0], 'https://primary.test')
+  } finally {
+    globalThis.fetch = previousFetch
+    delete rpcCache.bazaarNodeStatus
+    delete rpcCache.bazaarRpcNodes
+    if (previousNode === undefined) delete process.env.MONERO_NODE_URL
+    else process.env.MONERO_NODE_URL = previousNode
+    if (previousFallback === undefined) delete process.env.MONERO_FALLBACK_NODES
+    else process.env.MONERO_FALLBACK_NODES = previousFallback
+  }
 })
 
 test('webhook signatures reject tampering and stale timestamps', () => {

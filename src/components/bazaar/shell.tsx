@@ -12,15 +12,15 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     void bazaarGet<Me>('me').then(setMe).catch(() => setMe({ user: null, sandbox: true }))
-    void bazaarGet<{ node: { online: boolean; height: number | null; network: string | null } }>('node')
+    void bazaarGet<{ node: { online: boolean; height: number | null; network: string | null; rpc: string } }>('node')
       .then(data => {
         setNode(
           data.node.online
-            ? `Leprechaun Monero Node · ${data.node.network ?? 'monero'} · height ${data.node.height?.toLocaleString('en-US') ?? '—'}`
-            : 'Leprechaun Monero Node did not answer. Demo proofs still work.'
+            ? `${data.node.rpc} · ${data.node.network ?? 'monero'} · height ${data.node.height?.toLocaleString('en-US') ?? '—'}`
+            : 'Monero node did not answer. Demo proofs still work.'
         )
       })
-      .catch(() => setNode('Leprechaun Monero Node did not answer. Demo proofs still work.'))
+      .catch(() => setNode('Monero node did not answer. Demo proofs still work.'))
   }, [])
 
   return (

@@ -1,33 +1,20 @@
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { neon, type NeonQueryFunction } from '@neondatabase/serverless'
 import { seedIfEmpty } from './seed'
 
-const cache = globalThis as unknown as { bazaarDb?: DatabaseSync }
+export type SqlParam = string | number | null
 
-function dbPath(): string {
-  const configured = process.env.BAZAAR_DB_PATH?.trim()
-  if (configured) return configured
-  if (process.env.VERCEL) return '/tmp/leprechaun-bazaar.sqlite'
-  return join(process.cwd(), '.data', 'bazaar.sqlite')
+export type BazaarStore = {
+  kind: 'postgres' | 'sqlite'
+  get<T>(sql: string, params?: SqlParam[]): Promise<T | undefined>
+  all<T>(sql: string, params?: SqlParam[]): Promise<T[]>
+  run(sql: string, params?: SqlParam[]): Promise<void>
 }
 
-export function bazaarDb(): DatabaseSync {
-  if (cache.bazaarDb) return cache.bazaarDb
-  const path = dbPath()
-  mkdirSync(dirname(path), { recursive: true })
-  const db = new DatabaseSync(path)
-  db.exec('pragma foreign_keys = on')
-  db.exec('pragma journal_mode = wal')
-  migrate(db)
-  seedIfEmpty(db)
-  cache.bazaarDb = db
-  return db
-}
-
-function migrate(db: DatabaseSync) {
-  db.exec(`
-    create table if not exists users (
+export const BAZAAR_SCHEMA = [
+  `create table if not exists users (
       id text primary key,
       username text not null unique,
       password_hash text not null,
@@ -39,14 +26,14 @@ function migrate(db: DatabaseSync) {
       bond_xmr text not null default '0',
       completed_trades integer not null default 0,
       created_at text not null
-    );
-    create table if not exists sessions (
+    )`,
+  `create table if not exists sessions (
       id text primary key,
       user_id text not null references users(id),
       token_hash text not null unique,
       expires_at text not null
-    );
-    create table if not exists mediators (
+    )`,
+  `create table if not exists mediators (
       id text primary key,
       user_id text not null references users(id),
       display_name text not null,
@@ -54,8 +41,8 @@ function migrate(db: DatabaseSync) {
       fee_note text not null,
       region text not null,
       languages text not null
-    );
-    create table if not exists listings (
+    )`,
+  `create table if not exists listings (
       id text primary key,
       seller_id text not null references users(id),
       title text not null,
@@ -72,15 +59,15 @@ function migrate(db: DatabaseSync) {
       digital_content text,
       ships_from text,
       created_at text not null
-    );
-    create table if not exists bids (
+    )`,
+  `create table if not exists bids (
       id text primary key,
       listing_id text not null references listings(id),
       bidder_id text not null references users(id),
       amount_xmr text not null,
       created_at text not null
-    );
-    create table if not exists orders (
+    )`,
+  `create table if not exists orders (
       id text primary key,
       listing_id text not null references listings(id),
       buyer_id text not null references users(id),
@@ -96,16 +83,16 @@ function migrate(db: DatabaseSync) {
       paid_at text,
       fulfilled_at text,
       completed_at text
-    );
-    create table if not exists messages (
+    )`,
+  `create table if not exists messages (
       id text primary key,
       order_id text not null references orders(id),
       sender_id text not null references users(id),
       body text not null,
       pgp_armored integer not null default 0,
       created_at text not null
-    );
-    create table if not exists reviews (
+    )`,
+  `create table if not exists reviews (
       id text primary key,
       order_id text not null unique references orders(id),
       listing_id text not null references listings(id),
@@ -114,8 +101,8 @@ function migrate(db: DatabaseSync) {
       rating integer not null,
       body text not null,
       created_at text not null
-    );
-    create table if not exists escrow (
+    )`,
+  `create table if not exists escrow (
       order_id text primary key references orders(id),
       stage text not null default 'preparation',
       buyer_payload text not null default '',
@@ -126,20 +113,138 @@ function migrate(db: DatabaseSync) {
       mediator_signoff integer not null default 0,
       decision text,
       updated_at text not null
-    );
-    create table if not exists seller_pay (
+    )`,
+  `create table if not exists seller_pay (
       user_id text primary key references users(id),
       mode text not null default 'proof',
       webhook_secret text,
       agent_url text,
       agent_token text,
       min_confirmations integer not null default 1
-    );
-    create table if not exists app_kv (
+    )`,
+  `create table if not exists webhook_logs (
+      id text primary key,
+      order_id text,
+      event text,
+      txid text,
+      accepted integer not null,
+      reason text,
+      created_at text not null
+    )`,
+  `create table if not exists app_kv (
       key text primary key,
       value text not null
-    );
-  `)
+    )`
+]
+
+const cache = globalThis as unknown as {
+  bazaarNeon?: { url: string; sql: NeonQueryFunction<false, false> }
+  bazaarStore?: Promise<BazaarStore>
+  bazaarSqlite?: DatabaseSync
+}
+
+export function postgresUrl(): string {
+  return process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || ''
+}
+
+export function bazaarStoreKind(): 'postgres' | 'sqlite' {
+  return postgresUrl() ? 'postgres' : 'sqlite'
+}
+
+/** Lazy Neon client. Returns null when no Postgres URL is configured. */
+export function getDb(): NeonQueryFunction<false, false> | null {
+  const url = postgresUrl()
+  if (!url) return null
+  if (!cache.bazaarNeon || cache.bazaarNeon.url !== url) {
+    cache.bazaarNeon = { url, sql: neon(url) }
+  }
+  return cache.bazaarNeon.sql
+}
+
+function dbPath(): string {
+  const configured = process.env.BAZAAR_DB_PATH?.trim()
+  if (configured) return configured
+  if (process.env.VERCEL) return '/tmp/leprechaun-bazaar.sqlite'
+  return join(process.cwd(), '.data', 'bazaar.sqlite')
+}
+
+function toPostgres(sql: string): string {
+  let index = 0
+  return sql.replace(/\?/g, () => `$${++index}`)
+}
+
+function sqliteStore(db: DatabaseSync): BazaarStore {
+  return {
+    kind: 'sqlite',
+    async get<T>(sql: string, params: SqlParam[] = []) {
+      return db.prepare(sql).get(...params) as T | undefined
+    },
+    async all<T>(sql: string, params: SqlParam[] = []) {
+      return db.prepare(sql).all(...params) as T[]
+    },
+    async run(sql: string, params: SqlParam[] = []) {
+      db.prepare(sql).run(...params)
+    }
+  }
+}
+
+function postgresStore(sql: NeonQueryFunction<false, false>): BazaarStore {
+  return {
+    kind: 'postgres',
+    async get<T>(query: string, params: SqlParam[] = []) {
+      const rows = (await sql.query(toPostgres(query), params)) as T[]
+      return rows[0]
+    },
+    async all<T>(query: string, params: SqlParam[] = []) {
+      return (await sql.query(toPostgres(query), params)) as T[]
+    },
+    async run(query: string, params: SqlParam[] = []) {
+      await sql.query(toPostgres(query), params)
+    }
+  }
+}
+
+async function openStore(): Promise<BazaarStore> {
+  const sql = getDb()
+  if (sql) {
+    const store = postgresStore(sql)
+    for (const statement of BAZAAR_SCHEMA) await store.run(statement)
+    await seedIfEmpty(store)
+    return store
+  }
+
+  if (!cache.bazaarSqlite) {
+    const path = dbPath()
+    mkdirSync(dirname(path), { recursive: true })
+    const db = new DatabaseSync(path)
+    db.exec('pragma foreign_keys = on')
+    db.exec('pragma journal_mode = wal')
+    for (const statement of BAZAAR_SCHEMA) db.exec(statement)
+    cache.bazaarSqlite = db
+  }
+  const store = sqliteStore(cache.bazaarSqlite)
+  await seedIfEmpty(store)
+  return store
+}
+
+export function bazaarStore(): Promise<BazaarStore> {
+  cache.bazaarStore ??= openStore().catch(error => {
+    cache.bazaarStore = undefined
+    throw error
+  })
+  return cache.bazaarStore
+}
+
+export async function sqlGet<T>(sql: string, params: SqlParam[] = []): Promise<T | undefined> {
+  return (await bazaarStore()).get<T>(sql, params)
+}
+
+export async function sqlAll<T>(sql: string, params: SqlParam[] = []): Promise<T[]> {
+  return (await bazaarStore()).all<T>(sql, params)
+}
+
+export async function sqlRun(sql: string, params: SqlParam[] = []): Promise<void> {
+  await (await bazaarStore()).run(sql, params)
 }
 
 export function nowIso(): string {

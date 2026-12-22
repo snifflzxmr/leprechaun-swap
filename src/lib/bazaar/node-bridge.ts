@@ -9,12 +9,24 @@ export type NodeStatus = {
   restricted: boolean | null
   rpc: string
   viaTor: boolean
+  fallback: boolean
   error: string | null
 }
+
+export const DEFAULT_FALLBACK_NODES = [
+  'https://xmr-node.cakewallet.com:18081',
+  'https://nodes.hashvault.pro:18081',
+  'https://node.sethforprivacy.com:443',
+  'https://node.monerodevs.org:18089'
+]
+
+const PRIMARY_TIMEOUT_MS = 8000
+const FALLBACK_TIMEOUT_MS = 4000
 
 const cache = globalThis as unknown as {
   bazaarBridge?: Promise<string>
   bazaarNodeStatus?: { at: number; value: NodeStatus }
+  bazaarRpcNodes?: { at: number; value: string[] }
 }
 
 function torProxy(): { host: string; port: number } {
@@ -140,7 +152,19 @@ async function startBridge(onionUrl: string): Promise<string> {
   return `http://127.0.0.1:${address.port}`
 }
 
-export async function moneroRpcBase(): Promise<string> {
+export function fallbackNodes(): string[] {
+  const raw = process.env.MONERO_FALLBACK_NODES?.trim()
+  const list = (raw ? raw.split(',') : DEFAULT_FALLBACK_NODES).map(part => part.trim().replace(/\/$/, '')).filter(Boolean)
+  return [...new Set(list)]
+}
+
+export function rpcLabel(kind: 'leprechaun' | 'configured' | 'fallback'): string {
+  if (kind === 'leprechaun') return 'Leprechaun Monero Node'
+  if (kind === 'fallback') return 'Mainnet RPC (clearnet fallback)'
+  return 'configured node'
+}
+
+async function primaryBase(): Promise<string> {
   const node = configuredNode()
   if (!isOnionUrl(node)) return node.replace(/\/$/, '')
   cache.bazaarBridge ??= startBridge(node).catch(error => {
@@ -150,42 +174,101 @@ export async function moneroRpcBase(): Promise<string> {
   return cache.bazaarBridge
 }
 
+export async function moneroRpcBase(): Promise<string> {
+  const nodes = await verificationNodes()
+  if (!nodes[0]) throw new Error('no monero rpc answered')
+  return nodes[0]
+}
+
+type NodeInfo = {
+  height?: number
+  mainnet?: boolean
+  stagenet?: boolean
+  restricted?: boolean
+  status?: string
+}
+
+async function readInfo(base: string, timeoutMs: number): Promise<NodeInfo> {
+  const response = await fetch(`${base.replace(/\/$/, '')}/get_info`, { signal: AbortSignal.timeout(timeoutMs), cache: 'no-store' })
+  if (!response.ok) throw new Error(`node http ${response.status}`)
+  return (await response.json()) as NodeInfo
+}
+
+function statusFromInfo(info: NodeInfo, rpc: string, viaTor: boolean, fallback: boolean): NodeStatus {
+  return {
+    online: info.status === 'OK',
+    height: typeof info.height === 'number' ? info.height : null,
+    network: info.stagenet ? 'stagenet' : info.mainnet ? 'mainnet' : null,
+    restricted: typeof info.restricted === 'boolean' ? info.restricted : null,
+    rpc,
+    viaTor,
+    fallback,
+    error: null
+  }
+}
+
+export async function verificationNodes(): Promise<string[]> {
+  const now = Date.now()
+  if (cache.bazaarRpcNodes && now - cache.bazaarRpcNodes.at < 30_000) return cache.bazaarRpcNodes.value
+  const nodes: string[] = []
+  try {
+    const primary = await primaryBase()
+    await readInfo(primary, PRIMARY_TIMEOUT_MS)
+    nodes.push(primary)
+  } catch {
+    // Primary onion or configured node did not answer. Clearnet fallbacks follow.
+  }
+  const fallbacks = await Promise.all(
+    fallbackNodes().map(async fallback => {
+      if (nodes.includes(fallback)) return null
+      try {
+        await readInfo(fallback, FALLBACK_TIMEOUT_MS)
+        return fallback
+      } catch {
+        return null
+      }
+    })
+  )
+  for (const fallback of fallbacks) {
+    if (fallback) nodes.push(fallback)
+  }
+  cache.bazaarRpcNodes = { at: now, value: nodes }
+  return nodes
+}
+
 export async function probeMoneroNode(): Promise<NodeStatus> {
   const now = Date.now()
   if (cache.bazaarNodeStatus && now - cache.bazaarNodeStatus.at < 30_000) return cache.bazaarNodeStatus.value
-  const node = configuredNode()
-  const viaTor = isOnionUrl(node)
+  const configured = configuredNode()
+  const primaryIsOnion = isOnionUrl(configured)
+  const primaryLabel = primaryIsOnion || !process.env.MONERO_NODE_URL?.trim() ? rpcLabel('leprechaun') : rpcLabel('configured')
+
   try {
-    const base = await moneroRpcBase()
-    const response = await fetch(`${base}/get_info`, { signal: AbortSignal.timeout(25000), cache: 'no-store' })
-    if (!response.ok) throw new Error(`node http ${response.status}`)
-    const info = (await response.json()) as {
-      height?: number
-      mainnet?: boolean
-      stagenet?: boolean
-      restricted?: boolean
-      status?: string
-    }
-    const value: NodeStatus = {
-      online: info.status === 'OK',
-      height: typeof info.height === 'number' ? info.height : null,
-      network: info.stagenet ? 'stagenet' : info.mainnet ? 'mainnet' : null,
-      restricted: typeof info.restricted === 'boolean' ? info.restricted : null,
-      rpc: viaTor ? 'Leprechaun Monero Node' : 'configured node',
-      viaTor,
-      error: null
-    }
+    const primary = await primaryBase()
+    const info = await readInfo(primary, PRIMARY_TIMEOUT_MS)
+    const value = statusFromInfo(info, primaryLabel, primaryIsOnion, false)
     cache.bazaarNodeStatus = { at: now, value }
     return value
-  } catch (error) {
+  } catch (primaryError) {
+    for (const fallback of fallbackNodes()) {
+      try {
+        const info = await readInfo(fallback, FALLBACK_TIMEOUT_MS)
+        const value = statusFromInfo(info, rpcLabel('fallback'), false, true)
+        cache.bazaarNodeStatus = { at: now, value }
+        return value
+      } catch {
+        // Keep looking.
+      }
+    }
     const value: NodeStatus = {
       online: false,
       height: null,
       network: null,
       restricted: null,
-      rpc: viaTor ? 'Leprechaun Monero Node' : 'configured node',
-      viaTor,
-      error: error instanceof Error ? error.message : 'node unreachable'
+      rpc: primaryLabel,
+      viaTor: primaryIsOnion,
+      fallback: false,
+      error: primaryError instanceof Error ? primaryError.message : 'node unreachable'
     }
     cache.bazaarNodeStatus = { at: now, value }
     return value

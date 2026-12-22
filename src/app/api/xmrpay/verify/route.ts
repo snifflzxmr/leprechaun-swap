@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const blocked = assertBrowserWrite(request)
   if (blocked) return blocked
   if (rateLimited(`verify:${clientKey(request)}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
-  const user = userFromRequest(request)
+  const user = await userFromRequest(request)
   if (!user) return json({ error: 'sign in required' }, 401)
   const body = (await request.json().catch(() => ({}))) as { order_id?: string; orderId?: string; txid?: string; proof?: string }
   try {

@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module'
-import { moneroRpcBase, probeMoneroNode } from './node-bridge'
+import { probeMoneroNode, verificationNodes as reachableNodes } from './node-bridge'
 
 const require = createRequire(import.meta.url)
 
@@ -56,13 +56,15 @@ export function moneroNodes(): string[] {
 
 export function sandboxEnabled(): boolean {
   // Demo proofs stay available so the sample catalog can be checked out.
-  // Real txid + proof submissions are verified on the Leprechaun Monero Node.
+  // Real txid + proof submissions are verified on the Leprechaun Monero Node,
+  // then on a clearnet mainnet fallback when that onion RPC is unreachable.
   return process.env.BAZAAR_SANDBOX !== '0'
 }
 
 export async function verificationNodes(): Promise<string[]> {
-  const base = await moneroRpcBase()
-  return [base]
+  const nodes = await reachableNodes()
+  if (nodes.length === 0) throw new Error('no monero rpc answered')
+  return nodes
 }
 
 export { probeMoneroNode }
@@ -124,7 +126,7 @@ export async function verifyOnChain(input: {
   proof: string
   address: string
   amount: string
-  alreadyUsed: (txid: string) => boolean
+  alreadyUsed: (txid: string) => boolean | Promise<boolean>
 }): Promise<VerifyResult> {
   const nodes = await verificationNodes()
   const { verifyPayment } = require('xmr-pay') as {

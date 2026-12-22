@@ -1,5 +1,5 @@
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto'
-import { bazaarDb, newId, nowIso } from './db'
+import { newId, nowIso, sqlGet, sqlRun } from './db'
 
 export type BazaarUser = {
   id: string
@@ -39,12 +39,10 @@ function sha256(value: string): string {
   return createHash('sha256').update(value).digest('hex')
 }
 
-export function createSession(userId: string): string {
+export async function createSession(userId: string): Promise<string> {
   const token = randomBytes(32).toString('base64url')
   const expires = new Date(Date.now() + MAX_AGE * 1000).toISOString()
-  bazaarDb()
-    .prepare('insert into sessions (id, user_id, token_hash, expires_at) values (?, ?, ?, ?)')
-    .run(newId('ses'), userId, sha256(token), expires)
+  await sqlRun('insert into sessions (id, user_id, token_hash, expires_at) values (?, ?, ?, ?)', [newId('ses'), userId, sha256(token), expires])
   return token
 }
 
@@ -64,26 +62,25 @@ export function readSessionToken(request: Request): string | undefined {
   return match?.[1]
 }
 
-export function userFromToken(token: string | undefined): BazaarUser | null {
+export async function userFromToken(token: string | undefined): Promise<BazaarUser | null> {
   if (!token) return null
-  const row = bazaarDb()
-    .prepare(
-      `select u.id, u.username, u.pgp_public_key, u.pgp_fingerprint, u.xmr_address, u.bio,
-              u.bonded, u.bond_xmr, u.completed_trades
-         from sessions s join users u on u.id = s.user_id
-        where s.token_hash = ? and s.expires_at > ?`
-    )
-    .get(sha256(token), nowIso()) as BazaarUser | undefined
+  const row = await sqlGet<BazaarUser>(
+    `select u.id, u.username, u.pgp_public_key, u.pgp_fingerprint, u.xmr_address, u.bio,
+            u.bonded, u.bond_xmr, u.completed_trades
+       from sessions s join users u on u.id = s.user_id
+      where s.token_hash = ? and s.expires_at > ?`,
+    [sha256(token), nowIso()]
+  )
   return row ?? null
 }
 
-export function userFromRequest(request: Request): BazaarUser | null {
+export async function userFromRequest(request: Request): Promise<BazaarUser | null> {
   return userFromToken(readSessionToken(request))
 }
 
-export function destroySession(token: string | undefined) {
+export async function destroySession(token: string | undefined) {
   if (!token) return
-  bazaarDb().prepare('delete from sessions where token_hash = ?').run(sha256(token))
+  await sqlRun('delete from sessions where token_hash = ?', [sha256(token)])
 }
 
 export function publicUser(user: BazaarUser) {

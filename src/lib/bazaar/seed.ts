@@ -1,5 +1,5 @@
-import type { DatabaseSync } from 'node:sqlite'
 import { hashPassword } from './auth'
+import type { BazaarStore } from './db'
 
 export const SAMPLE_ADDRESSES = new Set<string>()
 
@@ -18,16 +18,27 @@ const ADDR = {
 
 for (const address of Object.values(ADDR)) SAMPLE_ADDRESSES.add(address)
 
-export function seedIfEmpty(db: DatabaseSync) {
-  const count = db.prepare('select count(*) as n from users').get() as { n: number }
-  if (count.n > 0) return
+export async function seedIfEmpty(db: BazaarStore) {
+  const count = await db.get<{ n: number | string }>('select count(*) as n from users')
+  if (Number(count?.n ?? 0) > 0) return
+
+  const claimed =
+    db.kind === 'postgres'
+      ? await db.get<{ key: string }>(
+          `insert into app_kv (key, value) values ('bazaar_seed', '1') on conflict (key) do nothing returning key`
+        )
+      : await db.get<{ key: string }>(`insert or ignore into app_kv (key, value) values ('bazaar_seed', '1') returning key`)
+  if (!claimed) {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const again = await db.get<{ n: number | string }>('select count(*) as n from users')
+      if (Number(again?.n ?? 0) > 0) return
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
+    return
+  }
 
   const password = hashPassword('bazaar-demo')
   const created = '2026-12-01T12:00:00.000Z'
-  const insertUser = db.prepare(
-    `insert into users (id, username, password_hash, pgp_public_key, pgp_fingerprint, xmr_address, bio, bonded, bond_xmr, completed_trades, created_at)
-     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  )
 
   const users: Array<[string, string, string | null, string | null, string, string, number, string, number]> = [
     ['usr_buyer', 'demo_buyer', null, null, ADDR.buyer, 'Demo buyer for trying checkout.', 0, '0', 1],
@@ -43,20 +54,21 @@ export function seedIfEmpty(db: DatabaseSync) {
   ]
 
   for (const user of users) {
-    insertUser.run(user[0], user[1], password, user[2], user[3], user[4], user[5], user[6], user[7], user[8], created)
+    await db.run(
+      `insert into users (id, username, password_hash, pgp_public_key, pgp_fingerprint, xmr_address, bio, bonded, bond_xmr, completed_trades, created_at)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [user[0], user[1], password, user[2], user[3], user[4], user[5], user[6], user[7], user[8], created]
+    )
   }
 
-  const insertMediator = db.prepare(
-    'insert into mediators (id, user_id, display_name, blurb, fee_note, region, languages) values (?, ?, ?, ?, ?, ?, ?)'
-  )
-  insertMediator.run('med_demo', 'usr_mediator', 'Cairn Desk', 'Neutral 2-of-3 coordinator for first-time trades.', '0.02 XMR or 1%, whichever is higher, paid by the party who opens escrow.', 'Remote', 'English')
-  insertMediator.run('med_north', 'usr_north', 'Northfen Arbitration', 'Physical goods and local handoff disputes.', '1.5% of the order, split if both parties agree.', 'EU / remote', 'English, German')
-  insertMediator.run('med_quiet', 'usr_quiet', 'Quiet Ledger', 'Digital delivery and service milestones.', '0.015 XMR flat for orders under 1 XMR.', 'Remote', 'English, Spanish')
-
-  const insertListing = db.prepare(
-    `insert into listings (id, seller_id, title, summary, description, category, delivery_type, price_xmr, payment_direct, payment_escrow, xmr_address, status, auction_ends_at, digital_content, ships_from, created_at)
-     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)`
-  )
+  const mediators: Array<[string, string, string, string, string, string, string]> = [
+    ['med_demo', 'usr_mediator', 'Cairn Desk', 'Neutral 2-of-3 coordinator for first-time trades.', '0.02 XMR or 1%, whichever is higher, paid by the party who opens escrow.', 'Remote', 'English'],
+    ['med_north', 'usr_north', 'Northfen Arbitration', 'Physical goods and local handoff disputes.', '1.5% of the order, split if both parties agree.', 'EU / remote', 'English, German'],
+    ['med_quiet', 'usr_quiet', 'Quiet Ledger', 'Digital delivery and service milestones.', '0.015 XMR flat for orders under 1 XMR.', 'Remote', 'English, Spanish']
+  ]
+  for (const mediator of mediators) {
+    await db.run('insert into mediators (id, user_id, display_name, blurb, fee_note, region, languages) values (?, ?, ?, ?, ?, ?, ?)', mediator)
+  }
 
   const listings: Array<[string, string, string, string, string, string, string, string, number, number, string, string | null, string | null, string | null, string]> = [
     ['lst_faraday', 'usr_oak', 'Faraday pouch kit', 'Phone and laptop sleeves that block radios.', 'Two lined pouches, one for a phone and one for a small laptop. No branding on the outer cloth. Ships in a plain mailer. Sample listing: do not send real XMR to the demo address.', 'products', 'physical', '0.42', 1, 1, ADDR.oak, null, null, 'Ships worldwide', '2026-12-18T10:00:00.000Z'],
@@ -74,26 +86,33 @@ export function seedIfEmpty(db: DatabaseSync) {
     ['lst_vps', 'usr_moss', 'Anonymous VPS, one month', 'A small VPS billed in XMR.', 'One month of a small virtual server. Login details are sent in the order workspace after payment. No email required.', 'products', 'service', '0.18', 1, 0, ADDR.moss, null, null, null, '2026-12-06T10:00:00.000Z']
   ]
 
-  for (const row of listings) insertListing.run(...row)
+  for (const row of listings) {
+    await db.run(
+      `insert into listings (id, seller_id, title, summary, description, category, delivery_type, price_xmr, payment_direct, payment_escrow, xmr_address, status, auction_ends_at, digital_content, ships_from, created_at)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)`,
+      row
+    )
+  }
 
-  db.prepare(
+  await db.run(
     `insert into orders (id, listing_id, buyer_id, seller_id, payment_mode, status, amount_xmr, pay_address, txid, sandbox, created_at, paid_at, fulfilled_at, completed_at)
-     values (?, ?, ?, ?, 'direct', 'completed', ?, ?, ?, 1, ?, ?, ?, ?)`
-  ).run(
-    'ord_seed_review',
-    'lst_guide',
-    'usr_buyer',
-    'usr_cairn',
-    '0.080000000441',
-    ADDR.cairn,
-    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-    '2026-12-03T10:00:00.000Z',
-    '2026-12-03T11:00:00.000Z',
-    '2026-12-03T12:00:00.000Z',
-    '2026-12-04T10:00:00.000Z'
+     values (?, ?, ?, ?, 'direct', 'completed', ?, ?, ?, 1, ?, ?, ?, ?)`,
+    [
+      'ord_seed_review',
+      'lst_guide',
+      'usr_buyer',
+      'usr_cairn',
+      '0.080000000441',
+      ADDR.cairn,
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      '2026-12-03T10:00:00.000Z',
+      '2026-12-03T11:00:00.000Z',
+      '2026-12-03T12:00:00.000Z',
+      '2026-12-04T10:00:00.000Z'
+    ]
   )
 
-  db.prepare('insert into reviews (id, order_id, listing_id, seller_id, buyer_id, rating, body, created_at) values (?, ?, ?, ?, ?, ?, ?, ?)').run(
+  await db.run('insert into reviews (id, order_id, listing_id, seller_id, buyer_id, rating, body, created_at) values (?, ?, ?, ?, ?, ?, ?, ?)', [
     'rev_seed',
     'ord_seed_review',
     'lst_guide',
@@ -102,10 +121,9 @@ export function seedIfEmpty(db: DatabaseSync) {
     5,
     'The guide arrived after the proof check. Clear and short.',
     '2026-12-04T10:00:00.000Z'
-  )
+  ])
 
-  const pay = db.prepare('insert into seller_pay (user_id, mode, webhook_secret, min_confirmations) values (?, ?, ?, 1)')
   for (const id of ['usr_seller', 'usr_oak', 'usr_night', 'usr_cairn', 'usr_signal', 'usr_moss']) {
-    pay.run(id, 'proof', `demo-webhook-${id}`)
+    await db.run('insert into seller_pay (user_id, mode, webhook_secret, min_confirmations) values (?, ?, ?, 1)', [id, 'proof', `demo-webhook-${id}`])
   }
 }
