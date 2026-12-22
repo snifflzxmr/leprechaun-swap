@@ -1,0 +1,82 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { bazaarGet, bazaarPost, type Me } from './api'
+
+export function BazaarShell({ children }: { children: React.ReactNode }) {
+  const [me, setMe] = useState<Me | null>(null)
+  const [node, setNode] = useState<string>('Checking Leprechaun Monero Node…')
+  const router = useRouter()
+  const pathname = usePathname()
+
+  useEffect(() => {
+    void bazaarGet<Me>('me').then(setMe).catch(() => setMe({ user: null, sandbox: true }))
+  }, [pathname])
+
+  useEffect(() => {
+    void bazaarGet<{ node: { online: boolean; height: number | null; network: string | null; rpc: string } }>('node')
+      .then(data => {
+        setNode(
+          data.node.online
+            ? `${data.node.rpc} · ${data.node.network ?? 'monero'} · height ${data.node.height?.toLocaleString('en-US') ?? '—'}`
+            : 'Monero node did not answer. Demo proofs still work.'
+        )
+      })
+      .catch(() => setNode('Monero node did not answer. Demo proofs still work.'))
+  }, [])
+
+  return (
+    <div className="mx-auto w-full max-w-[1100px] px-4 py-8 pb-24">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs tracking-[0.18em] text-[var(--lp-gold)] uppercase">Leprechaun Swap</p>
+          <h1 className="text-txt-high-contrast text-3xl font-bold">Leprechaun Bazaar</h1>
+          <p className="text-txt-med-contrast mt-2 max-w-2xl text-sm">
+            A non-custodial Monero marketplace. Payment goes to the seller. No KYC and no email.
+          </p>
+        </div>
+        <Link className="text-sm underline" href="/">
+          Need XMR? Swap on Leprechaun Swap
+        </Link>
+      </div>
+      <p className="text-txt-med-contrast mt-3 text-xs">{node}</p>
+      <nav className="mt-5 flex flex-wrap gap-2 text-sm">
+        <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar">
+          Browse
+        </Link>
+        <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/mediators">
+          Mediators
+        </Link>
+        <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/sell">
+          Sell
+        </Link>
+        <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/account">
+          Account
+        </Link>
+        <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/settings">
+          XMRPay
+        </Link>
+        {me?.user ? (
+          <button
+            className="rounded-full border border-[var(--hairline)] px-3 py-1"
+            onClick={() => {
+              void bazaarPost('auth/logout').then(() => {
+                router.push('/bazaar')
+                router.refresh()
+              })
+            }}
+          >
+            Sign out {me.user.username}
+          </button>
+        ) : (
+          <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/login">
+            Sign in
+          </Link>
+        )}
+      </nav>
+      <div className="mt-6">{children}</div>
+    </div>
+  )
+}

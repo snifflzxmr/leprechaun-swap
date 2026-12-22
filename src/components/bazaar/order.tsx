@@ -1,0 +1,225 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { bazaarGet, bazaarPost } from './api'
+
+type Order = {
+  id: string
+  status: string
+  paymentMode: string
+  amountXmr: string
+  usd: string
+  payAddress: string
+  uri: string
+  qr: string
+  sandbox: boolean
+  sampleAddress: boolean
+  listingTitle: string
+  deliveryType: string
+  buyer: string
+  seller: string
+  role: string
+  digital: string | null
+  messages: Array<{ id: string; body: string; username: string; pgp_armored: number }>
+  escrow: null | {
+    stage: string
+    buyer_payload: string
+    seller_payload: string
+    mediator_payload: string
+    decision: string | null
+  }
+  review: null | { rating: number; body: string }
+}
+
+const STEPS = ['pending_payment', 'payment_verified', 'fulfilled', 'completed']
+
+export function BazaarOrder({ id }: { id: string }) {
+  const [order, setOrder] = useState<Order | null>(null)
+  const [txid, setTxid] = useState('')
+  const [proof, setProof] = useState('')
+  const [message, setMessage] = useState('')
+  const [pgp, setPgp] = useState(false)
+  const [payload, setPayload] = useState('')
+  const [rating, setRating] = useState(5)
+  const [review, setReview] = useState('')
+  const [error, setError] = useState('')
+  const [note, setNote] = useState('')
+
+  async function reload() {
+    const data = await bazaarGet<{ order: Order }>(`orders/${id}`)
+    setOrder(data.order)
+  }
+
+  useEffect(() => {
+    void bazaarGet<{ order: Order }>(`orders/${id}`)
+      .then(data => setOrder(data.order))
+      .catch(err => setError(err instanceof Error ? err.message : 'Could not load order'))
+  }, [id])
+
+  if (!order) return <p>{error || 'Loading order…'}</p>
+
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <section>
+        <h2 className="text-xl font-semibold">{order.listingTitle}</h2>
+        <p className="text-txt-med-contrast mt-1 text-sm">
+          {order.buyer} → {order.seller} · {order.paymentMode}
+        </p>
+        <ol className="mt-4 flex flex-wrap gap-2 text-xs">
+          {STEPS.map(step => (
+            <li key={step} className={`rounded-full border px-2 py-1 ${order.status === step ? 'border-[var(--lp-gold)]' : 'border-[var(--hairline)]'}`}>
+              {step.replaceAll('_', ' ')}
+            </li>
+          ))}
+          {order.status === 'disputed' ? <li className="rounded-full border border-[var(--lp-gold)] px-2 py-1">disputed</li> : null}
+        </ol>
+        {order.status === 'pending_payment' ? (
+          <div className="mt-4 rounded-2xl border border-[var(--hairline)] p-4">
+            <p className="text-sm font-semibold">{order.amountXmr} XMR</p>
+            <p className="text-txt-med-contrast text-xs">{order.usd} reference estimate</p>
+            {order.qr.startsWith('<svg ') && order.qr.endsWith('</svg>') && !order.qr.includes('<script') ? (
+              <div className="mt-3 max-w-[240px] rounded-xl bg-white p-2" dangerouslySetInnerHTML={{ __html: order.qr }} />
+            ) : null}
+            <p className="mt-3 break-all text-xs">{order.payAddress}</p>
+            {order.sampleAddress ? (
+              <p className="mt-2 text-xs">Sample listing address. Do not send real XMR to it.</p>
+            ) : null}
+            <p className="mt-2 break-all text-xs">{order.uri}</p>
+            <button className="mt-2 text-sm underline" onClick={() => void navigator.clipboard.writeText(order.uri)}>
+              Copy wallet URI
+            </button>
+            <div className="mt-4 grid gap-2">
+              <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="txid" value={txid} onChange={event => setTxid(event.target.value)} />
+              <textarea className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="tx key or tx proof" value={proof} onChange={event => setProof(event.target.value)} />
+              {order.sandbox ? (
+                <button
+                  className="text-left text-sm underline"
+                  onClick={() => {
+                    const bytes = new Uint8Array(32)
+                    crypto.getRandomValues(bytes)
+                    setTxid(Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join(''))
+                    setProof('SANDBOX-PROOF')
+                    setError('')
+                  }}
+                >
+                  Fill Sandbox / Demo Proof
+                </button>
+              ) : null}
+              <button
+                className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
+                onClick={() => {
+                  void fetch('/api/xmrpay/verify', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ order_id: order.id, txid, proof })
+                  })
+                    .then(async response => {
+                      const data = (await response.json()) as { paid?: boolean; reason?: string; error?: string }
+                      if (!response.ok || !data.paid) throw new Error(data.reason || data.error || 'Not paid')
+                      setError('')
+                      setNote(data.reason || 'Payment verified')
+                      await reload()
+                    })
+                    .catch(err => setError(err instanceof Error ? err.message : 'Verify failed'))
+                }}
+              >
+                Verify payment
+              </button>
+              <p className="text-txt-med-contrast text-xs">
+                A real txid and proof are checked on the Leprechaun Monero Node. SANDBOX-PROOF is the labeled demo verifier.
+              </p>
+            </div>
+          </div>
+        ) : null}
+        {order.digital ? (
+          <pre className="mt-4 overflow-auto rounded-2xl border border-[var(--hairline)] p-3 text-xs whitespace-pre-wrap">{order.digital}</pre>
+        ) : null}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {order.role === 'seller' ? (
+            <button className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm" onClick={() => void bazaarPost('orders/fulfill', { orderId: order.id }).then(reload)}>
+              Mark fulfilled
+            </button>
+          ) : null}
+          {order.role === 'buyer' ? (
+            <button className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm" onClick={() => void bazaarPost('orders/complete', { orderId: order.id }).then(reload)}>
+              Mark completed
+            </button>
+          ) : null}
+          <button className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm" onClick={() => void bazaarPost('orders/dispute', { orderId: order.id }).then(reload)}>
+            Dispute
+          </button>
+        </div>
+        {order.status === 'completed' && order.role === 'buyer' && !order.review ? (
+          <div className="mt-4 grid gap-2">
+            <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" type="number" min={1} max={5} value={rating} onChange={event => setRating(Number(event.target.value))} />
+            <textarea className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={review} onChange={event => setReview(event.target.value)} placeholder="Verified buyer review" />
+            <button className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm" onClick={() => void bazaarPost('reviews', { orderId: order.id, rating, body: review }).then(reload)}>
+              Submit review
+            </button>
+          </div>
+        ) : null}
+      </section>
+      <section>
+        <h3 className="font-semibold">Messages</h3>
+        <ul className="mt-2 space-y-2 text-sm">
+          {order.messages.map(item => (
+            <li key={item.id} className="rounded-xl border border-[var(--hairline)] p-2">
+              <strong>{item.username}</strong>
+              {item.pgp_armored ? ' · PGP' : ''}
+              <pre className="whitespace-pre-wrap">{item.body}</pre>
+            </li>
+          ))}
+        </ul>
+        <textarea className="mt-2 w-full rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={message} onChange={event => setMessage(event.target.value)} />
+        <label className="mt-1 flex gap-2 text-sm">
+          <input type="checkbox" checked={pgp} onChange={event => setPgp(event.target.checked)} /> PGP armored block
+        </label>
+        <button
+          className="mt-2 rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
+          onClick={() => {
+            const body = pgp && !message.includes('BEGIN PGP MESSAGE') ? `-----BEGIN PGP MESSAGE-----\n${message}\n-----END PGP MESSAGE-----` : message
+            void bazaarPost('messages', { orderId: order.id, body, pgp }).then(() => {
+              setMessage('')
+              return reload()
+            })
+          }}
+        >
+          Send
+        </button>
+        {order.escrow ? (
+          <div className="mt-6 rounded-2xl border border-[var(--hairline)] p-4">
+            <h3 className="font-semibold">2-of-3 escrow · {order.escrow.stage}</h3>
+            <p className="text-txt-med-contrast mt-1 text-xs">Exchange multisig sync payloads only. Never paste a seed, mnemonic, or spend key.</p>
+            <ol className="mt-2 text-xs">
+              <li>Preparation</li>
+              <li>Deposit</li>
+              <li>Decision</li>
+              <li>Payout</li>
+            </ol>
+            <textarea className="mt-2 w-full rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-xs" value={payload} onChange={event => setPayload(event.target.value)} placeholder="Multisig sync payload" />
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button className="rounded-xl border px-3 py-1 text-sm" onClick={() => void bazaarPost('escrow', { orderId: order.id, payload, signoff: true }).then(reload)}>
+                Save payload and sign off
+              </button>
+              {(['preparation', 'deposit', 'decision', 'payout'] as const).map(stage => (
+                <button key={stage} className="rounded-xl border px-3 py-1 text-sm" onClick={() => void bazaarPost('escrow', { orderId: order.id, stage }).then(reload)}>
+                  {stage}
+                </button>
+              ))}
+              <button className="rounded-xl border px-3 py-1 text-sm" onClick={() => void bazaarPost('escrow', { orderId: order.id, decision: 'release' }).then(reload)}>
+                Release
+              </button>
+              <button className="rounded-xl border px-3 py-1 text-sm" onClick={() => void bazaarPost('escrow', { orderId: order.id, decision: 'refund' }).then(reload)}>
+                Refund
+              </button>
+            </div>
+            {order.escrow.decision ? <p className="mt-2 text-sm">Decision: {order.escrow.decision}</p> : null}
+          </div>
+        ) : null}
+        {note ? <p className="mt-3 text-sm">{note}</p> : null}
+        {error ? <p className="mt-3 text-sm">{error}</p> : null}
+      </section>
+    </div>
+  )
+}
