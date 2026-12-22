@@ -75,8 +75,12 @@ test('bazaar store stays on sqlite until a postgres url is set', async () => {
     const imageColumns = await db.sqlAll<{ name: string }>('pragma table_info(listings)')
     assert.equal(imageColumns.some(column => column.name === 'image_data'), true)
     assert.equal(imageColumns.some(column => column.name === 'images_json'), true)
+    const escrowColumns = await db.sqlAll<{ name: string }>('pragma table_info(escrow)')
+    assert.equal(escrowColumns.some(column => column.name === 'multisig_address'), true)
     const dbSource = readFileSync(new URL('../src/lib/bazaar/db.ts', import.meta.url), 'utf8')
     assert.match(dbSource, /alter table listings add column if not exists images_json text/)
+    assert.match(dbSource, /alter table escrow add column if not exists multisig_address text/)
+    assert.match(dbSource, /ensureSnifflzMediator/)
     process.env.POSTGRES_URL = 'postgresql://bazaar:bazaar@127.0.0.1/bazaar'
     assert.equal(db.bazaarStoreKind(), 'postgres')
     process.env.DATABASE_URL = 'postgresql://bazaar:bazaar@127.0.0.1/bazaar'

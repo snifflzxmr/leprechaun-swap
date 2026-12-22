@@ -17,6 +17,16 @@ export async function bazaarPost<T>(path: string, body: unknown = {}): Promise<T
   return data
 }
 
+export async function bazaarDelete<T>(path: string): Promise<T> {
+  const response = await fetch(`/api/bazaar/${path}`, {
+    method: 'DELETE',
+    credentials: 'same-origin'
+  })
+  const data = (await response.json()) as T & { error?: string }
+  if (!response.ok) throw new Error(data.error || 'Request failed')
+  return data
+}
+
 export async function bazaarPatch<T>(path: string, body: unknown = {}): Promise<T> {
   const response = await fetch(`/api/bazaar/${path}`, {
     method: 'PATCH',

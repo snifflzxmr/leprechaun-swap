@@ -1,4 +1,5 @@
-import { bazaarStoreKind, newId, nowIso, sqlGet, sqlRun } from '@/lib/bazaar/db'
+import { bazaarStore, bazaarStoreKind, newId, nowIso, sqlGet, sqlRun } from '@/lib/bazaar/db'
+import { ensureSnifflzMediator } from '@/lib/bazaar/cleanup'
 import {
   clearSessionCookie,
   createSession,
@@ -24,12 +25,15 @@ import {
   getSellerPay,
   listMediators,
   listOrders,
+  myMediatorProfile,
   placeBid,
+  saveMediatorProfile,
   saveSellerPay,
   searchListings,
   sellerListings,
   sellerProfile,
   setListingStatus,
+  unregisterMediator,
   updateEscrow,
   updateListing,
   verifyOrderPayment
@@ -101,7 +105,13 @@ export async function GET(request: Request, ctx: Ctx) {
       return listing ? json({ listing }) : json({ error: 'not found' }, 404)
     }
     if (path === 'categories') return json({ categories: await listCategories() })
-    if (path === 'mediators') return json({ mediators: await listMediators() })
+    if (path === 'mediators') {
+      return json({
+        mediators: await listMediators(),
+        mine: user ? await myMediatorProfile(user) : null,
+        signedIn: Boolean(user)
+      })
+    }
     if (path.startsWith('sellers/')) {
       const profile = await sellerProfile(decodeURIComponent(path.slice('sellers/'.length)))
       return profile ? json({ profile }) : json({ error: 'not found' }, 404)
@@ -157,6 +167,7 @@ export async function POST(request: Request, ctx: Ctx) {
       } catch {
         return json({ error: 'That username is taken.' }, 409)
       }
+      if (username === 'snifflz') await ensureSnifflzMediator(await bazaarStore())
       const token = await createSession(id)
       return json({ ok: true }, 200, { 'set-cookie': sessionCookie(token) })
     }
@@ -225,6 +236,10 @@ export async function POST(request: Request, ctx: Ctx) {
       await updateEscrow(user, String(body.orderId ?? ''), body)
       return json({ ok: true })
     }
+    if (path === 'mediators') {
+      if (rateLimited(`mediator:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
+      return json({ mediator: await saveMediatorProfile(user, body) })
+    }
     if (path === 'verify') {
       if (rateLimited(`verify:${clientKey(request)}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
       const result = await verifyOrderPayment(user, String(body.orderId ?? ''), String(body.txid ?? ''), String(body.proof ?? ''))
@@ -262,6 +277,22 @@ export async function POST(request: Request, ctx: Ctx) {
       return json({ status: result.status, body: result.body, dryRun: true })
     }
     return json({ error: 'not found' }, 404)
+  } catch (error) {
+    return fail(error)
+  }
+}
+
+export async function DELETE(request: Request, ctx: Ctx) {
+  const blocked = assertBrowserWrite(request)
+  if (blocked) return blocked
+  const path = parts((await ctx.params).path)
+  const user = await userFromRequest(request)
+  try {
+    if (!user) return json({ error: 'sign in required' }, 401)
+    if (path !== 'mediators') return json({ error: 'not found' }, 404)
+    if (rateLimited(`mediator:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
+    await unregisterMediator(user)
+    return json({ ok: true })
   } catch (error) {
     return fail(error)
   }

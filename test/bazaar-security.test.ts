@@ -34,6 +34,8 @@ test('bazaar route never fetches a request-derived webhook url', { concurrency: 
   assert.match(route, /dryRun: true/)
   assert.match(route, /storage: bazaarStoreKind\(\)/)
   assert.match(route, /sign in required/)
+  assert.match(route, /export async function DELETE/)
+  assert.match(route, /assertBrowserWrite/)
   assert.match(bridge, /fetch\(`\$\{base\.replace/)
   assert.equal(bridge.includes('request.url'), false)
 })
