@@ -2,44 +2,33 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { bazaarGet } from './api'
-
-type Listing = {
-  id: string
-  title: string
-  summary: string
-  category: string
-  priceXmr: string
-  usd: string
-  seller: string
-  bonded: boolean
-  escrowEnabled: boolean
-  completedTrades: number
-  deliveryType: string
-}
-
-const CATEGORIES = [
-  ['', 'All'],
-  ['products', 'Products'],
-  ['services', 'Services'],
-  ['digital', 'Digital Downloads'],
-  ['jobs', 'Jobs / Hire'],
-  ['auctions', 'Auctions'],
-  ['local', 'Local / Rentals']
-]
+import { bazaarGet, type BazaarCategory, type ListingCard } from './api'
+import { ListingThumb } from './listing-thumb'
 
 export function BazaarBrowse() {
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('')
   const [sort, setSort] = useState('newest')
-  const [pay, setPay] = useState('')
-  const [listings, setListings] = useState<Listing[]>([])
+  const [escrow, setEscrow] = useState(false)
+  const [bonded, setBonded] = useState(false)
+  const [pgp, setPgp] = useState(false)
+  const [listings, setListings] = useState<ListingCard[]>([])
+  const [categories, setCategories] = useState<BazaarCategory[]>([])
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const params = new URLSearchParams({ q, category, sort, pay })
+    void bazaarGet<{ categories: BazaarCategory[] }>('categories')
+      .then(data => setCategories(data.categories))
+      .catch(() => setCategories([]))
+  }, [])
+
+  useEffect(() => {
+    const params = new URLSearchParams({ q, category, sort })
+    if (escrow) params.set('escrow', '1')
+    if (bonded) params.set('bonded', '1')
+    if (pgp) params.set('pgp', '1')
     const handle = window.setTimeout(() => {
-      void bazaarGet<{ listings: Listing[] }>(`listings?${params}`)
+      void bazaarGet<{ listings: ListingCard[] }>(`listings?${params}`)
         .then(data => {
           setListings(data.listings)
           setError('')
@@ -47,14 +36,16 @@ export function BazaarBrowse() {
         .catch(err => setError(err instanceof Error ? err.message : 'Could not load listings'))
     }, 150)
     return () => window.clearTimeout(handle)
-  }, [q, category, sort, pay])
+  }, [q, category, sort, escrow, bonded, pgp])
+
+  const total = categories.reduce((sum, item) => sum + item.listingCount, 0)
 
   return (
     <div>
       <div className="grid gap-3 md:grid-cols-4">
         <input
-          className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm md:col-span-2"
-          placeholder="Search listings"
+          className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm md:col-span-3"
+          placeholder="Search listings, sellers, or keywords"
           value={q}
           onChange={event => setQ(event.target.value)}
         />
@@ -62,45 +53,72 @@ export function BazaarBrowse() {
           <option value="newest">Newest</option>
           <option value="price_asc">Price: Low to High</option>
           <option value="price_desc">Price: High to Low</option>
-          <option value="trusted">Most Trusted</option>
-        </select>
-        <select className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={pay} onChange={event => setPay(event.target.value)}>
-          <option value="">Any payment mode</option>
-          <option value="direct">Direct XMRPay</option>
-          <option value="escrow">2-of-3 Escrow</option>
-          <option value="bonded">Bonded Sellers</option>
+          <option value="trades">Most trades</option>
         </select>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        {CATEGORIES.map(([id, label]) => (
+        <button
+          className={`rounded-full border px-3 py-1 text-sm ${category === '' ? 'border-[var(--lp-gold)] bg-[var(--lp-emerald)]/10' : 'border-[var(--hairline)]'}`}
+          onClick={() => setCategory('')}
+        >
+          All · {total}
+        </button>
+        {categories.map(item => (
           <button
-            key={id || 'all'}
-            className={`rounded-full border px-3 py-1 text-sm ${category === id ? 'border-[var(--lp-gold)]' : 'border-[var(--hairline)]'}`}
-            onClick={() => setCategory(id)}
+            key={item.slug}
+            className={`rounded-full border px-3 py-1 text-sm ${category === item.slug ? 'border-[var(--lp-gold)] bg-[var(--lp-emerald)]/10' : 'border-[var(--hairline)]'}`}
+            onClick={() => setCategory(item.slug)}
+          >
+            {item.name} · {item.listingCount}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {(
+          [
+            [escrow, setEscrow, 'Escrow enabled'],
+            [bonded, setBonded, 'Bonded sellers'],
+            [pgp, setPgp, 'PGP verified']
+          ] as const
+        ).map(([on, setOn, label]) => (
+          <button
+            key={label}
+            className={`rounded-full border px-3 py-1 text-sm ${on ? 'border-[var(--lp-gold)] bg-[var(--lp-gold)]/15' : 'border-[var(--hairline)]'}`}
+            onClick={() => setOn(!on)}
           >
             {label}
           </button>
         ))}
       </div>
       {error ? <p className="mt-4 text-sm">{error}</p> : null}
+      {listings.length === 0 && !error ? <p className="text-txt-med-contrast mt-5 text-sm">No listings match these filters.</p> : null}
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         {listings.map(listing => (
-          <Link key={listing.id} href={`/bazaar/listing/${listing.id}`} className="rounded-2xl border border-[var(--hairline)] p-4">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="text-txt-high-contrast text-lg font-semibold">{listing.title}</h2>
-              <div className="text-right">
-                <div className="font-semibold">{listing.priceXmr} XMR</div>
-                <div className="text-txt-med-contrast text-xs">{listing.usd} est.</div>
+          <article key={listing.id} className="overflow-hidden rounded-2xl border border-[var(--hairline)]">
+            <Link href={`/bazaar/listing/${listing.id}`} className="block">
+              <ListingThumb image={listing.image} title={listing.title} />
+              <div className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="text-txt-high-contrast text-lg font-semibold">{listing.title}</h2>
+                  <div className="text-right">
+                    <div className="font-semibold">{listing.priceXmr} XMR</div>
+                    <div className="text-txt-med-contrast text-xs">{listing.usd} est.</div>
+                  </div>
+                </div>
+                <p className="text-txt-med-contrast mt-2 text-sm">{listing.summary}</p>
               </div>
+            </Link>
+            <div className="flex flex-wrap items-center gap-2 px-4 pb-4 text-xs">
+              <Link className="underline" href={`/bazaar/seller/${listing.seller}`}>
+                {listing.seller}
+              </Link>
+              <span>{listing.completedTrades} trades</span>
+              {listing.rating ? <span>{listing.rating}★</span> : null}
+              {listing.escrowEnabled ? <span className="rounded-full border border-[var(--hairline)] px-2 py-0.5">Escrow</span> : null}
+              {listing.bonded ? <span className="rounded-full border border-[var(--hairline)] px-2 py-0.5">Bonded</span> : null}
+              {listing.pgpVerified ? <span className="rounded-full border border-[var(--hairline)] px-2 py-0.5">PGP</span> : null}
             </div>
-            <p className="text-txt-med-contrast mt-2 text-sm">{listing.summary}</p>
-            <p className="mt-3 text-xs">
-              {listing.seller}
-              {listing.bonded ? ' · Bonded' : ''}
-              {listing.escrowEnabled ? ' · Escrow' : ' · Direct XMRPay'}
-              {` · ${listing.completedTrades} trades`}
-            </p>
-          </Link>
+          </article>
         ))}
       </div>
     </div>

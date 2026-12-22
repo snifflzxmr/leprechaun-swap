@@ -31,7 +31,24 @@ type Order = {
   review: null | { rating: number; body: string }
 }
 
-const STEPS = ['pending_payment', 'payment_verified', 'fulfilled', 'completed']
+const STEPS = [
+  ['pending_payment', 'Invoice Created'],
+  ['payment_verified', 'Paid on-chain'],
+  ['fulfilled', 'Fulfilled'],
+  ['completed', 'Completed']
+] as const
+
+function stepIndex(status: string) {
+  if (status === 'fulfilled') return 2
+  if (status === 'completed') return 3
+  if (status === 'payment_verified') return 1
+  if (status === 'pending_payment') return 0
+  return -1
+}
+
+function safeQr(svg: string) {
+  return svg.startsWith('<svg ') && svg.endsWith('</svg>') && !svg.includes('<script') && !svg.includes('javascript:')
+}
 
 export function BazaarOrder({ id }: { id: string }) {
   const [order, setOrder] = useState<Order | null>(null)
@@ -44,10 +61,16 @@ export function BazaarOrder({ id }: { id: string }) {
   const [review, setReview] = useState('')
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
+  const [copied, setCopied] = useState('')
 
   async function reload() {
     const data = await bazaarGet<{ order: Order }>(`orders/${id}`)
     setOrder(data.order)
+  }
+
+  async function copy(label: string, value: string) {
+    await navigator.clipboard.writeText(value)
+    setCopied(label)
   }
 
   useEffect(() => {
@@ -58,6 +81,8 @@ export function BazaarOrder({ id }: { id: string }) {
 
   if (!order) return <p>{error || 'Loading order…'}</p>
 
+  const current = stepIndex(order.status)
+
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <section>
@@ -65,29 +90,42 @@ export function BazaarOrder({ id }: { id: string }) {
         <p className="text-txt-med-contrast mt-1 text-sm">
           {order.buyer} → {order.seller} · {order.paymentMode}
         </p>
-        <ol className="mt-4 flex flex-wrap gap-2 text-xs">
-          {STEPS.map(step => (
-            <li key={step} className={`rounded-full border px-2 py-1 ${order.status === step ? 'border-[var(--lp-gold)]' : 'border-[var(--hairline)]'}`}>
-              {step.replaceAll('_', ' ')}
+        <ol className="mt-4 grid gap-2 sm:grid-cols-4">
+          {STEPS.map(([status, label], index) => (
+            <li
+              key={status}
+              className={`rounded-xl border px-3 py-2 text-xs ${current >= index ? 'border-[var(--lp-gold)] bg-[var(--lp-emerald)]/10' : 'border-[var(--hairline)]'}`}
+            >
+              <span className="block font-semibold">{index + 1}</span>
+              {label}
             </li>
           ))}
-          {order.status === 'disputed' ? <li className="rounded-full border border-[var(--lp-gold)] px-2 py-1">disputed</li> : null}
         </ol>
+        {order.status === 'disputed' ? <p className="mt-2 text-sm">This order is disputed.</p> : null}
         {order.status === 'pending_payment' ? (
           <div className="mt-4 rounded-2xl border border-[var(--hairline)] p-4">
             <p className="text-sm font-semibold">{order.amountXmr} XMR</p>
             <p className="text-txt-med-contrast text-xs">{order.usd} reference estimate</p>
-            {order.qr.startsWith('<svg ') && order.qr.endsWith('</svg>') && !order.qr.includes('<script') ? (
-              <div className="mt-3 max-w-[240px] rounded-xl bg-white p-2" dangerouslySetInnerHTML={{ __html: order.qr }} />
+            {safeQr(order.qr) ? (
+              // SVG is generated on this origin and already stripped of scripts.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img alt="Monero payment QR" className="mt-3 max-w-[240px] rounded-xl bg-white p-2" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(order.qr)}`} />
             ) : null}
             <p className="mt-3 break-all text-xs">{order.payAddress}</p>
-            {order.sampleAddress ? (
-              <p className="mt-2 text-xs">Sample listing address. Do not send real XMR to it.</p>
-            ) : null}
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button className="text-sm underline" onClick={() => void copy('address', String(order.payAddress))}>
+                Copy address
+              </button>
+              <button className="text-sm underline" onClick={() => void copy('amount', order.amountXmr)}>
+                Copy amount
+              </button>
+              <button className="text-sm underline" onClick={() => void copy('URI', order.uri)}>
+                Copy monero: URI
+              </button>
+            </div>
+            {copied ? <p className="mt-1 text-xs">Copied {copied}.</p> : null}
+            {order.sampleAddress ? <p className="mt-2 text-xs">Sample listing address. Do not send real XMR to it.</p> : null}
             <p className="mt-2 break-all text-xs">{order.uri}</p>
-            <button className="mt-2 text-sm underline" onClick={() => void navigator.clipboard.writeText(order.uri)}>
-              Copy wallet URI
-            </button>
             <div className="mt-4 grid gap-2">
               <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="txid" value={txid} onChange={event => setTxid(event.target.value)} />
               <textarea className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="tx key or tx proof" value={proof} onChange={event => setProof(event.target.value)} />
@@ -136,12 +174,12 @@ export function BazaarOrder({ id }: { id: string }) {
           <pre className="mt-4 overflow-auto rounded-2xl border border-[var(--hairline)] p-3 text-xs whitespace-pre-wrap">{order.digital}</pre>
         ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
-          {order.role === 'seller' ? (
+          {order.role === 'seller' && order.status === 'payment_verified' ? (
             <button className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm" onClick={() => void bazaarPost('orders/fulfill', { orderId: order.id }).then(reload)}>
-              Mark fulfilled
+              Mark Shipped / Fulfilled
             </button>
           ) : null}
-          {order.role === 'buyer' ? (
+          {order.role === 'buyer' && order.status === 'fulfilled' ? (
             <button className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm" onClick={() => void bazaarPost('orders/complete', { orderId: order.id }).then(reload)}>
               Mark completed
             </button>
@@ -152,12 +190,30 @@ export function BazaarOrder({ id }: { id: string }) {
         </div>
         {order.status === 'completed' && order.role === 'buyer' && !order.review ? (
           <div className="mt-4 grid gap-2">
-            <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" type="number" min={1} max={5} value={rating} onChange={event => setRating(Number(event.target.value))} />
-            <textarea className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={review} onChange={event => setReview(event.target.value)} placeholder="Verified buyer review" />
+            <p className="text-sm font-semibold">Verified buyer review</p>
+            <div className="flex gap-1">
+              {[1, 2, 3, 4, 5].map(star => (
+                <button
+                  key={star}
+                  type="button"
+                  className={`text-xl ${star <= rating ? 'text-[var(--lp-gold)]' : 'text-txt-med-contrast'}`}
+                  onClick={() => setRating(star)}
+                  aria-label={`${star} stars`}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+            <textarea className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={review} onChange={event => setReview(event.target.value)} placeholder="How did the trade go?" />
             <button className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm" onClick={() => void bazaarPost('reviews', { orderId: order.id, rating, body: review }).then(reload)}>
               Submit review
             </button>
           </div>
+        ) : null}
+        {order.review ? (
+          <p className="mt-4 text-sm">
+            Your review: {order.review.rating}/5 · {order.review.body}
+          </p>
         ) : null}
       </section>
       <section>

@@ -58,6 +58,8 @@ export const BAZAAR_SCHEMA = [
       auction_ends_at text,
       digital_content text,
       ships_from text,
+      image_data text,
+      stock integer not null default 1,
       created_at text not null
     )`,
   `create table if not exists bids (
@@ -134,8 +136,26 @@ export const BAZAAR_SCHEMA = [
   `create table if not exists app_kv (
       key text primary key,
       value text not null
+    )`,
+  `create table if not exists bazaar_categories (
+      id text primary key,
+      slug text not null unique,
+      name text not null,
+      name_key text not null unique,
+      is_default integer not null default 0,
+      created_by text,
+      created_at text not null
     )`
 ]
+
+const DEFAULT_CATEGORIES = [
+  ['cat_products', 'products', 'Products'],
+  ['cat_services', 'services', 'Services'],
+  ['cat_digital', 'digital', 'Digital Downloads'],
+  ['cat_jobs', 'jobs', 'Jobs / Hire'],
+  ['cat_auctions', 'auctions', 'Auctions'],
+  ['cat_local', 'local', 'Local / Rentals']
+] as const
 
 const cache = globalThis as unknown as {
   bazaarNeon?: { url: string; sql: NeonQueryFunction<false, false> }
@@ -204,11 +224,46 @@ function postgresStore(sql: NeonQueryFunction<false, false>): BazaarStore {
   }
 }
 
+async function listingColumns(store: BazaarStore): Promise<Set<string>> {
+  if (store.kind === 'sqlite') {
+    const rows = await store.all<{ name: string }>('pragma table_info(listings)')
+    return new Set(rows.map(row => row.name))
+  }
+  const rows = await store.all<{ column_name: string }>(
+    `select column_name from information_schema.columns where table_schema = 'public' and table_name = ?`,
+    ['listings']
+  )
+  return new Set(rows.map(row => row.column_name))
+}
+
+async function migrateStore(store: BazaarStore) {
+  const columns = await listingColumns(store)
+  if (!columns.has('image_data')) await store.run('alter table listings add column image_data text')
+  if (!columns.has('stock')) await store.run('alter table listings add column stock integer not null default 1')
+  const created = nowIso()
+  for (const [id, slug, name] of DEFAULT_CATEGORIES) {
+    if (store.kind === 'postgres') {
+      await store.run(
+        `insert into bazaar_categories (id, slug, name, name_key, is_default, created_at)
+         values (?, ?, ?, ?, 1, ?) on conflict (slug) do nothing`,
+        [id, slug, name, name.toLowerCase(), created]
+      )
+    } else {
+      await store.run(
+        `insert or ignore into bazaar_categories (id, slug, name, name_key, is_default, created_at)
+         values (?, ?, ?, ?, 1, ?)`,
+        [id, slug, name, name.toLowerCase(), created]
+      )
+    }
+  }
+}
+
 async function openStore(): Promise<BazaarStore> {
   const sql = getDb()
   if (sql) {
     const store = postgresStore(sql)
     for (const statement of BAZAAR_SCHEMA) await store.run(statement)
+    await migrateStore(store)
     await seedIfEmpty(store)
     await hardenHostedAccounts(store)
     return store
@@ -224,6 +279,7 @@ async function openStore(): Promise<BazaarStore> {
     cache.bazaarSqlite = db
   }
   const store = sqliteStore(cache.bazaarSqlite)
+  await migrateStore(store)
   await seedIfEmpty(store)
   await hardenHostedAccounts(store)
   return store

@@ -17,6 +17,18 @@ export async function bazaarPost<T>(path: string, body: unknown = {}): Promise<T
   return data
 }
 
+export async function bazaarPatch<T>(path: string, body: unknown = {}): Promise<T> {
+  const response = await fetch(`/api/bazaar/${path}`, {
+    method: 'PATCH',
+    credentials: 'same-origin',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  })
+  const data = (await response.json()) as T & { error?: string }
+  if (!response.ok) throw new Error(data.error || 'Request failed')
+  return data
+}
+
 export type Me = {
   user: null | {
     username: string
@@ -26,4 +38,30 @@ export type Me = {
     pgpFingerprint: string | null
   }
   sandbox: boolean
+}
+
+export type BazaarCategory = {
+  slug: string
+  name: string
+  isDefault: boolean
+  listingCount: number
+}
+
+export type ListingCard = {
+  id: string
+  title: string
+  summary: string
+  category: string
+  priceXmr: string
+  usd: string
+  seller: string
+  bonded: boolean
+  escrowEnabled: boolean
+  pgpVerified: boolean
+  completedTrades: number
+  rating: string | null
+  reviewCount: number
+  deliveryType: string
+  image: string | null
+  stock: number
 }

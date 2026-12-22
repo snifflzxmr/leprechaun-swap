@@ -27,12 +27,14 @@ import {
   placeBid,
   saveSellerPay,
   searchListings,
+  sellerListings,
   sellerProfile,
   setListingStatus,
   updateEscrow,
   updateListing,
   verifyOrderPayment
 } from '@/lib/bazaar/service'
+import { createCategory, listCategories } from '@/lib/bazaar/categories'
 import { handleXmrpayWebhook } from '@/lib/bazaar/webhook'
 import { probeMoneroNode, sandboxEnabled, signWebhook } from '@/lib/bazaar/xmrpay'
 
@@ -50,9 +52,9 @@ function fail(error: unknown): Response {
   return json({ error: publicError(error) }, 400)
 }
 
-async function readBody(request: Request): Promise<Record<string, unknown>> {
+async function readBody(request: Request, maxBytes = 32_000): Promise<Record<string, unknown>> {
   const raw = await request.text()
-  if (raw.length > 32_000) throw new BazaarError('payload too large', 413)
+  if (raw.length > maxBytes) throw new BazaarError('payload too large', 413)
   if (!raw) return {}
   try {
     const parsed = JSON.parse(raw) as unknown
@@ -84,15 +86,23 @@ export async function GET(request: Request, ctx: Ctx) {
           q: url.searchParams.get('q') ?? '',
           category: url.searchParams.get('category') ?? '',
           sort: url.searchParams.get('sort') ?? 'newest',
-          pay: url.searchParams.get('pay') ?? ''
+          pay: url.searchParams.get('pay') ?? '',
+          escrow: url.searchParams.get('escrow') ?? '',
+          bonded: url.searchParams.get('bonded') ?? '',
+          pgp: url.searchParams.get('pgp') ?? ''
         }),
         sandbox: sandboxEnabled()
       })
     }
+    if (path === 'my-listings') {
+      if (!user) return json({ error: 'sign in required' }, 401)
+      return json({ listings: await sellerListings(user) })
+    }
     if (path.startsWith('listings/')) {
-      const listing = await getListing(path.slice('listings/'.length))
+      const listing = await getListing(path.slice('listings/'.length), user)
       return listing ? json({ listing }) : json({ error: 'not found' }, 404)
     }
+    if (path === 'categories') return json({ categories: await listCategories() })
     if (path === 'mediators') return json({ mediators: await listMediators() })
     if (path.startsWith('sellers/')) {
       const profile = await sellerProfile(decodeURIComponent(path.slice('sellers/'.length)))
@@ -179,8 +189,13 @@ export async function POST(request: Request, ctx: Ctx) {
     }
 
     if (!user) return json({ error: 'sign in required' }, 401)
-    const body = await readBody(request)
+    const listingWrite = path === 'listings' || path === 'listings/update' || path.startsWith('listings/')
+    const body = await readBody(request, listingWrite ? 450_000 : 32_000)
 
+    if (path === 'categories') {
+      if (rateLimited(`category:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
+      return json(await createCategory(user.id, body.name))
+    }
     if (path === 'listings') {
       if (rateLimited(`listing:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
       return json({ id: await createListing(user, body) })
@@ -258,6 +273,24 @@ export async function POST(request: Request, ctx: Ctx) {
       return json({ status: result.status, body: result.body, dryRun: true })
     }
     return json({ error: 'not found' }, 404)
+  } catch (error) {
+    return fail(error)
+  }
+}
+
+export async function PATCH(request: Request, ctx: Ctx) {
+  const blocked = assertBrowserWrite(request)
+  if (blocked) return blocked
+  const path = parts((await ctx.params).path)
+  const user = await userFromRequest(request)
+  try {
+    if (!user) return json({ error: 'sign in required' }, 401)
+    if (!path.startsWith('listings/') || path === 'listings/update') return json({ error: 'not found' }, 404)
+    const listingId = path.slice('listings/'.length)
+    if (listingId.includes('/')) return json({ error: 'not found' }, 404)
+    const body = await readBody(request, 450_000)
+    await updateListing(user, listingId, body)
+    return json({ ok: true })
   } catch (error) {
     return fail(error)
   }

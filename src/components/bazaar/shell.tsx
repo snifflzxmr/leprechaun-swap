@@ -29,7 +29,7 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-4 py-8 pb-24">
+    <div className="mx-auto w-full max-w-[1100px] px-4 py-8 pb-32">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <Link href="/bazaar" className="shrink-0">
