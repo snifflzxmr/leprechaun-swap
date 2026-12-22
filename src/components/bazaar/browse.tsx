@@ -16,6 +16,7 @@ export function BazaarBrowse() {
   const [listings, setListings] = useState<ListingCard[]>([])
   const [categories, setCategories] = useState<BazaarCategory[]>([])
   const [error, setError] = useState('')
+  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     void bazaarGet<{ categories: BazaarCategory[] }>('categories')
@@ -33,8 +34,12 @@ export function BazaarBrowse() {
         .then(data => {
           setListings(data.listings)
           setError('')
+          setLoaded(true)
         })
-        .catch(err => setError(err instanceof Error ? err.message : 'Could not load listings'))
+        .catch(err => {
+          setError(err instanceof Error ? err.message : 'Could not load listings')
+          setLoaded(true)
+        })
     }, 150)
     return () => window.clearTimeout(handle)
   }, [q, category, sort, escrow, bonded, pgp])
@@ -92,7 +97,13 @@ export function BazaarBrowse() {
         ))}
       </div>
       {error ? <p className="mt-4 text-sm">{error}</p> : null}
-      {listings.length === 0 && !error ? <p className="text-txt-med-contrast mt-5 text-sm">No listings match these filters.</p> : null}
+      {loaded && listings.length === 0 && !error ? (
+        <p className="text-txt-med-contrast mt-5 text-sm">
+          {q || category || escrow || bonded || pgp
+            ? 'No listings match these filters.'
+            : 'No listings yet. Sign in and publish the first listing.'}
+        </p>
+      ) : null}
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         {listings.map(listing => (
           <article key={listing.id} className="overflow-hidden rounded-2xl border border-[var(--hairline)]">

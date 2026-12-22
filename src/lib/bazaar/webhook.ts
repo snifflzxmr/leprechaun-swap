@@ -69,7 +69,7 @@ export async function handleXmrpayWebhook(
   }
 
   if (order.status === 'pending_payment') {
-    await markPaid(order.id, order.listing_id, txid, false)
+    await markPaid(order.id, order.listing_id, txid)
   }
   await logWebhook({ orderId: order.id, event: payload.event, txid, accepted: true, reason: 'accepted' })
   return { status: 200, body: { ok: true, order_id: order.id, status: 'payment_verified' } }

@@ -3,9 +3,8 @@ import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 import { isValidMoneroAddress } from '@/lib/monero-address'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
-import { SAMPLE_ADDRESSES } from './seed'
 import { compareXmr, validAmount } from './money'
-import { addressAccepted, makeOrderAmount, paymentBundle, sandboxEnabled, SANDBOX_PROOF, validTxid, verifyOnChain } from './xmrpay'
+import { addressAccepted, makeOrderAmount, paymentBundle, verifyOnChain } from './xmrpay'
 import type { BazaarUser } from './auth'
 import { BazaarError, looksLikeSeed } from './http'
 import { isCategorySlug, resolveListingCategory } from './categories'
@@ -333,8 +332,6 @@ export async function getOrder(user: BazaarUser, orderId: string) {
     payAddress: order.pay_address,
     uri: bundle.uri,
     qr: bundle.qr,
-    sandbox: sandboxEnabled(),
-    sampleAddress: SAMPLE_ADDRESSES.has(String(order.pay_address)),
     txid: order.txid,
     listingTitle: listing.title,
     deliveryType: listing.delivery_type,
@@ -384,25 +381,9 @@ export async function verifyOrderPayment(user: BazaarUser, orderId: string, txid
   if (!order) throw new BazaarError('Order not found.', 404)
   if (order.buyer_id !== user.id) throw new BazaarError('Only the buyer can submit a payment proof.', 403)
   if (txid.length > 64 || proof.length > 4000) throw new Error('Payment proof is too long.')
-  if (order.status !== 'pending_payment') return { paid: true, status: 'paid', reason: 'already confirmed', sandbox: sandboxEnabled() }
+  if (order.status !== 'pending_payment') return { paid: true, status: 'paid', reason: 'already confirmed' }
 
   const used = async (id: string) => Boolean(await sqlGet('select id from orders where txid = ?', [id]))
-
-  if (proof.trim() === SANDBOX_PROOF) {
-    if (!sandboxEnabled()) {
-      return { paid: false, status: 'invalid', reason: 'Sandbox proofs are disabled.', sandbox: false }
-    }
-    if (!validTxid(txid)) return { paid: false, status: 'invalid', reason: 'txid must be 64 hex characters.', sandbox: true }
-    if (await used(txid.toLowerCase())) return { paid: false, status: 'replay', reason: 'this txid was already used', sandbox: true }
-    await markPaid(order.id, order.listing_id, txid.toLowerCase(), true)
-    return {
-      paid: true,
-      status: 'paid',
-      reason: 'Sandbox / Demo Proof Verifier — not an on-chain check',
-      sandbox: true,
-      txid: txid.toLowerCase()
-    }
-  }
 
   const result = await verifyOnChain({
     txid,
@@ -411,18 +392,18 @@ export async function verifyOrderPayment(user: BazaarUser, orderId: string, txid
     amount: order.amount_xmr,
     alreadyUsed: used
   })
-  if (result.paid && result.txid) await markPaid(order.id, order.listing_id, result.txid, false)
-  return { ...result, sandbox: false }
+  if (result.paid && result.txid) await markPaid(order.id, order.listing_id, result.txid)
+  return result
 }
 
-export async function markPaid(orderId: string, listingId: string, txid: string, sandbox: boolean) {
+export async function markPaid(orderId: string, listingId: string, txid: string) {
   const listing = await sqlGet<{ delivery_type: string }>('select delivery_type from listings where id = ?', [listingId])
   if (!listing) throw new Error('Listing is not available.')
   const instant = listing.delivery_type === 'digital_instant'
   await sqlRun(`update orders set status = ?, txid = ?, sandbox = ?, paid_at = ?, fulfilled_at = ? where id = ? and status = 'pending_payment'`, [
     instant ? 'fulfilled' : 'payment_verified',
     txid,
-    sandbox ? 1 : 0,
+    0,
     nowIso(),
     instant ? nowIso() : null,
     orderId

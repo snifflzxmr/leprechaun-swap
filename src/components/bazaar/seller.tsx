@@ -66,6 +66,7 @@ export function BazaarSeller({ username }: { username: string }) {
         </div>
       ) : null}
       <h3 className="mt-5 font-semibold">Listings</h3>
+      {profile.listings.length === 0 ? <p className="text-txt-med-contrast mt-3 text-sm">This seller has no active listings.</p> : null}
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         {profile.listings.map(listing => (
           <Link key={listing.id} href={`/bazaar/listing/${listing.id}`} className="overflow-hidden rounded-2xl border border-[var(--hairline)]">

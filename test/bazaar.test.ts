@@ -29,11 +29,9 @@ test('checkout URI and QR stay on this origin', () => {
   assert.equal(bundle.qr.includes('<image'), false)
 })
 
-test('seeded demo addresses pass the site checksum check', () => {
-  const seed = readFileSync(new URL('../src/lib/bazaar/seed.ts', import.meta.url), 'utf8')
-  const addresses = [...seed.matchAll(/'([1-9A-HJ-NP-Za-km-z]{95})'/g)].map(match => match[1])
-  assert.equal(addresses.length, 10)
-  for (const address of addresses) assert.equal(isValidMoneroAddress(address), true)
+test('fixture monero address passes the site checksum check', () => {
+  const address = '44i9hHHPSzLKmHvFPbbgF1YQ7SKkQTkmFDV54FeAa2G5VBcR7gBRmUhE7ypnxJDFC5eJUx9h78jQLV8RH88dC2o3JCgG7Sw'
+  assert.equal(isValidMoneroAddress(address), true)
 })
 
 test('bazaar store stays on sqlite until a postgres url is set', async () => {
@@ -67,8 +65,13 @@ test('bazaar store stays on sqlite until a postgres url is set', async () => {
     assert.equal(store.kind, 'sqlite')
     const users = await db.sqlGet<{ n: number }>('select count(*) as n from users')
     const listings = await db.sqlGet<{ n: number }>('select count(*) as n from listings')
-    assert.equal(Number(users?.n), 10)
-    assert.equal(Number(listings?.n), 13)
+    const categories = await db.sqlGet<{ n: number }>('select count(*) as n from bazaar_categories where is_default = 1')
+    assert.equal(Number(users?.n), 0)
+    assert.equal(Number(listings?.n), 0)
+    assert.equal(Number(categories?.n), 6)
+    const dbCleanup = readFileSync(new URL('../src/lib/bazaar/db.ts', import.meta.url), 'utf8')
+    assert.equal(dbCleanup.includes('seedIfEmpty'), false)
+    assert.match(dbCleanup, /purgeSeededDemoData/)
     const imageColumns = await db.sqlAll<{ name: string }>('pragma table_info(listings)')
     assert.equal(imageColumns.some(column => column.name === 'image_data'), true)
     assert.equal(imageColumns.some(column => column.name === 'images_json'), true)
