@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -30,12 +31,26 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 py-8 pb-24">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs tracking-[0.18em] text-[var(--lp-gold)] uppercase">Leprechaun Swap</p>
-          <h1 className="text-txt-high-contrast text-3xl font-bold">Leprechaun Bazaar</h1>
-          <p className="text-txt-med-contrast mt-2 max-w-2xl text-sm">
-            A non-custodial Monero marketplace. Payment goes to the seller. No KYC and no email.
-          </p>
+        <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <Link href="/bazaar" className="shrink-0">
+            <Image
+              src="/bazaar-logo.png"
+              alt="Leprechaun Bazaar"
+              width={512}
+              height={512}
+              sizes="(min-width: 768px) 168px, 120px"
+              quality={80}
+              priority
+              className="size-[120px] object-contain md:size-[168px]"
+            />
+          </Link>
+          <div className="min-w-0">
+            <p className="text-xs tracking-[0.18em] text-[var(--lp-gold)] uppercase">Leprechaun Swap</p>
+            <h1 className="text-txt-high-contrast text-3xl font-bold">Leprechaun Bazaar</h1>
+            <p className="text-txt-med-contrast mt-2 max-w-2xl text-sm">
+              A non-custodial Monero marketplace. Payment goes to the seller. No KYC and no email.
+            </p>
+          </div>
         </div>
         <Link className="text-sm underline" href="/">
           Need XMR? Swap on Leprechaun Swap
