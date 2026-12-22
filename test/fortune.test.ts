@@ -23,5 +23,6 @@ test('each theme keeps its own palette', () => {
   assert.equal(fortuneTheme('plasma'), 'plasma')
   assert.equal(fortuneTheme('tor'), 'tor')
   assert.equal(fortuneTheme('monero'), 'monero')
+  assert.equal(fortuneTheme('cannabis'), 'cannabis')
   assert.equal(fortuneTheme(undefined), 'forest')
 })

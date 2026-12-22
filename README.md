@@ -1,6 +1,6 @@
-# 🍀 Leprechaun Swap 
+# Leprechaun Swap
 
-🍀 Magical Monero & native cross-chain swaps   Privacy-first • No KYC • Best rates • Non-custodial Wallet-to-wallet. Your keys.
+Magical Monero & native cross-chain swaps   Privacy-first • No KYC • Best rates • Non-custodial Wallet-to-wallet. Your keys.
 
 powered by [THORChain](https://www.thorchain.org) and Maya Protocol — live at
 [leprechaunswap.io](https://leprechaunswap.io).

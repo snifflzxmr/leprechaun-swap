@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { AssetValue, USwapNumber } from '@tcswap/core'
 import { type MemolessAsset } from '@tcswap/helpers/api'
 import { chainLabel } from '@/components/connect-wallet/config'
-import { Clover } from '@/components/clover'
+import { CannabisLeaf } from '@/components/cannabis-leaf'
 import { Asset } from '@/components/swap/asset'
 import { SwapAddressFrom } from '@/components/swap/swap-address-from'
 import { SwapButton } from '@/components/swap/swap-button'
@@ -178,7 +178,7 @@ export const Swap = () => {
     <div className="swap-shell flex flex-col items-center justify-center px-4 pt-4 pb-6">
       <div className="w-full max-w-[540px]">
         <p className="swap-tagline text-txt-label-small mb-2 flex h-5 items-center justify-center gap-1.5 text-xs">
-          <Clover className="text-green-contrast size-3.5" />
+          <CannabisLeaf className="text-green-contrast size-3.5" />
           <span className="truncate">{t('luckyTagline')}</span>
         </p>
         <div className="mb-3 flex items-center justify-between">

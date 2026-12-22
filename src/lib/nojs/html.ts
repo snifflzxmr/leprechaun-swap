@@ -155,6 +155,8 @@ html:has(#ack-impact):not(:has(#ack-impact:checked)) .gated {
 footer.site { margin-top: 28px; color: var(--muted); font-size: 13px; display: grid; gap: 8px; }
 footer.site a.powered { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; }
 footer.site a.powered:hover { color: var(--ink); }
+footer.site .created { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+footer.site .created svg { width: 20px; height: 20px; color: #3dcc72; flex: none; }
 .scans { display: grid; gap: 6px; }
 .scan-row { display: flex; flex-wrap: wrap; gap: 6px; }
 a.scan {
@@ -271,6 +273,7 @@ function footer(theme: NojsTheme, note?: string): string {
 </svg>
 <span>Powered by</span> <strong>THORChain</strong>
 </a>
+<span class="created">Created on <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor" transform="translate(32 40)"><path d="M0 0 C-1.1 -3.4 -2.6 -6.2 -2.2 -9.4 L-3.5 -10.2 L-2.1 -12.4 L-3.6 -13.3 L-2 -15.6 L-3.3 -16.6 L-1.6 -18.8 L-2.6 -19.8 L-0.7 -22.1 L0 -24.6 L0.7 -22.1 L2.6 -19.8 L1.6 -18.8 L3.3 -16.6 L2 -15.6 L3.6 -13.3 L2.1 -12.4 L3.5 -10.2 L2.2 -9.4 C2.6 -6.2 1.1 -3.4 0 0 Z"/><path d="M0 0 C-1.1 -3.4 -2.6 -6.2 -2.2 -9.4 L-3.5 -10.2 L-2.1 -12.4 L-3.6 -13.3 L-2 -15.6 L-3.3 -16.6 L-1.6 -18.8 L-2.6 -19.8 L-0.7 -22.1 L0 -24.6 L0.7 -22.1 L2.6 -19.8 L1.6 -18.8 L3.3 -16.6 L2 -15.6 L3.6 -13.3 L2.1 -12.4 L3.5 -10.2 L2.2 -9.4 C2.6 -6.2 1.1 -3.4 0 0 Z" transform="rotate(-32) scale(0.9)"/><path d="M0 0 C-1.1 -3.4 -2.6 -6.2 -2.2 -9.4 L-3.5 -10.2 L-2.1 -12.4 L-3.6 -13.3 L-2 -15.6 L-3.3 -16.6 L-1.6 -18.8 L-2.6 -19.8 L-0.7 -22.1 L0 -24.6 L0.7 -22.1 L2.6 -19.8 L1.6 -18.8 L3.3 -16.6 L2 -15.6 L3.6 -13.3 L2.1 -12.4 L3.5 -10.2 L2.2 -9.4 C2.6 -6.2 1.1 -3.4 0 0 Z" transform="rotate(32) scale(0.9)"/><path d="M0 0 C-1.1 -3.4 -2.6 -6.2 -2.2 -9.4 L-3.5 -10.2 L-2.1 -12.4 L-3.6 -13.3 L-2 -15.6 L-3.3 -16.6 L-1.6 -18.8 L-2.6 -19.8 L-0.7 -22.1 L0 -24.6 L0.7 -22.1 L2.6 -19.8 L1.6 -18.8 L3.3 -16.6 L2 -15.6 L3.6 -13.3 L2.1 -12.4 L3.5 -10.2 L2.2 -9.4 C2.6 -6.2 1.1 -3.4 0 0 Z" transform="rotate(-64) scale(0.78)"/><path d="M0 0 C-1.1 -3.4 -2.6 -6.2 -2.2 -9.4 L-3.5 -10.2 L-2.1 -12.4 L-3.6 -13.3 L-2 -15.6 L-3.3 -16.6 L-1.6 -18.8 L-2.6 -19.8 L-0.7 -22.1 L0 -24.6 L0.7 -22.1 L2.6 -19.8 L1.6 -18.8 L3.3 -16.6 L2 -15.6 L3.6 -13.3 L2.1 -12.4 L3.5 -10.2 L2.2 -9.4 C2.6 -6.2 1.1 -3.4 0 0 Z" transform="rotate(64) scale(0.78)"/><path d="M0 0 C-1.1 -3.4 -2.6 -6.2 -2.2 -9.4 L-3.5 -10.2 L-2.1 -12.4 L-3.6 -13.3 L-2 -15.6 L-3.3 -16.6 L-1.6 -18.8 L-2.6 -19.8 L-0.7 -22.1 L0 -24.6 L0.7 -22.1 L2.6 -19.8 L1.6 -18.8 L3.3 -16.6 L2 -15.6 L3.6 -13.3 L2.1 -12.4 L3.5 -10.2 L2.2 -9.4 C2.6 -6.2 1.1 -3.4 0 0 Z" transform="rotate(-98) scale(0.58)"/><path d="M0 0 C-1.1 -3.4 -2.6 -6.2 -2.2 -9.4 L-3.5 -10.2 L-2.1 -12.4 L-3.6 -13.3 L-2 -15.6 L-3.3 -16.6 L-1.6 -18.8 L-2.6 -19.8 L-0.7 -22.1 L0 -24.6 L0.7 -22.1 L2.6 -19.8 L1.6 -18.8 L3.3 -16.6 L2 -15.6 L3.6 -13.3 L2.1 -12.4 L3.5 -10.2 L2.2 -9.4 C2.6 -6.2 1.1 -3.4 0 0 Z" transform="rotate(98) scale(0.58)"/><rect x="-1.15" y="0" width="2.3" height="16" rx="1.15"/></g></svg></span>
 ${scanRow()}
 <div class="links">
 <a href="/nojs?theme=${theme}">No-JavaScript swap</a>

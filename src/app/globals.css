@@ -1,10 +1,11 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *, .plasma *, .tor *, .monero *));
+@custom-variant dark (&:is(.dark *, .plasma *, .tor *, .monero *, .cannabis *));
 @custom-variant plasma (&:is(.plasma *));
 @custom-variant tor (&:is(.tor *));
 @custom-variant monero (&:is(.monero *));
+@custom-variant cannabis (&:is(.cannabis *));
 
 @theme inline {
   --font-sans: var(--font-dm), var(--font-runic), ui-sans-serif, system-ui, sans-serif;
@@ -735,7 +736,8 @@ html {
 html.dark,
 html.plasma,
 html.tor,
-html.monero {
+html.monero,
+html.cannabis {
   color-scheme: dark;
 }
 
@@ -744,7 +746,7 @@ html.monero {
 }
 
 html.dark .theme-icon-dark,
-html:not(.plasma):not(.tor):not(.monero) .theme-icon-dark {
+html:not(.plasma):not(.tor):not(.monero):not(.cannabis) .theme-icon-dark {
   display: block;
 }
 
@@ -757,6 +759,10 @@ html.tor .theme-icon-tor {
 }
 
 html.monero .theme-icon-monero {
+  display: block;
+}
+
+html.cannabis .theme-icon-cannabis {
   display: block;
 }
 
@@ -1507,6 +1513,25 @@ body:has(footer.site-footer.fixed) {
 
 .site-footer a:hover {
   color: var(--txt-high-contrast);
+}
+
+.footer-created {
+  color: var(--ink-muted);
+}
+
+.footer-created-leaf {
+  color: #0c6e42;
+}
+
+html.dark .footer-created-leaf,
+html.plasma .footer-created-leaf,
+html.tor .footer-created-leaf,
+html.monero .footer-created-leaf {
+  color: #3dcc72;
+}
+
+html.cannabis .footer-created-leaf {
+  color: #7dff6a;
 }
 
 .scan-grades {
@@ -2792,6 +2817,273 @@ html.monero .bg-menu-canvas {
   background-image:
     radial-gradient(34rem 26rem at 12% -4rem, rgba(255, 102, 0, 0.28), transparent 70%),
     radial-gradient(24rem 18rem at 100% 0, rgba(76, 76, 76, 0.55), transparent 68%);
+}
+
+/* Cannabis. Deep kush forest, lime leaf light, warm gold trim.
+   Text on #06140a is #f4ffe8 / #c5e0b8. Text on #7dff6a is #04210c. */
+html.cannabis {
+  --body: #06140a;
+  --background: #06140a;
+  --foreground: #f4ffe8;
+  --lp-night: #06140a;
+  --lp-night-card: #0d2414;
+  --lp-night-inset: #14301c;
+  --lp-ink: #f4ffe8;
+  --lp-gold: #c4a24a;
+  --lp-gold-deep: #8a7024;
+  --lp-gold-bright: #e8c860;
+  --lp-emerald: #3dcc62;
+  --lp-emerald-deep: #1f9a45;
+  --lp-emerald-bright: #7dff6a;
+  --lp-emerald-sheen: #b6ff8a;
+  --lp-on-emerald: #04210c;
+  --lp-on-bright: #04210c;
+  --surface-top: rgba(28, 72, 36, 0.92);
+  --surface-bot: rgba(8, 28, 14, 0.94);
+  --surface-border: rgba(232, 200, 96, 0.22);
+  --surface-border-hover: rgba(125, 255, 106, 0.5);
+  --surface-shadow: 0 30px 70px -32px rgba(0, 0, 0, 0.74), 0 0 0 1px rgba(232, 200, 96, 0.06);
+  --surface-shadow-hover: 0 30px 64px -28px rgba(125, 255, 106, 0.28);
+  --inset: #102818;
+  --hairline: rgba(232, 200, 96, 0.18);
+  --ink-muted: #c5e0b8;
+  --eyebrow: #e8c860;
+  --footer: #040e07;
+  --glow-a: rgba(70, 210, 90, 0.34);
+  --glow-b: rgba(232, 200, 96, 0.2);
+  --glow-floor: rgba(40, 140, 60, 0.18);
+  --aurora-a: rgba(90, 230, 100, 0.32);
+  --aurora-b: rgba(12, 56, 24, 0.24);
+  --aurora-c: rgba(232, 200, 96, 0.24);
+  --pot: rgba(232, 200, 96, 0.36);
+  --spark: #e8c860;
+  --grid-line: transparent;
+  --cta-disabled-bg: #143820;
+  --cta-disabled-fg: #a8c89a;
+  --toggle-bg: #0e2816;
+  --gold-edge: rgba(232, 200, 96, 0.88);
+  --gold-line: #e8c860;
+  --tab-active: #e8c860;
+  --card-border-strong: #4cbf62;
+  --card-border-soft: #2a6a38;
+  --btn-emerald-start: #b6ff8a;
+  --btn-emerald-end: #3dcc62;
+  --glow-emerald: rgba(125, 255, 106, 0.42);
+  --glow-gold: rgba(232, 200, 96, 0.34);
+  --glow-emerald-solid: rgba(125, 255, 106, 0.68);
+  --menu-gold: #e8c860;
+  --menu-canvas: #07160c;
+  --menu-tile: #12301a;
+  --menu-tile-hover: #1a4224;
+  --menu-tile-border: #2a6a38;
+  --menu-glow: rgba(125, 255, 106, 0.42);
+  --tyler: #06140a;
+  --lawrence: #0d2414;
+  --blade: #2a6a38;
+  --abraham: #0d2414;
+  --andy: #a8c89a;
+  --leah: #f4ffe8;
+  --jacob: #e8c860;
+  --lucian: #ff8a80;
+  --modal: #0d2414;
+  --swap-bloc: #14301c;
+  --swap-global: #06140a;
+  --sub-container-modal: #14301c;
+  --green-contrast: #b6ff8a;
+  --green-default: #7dff6a;
+  --green-hover: #b6ff8a;
+  --txt-green-default: #04210c;
+  --txt-green-hover: #04210c;
+  --txt-high-contrast: #f4ffe8;
+  --txt-med-contrast: #d7f0c8;
+  --txt-label-small: #c5e0b8;
+  --txt-text-modal: #c5e0b8;
+  --txt-title-modal: #f4ffe8;
+  --txt-amount: #f4ffe8;
+  --txt-contrast-1-default: #f4ffe8;
+  --txt-contrast-2: #c5e0b8;
+  --txt-contrast-modal: #f4ffe8;
+  --txt-dropdown-default: #f4ffe8;
+  --txt-dropdown-hover: #b6ff8a;
+  --txt-btn-small-default: #f4ffe8;
+  --txt-btn-small-hover: #04210c;
+  --txt-btn-small-focus: #04210c;
+  --txt-btn-small-inactive: #7fa872;
+  --txt-btn-animated-default: #f4ffe8;
+  --txt-btn-animated-hover: #04210c;
+  --txt-btn-animated-inactive: #c5e0b8;
+  --btn-small-default: #14301c;
+  --btn-small-hover: #7dff6a;
+  --btn-small-focus: #b6ff8a;
+  --btn-small-inactive: #143820;
+  --btn-small-darker: #0c2212;
+  --btn-animated-default: #14301c;
+  --btn-animated-dots: #c5e0b8;
+  --btn-animated-hover: #f4ffe8;
+  --btn-animated-inactive: #143820;
+  --btn-style-1-bg: #14301c;
+  --btn-style-1-bg-hover: #1a4224;
+  --btn-style-1-bg-pressed: #7dff6a;
+  --btn-style-1-border: #2a6a38;
+  --btn-style-1-text: #f4ffe8;
+  --btn-style-1-text-pressed: #04210c;
+  --border: rgba(232, 200, 96, 0.28);
+  --input: rgba(232, 200, 96, 0.28);
+  --ring: #e8c860;
+  --card: #0d2414;
+  --card-foreground: #f4ffe8;
+  --popover: #0d2414;
+  --popover-foreground: #f4ffe8;
+  --primary: #7dff6a;
+  --primary-foreground: #04210c;
+  --secondary: #14301c;
+  --secondary-foreground: #f4ffe8;
+  --muted: #14301c;
+  --muted-foreground: #c5e0b8;
+  --accent: #1a4224;
+  --accent-foreground: #f4ffe8;
+  --dropdown-default: #14301c;
+  --dropdown-hover: #1a4224;
+  --input-modal-bg: #102818;
+  --input-modal-bg-active: #1a4224;
+  --input-modal-border-active: #4cbf62;
+  --input-modal-text-high: #f4ffe8;
+  --stroke-swap-bloc: #2a6a38;
+  --stroke-low-contrast: #2a6a38;
+  --border-sub-container-modal: #2a6a38;
+  --border-sub-container-modal-hover: #4cbf62;
+  --contrast-1-default: #06140a;
+  --contrast-1-hover: #f4ffe8;
+  --contrast-2: #1a4224;
+}
+
+html.cannabis body.bg-body,
+html.cannabis main.bg-body {
+  background-color: #06140a;
+  background-image:
+    radial-gradient(ellipse 64% 46% at 14% -10%, rgba(90, 230, 100, 0.3), transparent 60%),
+    radial-gradient(ellipse 42% 36% at 100% 4%, rgba(232, 200, 96, 0.16), transparent 54%),
+    radial-gradient(ellipse 58% 34% at 50% 110%, rgba(40, 140, 60, 0.22), transparent 54%),
+    linear-gradient(#06140a, #06140a);
+  background-repeat: no-repeat;
+}
+
+html.cannabis .swap-card,
+html.cannabis .bg-modal.rounded-20,
+html.cannabis .bg-modal.rounded-2xl {
+  background-color: #0d2414;
+  background-image: linear-gradient(180deg, rgba(125, 255, 106, 0.1), rgba(8, 24, 12, 0.92));
+  border-color: rgba(232, 200, 96, 0.32);
+  box-shadow:
+    0 0 0 1px rgba(76, 191, 98, 0.28),
+    0 28px 60px -30px rgba(61, 204, 98, 0.45),
+    inset 0 1px 0 rgba(232, 255, 200, 0.08);
+}
+
+html.cannabis .text-gold-emerald {
+  background-image: linear-gradient(100deg, #e8c860, #7dff6a);
+}
+
+html.cannabis button.swap-cta:not(:disabled),
+html.cannabis button.swap-cta.swap-cta-loading {
+  background-image: linear-gradient(135deg, #b6ff8a, #7dff6a 52%, #3dcc62);
+  background-color: #7dff6a;
+  color: #04210c;
+  box-shadow:
+    inset 0 1px 0 rgba(232, 255, 200, 0.5),
+    0 12px 28px -12px rgba(125, 255, 106, 0.7);
+}
+
+html.cannabis button.bg-green-default:not(.swap-cta),
+html.cannabis a.bg-green-default:not(.menu-launch) {
+  background-image: linear-gradient(105deg, #3dcc62 0%, #b6ff8a 46%, #7dff6a 100%);
+  color: #04210c;
+}
+
+html.cannabis .bg-menu-canvas {
+  background-color: #07160c;
+  background-image:
+    radial-gradient(34rem 26rem at 12% -4rem, rgba(90, 230, 100, 0.28), transparent 70%),
+    radial-gradient(24rem 18rem at 100% 0, rgba(232, 200, 96, 0.16), transparent 68%);
+}
+
+html.cannabis main,
+html.cannabis .site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.falling-leaves {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.falling-leaf {
+  position: absolute;
+  top: -10vh;
+  color: #9dff78;
+  opacity: 0.88;
+  filter: drop-shadow(0 0 6px rgba(125, 255, 106, 0.35));
+  animation-name: cannabis-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.falling-leaf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.falling-leaf-1 { left: 4%; width: 2.4rem; height: 2.4rem; animation-duration: 16s; animation-delay: -2s; }
+.falling-leaf-2 { left: 12%; width: 1.9rem; height: 1.9rem; animation-duration: 19s; animation-delay: -8s; color: #b6ff8a; }
+.falling-leaf-3 { left: 21%; width: 2.8rem; height: 2.8rem; animation-duration: 14s; animation-delay: -4s; }
+.falling-leaf-4 { left: 29%; width: 2.1rem; height: 2.1rem; animation-duration: 21s; animation-delay: -11s; color: #e8c860; }
+.falling-leaf-5 { left: 38%; width: 2.5rem; height: 2.5rem; animation-duration: 17s; animation-delay: -1s; }
+.falling-leaf-6 { left: 47%; width: 1.8rem; height: 1.8rem; animation-duration: 18s; animation-delay: -9s; color: #b6ff8a; }
+.falling-leaf-7 { left: 55%; width: 3rem; height: 3rem; animation-duration: 15s; animation-delay: -6s; }
+.falling-leaf-8 { left: 63%; width: 2.2rem; height: 2.2rem; animation-duration: 20s; animation-delay: -13s; }
+.falling-leaf-9 { left: 71%; width: 2.6rem; height: 2.6rem; animation-duration: 16s; animation-delay: -3s; color: #b6ff8a; }
+.falling-leaf-10 { left: 79%; width: 2rem; height: 2rem; animation-duration: 22s; animation-delay: -10s; color: #e8c860; }
+.falling-leaf-11 { left: 86%; width: 2.5rem; height: 2.5rem; animation-duration: 18s; animation-delay: -5s; }
+.falling-leaf-12 { left: 93%; width: 1.85rem; height: 1.85rem; animation-duration: 19s; animation-delay: -12s; }
+.falling-leaf-13 { left: 17%; width: 1.7rem; height: 1.7rem; animation-duration: 23s; animation-delay: -15s; color: #b6ff8a; }
+.falling-leaf-14 { left: 74%; width: 2.3rem; height: 2.3rem; animation-duration: 17s; animation-delay: -7s; }
+
+@keyframes cannabis-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(2.4rem, 118vh, 0) rotate(280deg);
+    opacity: 0.2;
+  }
+}
+
+@media (max-width: 767px) {
+  .falling-leaf-8,
+  .falling-leaf-9,
+  .falling-leaf-10,
+  .falling-leaf-11,
+  .falling-leaf-12,
+  .falling-leaf-13,
+  .falling-leaf-14 {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .falling-leaves {
+    display: none;
+  }
 }
 
 .monero-mark {
