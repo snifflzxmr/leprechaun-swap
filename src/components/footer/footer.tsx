@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
+import { CannabisLeaf } from '@/components/cannabis-leaf'
 import { BuildStamp } from '@/components/footer/build-stamp'
 import { SiteFooter } from '@/components/footer/footer-frame'
 import { ScanGrades } from '@/components/footer/scan-grades'
@@ -8,10 +9,10 @@ import { OnionSiteButton } from '@/components/onion-site'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { AppConfig, officialChannels } from '@/config'
 
-function FooterCredit() {
+function FooterCredit({ createdOn }: { createdOn: string }) {
   return (
     <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span className="inline-flex items-center gap-1">
+      <span className="inline-flex items-center gap-1 whitespace-nowrap">
         <span>Made with</span>
         <span className="text-red-600">❤️</span>
         <span>and</span>
@@ -20,7 +21,7 @@ function FooterCredit() {
         </a>
       </span>
 
-      <span className="inline-flex items-center gap-1.5">
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
         <span className="text-[var(--ink-muted)]" aria-hidden="true">
           ·
         </span>
@@ -52,18 +53,28 @@ function FooterCredit() {
         <span className="text-xs font-medium">THORChain</span>
         </a>
       </span>
+
+      <span className="footer-created inline-flex items-center gap-1.5 whitespace-nowrap">
+        <span className="text-[var(--ink-muted)]" aria-hidden="true">
+          ·
+        </span>
+        <span className="inline-flex items-center gap-1 text-xs">
+          <span>{createdOn}</span>
+          <CannabisLeaf className="footer-created-leaf h-5 w-5" />
+        </span>
+      </span>
     </div>
   )
 }
 
-function MinimalFooterBar({ noJs }: { noJs: string }) {
+function MinimalFooterBar({ noJs, createdOn }: { noJs: string; createdOn: string }) {
   return (
     <div className="container mx-auto flex flex-col gap-2 px-4 py-2.5 pr-16 text-xs md:pr-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="support-footer-wide">
           <TelegramSupportButton tone="footer" />
         </span>
-        <FooterCredit />
+        <FooterCredit createdOn={createdOn} />
         <BuildStamp />
         <OnionSiteButton tone="footer" />
         <a href="/nojs" className="underline-offset-2 hover:underline">
@@ -76,12 +87,12 @@ function MinimalFooterBar({ noJs }: { noJs: string }) {
   )
 }
 
-export function FooterContent({ className }: { className?: string }) {
+export function FooterContent({ className, createdOn = 'Created on' }: { className?: string; createdOn?: string }) {
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span>© Leprechaun Swap</span>
-        <FooterCredit />
+        <span className="shrink-0 whitespace-nowrap">© Leprechaun Swap</span>
+        <FooterCredit createdOn={createdOn} />
         <BuildStamp />
         <ScanGrades />
       </div>
@@ -148,7 +159,7 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
   if (minimal) {
     return (
       <SiteFooter minimal>
-        <MinimalFooterBar noJs={t('noJs')} />
+        <MinimalFooterBar noJs={t('noJs')} createdOn={t('createdOn')} />
         <div className="container mx-auto px-4 pb-2 pr-16 md:pr-4">{trademark}</div>
       </SiteFooter>
     )
@@ -183,7 +194,7 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
         ))}
       </div>
       <div className="support-clear mx-auto flex w-full max-w-6xl flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 pr-16 text-xs sm:flex-row sm:items-center sm:justify-between md:pr-4">
-        <span>© Leprechaun Swap</span>
+        <span className="shrink-0 whitespace-nowrap">© Leprechaun Swap</span>
         <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-wrap items-center gap-3">
             <OnionSiteButton tone="footer" />
@@ -206,7 +217,7 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
               )
             )}
             <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
-            <FooterCredit />
+            <FooterCredit createdOn={t('createdOn')} />
             <BuildStamp />
           </div>
           <ScanGrades align="end" />

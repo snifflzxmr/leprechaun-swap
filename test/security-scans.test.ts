@@ -220,6 +220,9 @@ test('a failed observatory read hides the letter and is not kept for a day', asy
 
 test('the footer keeps the THORChain credit and links the badges out', () => {
   assert.match(footer, /Powered by THORChain/)
+  assert.match(footer, /Created on/)
+  assert.match(footer, /CannabisLeaf/)
+  assert.match(footer, /footer-created-leaf/)
   assert.match(footer, /ScanGrades/)
   assert.match(grades, /getObservatoryGrade/)
   assert.match(grades, /target="_blank"/)
@@ -238,6 +241,8 @@ test('the footer keeps the THORChain credit and links the badges out', () => {
   assert.equal(headers.includes('observatory'), false)
   assert.match(nojs, /Powered by/)
   assert.match(nojs, /THORChain/)
+  assert.match(nojs, /Created on/)
+  assert.match(nojs, /class="created"/)
   assert.match(nojs, /security headers scan/)
   assert.match(nojs, /rel="noopener noreferrer"/)
   assert.equal(nojs.toLowerCase().includes('audit'), false)

@@ -1515,6 +1515,25 @@ body:has(footer.site-footer.fixed) {
   color: var(--txt-high-contrast);
 }
 
+.footer-created {
+  color: var(--ink-muted);
+}
+
+.footer-created-leaf {
+  color: #0c6e42;
+}
+
+html.dark .footer-created-leaf,
+html.plasma .footer-created-leaf,
+html.tor .footer-created-leaf,
+html.monero .footer-created-leaf {
+  color: #3dcc72;
+}
+
+html.cannabis .footer-created-leaf {
+  color: #7dff6a;
+}
+
 .scan-grades {
   display: flex;
   flex-direction: column;
