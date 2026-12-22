@@ -1,27 +1,143 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { bazaarGet } from './api'
+import { bazaarDelete, bazaarGet, bazaarPost } from './api'
+
+type Mediator = {
+  id: string
+  display_name: string
+  blurb: string
+  fee_note: string
+  region: string
+  languages: string
+  username: string
+}
+
+type ProfileForm = {
+  displayName: string
+  blurb: string
+  feeNote: string
+  region: string
+  languages: string
+}
+
+const EMPTY_FORM: ProfileForm = {
+  displayName: '',
+  blurb: '',
+  feeNote: '',
+  region: '',
+  languages: ''
+}
+
+function formFromProfile(profile: Mediator | null, username: string): ProfileForm {
+  if (!profile) {
+    return { ...EMPTY_FORM, displayName: username }
+  }
+  return {
+    displayName: profile.display_name,
+    blurb: profile.blurb,
+    feeNote: profile.fee_note,
+    region: profile.region,
+    languages: profile.languages
+  }
+}
 
 export function BazaarMediators() {
-  const [mediators, setMediators] = useState<Array<{ id: string; display_name: string; blurb: string; fee_note: string; region: string; languages: string; username: string }>>([])
+  const [mediators, setMediators] = useState<Mediator[]>([])
+  const [mine, setMine] = useState<Mediator | null>(null)
+  const [signedIn, setSignedIn] = useState(false)
+  const [form, setForm] = useState<ProfileForm>(EMPTY_FORM)
+  const [open, setOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState('')
+  const [note, setNote] = useState('')
+
+  async function reload() {
+    const [directory, me] = await Promise.all([
+      bazaarGet<{ mediators: Mediator[]; mine: Mediator | null; signedIn: boolean }>('mediators'),
+      bazaarGet<{ user: { username: string } | null }>('me')
+    ])
+    setMediators(directory.mediators)
+    setMine(directory.mine)
+    setSignedIn(Boolean(directory.signedIn && me.user))
+    setForm(formFromProfile(directory.mine, me.user?.username ?? ''))
+    setLoaded(true)
+  }
+
   useEffect(() => {
-    void bazaarGet<{ mediators: typeof mediators }>('mediators')
-      .then(data => {
-        setMediators(data.mediators)
-        setLoaded(true)
-      })
-      .catch(err => {
-        setError(err instanceof Error ? err.message : 'Could not load mediators')
-        setLoaded(true)
-      })
+    void reload().catch(err => {
+      setError(err instanceof Error ? err.message : 'Could not load mediators')
+      setLoaded(true)
+    })
   }, [])
+
+  function field(name: keyof ProfileForm, label: string, multiline = false) {
+    const value = form[name]
+    const onChange = (next: string) => setForm(current => ({ ...current, [name]: next }))
+    return (
+      <label className="grid gap-1 text-sm">
+        {label}
+        {multiline ? (
+          <textarea className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={value} onChange={event => onChange(event.target.value)} />
+        ) : (
+          <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={value} onChange={event => onChange(event.target.value)} />
+        )}
+      </label>
+    )
+  }
+
   return (
     <div>
       <h2 className="text-xl font-semibold">Mediator directory</h2>
       <p className="text-txt-med-contrast mt-2 text-sm">Independent 2-of-3 escrow mediators. They never receive a seed or spend key.</p>
+      {signedIn ? (
+        <details className="mt-4 rounded-2xl border border-[var(--hairline)] p-4" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
+          <summary className="cursor-pointer text-sm font-semibold">{mine ? 'Edit your mediator profile' : 'Register as a mediator'}</summary>
+          <form
+            className="mt-3 grid gap-2"
+            onSubmit={event => {
+              event.preventDefault()
+              void bazaarPost('mediators', form)
+                .then(() => {
+                  setError('')
+                  setNote(mine ? 'Mediator profile saved.' : 'You are listed as a mediator.')
+                  return reload()
+                })
+                .catch(err => setError(err instanceof Error ? err.message : 'Could not save mediator profile'))
+            }}
+          >
+            {field('displayName', 'Display name')}
+            {field('blurb', 'Blurb', true)}
+            {field('feeNote', 'Fee note')}
+            {field('region', 'Region')}
+            {field('languages', 'Languages')}
+            <div className="mt-1 flex flex-wrap gap-2">
+              <button className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white">{mine ? 'Save profile' : 'Register'}</button>
+              {mine ? (
+                <button
+                  type="button"
+                  className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
+                  onClick={() => {
+                    void bazaarDelete('mediators')
+                      .then(() => {
+                        setError('')
+                        setNote('You are no longer listed as a mediator.')
+                        setOpen(true)
+                        return reload()
+                      })
+                      .catch(err => setError(err instanceof Error ? err.message : 'Could not unregister'))
+                  }}
+                >
+                  Unregister
+                </button>
+              ) : null}
+            </div>
+          </form>
+        </details>
+      ) : loaded ? (
+        <p className="text-txt-med-contrast mt-4 text-sm">Sign in to register as a mediator or edit your own profile.</p>
+      ) : null}
+      {note ? <p className="mt-3 text-sm">{note}</p> : null}
       {error ? <p className="mt-4 text-sm">{error}</p> : null}
       {loaded && mediators.length === 0 && !error ? (
         <p className="text-txt-med-contrast mt-4 text-sm">No mediators are listed yet. Escrow checkout stays unavailable until a mediator registers.</p>

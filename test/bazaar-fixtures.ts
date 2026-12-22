@@ -3,6 +3,9 @@ import { hashPassword } from '../src/lib/bazaar/auth.ts'
 export const TEST_XMR_ADDRESS =
   '44i9hHHPSzLKmHvFPbbgF1YQ7SKkQTkmFDV54FeAa2G5VBcR7gBRmUhE7ypnxJDFC5eJUx9h78jQLV8RH88dC2o3JCgG7Sw'
 
+export const TEST_MULTISIG_ADDRESS =
+  '41qM1vzTceDXBFEUhyLPNrJihuiEP4sCZitayCme1x6338JgZQqiTjvM7onHQzxczD4vbiP6pnoCL5jsCkwM6vNBJd3B6Y2'
+
 export type FixtureUser = {
   id: string
   username: string

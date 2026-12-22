@@ -4,7 +4,7 @@ import { isIP } from 'node:net'
 import { isValidMoneroAddress } from '@/lib/monero-address'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import { compareXmr, validAmount } from './money'
-import { addressAccepted, makeOrderAmount, paymentBundle, verifyOnChain } from './xmrpay'
+import { addressAccepted, makeOrderAmount, paymentBundle, twelveDecimal, verifyOnChain } from './xmrpay'
 import type { BazaarUser } from './auth'
 import { BazaarError, looksLikeSeed } from './http'
 import { isCategorySlug, resolveListingCategory } from './categories'
@@ -224,7 +224,7 @@ export async function createOrder(user: BazaarUser, body: Record<string, unknown
   if (mode === 'escrow') {
     mediatorId = String(body.mediatorId ?? '')
     if (!/^med_[a-z0-9]+$/.test(mediatorId)) throw new Error('Choose a mediator.')
-    const mediator = await sqlGet<{ id: string; user_id: string }>('select id, user_id from mediators where id = ?', [mediatorId])
+    const mediator = await sqlGet<{ id: string; user_id: string }>('select id, user_id from mediators where id = ? and active = 1', [mediatorId])
     if (!mediator) throw new Error('Choose a mediator.')
     if (mediator.user_id === user.id || mediator.user_id === listing.seller_id) {
       throw new BazaarError('Choose a mediator who is not the buyer or the seller.', 400)
@@ -318,10 +318,15 @@ export async function getOrder(user: BazaarUser, orderId: string) {
       where m.order_id = ? order by m.created_at asc`,
     [orderId]
   )
-  const escrow = (await sqlGet('select * from escrow where order_id = ?', [orderId])) ?? null
+  const escrow = (await sqlGet<Record<string, string | number | null>>('select * from escrow where order_id = ?', [orderId])) ?? null
   const review = (await sqlGet('select rating, body from reviews where order_id = ?', [orderId])) ?? null
   const paid = order.status !== 'pending_payment'
-  const bundle = paymentBundle(String(order.pay_address), String(order.amount_xmr), orderId)
+  const multisigAddress = escrow?.multisig_address ? String(escrow.multisig_address) : ''
+  const awaitingMultisig = order.payment_mode === 'escrow' && !multisigAddress
+  const depositAddress = awaitingMultisig ? '' : multisigAddress || String(order.pay_address)
+  const bundle = awaitingMultisig
+    ? { amount: twelveDecimal(String(order.amount_xmr)), uri: '', qr: '' }
+    : paymentBundle(depositAddress, String(order.amount_xmr), orderId)
   const digital =
     paid && listing.delivery_type === 'digital_instant' && (order.buyer_id === user.id || order.seller_id === user.id) ? listing.digital_content : null
   return {
@@ -329,9 +334,11 @@ export async function getOrder(user: BazaarUser, orderId: string) {
     status: order.status,
     paymentMode: order.payment_mode,
     amountXmr: bundle.amount,
-    payAddress: order.pay_address,
+    payAddress: depositAddress,
     uri: bundle.uri,
     qr: bundle.qr,
+    awaitingMultisig,
+    multisigAddress: multisigAddress || null,
     txid: order.txid,
     listingTitle: listing.title,
     deliveryType: listing.delivery_type,
@@ -372,23 +379,41 @@ export async function addMessage(user: BazaarUser, orderId: string, body: string
   ])
 }
 
+export async function depositAddressForOrder(order: {
+  id: string
+  payment_mode: string
+  pay_address: string
+}): Promise<string> {
+  if (order.payment_mode !== 'escrow') return order.pay_address
+  const escrow = await sqlGet<{ multisig_address: string | null }>('select multisig_address from escrow where order_id = ?', [order.id])
+  const multisig = escrow?.multisig_address?.trim() ?? ''
+  if (!multisig) throw new Error('Save the shared 2-of-3 multisig address before verifying payment.')
+  return multisig
+}
+
 export async function verifyOrderPayment(user: BazaarUser, orderId: string, txid: string, proof: string) {
   if (!/^ord_[a-z0-9]+$/.test(orderId)) throw new BazaarError('Order not found.', 404)
-  const order = await sqlGet<{ id: string; buyer_id: string; status: string; amount_xmr: string; pay_address: string; listing_id: string }>(
-    'select id, buyer_id, status, amount_xmr, pay_address, listing_id from orders where id = ?',
-    [orderId]
-  )
+  const order = await sqlGet<{
+    id: string
+    buyer_id: string
+    status: string
+    amount_xmr: string
+    pay_address: string
+    listing_id: string
+    payment_mode: string
+  }>('select id, buyer_id, status, amount_xmr, pay_address, listing_id, payment_mode from orders where id = ?', [orderId])
   if (!order) throw new BazaarError('Order not found.', 404)
   if (order.buyer_id !== user.id) throw new BazaarError('Only the buyer can submit a payment proof.', 403)
   if (txid.length > 64 || proof.length > 4000) throw new Error('Payment proof is too long.')
   if (order.status !== 'pending_payment') return { paid: true, status: 'paid', reason: 'already confirmed' }
 
   const used = async (id: string) => Boolean(await sqlGet('select id from orders where txid = ?', [id]))
+  const address = await depositAddressForOrder(order)
 
   const result = await verifyOnChain({
     txid,
     proof,
-    address: order.pay_address,
+    address,
     amount: order.amount_xmr,
     alreadyUsed: used
   })
@@ -467,6 +492,9 @@ export async function updateEscrow(user: BazaarUser, orderId: string, body: Reco
   if (payload.length > 8000) throw new Error('Escrow payload is too long.')
   if (payload && looksLikeSeed(payload)) throw new Error('Escrow accepts multisig sync payloads only. Never paste a seed or spend key.')
   const role = view.role
+  if (body.multisigAddress !== undefined && body.multisigAddress !== null && String(body.multisigAddress).trim() !== '') {
+    await saveEscrowMultisigAddress(user, orderId, String(body.multisigAddress), String(view.status))
+  }
   if (payload) {
     if (role === 'buyer') await sqlRun('update escrow set buyer_payload = ?, updated_at = ? where order_id = ?', [payload, nowIso(), orderId])
     else if (role === 'seller') await sqlRun('update escrow set seller_payload = ?, updated_at = ? where order_id = ?', [payload, nowIso(), orderId])
@@ -537,10 +565,112 @@ export async function sellerListings(user: BazaarUser) {
   }))
 }
 
+async function saveEscrowMultisigAddress(user: BazaarUser, orderId: string, raw: string, status: string) {
+  const address = raw.trim()
+  if (address.length > 106) throw new Error('Enter a valid mainnet Monero address.')
+  if (looksLikeSeed(address) || /spend.?key|private.?key|mnemonic|seed/i.test(address)) {
+    throw new Error('Never paste a seed phrase or private key.')
+  }
+  if (!isValidMoneroAddress(address) || !(await addressAccepted(address))) {
+    throw new Error('Enter a valid mainnet Monero multisig address.')
+  }
+  if (status !== 'pending_payment') throw new Error('The deposit address is locked after payment.')
+  const order = await sqlGet<{ buyer_id: string; seller_id: string; mediator_id: string | null; payment_mode: string }>(
+    'select buyer_id, seller_id, mediator_id, payment_mode from orders where id = ?',
+    [orderId]
+  )
+  if (!order || order.payment_mode !== 'escrow') throw new Error('This order is not in escrow.')
+  const mediator = order.mediator_id ? await sqlGet<{ user_id: string }>('select user_id from mediators where id = ?', [order.mediator_id]) : undefined
+  const allowed = order.buyer_id === user.id || order.seller_id === user.id || mediator?.user_id === user.id
+  if (!allowed) throw new BazaarError('You cannot update this escrow.', 403)
+  await sqlRun('update escrow set multisig_address = ?, updated_at = ? where order_id = ?', [address, nowIso(), orderId])
+  await sqlRun('update orders set pay_address = ? where id = ? and status = ?', [address, orderId, 'pending_payment'])
+}
+
+type MediatorProfileInput = {
+  displayName: string
+  blurb: string
+  feeNote: string
+  region: string
+  languages: string
+}
+
+function parseMediatorProfile(body: Record<string, unknown>, fallbackName: string): MediatorProfileInput {
+  const displayName = String(body.displayName ?? fallbackName).trim()
+  const blurb = String(body.blurb ?? '').trim()
+  const feeNote = String(body.feeNote ?? '').trim()
+  const region = String(body.region ?? '').trim()
+  const languages = String(body.languages ?? '').trim()
+  if (displayName.length < 3 || displayName.length > 60) throw new Error('Display name must be 3 to 60 characters.')
+  if (blurb.length < 8 || blurb.length > 400) throw new Error('Blurb must be 8 to 400 characters.')
+  if (feeNote.length < 3 || feeNote.length > 160) throw new Error('Fee note must be 3 to 160 characters.')
+  if (region.length < 2 || region.length > 60) throw new Error('Region must be 2 to 60 characters.')
+  if (languages.length < 2 || languages.length > 80) throw new Error('Languages must be 2 to 80 characters.')
+  for (const value of [displayName, blurb, feeNote, region, languages]) {
+    if (looksLikeSeed(value)) throw new Error('Do not paste a seed phrase or private key.')
+  }
+  return { displayName, blurb, feeNote, region, languages }
+}
+
+export async function myMediatorProfile(user: BazaarUser) {
+  return (
+    (await sqlGet<{
+      id: string
+      display_name: string
+      blurb: string
+      fee_note: string
+      region: string
+      languages: string
+      username: string
+    }>(
+      `select m.id, m.display_name, m.blurb, m.fee_note, m.region, m.languages, u.username
+         from mediators m join users u on u.id = m.user_id
+        where m.user_id = ? and m.active = 1`,
+      [user.id]
+    )) ?? null
+  )
+}
+
+export async function saveMediatorProfile(user: BazaarUser, body: Record<string, unknown>) {
+  const profile = parseMediatorProfile(body, user.username)
+  const existing = await sqlGet<{ id: string; active: number }>('select id, active from mediators where user_id = ?', [user.id])
+  if (existing) {
+    await sqlRun(
+      `update mediators set display_name = ?, blurb = ?, fee_note = ?, region = ?, languages = ?, active = 1 where id = ? and user_id = ?`,
+      [profile.displayName, profile.blurb, profile.feeNote, profile.region, profile.languages, existing.id, user.id]
+    )
+    return myMediatorProfile(user)
+  }
+  const id = newId('med')
+  await sqlRun(
+    `insert into mediators (id, user_id, display_name, blurb, fee_note, region, languages, active)
+     values (?, ?, ?, ?, ?, ?, ?, 1)`,
+    [id, user.id, profile.displayName, profile.blurb, profile.feeNote, profile.region, profile.languages]
+  )
+  return myMediatorProfile(user)
+}
+
+export async function unregisterMediator(user: BazaarUser) {
+  const existing = await sqlGet<{ id: string }>('select id from mediators where user_id = ? and active = 1', [user.id])
+  if (!existing) throw new BazaarError('You are not registered as a mediator.', 400)
+  const open = await sqlGet<{ id: string }>(
+    `select id from orders where mediator_id = ? and payment_mode = 'escrow' and status <> 'completed' limit 1`,
+    [existing.id]
+  )
+  if (open) throw new Error('Finish open escrow orders before unregistering as a mediator.')
+  const used = await sqlGet<{ id: string }>('select id from orders where mediator_id = ? limit 1', [existing.id])
+  if (used) {
+    await sqlRun('update mediators set active = 0 where id = ? and user_id = ?', [existing.id, user.id])
+  } else {
+    await sqlRun('delete from mediators where id = ? and user_id = ?', [existing.id, user.id])
+  }
+}
+
 export async function listMediators() {
   return sqlAll(
     `select m.id, m.display_name, m.blurb, m.fee_note, m.region, m.languages, u.username, u.pgp_fingerprint, u.completed_trades
-       from mediators m join users u on u.id = m.user_id`
+       from mediators m join users u on u.id = m.user_id
+      where m.active = 1`
   )
 }
 

@@ -12,6 +12,8 @@ type Order = {
   payAddress: string
   uri: string
   qr: string
+  awaitingMultisig?: boolean
+  multisigAddress?: string | null
   listingTitle: string
   deliveryType: string
   buyer: string
@@ -25,6 +27,7 @@ type Order = {
     seller_payload: string
     mediator_payload: string
     decision: string | null
+    multisig_address: string | null
   }
   review: null | { rating: number; body: string }
 }
@@ -55,6 +58,7 @@ export function BazaarOrder({ id }: { id: string }) {
   const [message, setMessage] = useState('')
   const [pgp, setPgp] = useState(false)
   const [payload, setPayload] = useState('')
+  const [multisigAddress, setMultisigAddress] = useState('')
   const [rating, setRating] = useState(5)
   const [review, setReview] = useState('')
   const [error, setError] = useState('')
@@ -64,6 +68,7 @@ export function BazaarOrder({ id }: { id: string }) {
   async function reload() {
     const data = await bazaarGet<{ order: Order }>(`orders/${id}`)
     setOrder(data.order)
+    setMultisigAddress(data.order.escrow?.multisig_address ?? '')
   }
 
   async function copy(label: string, value: string) {
@@ -73,7 +78,10 @@ export function BazaarOrder({ id }: { id: string }) {
 
   useEffect(() => {
     void bazaarGet<{ order: Order }>(`orders/${id}`)
-      .then(data => setOrder(data.order))
+      .then(data => {
+        setOrder(data.order)
+        setMultisigAddress(data.order.escrow?.multisig_address ?? '')
+      })
       .catch(err => setError(err instanceof Error ? err.message : 'Could not load order'))
   }, [id])
 
@@ -104,51 +112,60 @@ export function BazaarOrder({ id }: { id: string }) {
           <div className="mt-4 rounded-2xl border border-[var(--hairline)] p-4">
             <p className="text-sm font-semibold">{order.amountXmr} XMR</p>
             <UsdEstimate amount={order.amountXmr} suffix=" reference estimate" className="text-txt-med-contrast text-xs" />
-            {safeQr(order.qr) ? (
-              // SVG is generated on this origin and already stripped of scripts.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img alt="Monero payment QR" className="mt-3 max-w-[240px] rounded-xl bg-white p-2" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(order.qr)}`} />
-            ) : null}
-            <p className="mt-3 break-all text-xs">{order.payAddress}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button className="text-sm underline" onClick={() => void copy('address', String(order.payAddress))}>
-                Copy address
-              </button>
-              <button className="text-sm underline" onClick={() => void copy('amount', order.amountXmr)}>
-                Copy amount
-              </button>
-              <button className="text-sm underline" onClick={() => void copy('URI', order.uri)}>
-                Copy monero: URI
-              </button>
-            </div>
-            {copied ? <p className="mt-1 text-xs">Copied {copied}.</p> : null}
-            <p className="mt-2 break-all text-xs">{order.uri}</p>
-            <div className="mt-4 grid gap-2">
-              <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="txid" value={txid} onChange={event => setTxid(event.target.value)} />
-              <textarea className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="tx key or tx proof" value={proof} onChange={event => setProof(event.target.value)} />
-              <button
-                className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
-                onClick={() => {
-                  void fetch('/api/xmrpay/verify', {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: { 'content-type': 'application/json' },
-                    body: JSON.stringify({ order_id: order.id, txid, proof })
-                  })
-                    .then(async response => {
-                      const data = (await response.json()) as { paid?: boolean; reason?: string; error?: string }
-                      if (!response.ok || !data.paid) throw new Error(data.reason || data.error || 'Not paid')
-                      setError('')
-                      setNote(data.reason || 'Payment verified')
-                      await reload()
-                    })
-                    .catch(err => setError(err instanceof Error ? err.message : 'Verify failed'))
-                }}
-              >
-                Verify payment
-              </button>
-              <p className="text-txt-med-contrast text-xs">A real txid and proof are checked on the Leprechaun Monero Node.</p>
-            </div>
+            {order.awaitingMultisig ? (
+              <p className="mt-3 text-sm">
+                Finish Preparation and save the shared 2-of-3 multisig address before depositing. Do not send XMR to the seller&apos;s direct address
+                for this escrow order.
+              </p>
+            ) : (
+              <>
+                {safeQr(order.qr) ? (
+                  // SVG is generated on this origin and already stripped of scripts.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img alt="Monero payment QR" className="mt-3 max-w-[240px] rounded-xl bg-white p-2" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(order.qr)}`} />
+                ) : null}
+                <p className="mt-3 break-all text-xs">{order.payAddress}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button className="text-sm underline" onClick={() => void copy('address', String(order.payAddress))}>
+                    Copy address
+                  </button>
+                  <button className="text-sm underline" onClick={() => void copy('amount', order.amountXmr)}>
+                    Copy amount
+                  </button>
+                  <button className="text-sm underline" onClick={() => void copy('URI', order.uri)}>
+                    Copy monero: URI
+                  </button>
+                </div>
+                {copied ? <p className="mt-1 text-xs">Copied {copied}.</p> : null}
+                <p className="mt-2 break-all text-xs">{order.uri}</p>
+                <div className="mt-4 grid gap-2">
+                  <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="txid" value={txid} onChange={event => setTxid(event.target.value)} />
+                  <textarea className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="tx key or tx proof" value={proof} onChange={event => setProof(event.target.value)} />
+                  <button
+                    className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
+                    onClick={() => {
+                      void fetch('/api/xmrpay/verify', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'content-type': 'application/json' },
+                        body: JSON.stringify({ order_id: order.id, txid, proof })
+                      })
+                        .then(async response => {
+                          const data = (await response.json()) as { paid?: boolean; reason?: string; error?: string }
+                          if (!response.ok || !data.paid) throw new Error(data.reason || data.error || 'Not paid')
+                          setError('')
+                          setNote(data.reason || 'Payment verified')
+                          await reload()
+                        })
+                        .catch(err => setError(err instanceof Error ? err.message : 'Verify failed'))
+                    }}
+                  >
+                    Verify payment
+                  </button>
+                  <p className="text-txt-med-contrast text-xs">A real txid and proof are checked on the Leprechaun Monero Node.</p>
+                </div>
+              </>
+            )}
           </div>
         ) : null}
         {order.digital ? (
@@ -234,6 +251,30 @@ export function BazaarOrder({ id }: { id: string }) {
               <li>Decision</li>
               <li>Payout</li>
             </ol>
+            <label className="mt-3 grid gap-1 text-xs">
+              Shared 2-of-3 multisig deposit address
+              <input
+                className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-xs"
+                value={multisigAddress}
+                onChange={event => setMultisigAddress(event.target.value)}
+                placeholder="Mainnet multisig address"
+              />
+            </label>
+            <button
+              className="mt-2 rounded-xl border px-3 py-1 text-sm"
+              onClick={() =>
+                void bazaarPost('escrow', { orderId: order.id, multisigAddress })
+                  .then(() => {
+                    setError('')
+                    setNote('Multisig deposit address saved.')
+                    return reload()
+                  })
+                  .catch(err => setError(err instanceof Error ? err.message : 'Could not save multisig address'))
+              }
+            >
+              Save multisig address
+            </button>
+            {order.escrow.multisig_address ? <p className="mt-2 break-all text-xs">{order.escrow.multisig_address}</p> : null}
             <textarea className="mt-2 w-full rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-xs" value={payload} onChange={event => setPayload(event.target.value)} placeholder="Multisig sync payload" />
             <div className="mt-2 flex flex-wrap gap-2">
               <button className="rounded-xl border px-3 py-1 text-sm" onClick={() => void bazaarPost('escrow', { orderId: order.id, payload, signoff: true }).then(reload)}>

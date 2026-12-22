@@ -171,6 +171,45 @@ export async function purgeSeededDemoData(store: BazaarStore) {
   await store.run('delete from app_kv where key = ?', ['bazaar_seed'])
 }
 
+export const SNIFFLZ_MEDIATOR_FLAG = 'snifflz_mediator_registered'
+export const SNIFFLZ_MEDIATOR_ID = 'med_snifflz'
+export const SNIFFLZ_USERNAME = 'snifflz'
+
+/**
+ * One-time auto-register of the existing `snifflz` account as a mediator.
+ * Never creates a user. After the flag is stored, a later unregister is left alone.
+ */
+export async function ensureSnifflzMediator(store: BazaarStore) {
+  const flagged = await store.get<{ value: string }>('select value from app_kv where key = ?', [SNIFFLZ_MEDIATOR_FLAG])
+  if (flagged) return
+
+  const user = await store.get<{ id: string }>('select id from users where username = ?', [SNIFFLZ_USERNAME])
+  if (!user) return
+
+  const existing = await store.get<{ id: string }>('select id from mediators where user_id = ?', [user.id])
+  if (!existing) {
+    await store.run(
+      `insert into mediators (id, user_id, display_name, blurb, fee_note, region, languages, active)
+       values (?, ?, ?, ?, ?, ?, ?, 1)`,
+      [
+        SNIFFLZ_MEDIATOR_ID,
+        user.id,
+        'snifflz',
+        'Independent 2-of-3 Monero multisig escrow mediator on Leprechaun Bazaar.',
+        '1% dispute fee',
+        'US',
+        'English'
+      ]
+    )
+  }
+
+  if (store.kind === 'postgres') {
+    await store.run(`insert into app_kv (key, value) values (?, ?) on conflict (key) do nothing`, [SNIFFLZ_MEDIATOR_FLAG, '1'])
+  } else {
+    await store.run(`insert or ignore into app_kv (key, value) values (?, ?)`, [SNIFFLZ_MEDIATOR_FLAG, '1'])
+  }
+}
+
 /** Fill empty or leftover placeholder webhook secrets for remaining real sellers. */
 export async function rotateMissingWebhookSecrets(store: BazaarStore) {
   const secrets = await store.all<{ user_id: string; webhook_secret: string | null }>('select user_id, webhook_secret from seller_pay')

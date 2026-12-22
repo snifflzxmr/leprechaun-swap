@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless'
-import { purgeSeededDemoData, rotateMissingWebhookSecrets } from './cleanup'
+import { ensureSnifflzMediator, purgeSeededDemoData, rotateMissingWebhookSecrets } from './cleanup'
 
 export type SqlParam = string | number | null
 
@@ -40,7 +40,8 @@ export const BAZAAR_SCHEMA = [
       blurb text not null,
       fee_note text not null,
       region text not null,
-      languages text not null
+      languages text not null,
+      active integer not null default 1
     )`,
   `create table if not exists listings (
       id text primary key,
@@ -115,6 +116,7 @@ export const BAZAAR_SCHEMA = [
       seller_signoff integer not null default 0,
       mediator_signoff integer not null default 0,
       decision text,
+      multisig_address text,
       updated_at text not null
     )`,
   `create table if not exists seller_pay (
@@ -225,20 +227,20 @@ function postgresStore(sql: NeonQueryFunction<false, false>): BazaarStore {
   }
 }
 
-async function listingColumns(store: BazaarStore): Promise<Set<string>> {
+async function tableColumns(store: BazaarStore, table: 'listings' | 'escrow' | 'mediators'): Promise<Set<string>> {
   if (store.kind === 'sqlite') {
-    const rows = await store.all<{ name: string }>('pragma table_info(listings)')
+    const rows = await store.all<{ name: string }>(`pragma table_info(${table})`)
     return new Set(rows.map(row => row.name))
   }
   const rows = await store.all<{ column_name: string }>(
     `select column_name from information_schema.columns where table_schema = 'public' and table_name = ?`,
-    ['listings']
+    [table]
   )
   return new Set(rows.map(row => row.column_name))
 }
 
 async function migrateStore(store: BazaarStore) {
-  const columns = await listingColumns(store)
+  const columns = await tableColumns(store, 'listings')
   if (!columns.has('image_data')) await store.run('alter table listings add column image_data text')
   if (store.kind === 'postgres') {
     await store.run('alter table listings add column if not exists images_json text')
@@ -246,6 +248,19 @@ async function migrateStore(store: BazaarStore) {
     await store.run('alter table listings add column images_json text')
   }
   if (!columns.has('stock')) await store.run('alter table listings add column stock integer not null default 1')
+  const escrowColumns = await tableColumns(store, 'escrow')
+  if (store.kind === 'postgres') {
+    await store.run('alter table escrow add column if not exists multisig_address text')
+  } else if (!escrowColumns.has('multisig_address')) {
+    await store.run('alter table escrow add column multisig_address text')
+  }
+  const mediatorColumns = await tableColumns(store, 'mediators')
+  if (store.kind === 'postgres') {
+    await store.run('alter table mediators add column if not exists active integer not null default 1')
+  } else if (!mediatorColumns.has('active')) {
+    await store.run('alter table mediators add column active integer not null default 1')
+  }
+  await store.run('create unique index if not exists mediators_user_id_uidx on mediators(user_id)')
   const created = nowIso()
   for (const [id, slug, name] of DEFAULT_CATEGORIES) {
     if (store.kind === 'postgres') {
@@ -272,6 +287,7 @@ async function openStore(): Promise<BazaarStore> {
     await migrateStore(store)
     await purgeSeededDemoData(store)
     await rotateMissingWebhookSecrets(store)
+    await ensureSnifflzMediator(store)
     return store
   }
 
@@ -288,6 +304,7 @@ async function openStore(): Promise<BazaarStore> {
   await migrateStore(store)
   await purgeSeededDemoData(store)
   await rotateMissingWebhookSecrets(store)
+  await ensureSnifflzMediator(store)
   return store
 }
 
