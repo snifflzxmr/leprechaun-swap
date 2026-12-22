@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { bazaarGet, bazaarPost } from './api'
+import { bazaarPost } from './api'
 
 export function BazaarLogin() {
   const [username, setUsername] = useState('')
@@ -11,14 +11,7 @@ export function BazaarLogin() {
   const [fingerprint, setFingerprint] = useState('')
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [error, setError] = useState('')
-  const [sandbox, setSandbox] = useState(false)
   const router = useRouter()
-
-  useEffect(() => {
-    void bazaarGet<{ sandbox: boolean }>('me')
-      .then(data => setSandbox(Boolean(data.sandbox)))
-      .catch(() => setSandbox(false))
-  }, [])
 
   async function submit() {
     try {
@@ -38,27 +31,6 @@ export function BazaarLogin() {
     <div className="max-w-md rounded-2xl border border-[var(--hairline)] p-5">
       <h2 className="text-xl font-semibold">{mode === 'login' ? 'Sign in' : 'Create a pseudonymous account'}</h2>
       <p className="text-txt-med-contrast mt-2 text-sm">Username and password only. No email, no KYC.</p>
-      {sandbox ? (
-        <>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {(['buyer', 'seller', 'mediator'] as const).map(role => (
-              <button
-                key={role}
-                className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
-                onClick={() => {
-                  void bazaarPost('auth/demo', { role }).then(() => {
-                    router.push('/bazaar/account')
-                    router.refresh()
-                  })
-                }}
-              >
-                Demo {role}
-              </button>
-            ))}
-          </div>
-          <p className="text-txt-med-contrast mt-2 text-xs">Demo password for seeded accounts: bazaar-demo</p>
-        </>
-      ) : null}
       <form
         className="mt-4 grid gap-2"
         onSubmit={event => {

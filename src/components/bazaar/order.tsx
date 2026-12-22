@@ -12,8 +12,6 @@ type Order = {
   payAddress: string
   uri: string
   qr: string
-  sandbox: boolean
-  sampleAddress: boolean
   listingTitle: string
   deliveryType: string
   buyer: string
@@ -124,25 +122,10 @@ export function BazaarOrder({ id }: { id: string }) {
               </button>
             </div>
             {copied ? <p className="mt-1 text-xs">Copied {copied}.</p> : null}
-            {order.sampleAddress ? <p className="mt-2 text-xs">Sample listing address. Do not send real XMR to it.</p> : null}
             <p className="mt-2 break-all text-xs">{order.uri}</p>
             <div className="mt-4 grid gap-2">
               <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="txid" value={txid} onChange={event => setTxid(event.target.value)} />
               <textarea className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="tx key or tx proof" value={proof} onChange={event => setProof(event.target.value)} />
-              {order.sandbox ? (
-                <button
-                  className="text-left text-sm underline"
-                  onClick={() => {
-                    const bytes = new Uint8Array(32)
-                    crypto.getRandomValues(bytes)
-                    setTxid(Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join(''))
-                    setProof('SANDBOX-PROOF')
-                    setError('')
-                  }}
-                >
-                  Fill Sandbox / Demo Proof
-                </button>
-              ) : null}
               <button
                 className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
                 onClick={() => {
@@ -164,9 +147,7 @@ export function BazaarOrder({ id }: { id: string }) {
               >
                 Verify payment
               </button>
-              <p className="text-txt-med-contrast text-xs">
-                A real txid and proof are checked on the Leprechaun Monero Node. SANDBOX-PROOF is the labeled demo verifier.
-              </p>
+              <p className="text-txt-med-contrast text-xs">A real txid and proof are checked on the Leprechaun Monero Node.</p>
             </div>
           </div>
         ) : null}

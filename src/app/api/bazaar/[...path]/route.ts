@@ -36,7 +36,7 @@ import {
 } from '@/lib/bazaar/service'
 import { createCategory, listCategories } from '@/lib/bazaar/categories'
 import { handleXmrpayWebhook } from '@/lib/bazaar/webhook'
-import { probeMoneroNode, sandboxEnabled, signWebhook } from '@/lib/bazaar/xmrpay'
+import { probeMoneroNode, signWebhook } from '@/lib/bazaar/xmrpay'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -72,12 +72,11 @@ export async function GET(request: Request, ctx: Ctx) {
   const user = await userFromRequest(request)
 
   try {
-    if (path === 'me') return json({ user: user ? publicUser(user) : null, sandbox: sandboxEnabled() })
+    if (path === 'me') return json({ user: user ? publicUser(user) : null })
     if (path === 'node') {
       return json({
         node: await probeMoneroNode(),
-        storage: bazaarStoreKind(),
-        sandbox: sandboxEnabled()
+        storage: bazaarStoreKind()
       })
     }
     if (path === 'listings') {
@@ -90,8 +89,7 @@ export async function GET(request: Request, ctx: Ctx) {
           escrow: url.searchParams.get('escrow') ?? '',
           bonded: url.searchParams.get('bonded') ?? '',
           pgp: url.searchParams.get('pgp') ?? ''
-        }),
-        sandbox: sandboxEnabled()
+        })
       })
     }
     if (path === 'my-listings') {
@@ -119,7 +117,7 @@ export async function GET(request: Request, ctx: Ctx) {
     }
     if (path === 'seller-pay') {
       if (!user) return json({ error: 'sign in required' }, 401)
-      return json({ settings: await getSellerPay(user.id), sandbox: sandboxEnabled() })
+      return json({ settings: await getSellerPay(user.id) })
     }
     return json({ error: 'not found' }, 404)
   } catch (error) {
@@ -134,7 +132,7 @@ export async function POST(request: Request, ctx: Ctx) {
   const user = await userFromRequest(request)
 
   try {
-    if (path === 'auth/signup' || path === 'auth/login' || path === 'auth/demo') {
+    if (path === 'auth/signup' || path === 'auth/login') {
       if (rateLimited(`auth:${clientKey(request)}`, 20, 60_000)) return json({ error: 'slow down' }, 429)
     }
 
@@ -163,19 +161,10 @@ export async function POST(request: Request, ctx: Ctx) {
       return json({ ok: true }, 200, { 'set-cookie': sessionCookie(token) })
     }
 
-    if (path === 'auth/demo' && !sandboxEnabled()) return json({ error: 'Demo sign-in is disabled.' }, 403)
-
-    if (path === 'auth/login' || path === 'auth/demo') {
+    if (path === 'auth/login') {
       const body = await readBody(request)
-      const username =
-        path === 'auth/demo'
-          ? body.role === 'seller'
-            ? 'demo_seller'
-            : body.role === 'mediator'
-              ? 'demo_mediator'
-              : 'demo_buyer'
-          : String(body.username ?? '').trim().toLowerCase()
-      const password = path === 'auth/demo' ? 'bazaar-demo' : String(body.password ?? '')
+      const username = String(body.username ?? '').trim().toLowerCase()
+      const password = String(body.password ?? '')
       if (username.length > 24 || password.length > PASSWORD_MAX) return json({ error: 'Username or password is wrong.' }, 401)
       const row = await sqlGet<{ id: string; password_hash: string }>('select id, password_hash from users where username = ?', [username])
       if (!verifyPasswordOrDummy(password, row?.password_hash) || !row) return json({ error: 'Username or password is wrong.' }, 401)

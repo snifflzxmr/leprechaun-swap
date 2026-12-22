@@ -128,13 +128,17 @@ export function BazaarListing({ id }: { id: string }) {
               </label>
             ) : null}
             {mode === 'escrow' ? (
-              <select className="w-full rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={mediatorId} onChange={event => setMediatorId(event.target.value)}>
-                {mediators.map(mediator => (
-                  <option key={mediator.id} value={mediator.id}>
-                    {mediator.display_name}
-                  </option>
-                ))}
-              </select>
+              mediators.length === 0 ? (
+                <p className="text-txt-med-contrast text-sm">No mediators are listed yet. Use direct XMRPay, or check back after a mediator registers.</p>
+              ) : (
+                <select className="w-full rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={mediatorId} onChange={event => setMediatorId(event.target.value)}>
+                  {mediators.map(mediator => (
+                    <option key={mediator.id} value={mediator.id}>
+                      {mediator.display_name}
+                    </option>
+                  ))}
+                </select>
+              )
             ) : null}
             <button
               className="w-full rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
@@ -151,7 +155,7 @@ export function BazaarListing({ id }: { id: string }) {
           <p className="text-txt-med-contrast mt-4 text-sm">The winning bidder checks out after the auction ends.</p>
         )}
         {error ? <p className="mt-3 text-sm">{error}</p> : null}
-        <p className="text-txt-med-contrast mt-4 text-xs">Sample listings use demo addresses. Do not send real XMR to them.</p>
+        <p className="text-txt-med-contrast mt-4 text-xs">Payment goes to the seller&apos;s Monero address. Confirm the amount and address before you send XMR.</p>
       </aside>
     </article>
   )

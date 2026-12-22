@@ -37,7 +37,6 @@ export type Me = {
     xmrAddress: string | null
     pgpFingerprint: string | null
   }
-  sandbox: boolean
 }
 
 export type BazaarCategory = {

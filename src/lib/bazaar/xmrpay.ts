@@ -26,8 +26,6 @@ type VerifyResult = {
   overpaid?: boolean
 }
 
-export const SANDBOX_PROOF = 'SANDBOX-PROOF'
-
 function core(): Core {
   return require('xmr-pay/core') as Core
 }
@@ -45,15 +43,6 @@ export function moneroNodes(): string[] {
     .split(',')
     .map(part => part.trim())
     .filter(Boolean)
-}
-
-export function sandboxEnabled(): boolean {
-  // Demo proofs stay available outside production so the sample catalog can be checked out.
-  // Production refuses SANDBOX-PROOF unless BAZAAR_SANDBOX=1 is set explicitly.
-  const flag = process.env.BAZAAR_SANDBOX?.trim()
-  if (flag === '1') return true
-  if (flag === '0') return false
-  return process.env.NODE_ENV !== 'production'
 }
 
 export async function verificationNodes(): Promise<string[]> {

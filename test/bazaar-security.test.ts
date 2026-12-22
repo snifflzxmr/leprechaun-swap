@@ -88,58 +88,62 @@ test('order reads are limited to participants and webhook tests stay dry-run', {
   const previousDatabase = process.env.DATABASE_URL
   const previousPostgres = process.env.POSTGRES_URL
   const previousPath = process.env.BAZAAR_DB_PATH
-  const previousSandbox = process.env.BAZAAR_SANDBOX
   delete process.env.DATABASE_URL
   delete process.env.POSTGRES_URL
   process.env.BAZAAR_DB_PATH = dbPath
-  process.env.BAZAAR_SANDBOX = '1'
   resetDbFiles()
   try {
     const db = await import('../src/lib/bazaar/db.ts')
     const service = await import('../src/lib/bazaar/service.ts')
     const webhook = await import('../src/lib/bazaar/webhook.ts')
+    const { insertTestUser } = await import('./bazaar-fixtures.ts')
     await db.bazaarStore()
 
-    const buyer = await db.sqlGet<{
-      id: string
-      username: string
-      pgp_public_key: string | null
-      pgp_fingerprint: string | null
-      xmr_address: string | null
-      bio: string
-      bonded: number
-      bond_xmr: string
-      completed_trades: number
-    }>('select id, username, pgp_public_key, pgp_fingerprint, xmr_address, bio, bonded, bond_xmr, completed_trades from users where username = ?', [
-      'demo_buyer'
-    ])
-    const seller = await db.sqlGet<NonNullable<typeof buyer>>(
-      'select id, username, pgp_public_key, pgp_fingerprint, xmr_address, bio, bonded, bond_xmr, completed_trades from users where username = ?',
-      ['cairn_guides']
+    const buyer = await insertTestUser(db, { id: 'usr_fixture_buyer', username: 'fixture_buyer' })
+    const seller = await insertTestUser(db, { id: 'usr_fixture_seller', username: 'fixture_seller' })
+    const stranger = await insertTestUser(db, { id: 'usr_fixture_stranger', username: 'fixture_other' })
+    const mediator = await insertTestUser(db, { id: 'usr_fixture_mediator', username: 'fixture_mediator' })
+    await db.sqlRun(
+      'insert into mediators (id, user_id, display_name, blurb, fee_note, region, languages) values (?, ?, ?, ?, ?, ?, ?)',
+      ['med_fixture01', mediator.id, 'Fixture Desk', 'Test mediator for escrow checks.', '1%', 'Remote', 'English']
     )
-    const stranger = await db.sqlGet<NonNullable<typeof buyer>>(
-      'select id, username, pgp_public_key, pgp_fingerprint, xmr_address, bio, bonded, bond_xmr, completed_trades from users where username = ?',
-      ['oak_privacy']
-    )
-    const mediator = await db.sqlGet<NonNullable<typeof buyer>>(
-      'select id, username, pgp_public_key, pgp_fingerprint, xmr_address, bio, bonded, bond_xmr, completed_trades from users where username = ?',
-      ['demo_mediator']
-    )
-    assert.ok(buyer && seller && stranger && mediator)
+    const escrowListingId = await service.createListing(seller, {
+      title: 'Escrow fixture pouch',
+      summary: 'Physical pouch sold with escrow.',
+      description: 'A fixture listing used to confirm a mediator cannot buy the listing they would mediate.',
+      category: 'products',
+      deliveryType: 'physical',
+      priceXmr: '0.42',
+      xmrAddress: seller.xmr_address,
+      paymentDirect: true,
+      paymentEscrow: true
+    })
+    const listingId = await service.createListing(seller, {
+      title: 'Fixture field guide',
+      summary: 'Instant download after payment verifies.',
+      description: 'A fixture digital listing used to confirm order visibility and webhook dry-run behavior.',
+      category: 'digital',
+      deliveryType: 'digital_instant',
+      priceXmr: '0.08',
+      xmrAddress: seller.xmr_address,
+      paymentDirect: true,
+      paymentEscrow: false,
+      digitalContent: 'Fixture guide unlocked after payment verification.'
+    })
 
     await assert.rejects(
-      () => service.createOrder(mediator, { listingId: 'lst_faraday', paymentMode: 'escrow', mediatorId: 'med_demo' }),
+      () => service.createOrder(mediator, { listingId: escrowListingId, paymentMode: 'escrow', mediatorId: 'med_fixture01' }),
       /mediator who is not the buyer or the seller/
     )
 
-    const orderId = await service.createOrder(buyer, { listingId: 'lst_guide', paymentMode: 'direct' })
+    const orderId = await service.createOrder(buyer, { listingId, paymentMode: 'direct' })
     const visible = await service.getOrder(buyer, orderId)
     assert.equal(visible?.id, orderId)
     await assert.rejects(() => service.getOrder(stranger, orderId), /cannot view this order/)
-    await assert.rejects(() => service.setListingStatus(stranger, 'lst_guide', 'paused'), /Only the seller/)
-    await service.setListingStatus(seller, 'lst_guide', 'paused')
-    assert.equal(await service.getListing('lst_guide'), null)
-    await service.setListingStatus(seller, 'lst_guide', 'active')
+    await assert.rejects(() => service.setListingStatus(stranger, listingId, 'paused'), /Only the seller/)
+    await service.setListingStatus(seller, listingId, 'paused')
+    assert.equal(await service.getListing(listingId), null)
+    await service.setListingStatus(seller, listingId, 'active')
 
     const settings = await service.getSellerPay(seller.id)
     assert.ok(settings.webhook_secret)
@@ -188,8 +192,6 @@ test('order reads are limited to participants and webhook tests stay dry-run', {
     else process.env.POSTGRES_URL = previousPostgres
     if (previousPath === undefined) delete process.env.BAZAAR_DB_PATH
     else process.env.BAZAAR_DB_PATH = previousPath
-    if (previousSandbox === undefined) delete process.env.BAZAAR_SANDBOX
-    else process.env.BAZAAR_SANDBOX = previousSandbox
   }
 })
 
@@ -208,20 +210,37 @@ test('payment qr rejects unsafe order ids', { concurrency: false }, async () => 
   assert.equal(verifyWebhook(body, 'real-secret', null), false)
 })
 
-test('sandbox proofs stay off in production unless explicitly enabled', { concurrency: false }, async () => {
-  const previousEnv = process.env.NODE_ENV
-  const previousSandbox = process.env.BAZAAR_SANDBOX
-  try {
-    const xmrpay = await import('../src/lib/bazaar/xmrpay.ts')
-    process.env.NODE_ENV = 'production'
-    delete process.env.BAZAAR_SANDBOX
-    assert.equal(xmrpay.sandboxEnabled(), false)
-    process.env.BAZAAR_SANDBOX = '1'
-    assert.equal(xmrpay.sandboxEnabled(), true)
-  } finally {
-    if (previousEnv === undefined) delete process.env.NODE_ENV
-    else process.env.NODE_ENV = previousEnv
-    if (previousSandbox === undefined) delete process.env.BAZAAR_SANDBOX
-    else process.env.BAZAAR_SANDBOX = previousSandbox
+test('bazaar sources no longer expose demo sign-in or sandbox proofs', () => {
+  const files = [
+    '../src/app/api/bazaar/[...path]/route.ts',
+    '../src/lib/bazaar/service.ts',
+    '../src/lib/bazaar/xmrpay.ts',
+    '../src/lib/bazaar/db.ts',
+    '../src/components/bazaar/login.tsx',
+    '../src/components/bazaar/order.tsx',
+    '../src/components/bazaar/listing.tsx',
+    '../src/components/bazaar/shell.tsx',
+    '../src/components/bazaar/api.ts'
+  ]
+  for (const file of files) {
+    const source = readFileSync(new URL(file, import.meta.url), 'utf8')
+    assert.equal(source.includes('auth/demo'), false, file)
+    assert.equal(source.includes('SANDBOX-PROOF'), false, file)
+    assert.equal(source.includes('sandboxEnabled'), false, file)
+    assert.equal(source.includes('demo_seller'), false, file)
+    assert.equal(source.includes('bazaar-demo'), false, file)
+  }
+  const uiAndApi = [
+    '../src/app/api/bazaar/[...path]/route.ts',
+    '../src/components/bazaar/login.tsx',
+    '../src/components/bazaar/order.tsx',
+    '../src/components/bazaar/listing.tsx',
+    '../src/components/bazaar/shell.tsx',
+    '../src/components/bazaar/api.ts'
+  ]
+  for (const file of uiAndApi) {
+    const source = readFileSync(new URL(file, import.meta.url), 'utf8')
+    assert.equal(/\bsandbox\b/i.test(source), false, file)
+    assert.equal(/\bdemo\b/i.test(source), false, file)
   }
 })

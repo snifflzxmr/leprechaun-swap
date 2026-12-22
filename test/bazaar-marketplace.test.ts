@@ -4,6 +4,7 @@ import { readFileSync, unlinkSync } from 'node:fs'
 import { parseListingImage, parseListingImages } from '../src/lib/bazaar/image.ts'
 import { usdEstimate } from '../src/lib/bazaar/money.ts'
 import { categorySlug, normalizeCategoryName } from '../src/lib/bazaar/categories.ts'
+import { insertTestUser } from './bazaar-fixtures.ts'
 
 const dbPath = `/tmp/bazaar-marketplace-${process.pid}.sqlite`
 
@@ -85,21 +86,7 @@ test('custom categories validate, dedupe, and attach to a new listing', { concur
     assert.equal(listed.some(item => item.slug === 'products' && item.isDefault), true)
     assert.equal(listed.some(item => item.name === 'Digital Downloads'), true)
 
-    const seller = await db.sqlGet<{
-      id: string
-      username: string
-      pgp_public_key: string | null
-      pgp_fingerprint: string | null
-      xmr_address: string | null
-      bio: string
-      bonded: number
-      bond_xmr: string
-      completed_trades: number
-    }>(
-      'select id, username, pgp_public_key, pgp_fingerprint, xmr_address, bio, bonded, bond_xmr, completed_trades from users where username = ?',
-      ['demo_seller']
-    )
-    assert.ok(seller)
+    const seller = await insertTestUser(db, { id: 'usr_fixture_seller', username: 'fixture_seller' })
 
     await assert.rejects(() => categories.createCategory(seller.id, 'x'), /2 to 36/)
     await assert.rejects(() => categories.createCategory(seller.id, 'Bad<script>'), /letters, numbers/)
@@ -119,7 +106,7 @@ test('custom categories validate, dedupe, and attach to a new listing', { concur
     const listingId = await service.createListing(seller, {
       title: 'Heirloom seed tin',
       summary: 'Sealed tin of saved seed.',
-      description: 'A small tin of saved vegetable seed packed without a name on the label. Sample listing for category tests.',
+      description: 'A small tin of saved vegetable seed packed without a name on the label. Fixture listing for category tests.',
       category: 'rare-seeds',
       deliveryType: 'physical',
       priceXmr: '0.11',
@@ -172,7 +159,7 @@ test('custom categories validate, dedupe, and attach to a new listing', { concur
     const fiveId = await service.createListing(seller, {
       title: 'Five photo pouch',
       summary: 'A pouch shown from five angles.',
-      description: 'Five compressed listing photos for the marketplace gallery tests. Sample listing only.',
+      description: 'Five compressed listing photos for the marketplace gallery tests.',
       category: 'products',
       deliveryType: 'physical',
       priceXmr: '0.19',

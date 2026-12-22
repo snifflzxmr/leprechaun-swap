@@ -13,7 +13,7 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
   useEffect(() => {
-    void bazaarGet<Me>('me').then(setMe).catch(() => setMe({ user: null, sandbox: true }))
+    void bazaarGet<Me>('me').then(setMe).catch(() => setMe({ user: null }))
   }, [pathname])
 
   useEffect(() => {
@@ -22,10 +22,10 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
         setNode(
           data.node.online
             ? `${data.node.rpc} · ${data.node.network ?? 'monero'} · height ${data.node.height?.toLocaleString('en-US') ?? '—'}`
-            : 'Monero node did not answer. Demo proofs still work.'
+            : 'Monero node did not answer. Payment proofs cannot be checked until a node is reachable.'
         )
       })
-      .catch(() => setNode('Monero node did not answer. Demo proofs still work.'))
+      .catch(() => setNode('Monero node did not answer. Payment proofs cannot be checked until a node is reachable.'))
   }, [])
 
   return (

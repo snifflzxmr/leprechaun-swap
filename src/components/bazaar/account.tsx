@@ -35,6 +35,7 @@ export function BazaarAccount() {
         </p>
       )}
       {error ? <p className="mt-2 text-sm">{error}</p> : null}
+      {me?.user && orders.length === 0 ? <p className="text-txt-med-contrast mt-4 text-sm">No orders yet. Browse listings to start a trade.</p> : null}
       <ul className="mt-4 space-y-2">
         {orders.map(order => (
           <li key={order.id}>
