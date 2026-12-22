@@ -8,6 +8,8 @@ import { compareXmr, usdEstimate, validAmount } from './money'
 import { addressAccepted, makeOrderAmount, paymentBundle, sandboxEnabled, SANDBOX_PROOF, validTxid, verifyOnChain } from './xmrpay'
 import type { BazaarUser } from './auth'
 import { BazaarError, looksLikeSeed } from './http'
+import { isCategorySlug, resolveListingCategory } from './categories'
+import { parseListingImage, publicListingImage } from './image'
 
 export type ListingRow = {
   id: string
@@ -25,6 +27,8 @@ export type ListingRow = {
   auction_ends_at: string | null
   digital_content: string | null
   ships_from: string | null
+  image_data: string | null
+  stock: number | string | null
   created_at: string
   seller_name: string
   bonded: number
@@ -41,7 +45,15 @@ const LISTING_SELECT = `
     from listings l join users u on u.id = l.seller_id
 `
 
-export async function searchListings(query: { q?: string; category?: string; sort?: string; pay?: string }) {
+export async function searchListings(query: {
+  q?: string
+  category?: string
+  sort?: string
+  pay?: string
+  escrow?: string
+  bonded?: string
+  pgp?: string
+}) {
   const where = ["l.status = 'active'"]
   const params: Array<string> = []
   const q = (query.q ?? '').trim().slice(0, 80).replaceAll('%', '').replaceAll('_', '')
@@ -50,34 +62,46 @@ export async function searchListings(query: { q?: string; category?: string; sor
     const like = `%${q}%`
     params.push(like, like, like, like)
   }
-  if (query.category && ['products', 'services', 'digital', 'jobs', 'auctions', 'local'].includes(query.category)) {
+  if (query.category && isCategorySlug(query.category)) {
     where.push('l.category = ?')
     params.push(query.category)
   }
   if (query.pay === 'direct') where.push('l.payment_direct = 1')
-  if (query.pay === 'escrow') where.push('l.payment_escrow = 1')
-  if (query.pay === 'bonded') where.push('u.bonded = 1')
+  if (query.pay === 'escrow' || query.escrow === '1') where.push('l.payment_escrow = 1')
+  if (query.pay === 'bonded' || query.bonded === '1') where.push('u.bonded = 1')
+  if (query.pgp === '1') where.push("u.pgp_fingerprint is not null and u.pgp_fingerprint <> ''")
 
   let order = 'l.created_at desc'
   if (query.sort === 'price_asc') order = 'cast(l.price_xmr as real) asc'
   if (query.sort === 'price_desc') order = 'cast(l.price_xmr as real) desc'
-  if (query.sort === 'trusted') order = 'u.bonded desc, u.completed_trades desc, rating desc'
+  if (query.sort === 'trusted' || query.sort === 'trades') order = 'u.completed_trades desc, rating desc, l.created_at desc'
 
   const rows = await sqlAll<ListingRow>(`${LISTING_SELECT} where ${where.join(' and ')} order by ${order}`, params)
   return rows.map(publicListing)
 }
 
-export async function getListing(id: string) {
+export async function getListing(id: string, viewer?: BazaarUser | null) {
   if (!/^lst_[a-z0-9]+$/.test(id)) return null
-  const row = await sqlGet<ListingRow>(`${LISTING_SELECT} where l.id = ? and l.status = 'active'`, [id])
+  const row = await sqlGet<ListingRow>(`${LISTING_SELECT} where l.id = ?`, [id])
   if (!row) return null
+  if (row.status !== 'active' && row.seller_id !== viewer?.id) return null
   const bids = await sqlAll<{ amount_xmr: string; created_at: string; username: string }>(
     `select b.amount_xmr, b.created_at, u.username
        from bids b join users u on u.id = b.bidder_id
       where b.listing_id = ? order by cast(b.amount_xmr as real) desc, b.created_at asc`,
     [id]
   )
-  return { ...publicListing(row), description: row.description, bids, auctionEndsAt: row.auction_ends_at, shipsFrom: row.ships_from }
+  return {
+    ...publicListing(row),
+    description: row.description,
+    bids,
+    auctionEndsAt: row.auction_ends_at,
+    shipsFrom: row.ships_from,
+    status: row.status,
+    paymentDirect: Boolean(row.payment_direct),
+    digitalContent: row.seller_id === viewer?.id ? row.digital_content : null,
+    xmrAddress: row.seller_id === viewer?.id ? row.xmr_address : undefined
+  }
 }
 
 function publicListing(row: ListingRow) {
@@ -99,24 +123,32 @@ function publicListing(row: ListingRow) {
     rating: row.rating ? Number(row.rating).toFixed(1) : null,
     reviewCount: Number(row.review_count),
     createdAt: row.created_at,
-    auction: row.category === 'auctions'
+    auction: row.category === 'auctions',
+    image: publicListingImage(row.image_data),
+    stock: Math.max(0, Number(row.stock ?? 1))
   }
+}
+
+function parseStock(value: unknown): number {
+  if (value == null || value === '') return 1
+  const stock = Number(value)
+  if (!Number.isInteger(stock) || stock < 0 || stock > 9999) throw new Error('Stock must be a whole number from 0 to 9999.')
+  return stock
 }
 
 export async function createListing(user: BazaarUser, body: Record<string, unknown>) {
   const title = String(body.title ?? '').trim()
   const summary = String(body.summary ?? '').trim()
   const description = String(body.description ?? '').trim()
-  const category = String(body.category ?? '')
   const delivery = String(body.deliveryType ?? '')
   const price = String(body.priceXmr ?? '').trim()
   const address = String(body.xmrAddress ?? user.xmr_address ?? '').trim()
-  const categories = ['products', 'services', 'digital', 'jobs', 'auctions', 'local']
   const deliveries = ['physical', 'digital_instant', 'service', 'local']
   if (title.length < 3 || title.length > 80) throw new Error('Title must be 3 to 80 characters.')
   if (summary.length < 8 || summary.length > 200) throw new Error('Summary must be 8 to 200 characters.')
   if (description.length < 20 || description.length > 8000) throw new Error('Description must be 20 to 8000 characters.')
-  if (!categories.includes(category) || !deliveries.includes(delivery)) throw new Error('Choose a category and delivery type.')
+  const category = await resolveListingCategory(user.id, body)
+  if (!deliveries.includes(delivery)) throw new Error('Choose a category and delivery type.')
   if (!validAmount(price) || price.length > 32) throw new Error('Price must be a positive XMR amount with up to 12 decimals.')
   if (!isValidMoneroAddress(address) || !(await addressAccepted(address))) {
     throw new Error('Enter a valid mainnet Monero address you control.')
@@ -129,10 +161,12 @@ export async function createListing(user: BazaarUser, body: Record<string, unkno
   if (category === 'auctions' && (!auctionEndsAt || Number.isNaN(Date.parse(auctionEndsAt)))) {
     throw new Error('Auction end time is required.')
   }
+  const image = parseListingImage(body.image)
+  const stock = parseStock(body.stock)
   const id = newId('lst')
   await sqlRun(
-    `insert into listings (id, seller_id, title, summary, description, category, delivery_type, price_xmr, payment_direct, payment_escrow, xmr_address, status, auction_ends_at, digital_content, ships_from, created_at)
-     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)`,
+    `insert into listings (id, seller_id, title, summary, description, category, delivery_type, price_xmr, payment_direct, payment_escrow, xmr_address, status, auction_ends_at, digital_content, ships_from, image_data, stock, created_at)
+     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?)`,
     [
       id,
       user.id,
@@ -148,6 +182,8 @@ export async function createListing(user: BazaarUser, body: Record<string, unkno
       auctionEndsAt || null,
       digital || null,
       shipsFrom || null,
+      image,
+      stock,
       nowIso()
     ]
   )
@@ -176,6 +212,7 @@ export async function createOrder(user: BazaarUser, body: Record<string, unknown
   const listing = await sqlGet<ListingRow & { seller_id: string }>('select * from listings where id = ?', [listingId])
   if (!listing || listing.status !== 'active') throw new Error('Listing is not available.')
   if (listing.seller_id === user.id) throw new Error('You cannot buy your own listing.')
+  if (Number(listing.stock ?? 1) <= 0) throw new Error('This listing is out of stock.')
   const mode = body.paymentMode === 'escrow' ? 'escrow' : 'direct'
   if (mode === 'direct' && !listing.payment_direct) throw new Error('This listing does not accept direct payment.')
   if (mode === 'escrow' && !listing.payment_escrow) throw new Error('This listing does not offer escrow.')
@@ -478,13 +515,34 @@ export async function sellerProfile(username: string) {
   )
   if (!user) return null
   const listings = (await searchListings({})).filter(item => item.seller === username)
-  const reviews = await sqlAll(
+  const reviews = await sqlAll<{ rating: number; body: string; created_at: string; buyer: string }>(
     `select r.rating, r.body, r.created_at, u.username as buyer
        from reviews r join users u on u.id = r.buyer_id
       where r.seller_id = ? order by r.created_at desc`,
     [String(user.id)]
   )
-  return { ...user, listings, reviews }
+  const ratingRow = await sqlGet<{ rating: number | string | null; n: number | string }>(
+    'select avg(rating) as rating, count(*) as n from reviews where seller_id = ?',
+    [String(user.id)]
+  )
+  return {
+    username: String(user.username),
+    bio: String(user.bio ?? ''),
+    bonded: Boolean(user.bonded),
+    bondXmr: String(user.bond_xmr ?? '0'),
+    completedTrades: Number(user.completed_trades),
+    pgpFingerprint: user.pgp_fingerprint ? String(user.pgp_fingerprint) : null,
+    pgpPublicKey: user.pgp_public_key ? String(user.pgp_public_key) : null,
+    rating: ratingRow?.rating ? Number(ratingRow.rating).toFixed(1) : null,
+    reviewCount: Number(ratingRow?.n ?? 0),
+    listings,
+    reviews
+  }
+}
+
+export async function sellerListings(user: BazaarUser) {
+  const rows = await sqlAll<ListingRow>(`${LISTING_SELECT} where l.seller_id = ? and l.status <> 'removed' order by l.created_at desc`, [user.id])
+  return rows.map(row => ({ ...publicListing(row), status: row.status, description: row.description, shipsFrom: row.ships_from, auctionEndsAt: row.auction_ends_at }))
 }
 
 export async function listMediators() {
@@ -547,14 +605,23 @@ export async function updateListing(user: BazaarUser, listingId: string, body: R
   if (summary.length < 8 || summary.length > 200) throw new Error('Summary must be 8 to 200 characters.')
   if (description.length < 20 || description.length > 8000) throw new Error('Description must be 20 to 8000 characters.')
   if (!validAmount(price) || price.length > 32) throw new Error('Price must be a positive XMR amount with up to 12 decimals.')
-  await sqlRun('update listings set title = ?, summary = ?, description = ?, price_xmr = ? where id = ? and seller_id = ?', [
-    title,
-    summary,
-    description,
-    price,
-    listingId,
-    user.id
-  ])
+  const category = await resolveListingCategory(user.id, body)
+  const stock = parseStock(body.stock)
+  const image = body.image === undefined ? undefined : parseListingImage(body.image)
+  if (image === undefined) {
+    await sqlRun(
+      'update listings set title = ?, summary = ?, description = ?, price_xmr = ?, category = ?, stock = ? where id = ? and seller_id = ?',
+      [title, summary, description, price, category, stock, listingId, user.id]
+    )
+  } else {
+    await sqlRun(
+      'update listings set title = ?, summary = ?, description = ?, price_xmr = ?, category = ?, stock = ?, image_data = ? where id = ? and seller_id = ?',
+      [title, summary, description, price, category, stock, image, listingId, user.id]
+    )
+  }
+  if (body.status === 'active' || body.status === 'paused') {
+    await setListingStatus(user, listingId, body.status)
+  }
 }
 
 export async function setListingStatus(user: BazaarUser, listingId: string, status: 'active' | 'paused' | 'removed') {

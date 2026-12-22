@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { bazaarGet, bazaarPost } from './api'
+import { ListingThumb } from './listing-thumb'
 
 type Listing = {
   id: string
@@ -20,9 +21,13 @@ type Listing = {
   bonded: boolean
   completedTrades: number
   pgpVerified: boolean
+  rating: string | null
+  reviewCount: number
   auction: boolean
   auctionEndsAt: string | null
   shipsFrom: string | null
+  image: string | null
+  stock: number
   bids: Array<{ amount_xmr: string; username: string }>
 }
 
@@ -53,12 +58,14 @@ export function BazaarListing({ id }: { id: string }) {
   return (
     <article className="grid gap-6 md:grid-cols-[1.4fr_0.8fr]">
       <div>
-        <p className="text-txt-med-contrast text-xs uppercase">{listing.category}</p>
+        <ListingThumb image={listing.image} title={listing.title} hero />
+        <p className="text-txt-med-contrast mt-4 text-xs uppercase">{listing.category}</p>
         <h2 className="text-txt-high-contrast mt-1 text-2xl font-bold">{listing.title}</h2>
         <p className="mt-3 whitespace-pre-wrap text-sm">{listing.description}</p>
         <p className="text-txt-med-contrast mt-4 text-sm">
           Delivery: {listing.deliveryType.replace('_', ' ')}
           {listing.shipsFrom ? ` · ${listing.shipsFrom}` : ''}
+          {` · ${listing.stock} in stock`}
         </p>
         {listing.auction ? (
           <div className="mt-4 rounded-2xl border border-[var(--hairline)] p-4">
@@ -98,6 +105,11 @@ export function BazaarListing({ id }: { id: string }) {
           {listing.bonded ? <li>Bonded seller</li> : null}
           {listing.paymentEscrow ? <li>Escrow enabled</li> : null}
           <li>{listing.completedTrades} completed trades</li>
+          {listing.rating ? (
+            <li>
+              {listing.rating}★ from {listing.reviewCount} reviews
+            </li>
+          ) : null}
           {listing.pgpVerified ? <li>PGP verified</li> : null}
         </ul>
         {!listing.auction ? (

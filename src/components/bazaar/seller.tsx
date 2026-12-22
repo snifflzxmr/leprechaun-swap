@@ -2,50 +2,87 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { bazaarGet } from './api'
+import { bazaarGet, type ListingCard } from './api'
+import { ListingThumb } from './listing-thumb'
+
+type Profile = {
+  username: string
+  bio: string
+  bonded: boolean
+  bondXmr: string
+  completedTrades: number
+  pgpFingerprint: string | null
+  pgpPublicKey: string | null
+  rating: string | null
+  reviewCount: number
+  listings: ListingCard[]
+  reviews: Array<{ rating: number; body: string; buyer: string }>
+}
 
 export function BazaarSeller({ username }: { username: string }) {
-  const [profile, setProfile] = useState<{
-    username: string
-    bio: string
-    bonded: number
-    bond_xmr: string
-    completed_trades: number
-    pgp_fingerprint: string | null
-    pgp_public_key: string | null
-    listings: Array<{ id: string; title: string; priceXmr: string }>
-    reviews: Array<{ rating: number; body: string; buyer: string }>
-  } | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [copied, setCopied] = useState('')
 
   useEffect(() => {
-    void bazaarGet<{ profile: NonNullable<typeof profile> }>(`sellers/${username}`).then(data => setProfile(data.profile))
+    window.scrollTo(0, 0)
+    void bazaarGet<{ profile: Profile }>(`sellers/${username}`).then(data => setProfile(data.profile))
   }, [username])
+
+  async function copy(label: string, value: string) {
+    await navigator.clipboard.writeText(value)
+    setCopied(label)
+  }
 
   if (!profile) return <p>Loading seller…</p>
   return (
     <div>
       <h2 className="text-2xl font-semibold">{profile.username}</h2>
-      <p className="mt-2 text-sm">{profile.bio}</p>
+      <p className="mt-2 text-sm">{profile.bio || 'No bio yet.'}</p>
       <p className="text-txt-med-contrast mt-2 text-sm">
-        {profile.bonded ? `Bonded · ${profile.bond_xmr} XMR` : 'Not bonded'} · {profile.completed_trades} completed trades
-        {profile.pgp_fingerprint ? ` · PGP ${profile.pgp_fingerprint}` : ''}
+        {profile.bonded ? `Bonded · ${profile.bondXmr} XMR` : 'Not bonded'} · {profile.completedTrades} completed trades
+        {profile.rating ? ` · ${profile.rating}★ (${profile.reviewCount})` : ''}
       </p>
-      {profile.pgp_public_key ? <pre className="mt-3 overflow-auto text-xs whitespace-pre-wrap">{profile.pgp_public_key}</pre> : null}
+      {profile.pgpFingerprint || profile.pgpPublicKey ? (
+        <div className="mt-4 rounded-2xl border border-[var(--hairline)] p-4">
+          <h3 className="font-semibold">PGP</h3>
+          {profile.pgpFingerprint ? (
+            <p className="mt-2 break-all text-sm">
+              Fingerprint: {profile.pgpFingerprint}{' '}
+              <button className="underline" onClick={() => void copy('fingerprint', profile.pgpFingerprint || '')}>
+                Copy
+              </button>
+            </p>
+          ) : null}
+          {profile.pgpPublicKey ? (
+            <>
+              <pre className="mt-3 overflow-auto text-xs whitespace-pre-wrap">{profile.pgpPublicKey}</pre>
+              <button className="mt-2 text-sm underline" onClick={() => void copy('key', profile.pgpPublicKey || '')}>
+                Copy public key
+              </button>
+            </>
+          ) : null}
+          {copied ? <p className="mt-2 text-xs">Copied {copied}.</p> : null}
+        </div>
+      ) : null}
       <h3 className="mt-5 font-semibold">Listings</h3>
-      <ul className="mt-2 space-y-1 text-sm">
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
         {profile.listings.map(listing => (
-          <li key={listing.id}>
-            <Link className="underline" href={`/bazaar/listing/${listing.id}`}>
-              {listing.title}
-            </Link>{' '}
-            · {listing.priceXmr} XMR
-          </li>
+          <Link key={listing.id} href={`/bazaar/listing/${listing.id}`} className="overflow-hidden rounded-2xl border border-[var(--hairline)]">
+            <ListingThumb image={listing.image} title={listing.title} />
+            <div className="p-3">
+              <div className="font-semibold">{listing.title}</div>
+              <div className="text-txt-med-contrast mt-1 text-sm">
+                {listing.priceXmr} XMR · {listing.usd} est.
+              </div>
+            </div>
+          </Link>
         ))}
-      </ul>
-      <h3 className="mt-5 font-semibold">Reviews</h3>
+      </div>
+      <h3 className="mt-5 font-semibold">Verified buyer reviews</h3>
       <ul className="mt-2 space-y-2 text-sm">
+        {profile.reviews.length === 0 ? <li className="text-txt-med-contrast">No reviews yet.</li> : null}
         {profile.reviews.map((review, index) => (
-          <li key={index}>
+          <li key={index} className="rounded-xl border border-[var(--hairline)] p-3">
             {review.rating}/5 · {review.buyer}: {review.body}
           </li>
         ))}
