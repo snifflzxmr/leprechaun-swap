@@ -106,7 +106,8 @@
       "title": "Trading is Halted",
       "description": "The network has temporarily halted trading for this pair. Swaps will resume automatically once trading is restored.",
       "descriptionChains": "The network has temporarily halted trading on {chains}. Swaps will resume automatically once trading is restored.",
-      "pausedOn": "{chain} trading is paused on {network}."
+      "pausedOn": "{chain} trading is paused on {network}.",
+      "providerNotice": "{notice}. Other routes are still available."
     },
     "status": {
       "title": "Chain status",
@@ -229,7 +230,8 @@
       "minAmountNoWallet": "Minimum swap amount without a connected wallet is {amount} {ticker}",
       "unknown": "Unknown Error",
       "rescueLink": "Already sent it? Diagnose a stuck swap",
-      "memolessHalted": "Swapping in External Wallet Mode is paused right now. Connect a {chain} wallet to swap."
+      "memolessHalted": "Swapping in External Wallet Mode is paused right now. Connect a {chain} wallet to swap.",
+      "quoteFailed": "No route is available for this pair right now."
     },
     "feeDialog": {
       "title": "Fees Included in the Rate",

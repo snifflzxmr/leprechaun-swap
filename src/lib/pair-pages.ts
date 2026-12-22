@@ -1,8 +1,13 @@
-// Curated landing pages for pairs the public pool lists actually include.
-// Monero is not among them, so there is no XMR page. USDC and USDT here are
-// the Ethereum tokens (ETH.USDC and ETH.USDT), which is what the swap form
-// selects from these links. Slugs match useUrlParams: a native coin uses its
-// ticker, and RUNE uses its full identifier because its chain is not "RUNE".
+// Curated landing pages for high-intent pairs. Standard pages open the native
+// swap form. XMR pages open the Private tab: those routes go through exchanges
+// kyc.rip rates no-KYC and no-logs, and they are not native-protocol swaps.
+// USDC and USDT here are the Ethereum tokens (ETH.USDC and ETH.USDT). Slugs
+// match useUrlParams: a native coin uses its ticker, and RUNE uses its full
+// identifier because its chain is not "RUNE". Denied assets never get a page.
+
+import { pairRouteBySlug, pairRouteFromPathname } from './pair-slugs.ts'
+
+export { isDeniedPairSlug, pairRouteBySlug, pairRouteFromPathname } from './pair-slugs.ts'
 
 export interface PairAsset {
   ticker: string
@@ -15,6 +20,8 @@ export interface PairFaq {
   answer: string
 }
 
+export type PairMode = 'standard' | 'private'
+
 export interface PairPage {
   slug: string
   sell: PairAsset
@@ -25,6 +32,7 @@ export interface PairPage {
   faqs: readonly PairFaq[]
   related: readonly string[]
   blurb: string
+  mode?: PairMode
 }
 
 const btc: PairAsset = { ticker: 'BTC', name: 'Bitcoin', slug: 'BTC' }
@@ -36,8 +44,304 @@ const bch: PairAsset = { ticker: 'BCH', name: 'Bitcoin Cash', slug: 'BCH' }
 const usdc: PairAsset = { ticker: 'USDC', name: 'USDC on Ethereum', slug: 'ETH.USDC' }
 const usdt: PairAsset = { ticker: 'USDT', name: 'USDT on Ethereum', slug: 'ETH.USDT' }
 const rune: PairAsset = { ticker: 'RUNE', name: 'RUNE', slug: 'THOR.RUNE' }
+const xmr: PairAsset = { ticker: 'XMR', name: 'Monero', slug: 'XMR' }
 
 export const PAIR_PAGES: readonly PairPage[] = [
+  {
+    slug: 'btc-to-xmr',
+    sell: btc,
+    buy: xmr,
+    mode: 'private',
+    title: 'Swap BTC to XMR',
+    description:
+      'Swap native Bitcoin for Monero on the Private tab. No account and no KYC. The form opens with BTC and XMR already selected on a no-KYC, no-log route.',
+    intro: [
+      'This page opens the Private tab with bitcoin to sell and Monero to buy. The route is a third-party exchange that kyc.rip rates no-KYC and no-logs. It is not a native-protocol swap, and this site does not take custody of either coin.',
+      'You send bitcoin to the deposit the form shows, and XMR is paid to a Monero address you enter. There is no account to open. The quote for your amount is on the form. This page does not publish a rate.'
+    ],
+    faqs: [
+      {
+        question: 'Is this a native Monero pool swap?',
+        answer:
+          'No. XMR on this page is a Private-tab route through an exchange rated no-KYC and no-logs. Native-protocol Monero swaps are a separate path and are not what this page opens.'
+      },
+      {
+        question: 'What bitcoin do I send?',
+        answer:
+          'Native bitcoin on the Bitcoin network, in the amount and to the deposit address the quote shows. Do not reuse an old deposit.'
+      },
+      {
+        question: 'Do I need an account or an identity check?',
+        answer:
+          'No. There is no sign-up and no KYC on this site. The Private tab only uses routes rated no-KYC and no-logs. You keep the wallet that sends the bitcoin and the address that receives the XMR.'
+      }
+    ],
+    related: ['xmr-to-btc', 'eth-to-xmr', 'ltc-to-xmr', 'btc-to-eth'],
+    blurb: 'Private-tab route: native bitcoin in, Monero out. No account.'
+  },
+  {
+    slug: 'eth-to-xmr',
+    sell: eth,
+    buy: xmr,
+    mode: 'private',
+    title: 'Swap ETH to XMR',
+    description:
+      'Swap native Ether for Monero on the Private tab. No account and no KYC. The form opens with ETH and XMR selected on a no-KYC, no-log route.',
+    intro: [
+      'Ether starts on Ethereum. Monero arrives on its own network, at an address that does not look like a 0x address. This page opens the Private tab for that pair. The route uses an exchange kyc.rip rates no-KYC and no-logs.',
+      'You do not create an account here. Send the ether the quote asks for, or sign from a wallet you control. The form is where the current output is shown. This page does not quote a price.'
+    ],
+    faqs: [
+      {
+        question: 'Which ether does this swap take?',
+        answer: 'Native ether on Ethereum. An ERC-20 token labeled ETH is a different asset and will not match this quote.'
+      },
+      {
+        question: 'Where does the XMR arrive?',
+        answer: 'At the Monero address you enter on the form. Use an address you control. This site cannot redirect a payout after it is sent.'
+      },
+      {
+        question: 'Is the Private tab the same as a standard swap?',
+        answer:
+          'No. Standard swaps use the native protocols. This pair uses the Private tab and only routes rated no-KYC and no-logs.'
+      }
+    ],
+    related: ['xmr-to-eth', 'btc-to-xmr', 'usdt-to-xmr', 'eth-to-btc'],
+    blurb: 'Private-tab route: native ether in, Monero out.'
+  },
+  {
+    slug: 'sol-to-xmr',
+    sell: sol,
+    buy: xmr,
+    mode: 'private',
+    title: 'Swap SOL to XMR',
+    description:
+      'Swap native SOL for Monero on the Private tab. No account and no KYC. The form opens with SOL and XMR selected on a no-KYC, no-log route.',
+    intro: [
+      'SOL is the native coin of Solana. This page opens the Private tab with SOL to sell and XMR to buy. The route is an exchange kyc.rip rates no-KYC and no-logs, not a native-protocol pool.',
+      'There is no account and no identity check on this site. The form shows the deposit and the quote for the amount you enter. This page does not publish a rate.'
+    ],
+    faqs: [
+      {
+        question: 'What do I send?',
+        answer: 'Native SOL from a Solana address you control, in the amount the quote specifies.'
+      },
+      {
+        question: 'Can I receive XMR at a Solana address?',
+        answer: 'No. Monero is paid to a Monero address. A Solana address will not receive this payout.'
+      },
+      {
+        question: 'Do I have to connect a wallet?',
+        answer: 'No. A Private-tab swap is paid to a deposit address. Connecting a wallet is optional. Neither path creates an account.'
+      }
+    ],
+    related: ['xmr-to-sol', 'btc-to-xmr', 'eth-to-xmr', 'sol-to-btc'],
+    blurb: 'Private-tab route: native SOL in, Monero out.'
+  },
+  {
+    slug: 'ltc-to-xmr',
+    sell: ltc,
+    buy: xmr,
+    mode: 'private',
+    title: 'Swap LTC to XMR',
+    description:
+      'Swap native Litecoin for Monero on the Private tab. No account and no KYC. The form opens with LTC and XMR selected on a no-KYC, no-log route.',
+    intro: [
+      'Litecoin and Monero are different coins on different networks. This page opens the Private tab for LTC to XMR through an exchange kyc.rip rates no-KYC and no-logs.',
+      'You keep your own wallet. There is no sign-up. Read the quote on the form before you send. This page does not state a price or a settlement time.'
+    ],
+    faqs: [
+      {
+        question: 'Which litecoin do I send?',
+        answer: 'Native litecoin on the Litecoin network. The deposit details on the form belong to the quote you just requested.'
+      },
+      {
+        question: 'What address receives the XMR?',
+        answer: 'A Monero address you control. A Litecoin address cannot receive that payout.'
+      },
+      {
+        question: 'Is there a KYC check?',
+        answer: 'No. This site has no account and no identity check. The Private tab only uses routes rated no-KYC and no-logs.'
+      }
+    ],
+    related: ['xmr-to-ltc', 'btc-to-xmr', 'ltc-to-btc', 'btc-to-ltc'],
+    blurb: 'Private-tab route: native litecoin in, Monero out.'
+  },
+  {
+    slug: 'usdt-to-xmr',
+    sell: usdt,
+    buy: xmr,
+    mode: 'private',
+    title: 'Swap USDT to XMR',
+    description:
+      'Swap USDT on Ethereum for Monero on the Private tab. No account and no KYC. The form opens with Ethereum USDT and XMR selected.',
+    intro: [
+      'The USDT on this page is the token on Ethereum, not Tron USDT. This page opens the Private tab with that token to sell and XMR to buy, on a route kyc.rip rates no-KYC and no-logs.',
+      'You do not open an account. The form quotes the output for the amount you enter. This page does not publish a dollar price for USDT or for XMR.'
+    ],
+    faqs: [
+      {
+        question: 'Is this Tron USDT?',
+        answer: 'No. This page selects USDT on Ethereum. Tron USDT is a different token. The send uses an Ethereum wallet that can transfer that token.'
+      },
+      {
+        question: 'Where does the Monero go?',
+        answer: 'To the Monero address you enter. Check it before you send the USDT. A payout cannot be recalled from this site.'
+      },
+      {
+        question: 'Do I need to register?',
+        answer: 'No. There is no account and no identity check. You use a wallet you control.'
+      }
+    ],
+    related: ['usdc-to-xmr', 'eth-to-xmr', 'btc-to-xmr', 'btc-to-usdt'],
+    blurb: 'Private-tab route: Ethereum USDT in, Monero out.'
+  },
+  {
+    slug: 'usdc-to-xmr',
+    sell: usdc,
+    buy: xmr,
+    mode: 'private',
+    title: 'Swap USDC to XMR',
+    description:
+      'Swap USDC on Ethereum for Monero on the Private tab. No account and no KYC. The form opens with Ethereum USDC and XMR selected.',
+    intro: [
+      'This pair sells USDC on Ethereum and buys Monero. The page opens the Private tab. The route is an exchange kyc.rip rates no-KYC and no-logs. USDC on another chain is a different asset.',
+      'There is no account to create. Enter an amount on the form to see the current output. This page does not promise a dollar value or a fee.'
+    ],
+    faqs: [
+      {
+        question: 'Is this USDC on Ethereum?',
+        answer: 'Yes. The form selects Ethereum USDC. USDC issued on another chain is not the asset this page describes.'
+      },
+      {
+        question: 'What arrives?',
+        answer: 'Monero, at the Monero address you enter. An Ethereum address will not receive XMR.'
+      },
+      {
+        question: 'Is a KYC check part of the swap?',
+        answer: 'No. This site does not run an identity check. The Private tab only keeps routes rated no-KYC and no-logs.'
+      }
+    ],
+    related: ['usdt-to-xmr', 'eth-to-xmr', 'btc-to-xmr', 'btc-to-usdc'],
+    blurb: 'Private-tab route: Ethereum USDC in, Monero out.'
+  },
+  {
+    slug: 'xmr-to-btc',
+    sell: xmr,
+    buy: btc,
+    mode: 'private',
+    title: 'Swap XMR to BTC',
+    description:
+      'Swap Monero for native Bitcoin on the Private tab. No account and no KYC. The form opens with XMR and BTC selected on a no-KYC, no-log route.',
+    intro: [
+      'This page opens the Private tab with Monero to sell and bitcoin to buy. You send XMR to the deposit the form shows. Bitcoin is paid to a Bitcoin address you enter. The route uses an exchange kyc.rip rates no-KYC and no-logs.',
+      'No wallet on this site signs a Monero send. The deposit screen is the swap. There is no account and no identity check. This page does not publish a rate.'
+    ],
+    faqs: [
+      {
+        question: 'How do I send the XMR?',
+        answer:
+          'The form shows a Monero deposit address and the amount. You send from a wallet you control. This site never asks for a seed phrase.'
+      },
+      {
+        question: 'Where is the bitcoin paid?',
+        answer: 'To the Bitcoin address you enter, typically starting with bc1, 1, or 3. Use an address you control.'
+      },
+      {
+        question: 'Is this a native-protocol swap?',
+        answer: 'No. This is a Private-tab route. Native-protocol Monero swaps are a separate path and are not what this page opens.'
+      }
+    ],
+    related: ['btc-to-xmr', 'xmr-to-eth', 'xmr-to-ltc', 'eth-to-btc'],
+    blurb: 'Private-tab route: Monero in, native bitcoin out.'
+  },
+  {
+    slug: 'xmr-to-eth',
+    sell: xmr,
+    buy: eth,
+    mode: 'private',
+    title: 'Swap XMR to ETH',
+    description:
+      'Swap Monero for native Ether on the Private tab. No account and no KYC. The form opens with XMR and ETH selected on a no-KYC, no-log route.',
+    intro: [
+      'Selling Monero for ether opens the Private tab with XMR and ETH already selected. You send XMR to the quoted deposit. Ether is paid to an Ethereum address that starts with 0x. The route is rated no-KYC and no-logs.',
+      'You do not create an account. The form shows the current output for your amount. This page does not quote a price.'
+    ],
+    faqs: [
+      {
+        question: 'What do I send?',
+        answer: 'Monero, to the deposit address the form shows for this quote. Do not reuse an older deposit.'
+      },
+      {
+        question: 'Where does the ether arrive?',
+        answer: 'At the Ethereum address you enter. It should start with 0x and be an address you control.'
+      },
+      {
+        question: 'Do I need an account?',
+        answer: 'No. There is no sign-up and no KYC on this site. The Private tab only uses routes rated no-KYC and no-logs.'
+      }
+    ],
+    related: ['eth-to-xmr', 'xmr-to-btc', 'xmr-to-sol', 'btc-to-eth'],
+    blurb: 'Private-tab route: Monero in, native ether out.'
+  },
+  {
+    slug: 'xmr-to-sol',
+    sell: xmr,
+    buy: sol,
+    mode: 'private',
+    title: 'Swap XMR to SOL',
+    description:
+      'Swap Monero for native SOL on the Private tab. No account and no KYC. The form opens with XMR and SOL selected on a no-KYC, no-log route.',
+    intro: [
+      'This page opens the Private tab with XMR to sell and SOL to buy. SOL is paid to a Solana address. The route is an exchange kyc.rip rates no-KYC and no-logs.',
+      'There is no account and no identity check. Send the XMR deposit the form shows. This page does not publish a rate.'
+    ],
+    faqs: [
+      {
+        question: 'Which SOL do I receive?',
+        answer: 'Native SOL on Solana, at a Solana address you control. It is not an ERC-20 token.'
+      },
+      {
+        question: 'Can I paste a Bitcoin address for the payout?',
+        answer: 'No. SOL arrives on Solana. A Bitcoin address will not receive it.'
+      },
+      {
+        question: 'Is this the standard swap tab?',
+        answer: 'No. The form opens on the Private tab, which is a separate route from the native-protocol swaps.'
+      }
+    ],
+    related: ['sol-to-xmr', 'xmr-to-btc', 'xmr-to-eth', 'sol-to-btc'],
+    blurb: 'Private-tab route: Monero in, native SOL out.'
+  },
+  {
+    slug: 'xmr-to-ltc',
+    sell: xmr,
+    buy: ltc,
+    mode: 'private',
+    title: 'Swap XMR to LTC',
+    description:
+      'Swap Monero for native Litecoin on the Private tab. No account and no KYC. The form opens with XMR and LTC selected on a no-KYC, no-log route.',
+    intro: [
+      'This page opens the Private tab with Monero to sell and litecoin to buy. Litecoin is paid to a Litecoin address, often starting with ltc1, L, or M. The route is rated no-KYC and no-logs.',
+      'You keep the wallet that sends the XMR and the address that receives the LTC. There is no sign-up. The quote lives on the form, not on this page.'
+    ],
+    faqs: [
+      {
+        question: 'What address receives the litecoin?',
+        answer: 'A Litecoin address you control. A Monero address or a Bitcoin address will not receive that payout.'
+      },
+      {
+        question: 'How is the XMR sent?',
+        answer: 'To the Monero deposit the form shows. No wallet on this site signs a Monero transaction. The deposit screen is the swap.'
+      },
+      {
+        question: 'Do I have to pass an identity check?',
+        answer: 'No. This site has no account and no KYC. The Private tab only uses routes rated no-KYC and no-logs.'
+      }
+    ],
+    related: ['ltc-to-xmr', 'xmr-to-btc', 'ltc-to-btc', 'btc-to-ltc'],
+    blurb: 'Private-tab route: Monero in, native litecoin out.'
+  },
   {
     slug: 'btc-to-eth',
     sell: btc,
@@ -66,7 +370,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
           'No. There is no sign-up and no identity check. The site does not ask for a seed phrase or a private key. You use a wallet you already control.'
       }
     ],
-    related: ['eth-to-btc', 'btc-to-sol', 'btc-to-usdc', 'eth-to-usdc'],
+    related: ['eth-to-btc', 'btc-to-xmr', 'btc-to-ltc', 'btc-to-sol'],
     blurb: 'Native bitcoin in, native ether out, paid to an Ethereum address.'
   },
   {
@@ -97,7 +401,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
           'No. You swap from a wallet you control. Nobody operating this site will ask for a seed phrase, a private key, or a wallet backup.'
       }
     ],
-    related: ['btc-to-eth', 'eth-to-usdc', 'btc-to-ltc', 'sol-to-btc'],
+    related: ['btc-to-eth', 'eth-to-xmr', 'btc-to-ltc', 'sol-to-btc'],
     blurb: 'Ether in from Ethereum, bitcoin out to a Bitcoin address you choose.'
   },
   {
@@ -345,7 +649,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
           'No. There is no KYC check and no account. You sign with your own wallet or send the deposit from one you already use.'
       }
     ],
-    related: ['ltc-to-btc', 'btc-to-bch', 'btc-to-doge', 'btc-to-eth'],
+    related: ['ltc-to-btc', 'btc-to-xmr', 'btc-to-bch', 'btc-to-eth'],
     blurb: 'Native bitcoin in, native litecoin out to an ltc1, L, or M address.'
   },
   {
@@ -376,7 +680,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
           'Yes. You can send the deposit from any wallet you control. Connecting a wallet is optional and only signs the transaction on your device. There is still no account to create.'
       }
     ],
-    related: ['btc-to-ltc', 'ltc-to-eth', 'btc-to-eth', 'eth-to-btc'],
+    related: ['btc-to-ltc', 'ltc-to-xmr', 'btc-to-eth', 'eth-to-btc'],
     blurb: 'Native litecoin swapped for native bitcoin.'
   },
   {
@@ -631,12 +935,23 @@ export const PAIR_PAGES: readonly PairPage[] = [
 
 const bySlug = new Map(PAIR_PAGES.map(page => [page.slug, page]))
 
+export function pairMode(page: PairPage): PairMode {
+  return page.mode === 'private' ? 'private' : 'standard'
+}
+
 export function pairBySlug(slug: string): PairPage | undefined {
+  if (!pairRouteBySlug(slug)) return undefined
   return bySlug.get(slug)
 }
 
+export function pairFromPathname(pathname: string): PairPage | undefined {
+  const route = pairRouteFromPathname(pathname)
+  return route ? pairBySlug(route.slug) : undefined
+}
+
 export function swapHref(page: PairPage): string {
-  return `/sell-${page.sell.slug}-buy-${page.buy.slug}`
+  const path = `/sell-${page.sell.slug}-buy-${page.buy.slug}`
+  return pairMode(page) === 'private' ? `${path}?private=true` : path
 }
 
 export function pairPath(page: PairPage): string {
@@ -657,7 +972,7 @@ ${page.description}
 
 ${page.intro.join('\n\n')}
 
-Open the swap form with this pair selected: ${baseUrl}${swapHref(page)}
+The swap form on this page opens with ${page.sell.ticker} and ${page.buy.ticker} already selected${pairMode(page) === 'private' ? ', on the Private tab' : ''}.
 
 The form shows the quote for the amount you enter. This page does not publish a rate, a fee, or a settlement time.
 

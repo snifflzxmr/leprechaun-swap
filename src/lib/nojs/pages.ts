@@ -18,11 +18,13 @@ import { AppConfig } from '@/config'
 import type { NojsQuoteView } from '@/lib/nojs/quote'
 import type { StageRow } from '@/lib/nojs/progress'
 import type { StatusLookup } from '@/lib/swap-status'
+import { isHaltedQuoteMessage, quoteFailureMessage } from '@/lib/halted-quote'
 
 export function quoteErrorText(error: string): string {
   if (error === 'destination') return DESTINATION_MISMATCH
   if (error === 'refund') return REFUND_MISMATCH
   if (error === 'taproot') return TAPROOT
+  if (isHaltedQuoteMessage(error)) return quoteFailureMessage({ error })
   return error
 }
 

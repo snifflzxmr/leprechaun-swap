@@ -5,6 +5,7 @@ import { quoteAddressMismatch } from '@/lib/quote-address'
 import { formatBaseAmount } from '@/lib/swap-status-model'
 import { upstreamFetch } from '@/lib/upstream'
 import { isDeniedAssetId } from '@/lib/denied-assets'
+import { quoteFailureMessage } from '@/lib/halted-quote'
 import { isXmrAssetId } from '@/lib/xmr'
 import { isZanoAssetId } from '@/lib/zano'
 import { isValidChainAddress, mayaRejectsTaproot } from '@/lib/nojs/address'
@@ -218,6 +219,9 @@ async function aggregatorQuotes(bodies: unknown[]): Promise<{ routes: RouteLike[
   for (const item of body.providerErrors ?? []) {
     if (item.message) errors.push(item.message)
     else if (item.error) errors.push(item.error)
+  }
+  if (!Array.isArray(body.routes) || body.routes.length === 0) {
+    errors.push(quoteFailureMessage(body))
   }
   return { routes: Array.isArray(body.routes) ? body.routes : [], errors }
 }

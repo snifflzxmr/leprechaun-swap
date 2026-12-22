@@ -134,11 +134,16 @@ test('pair pages are unique, supported-shaped, and free of unverifiable claims',
       assert.ok(pairBySlug(related), related)
     }
     const href = swapHref(page)
-    assert.match(href, /^\/sell-.+-buy-.+$/)
+    assert.match(href, /^\/sell-.+-buy-.+(\?private=true)?$/)
     const text = `${page.title} ${page.description} ${page.intro.join(' ')} ${page.faqs.map(faq => faq.answer).join(' ')}`
     assert.equal(text.includes('THORChain'), false, page.slug)
     assert.equal(text.includes('$'), false, page.slug)
     assert.equal(/\b\d+\s*(minute|hour|second)s?\b/i.test(text), false, page.slug)
   }
   assert.ok(slugs.size >= 12)
+  for (const slug of ['btc-to-xmr', 'eth-to-xmr', 'sol-to-xmr', 'ltc-to-xmr', 'usdt-to-xmr', 'usdc-to-xmr', 'xmr-to-btc', 'xmr-to-eth', 'xmr-to-sol', 'xmr-to-ltc', 'btc-to-ltc', 'ltc-to-btc', 'eth-to-btc', 'btc-to-eth']) {
+    assert.ok(pairBySlug(slug), slug)
+  }
+  assert.equal(pairBySlug('zec-to-xmr'), undefined)
+  assert.equal(pairBySlug('btc-to-zec'), undefined)
 })

@@ -4,6 +4,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { Asset } from '@/components/swap/asset'
 import { useModeAssets } from '@/hooks/use-assets'
+import { pairRouteFromPathname } from '@/lib/pair-slugs'
 import { useIsPrivateSwap, useSetIsPrivateSwap } from '@/store/private-swap-store'
 import { useSwapStore } from '@/store/swap-store'
 
@@ -24,6 +25,8 @@ const toSlug = (asset: Asset) => {
 }
 
 function parsePath(pathname: string): { sell: string | null; buy: string | null } {
+  const landing = pairRouteFromPathname(pathname)
+  if (landing) return { sell: landing.sell, buy: landing.buy }
   if (!pathname.startsWith(`/${SELL}`)) return { sell: null, buy: null }
   const rest = pathname.slice(1 + SELL.length)
   const idx = rest.indexOf(BUY)
@@ -70,7 +73,8 @@ export const useUrlParams = () => {
   const { assetFrom, assetTo, hasHydrated, setAssetFrom, setAssetTo } = useSwapStore()
   const isPrivateSwap = useIsPrivateSwap()
   const setIsPrivateSwap = useSetIsPrivateSwap()
-  const isPrivateUrl = searchParams.get('private') === 'true'
+  const landing = pairRouteFromPathname(pathname)
+  const isPrivateUrl = searchParams.get('private') === 'true' || !!landing?.private
   // The store starts on SWAP (every visit is a full load), so only `?private=true` has a tab to apply
   const [urlTabApplied, setUrlTabApplied] = useState(!isPrivateUrl)
 

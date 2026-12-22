@@ -66,7 +66,7 @@ export const Swap = () => {
   const pairKey = useSwapStore(state => `${state.assetFrom?.identifier}|${state.assetTo?.identifier}`)
   const { assets } = useAssets()
   const { valueFrom } = useSwap()
-  const { quote, error: quoteError, isLoading: quoteLoading } = useQuote()
+  const { quote, error: quoteError, isLoading: quoteLoading, haltedNotices } = useQuote()
   const { assets: memolessAssets } = useMemolessAssets()
   const isMemolessHalted = useIsMemolessHalted()
   const { rateFrom, rateTo } = useSwapRates()
@@ -241,6 +241,9 @@ export const Swap = () => {
             <SwapHaltBanner chains={haltedChains} details={haltDetails} />
           </div>
         )}
+        {!isPrivateTab && !isHalted && haltedNotices.length > 0 && (
+          <p className="text-txt-label-small px-4 pt-2 text-xs leading-relaxed">{haltedNotices.join(' ')}</p>
+        )}
 
         {!isPrivateTab && <SwapCompare />}
         <SwapRoutes />
@@ -255,6 +258,11 @@ export const Swap = () => {
         {isPrivateTab && !quoteLoading && quoteError && (
           <div className="px-4 pt-2">
             <SwapError error={quoteError instanceof Error ? quoteError : new Error('No no-KYC, no-log route is available for this pair.')} />
+          </div>
+        )}
+        {!isPrivateTab && !quoteLoading && quoteError && !isHalted && (
+          <div className="px-4 pt-2">
+            <SwapError error={quoteError instanceof Error ? quoteError : new Error(t('error.quoteFailed'))} />
           </div>
         )}
       </div>

@@ -1,3 +1,5 @@
+import { normalizeQuoteResponse } from './halted-quote.ts'
+
 // Interface fee for quotes the site's own API key authenticates.
 // The names are public once a swap is signed (they are written into the memo)
 // but they stay server-side so a page cannot omit them.
@@ -91,42 +93,33 @@ export function splitQuoteBodies(body: unknown, usingSiteKey: boolean): unknown[
 
 type UpstreamQuote = { status: number; text: string }
 
-// One request per protocol comes back as its own `{ routes, providerErrors }`.
-// A failure of one protocol must not drop the routes from the other.
-export function mergeQuoteResponses(results: UpstreamQuote[]): { status: number; body: unknown } {
-  const parsed = results.map(result => {
-    try {
-      return { status: result.status, json: JSON.parse(result.text) as unknown }
-    } catch {
-      return { status: result.status, json: undefined }
-    }
-  })
+function quoteJson(result: UpstreamQuote): unknown {
+  try {
+    return JSON.parse(result.text) as unknown
+  } catch {
+    return undefined
+  }
+}
 
-  const successes = parsed.filter(item => item.status >= 200 && item.status < 300 && item.json && typeof item.json === 'object' && !Array.isArray(item.json))
-  if (successes.length === 0) {
-    const first = parsed.find(item => item.json !== undefined) ?? parsed[0]
-    return { status: first?.status || 502, body: first?.json ?? { error: 'The quote service did not respond.' } }
+// One request per protocol comes back as its own `{ routes, providerErrors }`.
+// A failure of one protocol must not drop the routes from the other. Maya
+// currently answers a halt with HTTP 404 and providerErrors, not a 200.
+export function mergeQuoteResponses(results: UpstreamQuote[]): { status: number; body: unknown } {
+  const parsed = results.map(result => ({ status: result.status, json: quoteJson(result) }))
+  const usable = parsed.filter(item => item.json && typeof item.json === 'object' && !Array.isArray(item.json))
+  if (usable.length === 0) {
+    return { status: parsed[0]?.status || 502, body: { error: 'The quote service did not respond.' } }
   }
 
   const routes: unknown[] = []
   const providerErrors: unknown[] = []
-  for (const item of successes) {
+  for (const item of usable) {
     const json = item.json as Record<string, unknown>
     if (Array.isArray(json.routes)) routes.push(...json.routes)
     if (Array.isArray(json.providerErrors)) providerErrors.push(...json.providerErrors)
-    if (typeof json.error === 'string' && json.error && !Array.isArray(json.routes)) providerErrors.push({ message: json.error })
+    else if (typeof json.error === 'string' && json.error && !Array.isArray(json.routes)) providerErrors.push({ message: json.error })
+    else if (item.status < 200 || item.status >= 300) providerErrors.push({ message: `quote failed (${item.status})` })
   }
 
-  for (const item of parsed) {
-    if (item.status >= 200 && item.status < 300) continue
-    const message =
-      item.json && typeof item.json === 'object' && !Array.isArray(item.json) && typeof (item.json as { error?: unknown }).error === 'string'
-        ? (item.json as { error: string }).error
-        : `quote failed (${item.status})`
-    providerErrors.push({ message })
-  }
-
-  const body: Record<string, unknown> = { routes }
-  if (providerErrors.length > 0) body.providerErrors = providerErrors
-  return { status: 200, body }
+  return normalizeQuoteResponse(200, { routes, providerErrors })
 }
