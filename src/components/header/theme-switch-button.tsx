@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { useTranslations } from 'next-intl'
+import { CannabisLeaf } from '@/components/cannabis-leaf'
 import { TorOnionLogo } from '@/components/tor-onion-logo'
 import { cn } from '@/lib/utils'
 
-const THEMES = ['dark', 'plasma', 'tor', 'monero'] as const
+const THEMES = ['dark', 'plasma', 'tor', 'monero', 'cannabis'] as const
 type ThemeName = (typeof THEMES)[number]
 
 function ThemeGlyph({ name }: { name: Exclude<ThemeName, 'monero'> }) {
@@ -25,6 +26,9 @@ function ThemeGlyph({ name }: { name: Exclude<ThemeName, 'monero'> }) {
         <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
       </svg>
     )
+  }
+  if (name === 'cannabis') {
+    return <CannabisLeaf className="size-5" />
   }
   return (
     <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
@@ -64,7 +68,15 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
 
   const current: ThemeName = mounted && (THEMES as readonly string[]).includes(theme ?? '') ? (theme as ThemeName) : 'dark'
   const labelFor = (name: ThemeName) =>
-    name === 'plasma' ? t('themePlasma') : name === 'tor' ? t('themeTor') : name === 'monero' ? t('themeMonero') : t('themeForest')
+    name === 'plasma'
+      ? t('themePlasma')
+      : name === 'tor'
+        ? t('themeTor')
+        : name === 'monero'
+          ? t('themeMonero')
+          : name === 'cannabis'
+            ? t('themeCannabis')
+            : t('themeForest')
 
   return (
     <div className="relative" ref={root}>
@@ -92,6 +104,9 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
         </span>
         <span className="theme-icon theme-icon-monero">
           <MoneroMark />
+        </span>
+        <span className="theme-icon theme-icon-cannabis">
+          <ThemeGlyph name="cannabis" />
         </span>
       </button>
       {open && (

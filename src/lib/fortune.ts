@@ -6,7 +6,7 @@ export const FORTUNE_WIDTH = 900
 export const FORTUNE_HEIGHT = 1120
 export const FORTUNE_DPR = 2
 
-export type FortuneThemeName = 'forest' | 'plasma' | 'tor' | 'monero'
+export type FortuneThemeName = 'forest' | 'plasma' | 'tor' | 'monero' | 'cannabis'
 
 export type FortuneCardInput = {
   amountFrom: string
@@ -85,11 +85,23 @@ const PALETTES: Record<FortuneThemeName, Palette> = {
     text: '#f4f4f4',
     muted: '#d0d0d0',
     arrow: '#ff6600'
+  },
+  cannabis: {
+    top: '#12351c',
+    mid: '#06140a',
+    bottom: '#0d2814',
+    glow: 'rgba(92, 255, 122, 0.32)',
+    glow2: 'rgba(232, 196, 96, 0.22)',
+    border: '#d4b45a',
+    brand: '#e8c860',
+    text: '#f4ffe8',
+    muted: '#c5e0b8',
+    arrow: '#7dff6a'
   }
 }
 
 export function fortuneTheme(theme: string | undefined): FortuneThemeName {
-  if (theme === 'plasma' || theme === 'tor' || theme === 'monero') return theme
+  if (theme === 'plasma' || theme === 'tor' || theme === 'monero' || theme === 'cannabis') return theme
   return 'forest'
 }
 

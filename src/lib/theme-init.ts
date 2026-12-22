@@ -1,6 +1,6 @@
 // Blocking script for the root document. It runs before paint and applies the
 // same rules as next-themes: localStorage key `theme`, class `dark`, `plasma`,
-// `tor`, or `monero` on <html>, and `color-scheme`. The forest (dark) theme is
+// `tor`, `monero`, or `cannabis` on <html>, and `color-scheme`. The forest (dark) theme is
 // the default. A saved `light` or `system` choice is rewritten to `dark`, and
 // the OS color scheme is ignored. A missing choice on a .onion host or in Tor
 // Browser still starts on Tor and stores that choice so next-themes does not
@@ -17,7 +17,7 @@
 export const themeInitScript = `(function(){try{
 var saved=localStorage.getItem('theme');
 if(saved==='light'||saved==='system'){saved='dark';try{localStorage.setItem('theme','dark')}catch(e){}}
-var known=saved==='dark'||saved==='plasma'||saved==='tor'||saved==='monero';
+var known=saved==='dark'||saved==='plasma'||saved==='tor'||saved==='monero'||saved==='cannabis';
 var host=(location.hostname||'').replace(/\\.$/,'').toLowerCase();
 var ua=navigator.userAgent||'';
 var w=window;
@@ -29,7 +29,7 @@ if(known)m=saved;
 else if(tor){m='tor';try{localStorage.setItem('theme','tor')}catch(e){}}
 else m='dark';
 var e=document.documentElement;
-e.classList.remove('light','dark','plasma','tor','monero');
+e.classList.remove('light','dark','plasma','tor','monero','cannabis');
 e.classList.add(m);
 e.style.colorScheme='dark'
 }catch(e){}})();`

@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { Clover } from '@/components/clover'
+import { CannabisLeaf } from '@/components/cannabis-leaf'
 import { FaqList } from '@/components/home/faq-list'
 import { Reveal } from '@/components/home/reveal'
 import { faqEntries } from '@/lib/faq'
@@ -194,7 +194,7 @@ export async function NetworkStat() {
 
   return (
     <p className="mt-4 flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
-      <Clover className="text-green-contrast size-3" />
+      <CannabisLeaf className="text-green-contrast size-3" />
       <span>{t('stat', { count: count.toLocaleString('en-US') })}</span>
     </p>
   )

@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 
-// The clover collection was removed. Drop its saved progress on the next visit
+// An old collection minigame was removed. Drop its saved progress on the next visit
 // so the old object does not stay in this browser.
 const RETIRED_KEYS = ['leprechaun-clovers']
 

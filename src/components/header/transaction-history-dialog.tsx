@@ -12,7 +12,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { AssetIcon } from '@/components/asset-icon'
 import { CopyButton } from '@/components/button-copy'
 import { chainLabel } from '@/components/connect-wallet/config'
-import { Clover } from '@/components/clover'
+import { CannabisLeaf } from '@/components/cannabis-leaf'
 import { DecimalText } from '@/components/decimal/decimal-text'
 import { useDialog } from '@/components/global-dialog'
 import { Icon } from '@/components/icons'
@@ -217,7 +217,7 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                           ) : status === 'completed' ? (
                             <span className="relative inline-flex size-6 items-center justify-center">
                               <Icon name="check" className="text-green-contrast size-6" />
-                              {lucky && <Clover className="text-green-contrast absolute -top-1 -right-1 size-2.5" />}
+                              {lucky && <CannabisLeaf className="text-green-contrast absolute -top-1 -right-1 size-2.5" />}
                             </span>
                           ) : status === 'failed' ? (
                             <X className="text-lucian" size={24} />
@@ -516,7 +516,7 @@ function renderLeg(tx: any, legTx: any, index: number, t: ReturnType<typeof useT
         {legTx.status === 'completed' ? (
           <span className="relative inline-flex">
             <CircleCheck className="text-green-contrast" size={16} />
-            {tx.kind !== 'send' && <Clover className="text-green-contrast absolute -top-1 -right-1 size-2" />}
+            {tx.kind !== 'send' && <CannabisLeaf className="text-green-contrast absolute -top-1 -right-1 size-2" />}
           </span>
         ) : legTx.status === 'not_started' ? (
           <ClockFading size={16} />
