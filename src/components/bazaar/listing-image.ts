@@ -1,5 +1,5 @@
 const MAX_EDGE = 800
-const MAX_BYTES = 300_000
+const MAX_BYTES = 250_000
 
 function readFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -37,7 +37,7 @@ export function safeListingImageSrc(value: string | null | undefined): string | 
   return null
 }
 
-/** Resize and compress a seller photo to a PNG/JPEG/WebP data URL under 300KB. */
+/** Resize and compress a seller photo to a PNG/JPEG/WebP data URL under 250KB. */
 export async function compressListingImage(file: File): Promise<string> {
   const type = file.type.toLowerCase()
   if (type !== 'image/png' && type !== 'image/jpeg' && type !== 'image/webp') {

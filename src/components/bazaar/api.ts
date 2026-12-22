@@ -53,7 +53,6 @@ export type ListingCard = {
   summary: string
   category: string
   priceXmr: string
-  usd: string
   seller: string
   bonded: boolean
   escrowEnabled: boolean
@@ -63,5 +62,6 @@ export type ListingCard = {
   reviewCount: number
   deliveryType: string
   image: string | null
+  photoCount: number
   stock: number
 }

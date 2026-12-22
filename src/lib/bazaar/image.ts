@@ -2,6 +2,7 @@ const MAX_IMAGE_BYTES = 300_000
 const DATA_URL = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/
 
 export const LISTING_IMAGE_MAX_BYTES = MAX_IMAGE_BYTES
+export const LISTING_IMAGE_MAX_COUNT = 5
 
 function magicKind(bytes: Buffer): 'png' | 'jpeg' | 'webp' | null {
   if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) {
@@ -55,5 +56,46 @@ export function publicListingImage(value: string | null | undefined): string | n
     return parseListingImage(value)
   } catch {
     return null
+  }
+}
+
+/** Parse up to 5 listing photos. `images` wins when present; otherwise the legacy `image` field is used. */
+export function parseListingImages(body: { images?: unknown; image?: unknown }): string[] {
+  if (body.images !== undefined) {
+    if (!Array.isArray(body.images)) throw new Error('Listing photos must be a list of PNG, JPEG, or WebP images.')
+    if (body.images.length > LISTING_IMAGE_MAX_COUNT) throw new Error('A listing can have at most 5 photos.')
+    return body.images.map(item => {
+      const parsed = parseListingImage(item)
+      if (!parsed) throw new Error('Listing photo must be a PNG, JPEG, or WebP image.')
+      return parsed
+    })
+  }
+  const single = parseListingImage(body.image)
+  return single ? [single] : []
+}
+
+export function listingImagesFromStored(imagesJson: string | null | undefined, imageData: string | null | undefined): string[] {
+  if (imagesJson) {
+    try {
+      const parsed = JSON.parse(imagesJson) as unknown
+      if (Array.isArray(parsed)) {
+        const images = parsed
+          .map(item => publicListingImage(typeof item === 'string' ? item : null))
+          .filter((item): item is string => Boolean(item))
+          .slice(0, LISTING_IMAGE_MAX_COUNT)
+        if (images.length) return images
+      }
+    } catch {
+      // Fall through to the legacy single-image column.
+    }
+  }
+  const cover = publicListingImage(imageData)
+  return cover ? [cover] : []
+}
+
+export function serializeListingImages(images: string[]): { imagesJson: string | null; cover: string | null } {
+  return {
+    imagesJson: images.length ? JSON.stringify(images) : null,
+    cover: images[0] ?? null
   }
 }

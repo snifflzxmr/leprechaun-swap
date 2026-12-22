@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { bazaarGet, bazaarPost } from './api'
+import { UsdEstimate } from './usd-estimate'
 
 type Order = {
   id: string
   status: string
   paymentMode: string
   amountXmr: string
-  usd: string
   payAddress: string
   uri: string
   qr: string
@@ -105,7 +105,7 @@ export function BazaarOrder({ id }: { id: string }) {
         {order.status === 'pending_payment' ? (
           <div className="mt-4 rounded-2xl border border-[var(--hairline)] p-4">
             <p className="text-sm font-semibold">{order.amountXmr} XMR</p>
-            <p className="text-txt-med-contrast text-xs">{order.usd} reference estimate</p>
+            <UsdEstimate amount={order.amountXmr} suffix=" reference estimate" className="text-txt-med-contrast text-xs" />
             {safeQr(order.qr) ? (
               // SVG is generated on this origin and already stripped of scripts.
               // eslint-disable-next-line @next/next/no-img-element
