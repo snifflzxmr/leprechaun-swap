@@ -1,5 +1,4 @@
 import { AppConfig } from '@/config'
-import { cannabisLeafSvgMarkup } from '@/lib/cannabis-leaf'
 import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { MONERO_NODE_NAME } from '@/lib/monero-node'
 import { cachedObservatoryGrade, securityScanBadges } from '@/lib/security-scans'
@@ -157,7 +156,7 @@ footer.site { margin-top: 28px; color: var(--muted); font-size: 13px; display: g
 footer.site a.powered { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; }
 footer.site a.powered:hover { color: var(--ink); }
 footer.site .created { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
-footer.site .created svg { width: 20px; height: 20px; color: #3dcc72; flex: none; }
+footer.site .created img { width: 20px; height: 20px; flex: none; }
 .scans { display: grid; gap: 6px; }
 .scan-row { display: flex; flex-wrap: wrap; gap: 6px; }
 a.scan {
@@ -274,7 +273,7 @@ function footer(theme: NojsTheme, note?: string): string {
 </svg>
 <span>Powered by</span> <strong>THORChain</strong>
 </a>
-<span class="created">Created on ${cannabisLeafSvgMarkup()}</span>
+<span class="created">Created on <img src="/cannabis-leaf.png" alt="" aria-hidden="true" width="20" height="20"></span>
 ${scanRow()}
 <div class="links">
 <a href="/nojs?theme=${theme}">No-JavaScript swap</a>

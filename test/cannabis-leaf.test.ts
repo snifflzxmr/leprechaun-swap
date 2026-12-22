@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { Chain } from '@tcswap/core'
-import { CANNABIS_LEAF_PATH, cannabisLeafSvgMarkup } from '../src/lib/cannabis-leaf.ts'
 import type { NojsAsset } from '../src/lib/nojs/assets.ts'
 import { renderForm } from '../src/lib/nojs/pages.ts'
 
@@ -11,26 +10,22 @@ const footer = readFileSync(new URL('../src/components/footer/footer.tsx', impor
 const theme = readFileSync(new URL('../src/components/header/theme-switch-button.tsx', import.meta.url), 'utf8')
 const falling = readFileSync(new URL('../src/components/falling-leaves.tsx', import.meta.url), 'utf8')
 const nojs = readFileSync(new URL('../src/lib/nojs/html.ts', import.meta.url), 'utf8')
-const oldLeaflet = 'M0 0 C-1.1 -3.4 -2.6 -6.2 -2.2 -9.4'
+const png = readFileSync(new URL('../public/cannabis-leaf.png', import.meta.url))
 
-test('every cannabis leaf surface uses the shared 7-leaflet path', () => {
-  assert.match(leaf, /CANNABIS_LEAF_PATH/)
+test('every cannabis leaf surface uses the logo coin leaf PNG', () => {
+  assert.match(leaf, /src="\/cannabis-leaf\.png"/)
+  assert.match(leaf, /aria-hidden="true"/)
   assert.match(footer, /CannabisLeaf/)
   assert.match(theme, /CannabisLeaf/)
   assert.match(falling, /CannabisLeaf/)
-  assert.match(nojs, /cannabisLeafSvgMarkup/)
-  assert.equal(leaf.includes(oldLeaflet), false)
-  assert.equal(nojs.includes(oldLeaflet), false)
-  assert.equal(CANNABIS_LEAF_PATH.includes('M31.22 41.95'), true)
-  assert.equal((CANNABIS_LEAF_PATH.match(/ Z/g) ?? []).length, 8)
+  assert.match(nojs, /src="\/cannabis-leaf\.png"/)
+  assert.equal(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), true)
 })
 
-test('the no-JS footer draws the shared cannabis leaf', () => {
+test('the no-JS footer draws the logo coin leaf PNG', () => {
   const sell: NojsAsset = { id: 'LTC.LTC', chain: Chain.Litecoin, ticker: 'LTC', chainLabel: 'Litecoin' }
   const buy: NojsAsset = { id: 'BTC.BTC', chain: Chain.Bitcoin, ticker: 'BTC', chainLabel: 'Bitcoin' }
   const html = renderForm({ theme: 'forest', assets: [sell, buy] })
   assert.match(html, /Created on/)
-  assert.equal(html.includes(CANNABIS_LEAF_PATH), true)
-  assert.equal(html.includes(cannabisLeafSvgMarkup()), true)
-  assert.equal(html.includes(oldLeaflet), false)
+  assert.match(html, /<img src="\/cannabis-leaf\.png" alt="" aria-hidden="true" width="20" height="20">/)
 })
