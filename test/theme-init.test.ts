@@ -10,11 +10,12 @@ const csp = readFileSync(new URL('../src/lib/security-headers.ts', import.meta.u
 
 test('theme script defaults to forest and keeps a saved choice', () => {
   assert.match(themeInitScript, /localStorage\.getItem\('theme'\)/)
-  assert.match(themeInitScript, /classList\.remove\('light','dark','plasma','tor','monero','cannabis'\)/)
+  assert.match(themeInitScript, /classList\.remove\('light','dark','plasma','tor','monero','cannabis','psilocybin'\)/)
   assert.match(themeInitScript, /'plasma'/)
   assert.match(themeInitScript, /'tor'/)
   assert.match(themeInitScript, /'monero'/)
   assert.match(themeInitScript, /'cannabis'/)
+  assert.match(themeInitScript, /'psilocybin'/)
   assert.match(themeInitScript, /colorScheme/)
   assert.equal(themeInitScript.includes('nonce'), false)
   assert.equal(themeInitScript.includes('prefers-color-scheme'), false)
@@ -26,6 +27,7 @@ test('the root layout boots that script and remembers a choice via next-themes',
   assert.match(layout, /enableSystem=\{false\}/)
   assert.match(layout, /storageKey="theme"/)
   assert.match(layout, /'cannabis'/)
+  assert.match(layout, /'psilocybin'/)
   assert.equal(layout.includes('disableTransitionOnChange'), false)
 })
 
@@ -99,6 +101,13 @@ test('a saved cannabis theme is kept', () => {
   const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: chrome, rtc: true, saved: 'cannabis' })
   assert.deepEqual(result.classes, ['cannabis'])
   assert.equal(result.saved, 'cannabis')
+  assert.equal(result.colorScheme, 'dark')
+})
+
+test('a saved psilocybin theme is kept', () => {
+  const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: chrome, rtc: true, saved: 'psilocybin' })
+  assert.deepEqual(result.classes, ['psilocybin'])
+  assert.equal(result.saved, 'psilocybin')
   assert.equal(result.colorScheme, 'dark')
 })
 

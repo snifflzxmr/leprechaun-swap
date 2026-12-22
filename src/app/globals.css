@@ -1,11 +1,12 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *, .plasma *, .tor *, .monero *, .cannabis *));
+@custom-variant dark (&:is(.dark *, .plasma *, .tor *, .monero *, .cannabis *, .psilocybin *));
 @custom-variant plasma (&:is(.plasma *));
 @custom-variant tor (&:is(.tor *));
 @custom-variant monero (&:is(.monero *));
 @custom-variant cannabis (&:is(.cannabis *));
+@custom-variant psilocybin (&:is(.psilocybin *));
 
 @theme inline {
   --font-sans: var(--font-dm), var(--font-runic), ui-sans-serif, system-ui, sans-serif;
@@ -737,7 +738,8 @@ html.dark,
 html.plasma,
 html.tor,
 html.monero,
-html.cannabis {
+html.cannabis,
+html.psilocybin {
   color-scheme: dark;
 }
 
@@ -746,7 +748,7 @@ html.cannabis {
 }
 
 html.dark .theme-icon-dark,
-html:not(.plasma):not(.tor):not(.monero):not(.cannabis) .theme-icon-dark {
+html:not(.plasma):not(.tor):not(.monero):not(.cannabis):not(.psilocybin) .theme-icon-dark {
   display: block;
 }
 
@@ -763,6 +765,10 @@ html.monero .theme-icon-monero {
 }
 
 html.cannabis .theme-icon-cannabis {
+  display: block;
+}
+
+html.psilocybin .theme-icon-psilocybin {
   display: block;
 }
 
@@ -1531,6 +1537,10 @@ html.monero .footer-created-leaf {
 }
 
 html.cannabis .footer-created-leaf {
+  color: #7dff6a;
+}
+
+html.psilocybin .footer-created-leaf {
   color: #7dff6a;
 }
 
@@ -3084,6 +3094,483 @@ html.cannabis .site-footer {
 @media (prefers-reduced-motion: reduce) {
   .falling-leaves {
     display: none;
+  }
+}
+
+/* Psilocybin. Cosmic obsidian glass over a drifting magenta/violet/cyan/gold sky.
+   Text on #080414 is #f8f3ff / #d4c6ee. Text on the holographic CTA is #16081f. */
+html.psilocybin {
+  --body: #080414;
+  --background: #080414;
+  --foreground: #f8f3ff;
+  --lp-night: #080414;
+  --lp-night-card: #140c28;
+  --lp-night-inset: #1c1236;
+  --lp-ink: #f8f3ff;
+  --lp-gold: #c9a24a;
+  --lp-gold-deep: #8a7024;
+  --lp-gold-bright: #f0d078;
+  --lp-emerald: #c084fc;
+  --lp-emerald-deep: #7a3cff;
+  --lp-emerald-bright: #ff4fd8;
+  --lp-emerald-sheen: #7af6ff;
+  --lp-on-emerald: #16081f;
+  --lp-on-bright: #16081f;
+  --surface-top: rgba(42, 22, 78, 0.72);
+  --surface-bot: rgba(10, 6, 24, 0.78);
+  --surface-border: rgba(240, 208, 120, 0.34);
+  --surface-border-hover: rgba(122, 246, 255, 0.62);
+  --surface-shadow: 0 30px 70px -32px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(192, 132, 252, 0.16);
+  --surface-shadow-hover: 0 30px 64px -28px rgba(255, 79, 216, 0.38);
+  --inset: #120a24;
+  --hairline: rgba(122, 246, 255, 0.2);
+  --ink-muted: #efe6ff;
+  --eyebrow: #f0d078;
+  --footer: #060310;
+  --glow-a: rgba(192, 80, 255, 0.42);
+  --glow-b: rgba(40, 240, 255, 0.28);
+  --glow-floor: rgba(255, 79, 216, 0.22);
+  --aurora-a: rgba(255, 64, 214, 0.46);
+  --aurora-b: rgba(40, 240, 255, 0.32);
+  --aurora-c: rgba(240, 208, 120, 0.28);
+  --pot: rgba(168, 84, 255, 0.42);
+  --spark: #7af6ff;
+  --grid-line: transparent;
+  --cta-disabled-bg: #24143c;
+  --cta-disabled-fg: #cbbce4;
+  --toggle-bg: #160c2c;
+  --gold-edge: rgba(240, 208, 120, 0.92);
+  --gold-line: #f0d078;
+  --tab-active: #f8f3ff;
+  --card-border-strong: #c084fc;
+  --card-border-soft: #5a3488;
+  --btn-emerald-start: #7af6ff;
+  --btn-emerald-end: #ff4fd8;
+  --glow-emerald: rgba(255, 79, 216, 0.48);
+  --glow-gold: rgba(240, 208, 120, 0.4);
+  --glow-emerald-solid: rgba(122, 246, 255, 0.7);
+  --menu-gold: #f0d078;
+  --menu-canvas: #0a0618;
+  --menu-tile: #1a1032;
+  --menu-tile-hover: #261848;
+  --menu-tile-border: #5a3488;
+  --menu-glow: rgba(255, 79, 216, 0.46);
+  --tyler: #080414;
+  --lawrence: #140c28;
+  --blade: #5a3488;
+  --abraham: #140c28;
+  --andy: #cbbce4;
+  --leah: #f8f3ff;
+  --jacob: #f0d078;
+  --lucian: #ff8a80;
+  --modal: #140c28;
+  --swap-bloc: #1c1236;
+  --swap-global: #080414;
+  --sub-container-modal: #1c1236;
+  --green-contrast: #7af6ff;
+  --green-default: #ff4fd8;
+  --green-hover: #7af6ff;
+  --txt-green-default: #16081f;
+  --txt-green-hover: #16081f;
+  --txt-high-contrast: #f8f3ff;
+  --txt-med-contrast: #e6dbf8;
+  --txt-label-small: #d4c6ee;
+  --txt-text-modal: #d4c6ee;
+  --txt-title-modal: #f8f3ff;
+  --txt-amount: #f8f3ff;
+  --txt-contrast-1-default: #f8f3ff;
+  --txt-contrast-2: #d4c6ee;
+  --txt-contrast-modal: #f8f3ff;
+  --txt-dropdown-default: #f8f3ff;
+  --txt-dropdown-hover: #7af6ff;
+  --txt-btn-small-default: #f8f3ff;
+  --txt-btn-small-hover: #16081f;
+  --txt-btn-small-focus: #16081f;
+  --txt-btn-small-inactive: #9d8bb8;
+  --txt-btn-animated-default: #f8f3ff;
+  --txt-btn-animated-hover: #16081f;
+  --txt-btn-animated-inactive: #d4c6ee;
+  --btn-small-default: #1c1236;
+  --btn-small-hover: #ff4fd8;
+  --btn-small-focus: #7af6ff;
+  --btn-small-inactive: #24143c;
+  --btn-small-darker: #10081f;
+  --btn-animated-default: #1c1236;
+  --btn-animated-dots: #d4c6ee;
+  --btn-animated-hover: #f8f3ff;
+  --btn-animated-inactive: #24143c;
+  --btn-style-1-bg: #1c1236;
+  --btn-style-1-bg-hover: #261848;
+  --btn-style-1-bg-pressed: #ff4fd8;
+  --btn-style-1-border: #5a3488;
+  --btn-style-1-text: #f8f3ff;
+  --btn-style-1-text-pressed: #16081f;
+  --border: rgba(192, 132, 252, 0.34);
+  --input: rgba(122, 246, 255, 0.28);
+  --ring: #7af6ff;
+  --card: #140c28;
+  --card-foreground: #f8f3ff;
+  --popover: #140c28;
+  --popover-foreground: #f8f3ff;
+  --primary: #ff4fd8;
+  --primary-foreground: #16081f;
+  --secondary: #1c1236;
+  --secondary-foreground: #f8f3ff;
+  --muted: #1c1236;
+  --muted-foreground: #d4c6ee;
+  --accent: #261848;
+  --accent-foreground: #f8f3ff;
+  --dropdown-default: #1c1236;
+  --dropdown-hover: #261848;
+  --input-modal-bg: #120a24;
+  --input-modal-bg-active: #261848;
+  --input-modal-border-active: #7af6ff;
+  --input-modal-text-high: #f8f3ff;
+  --stroke-swap-bloc: #5a3488;
+  --stroke-low-contrast: #5a3488;
+  --border-sub-container-modal: #5a3488;
+  --border-sub-container-modal-hover: #c084fc;
+  --contrast-1-default: #080414;
+  --contrast-1-hover: #f8f3ff;
+  --contrast-2: #261848;
+}
+
+html.psilocybin body.bg-body,
+html.psilocybin main.bg-body {
+  background-color: #080414;
+  background-image:
+    radial-gradient(ellipse 70% 48% at 12% -12%, rgba(255, 64, 214, 0.34), transparent 58%),
+    radial-gradient(ellipse 48% 40% at 100% 0%, rgba(40, 240, 255, 0.22), transparent 54%),
+    radial-gradient(ellipse 56% 36% at 48% 112%, rgba(240, 208, 120, 0.16), transparent 56%),
+    radial-gradient(ellipse 40% 30% at 78% 62%, rgba(122, 60, 255, 0.22), transparent 60%),
+    linear-gradient(#080414, #080414);
+  background-repeat: no-repeat;
+}
+
+html.psilocybin .swap-card,
+html.psilocybin .bg-modal.rounded-20,
+html.psilocybin .bg-modal.rounded-2xl,
+html.psilocybin .theme-menu {
+  background-color: rgba(12, 8, 28, 0.74);
+  background-image: linear-gradient(180deg, rgba(192, 132, 252, 0.16), rgba(8, 4, 20, 0.82));
+  border-color: rgba(240, 208, 120, 0.42);
+  backdrop-filter: blur(22px);
+  box-shadow:
+    0 0 0 1px rgba(122, 246, 255, 0.28),
+    0 0 28px rgba(255, 79, 216, 0.28),
+    0 28px 60px -30px rgba(122, 60, 255, 0.55),
+    inset 0 1px 0 rgba(248, 243, 255, 0.12);
+}
+
+html.psilocybin .swap-field,
+html.psilocybin .bg-swap-bloc.rounded-15,
+html.psilocybin .swap-modes {
+  background-color: rgba(10, 6, 24, 0.78);
+  backdrop-filter: blur(16px);
+  border-color: rgba(122, 246, 255, 0.28);
+  color: #f8f3ff;
+}
+
+html.psilocybin .swap-card::after {
+  background: conic-gradient(
+    from var(--sheen),
+    #ff4fd8,
+    #7a3cff,
+    #22f0ff,
+    #f0d078,
+    #2dffc4,
+    #ff4fd8
+  );
+  opacity: 0.95;
+  animation: sheen-spin 7s linear infinite;
+}
+
+html.psilocybin .hero-title,
+html.psilocybin .hero-sub,
+html.psilocybin .eyebrow {
+  text-shadow:
+    0 2px 18px rgba(8, 4, 20, 0.94),
+    0 0 28px rgba(8, 4, 20, 0.82);
+}
+
+html.psilocybin .hero-title .text-gold-emerald {
+  text-shadow: none;
+}
+
+html.psilocybin .hero-sub {
+  color: #f6f0ff;
+}
+
+html.psilocybin .text-gold-emerald {
+  background-image: linear-gradient(100deg, #fff4b8, #ffffff 46%, #c8fcff);
+  filter: drop-shadow(0 2px 12px rgba(8, 4, 20, 0.96)) drop-shadow(0 0 18px rgba(255, 79, 216, 0.45));
+}
+
+html.psilocybin .swap-mode-tab[data-active='true'],
+html.psilocybin [role='tab'][aria-selected='true'] {
+  color: #f8f3ff;
+  background-image: linear-gradient(120deg, rgba(122, 60, 255, 0.72), rgba(255, 79, 216, 0.55), rgba(34, 240, 255, 0.42));
+  box-shadow:
+    inset 0 1px 0 rgba(248, 243, 255, 0.28),
+    0 0 0 1px rgba(240, 208, 120, 0.78),
+    0 0 18px rgba(255, 79, 216, 0.45);
+}
+
+html.psilocybin button.swap-cta:not(:disabled),
+html.psilocybin button.swap-cta.swap-cta-loading {
+  background-image: linear-gradient(120deg, #f0d078, #ff4fd8 32%, #7a3cff 62%, #22f0ff 100%);
+  background-size: 220% 220%;
+  background-color: #ff4fd8;
+  color: #16081f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 230, 0.55),
+    0 0 0 1px rgba(240, 208, 120, 0.55),
+    0 12px 32px -10px rgba(255, 79, 216, 0.75),
+    0 0 28px rgba(34, 240, 255, 0.35);
+  animation: psilocybin-cta 8s ease-in-out infinite;
+}
+
+html.psilocybin button.bg-green-default:not(.swap-cta),
+html.psilocybin a.bg-green-default:not(.menu-launch) {
+  background-image: linear-gradient(105deg, #7a3cff 0%, #ff4fd8 38%, #22f0ff 72%, #f0d078 100%);
+  background-size: 220% 100%;
+  color: #16081f;
+  box-shadow:
+    0 0 0 1px rgba(240, 208, 120, 0.7),
+    0 10px 24px -12px rgba(255, 79, 216, 0.7);
+}
+
+html.psilocybin .bg-menu-canvas {
+  background-color: #0a0618;
+  background-image:
+    radial-gradient(34rem 26rem at 12% -4rem, rgba(255, 64, 214, 0.34), transparent 70%),
+    radial-gradient(24rem 18rem at 100% 0, rgba(40, 240, 255, 0.22), transparent 68%),
+    radial-gradient(22rem 16rem at 70% 100%, rgba(240, 208, 120, 0.16), transparent 70%);
+}
+
+html.psilocybin main,
+html.psilocybin .site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.psilocybin-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.psilocybin-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 52% 42% at 50% 26%, rgba(8, 4, 20, 0.62), transparent 72%);
+}
+
+.psilocybin-aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(46px);
+  opacity: 0.78;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.psilocybin-aurora-a {
+  width: 62vw;
+  height: 62vw;
+  left: -16vw;
+  top: -22vh;
+  background: conic-gradient(from 18deg, #ff2bd6, #7a3cff, #1ef0ff, #ff2bd6);
+  animation: psilocybin-drift-a 22s ease-in-out infinite alternate;
+}
+
+.psilocybin-aurora-b {
+  width: 54vw;
+  height: 54vw;
+  right: -18vw;
+  top: -8vh;
+  background: conic-gradient(from 140deg, #22f0ff, #2dffc4, #f0d078, #22f0ff);
+  animation: psilocybin-drift-b 26s ease-in-out infinite alternate;
+}
+
+.psilocybin-aurora-c {
+  width: 48vw;
+  height: 48vw;
+  left: 22vw;
+  bottom: -18vh;
+  background: radial-gradient(circle, rgba(255, 79, 216, 0.95), rgba(122, 60, 255, 0.35) 46%, transparent 70%);
+  animation: psilocybin-drift-c 20s ease-in-out infinite alternate;
+}
+
+.psilocybin-aurora-d {
+  width: 36vw;
+  height: 36vw;
+  right: 8vw;
+  bottom: 8vh;
+  background: conic-gradient(from 260deg, #f0d078, #ff4fd8, #7af6ff, #f0d078);
+  animation: psilocybin-drift-d 24s ease-in-out infinite alternate;
+}
+
+.psilocybin-aurora-e {
+  width: 28vw;
+  height: 28vw;
+  left: 38vw;
+  top: 28vh;
+  background: radial-gradient(circle, rgba(45, 255, 196, 0.7), rgba(122, 60, 255, 0.2) 52%, transparent 72%);
+  animation: psilocybin-drift-e 18s ease-in-out infinite alternate;
+}
+
+.falling-mushrooms {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.falling-mushroom {
+  position: absolute;
+  top: -12vh;
+  opacity: 0.94;
+  animation-name: psilocybin-fall;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.falling-mushroom img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation-name: psilocybin-shimmer;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-duration: 5.6s;
+}
+
+.falling-mushroom-1 { left: 4%; width: 2.6rem; height: 2.6rem; animation-duration: 16s; animation-delay: -2s; }
+.falling-mushroom-2 { left: 12%; width: 2.1rem; height: 2.1rem; animation-duration: 19s; animation-delay: -8s; }
+.falling-mushroom-3 { left: 21%; width: 3rem; height: 3rem; animation-duration: 14s; animation-delay: -4s; }
+.falling-mushroom-4 { left: 29%; width: 2.3rem; height: 2.3rem; animation-duration: 21s; animation-delay: -11s; }
+.falling-mushroom-5 { left: 38%; width: 2.7rem; height: 2.7rem; animation-duration: 17s; animation-delay: -1s; }
+.falling-mushroom-6 { left: 47%; width: 2rem; height: 2rem; animation-duration: 18s; animation-delay: -9s; }
+.falling-mushroom-7 { left: 55%; width: 3.2rem; height: 3.2rem; animation-duration: 15s; animation-delay: -6s; }
+.falling-mushroom-8 { left: 63%; width: 2.4rem; height: 2.4rem; animation-duration: 20s; animation-delay: -13s; }
+.falling-mushroom-9 { left: 71%; width: 2.8rem; height: 2.8rem; animation-duration: 16s; animation-delay: -3s; }
+.falling-mushroom-10 { left: 79%; width: 2.2rem; height: 2.2rem; animation-duration: 22s; animation-delay: -10s; }
+.falling-mushroom-11 { left: 86%; width: 2.7rem; height: 2.7rem; animation-duration: 18s; animation-delay: -5s; }
+.falling-mushroom-12 { left: 93%; width: 2.05rem; height: 2.05rem; animation-duration: 19s; animation-delay: -12s; }
+.falling-mushroom-13 { left: 17%; width: 1.9rem; height: 1.9rem; animation-duration: 23s; animation-delay: -15s; }
+.falling-mushroom-14 { left: 74%; width: 2.5rem; height: 2.5rem; animation-duration: 17s; animation-delay: -7s; }
+
+.falling-mushroom-1 img,
+.falling-mushroom-6 img,
+.falling-mushroom-11 img { animation-delay: -1.2s; }
+.falling-mushroom-2 img,
+.falling-mushroom-8 img,
+.falling-mushroom-13 img { animation-delay: -2.8s; }
+.falling-mushroom-4 img,
+.falling-mushroom-9 img,
+.falling-mushroom-14 img { animation-delay: -4.1s; }
+
+@keyframes psilocybin-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-14deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  25% {
+    transform: translate3d(1.8rem, 28vh, 0) rotate(16deg);
+  }
+  50% {
+    transform: translate3d(-1.5rem, 58vh, 0) rotate(-20deg);
+  }
+  75% {
+    transform: translate3d(2.1rem, 88vh, 0) rotate(12deg);
+  }
+  100% {
+    transform: translate3d(0.5rem, 118vh, 0) rotate(-10deg);
+    opacity: 0.28;
+  }
+}
+
+@keyframes psilocybin-shimmer {
+  0%,
+  100% {
+    filter: hue-rotate(0deg) drop-shadow(0 0 8px #ff4fd8) drop-shadow(0 0 16px #22f0ff);
+  }
+  33% {
+    filter: hue-rotate(38deg) drop-shadow(0 0 10px #c084fc) drop-shadow(0 0 18px #f0d078);
+  }
+  66% {
+    filter: hue-rotate(-28deg) drop-shadow(0 0 10px #22f0ff) drop-shadow(0 0 18px #ff4fd8);
+  }
+}
+
+@keyframes psilocybin-drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  50% { transform: translate3d(10%, 8%, 0) scale(1.18) rotate(22deg); }
+  100% { transform: translate3d(-6%, 12%, 0) scale(0.92) rotate(-16deg); }
+}
+
+@keyframes psilocybin-drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1.04) rotate(0deg); }
+  50% { transform: translate3d(-12%, 10%, 0) scale(0.9) rotate(-24deg); }
+  100% { transform: translate3d(8%, -6%, 0) scale(1.16) rotate(18deg); }
+}
+
+@keyframes psilocybin-drift-c {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  50% { transform: translate3d(8%, -10%, 0) scale(1.22) rotate(16deg); }
+  100% { transform: translate3d(-10%, 6%, 0) scale(0.88) rotate(-20deg); }
+}
+
+@keyframes psilocybin-drift-d {
+  0% { transform: translate3d(0, 0, 0) scale(0.96) rotate(8deg); }
+  50% { transform: translate3d(-8%, -8%, 0) scale(1.2) rotate(-18deg); }
+  100% { transform: translate3d(6%, 10%, 0) scale(1.05) rotate(14deg); }
+}
+
+@keyframes psilocybin-drift-e {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  50% { transform: translate3d(14%, -8%, 0) scale(1.28) rotate(28deg); }
+  100% { transform: translate3d(-8%, 10%, 0) scale(0.86) rotate(-18deg); }
+}
+
+@keyframes psilocybin-cta {
+  0%,
+  100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@media (max-width: 767px) {
+  .falling-mushroom-8,
+  .falling-mushroom-9,
+  .falling-mushroom-10,
+  .falling-mushroom-11,
+  .falling-mushroom-12,
+  .falling-mushroom-13,
+  .falling-mushroom-14 {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .falling-mushrooms {
+    display: none;
+  }
+
+  .psilocybin-aurora,
+  html.psilocybin .swap-card::after,
+  html.psilocybin button.swap-cta:not(:disabled),
+  html.psilocybin button.swap-cta.swap-cta-loading {
+    animation: none;
   }
 }
 

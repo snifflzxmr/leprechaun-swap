@@ -9,6 +9,7 @@ import { ChatwootWidget } from '@/components/chatwoot-widget'
 import { TelegramSupportDock } from '@/components/telegram-support-button'
 import { SwapWatchGate } from '@/components/swap/swap-watch-gate'
 import { FallingLeaves } from '@/components/falling-leaves'
+import { FallingMushrooms } from '@/components/falling-mushrooms'
 import { InstallPrompt, PwaRegister } from '@/components/install-app'
 import { ReactQueryProvider } from '@/components/react-query/react-query-provider'
 import { ForgetRetiredStorage } from '@/components/forget-retired-storage'
@@ -179,8 +180,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ReferralCapture />
         <ReactQueryProvider>
           <NextIntlClientProvider locale={locale} messages={clientMessages}>
-            <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero', 'cannabis']} storageKey="theme">
+            <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero', 'cannabis', 'psilocybin']} storageKey="theme">
               <FallingLeaves />
+              <FallingMushrooms />
               <XmrTicker />
               {children}
               {/* One host for every route. The menu, wallet, and history buttons

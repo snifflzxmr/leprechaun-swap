@@ -32,7 +32,8 @@
     "themePlasma": "Plasma",
     "themeTor": "Tor",
     "themeMonero": "Monero",
-    "themeCannabis": "Cannabis"
+    "themeCannabis": "Cannabis",
+    "themePsilocybin": "Psilocybin"
   },
   "onion": {
     "button": "Onion site",
