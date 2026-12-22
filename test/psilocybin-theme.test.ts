@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { readFileSync } from 'node:fs'
+
+const mushroom = readFileSync(new URL('../src/components/psilocybin-mushroom.tsx', import.meta.url), 'utf8')
+const falling = readFileSync(new URL('../src/components/falling-mushrooms.tsx', import.meta.url), 'utf8')
+const theme = readFileSync(new URL('../src/components/header/theme-switch-button.tsx', import.meta.url), 'utf8')
+const layout = readFileSync(new URL('../src/app/layout.tsx', import.meta.url), 'utf8')
+const css = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8')
+const widget = readFileSync(new URL('../src/app/widget/theme.ts', import.meta.url), 'utf8')
+const en = readFileSync(new URL('../src/i18n/messages/en.json', import.meta.url), 'utf8')
+const png = readFileSync(new URL('../public/psilocybin-mushroom.png', import.meta.url))
+
+test('the psilocybin theme uses the mushroom PNG on the switcher and falling sprites', () => {
+  assert.match(mushroom, /src="\/psilocybin-mushroom\.png"/)
+  assert.match(mushroom, /aria-hidden="true"/)
+  assert.match(theme, /PsilocybinMushroom/)
+  assert.match(theme, /'psilocybin'/)
+  assert.match(theme, /themePsilocybin/)
+  assert.match(falling, /PsilocybinMushroom/)
+  assert.match(en, /"themePsilocybin": "Psilocybin"/)
+  assert.equal(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), true)
+  assert.equal(png.readUInt32BE(16), 256)
+  assert.equal(png.readUInt32BE(20), 256)
+  assert.equal(png[25], 6)
+})
+
+test('falling mushrooms stay off the widget, honor reduced motion, and use 14 sprites', () => {
+  assert.match(falling, /useIsWidget/)
+  assert.match(falling, /theme !== 'psilocybin'/)
+  assert.match(falling, /if \(!ready \|\| widget \|\| theme !== 'psilocybin'\) return null/)
+  assert.match(falling, /MUSHROOM_COUNT = 14/)
+  assert.match(falling, /prefers-reduced-motion: reduce/)
+  assert.match(layout, /FallingMushrooms/)
+  assert.match(widget, /psilocybin/)
+  assert.match(css, /html\.psilocybin/)
+  assert.match(css, /\.falling-mushrooms \{[\s\S]*pointer-events: none/)
+  assert.match(css, /\.falling-mushroom-14/)
+  assert.match(css, /@media \(max-width: 767px\) \{[\s\S]*\.falling-mushroom-8/)
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.falling-mushrooms \{[\s\S]*display: none/)
+})
+
+test('the psilocybin palette is a readable psychedelic sky with frosted cards', () => {
+  assert.match(css, /html\.psilocybin \{[\s\S]*--body: #080414/)
+  assert.match(css, /html\.psilocybin \{[\s\S]*--txt-high-contrast: #f8f3ff/)
+  assert.match(css, /html\.psilocybin \.hero-title/)
+  assert.match(css, /\.psilocybin-sky::after/)
+  assert.match(css, /\.psilocybin-sky/)
+  assert.match(css, /conic-gradient/)
+  assert.match(css, /@keyframes psilocybin-drift-a/)
+  assert.match(css, /backdrop-filter: blur\(22px\)/)
+  assert.match(css, /@keyframes psilocybin-shimmer/)
+  assert.match(css, /hue-rotate/)
+  assert.match(css, /@keyframes psilocybin-fall/)
+  assert.equal(css.includes('psilocybin-mushroom.png') || css.includes('.falling-mushroom img'), true)
+})

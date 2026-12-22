@@ -9,7 +9,7 @@ export const parseWidgetTheme = (value: string | string[] | undefined): WidgetTh
 // has a light theme, so an embed always paints the forest theme.
 export const widgetThemeScript = (theme: WidgetTheme) => `(function(t){try{
 var e=document.documentElement
-e.classList.remove('light','dark','plasma','tor','monero','cannabis')
+e.classList.remove('light','dark','plasma','tor','monero','cannabis','psilocybin')
 e.classList.add('dark')
 e.style.colorScheme='dark'
 localStorage.setItem('theme','dark')

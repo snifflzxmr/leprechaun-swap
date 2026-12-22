@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { useTranslations } from 'next-intl'
 import { CannabisLeaf } from '@/components/cannabis-leaf'
+import { PsilocybinMushroom } from '@/components/psilocybin-mushroom'
 import { TorOnionLogo } from '@/components/tor-onion-logo'
 import { cn } from '@/lib/utils'
 
-const THEMES = ['dark', 'plasma', 'tor', 'monero', 'cannabis'] as const
+const THEMES = ['dark', 'plasma', 'tor', 'monero', 'cannabis', 'psilocybin'] as const
 type ThemeName = (typeof THEMES)[number]
 
 function ThemeGlyph({ name }: { name: Exclude<ThemeName, 'monero'> }) {
@@ -29,6 +30,9 @@ function ThemeGlyph({ name }: { name: Exclude<ThemeName, 'monero'> }) {
   }
   if (name === 'cannabis') {
     return <CannabisLeaf className="size-5" />
+  }
+  if (name === 'psilocybin') {
+    return <PsilocybinMushroom className="size-5" />
   }
   return (
     <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
@@ -76,7 +80,9 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
           ? t('themeMonero')
           : name === 'cannabis'
             ? t('themeCannabis')
-            : t('themeForest')
+            : name === 'psilocybin'
+              ? t('themePsilocybin')
+              : t('themeForest')
 
   return (
     <div className="relative" ref={root}>
@@ -107,6 +113,9 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
         </span>
         <span className="theme-icon theme-icon-cannabis">
           <ThemeGlyph name="cannabis" />
+        </span>
+        <span className="theme-icon theme-icon-psilocybin">
+          <ThemeGlyph name="psilocybin" />
         </span>
       </button>
       {open && (
