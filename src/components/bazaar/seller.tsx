@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { bazaarGet, type ListingCard } from './api'
 import { ListingThumb } from './listing-thumb'
+import { UsdEstimate } from './usd-estimate'
 
 type Profile = {
   username: string
@@ -68,11 +69,12 @@ export function BazaarSeller({ username }: { username: string }) {
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         {profile.listings.map(listing => (
           <Link key={listing.id} href={`/bazaar/listing/${listing.id}`} className="overflow-hidden rounded-2xl border border-[var(--hairline)]">
-            <ListingThumb image={listing.image} title={listing.title} />
+            <ListingThumb image={listing.image} title={listing.title} photoCount={listing.photoCount} />
             <div className="p-3">
               <div className="font-semibold">{listing.title}</div>
               <div className="text-txt-med-contrast mt-1 text-sm">
-                {listing.priceXmr} XMR · {listing.usd} est.
+                {listing.priceXmr} XMR
+                <UsdEstimate amount={listing.priceXmr} suffix=" est." className="ml-1" />
               </div>
             </div>
           </Link>

@@ -1,9 +1,11 @@
-export const XMR_USD_RATE = Number(process.env.XMR_USD_RATE || '168.40')
+const usdFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-export function usdEstimate(amount: string): string {
+/** Format an XMR amount in USD from a live rate. Returns null when the rate is missing. */
+export function usdEstimate(amount: string, rate: number | null | undefined): string | null {
+  if (rate == null || !Number.isFinite(rate) || rate <= 0) return null
   const n = Number(amount)
-  if (!Number.isFinite(n)) return '—'
-  return (n * XMR_USD_RATE).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 })
+  if (!Number.isFinite(n)) return null
+  return usdFormat.format(n * rate)
 }
 
 export function compareXmr(a: string, b: string): number {

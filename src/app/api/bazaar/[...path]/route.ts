@@ -190,7 +190,7 @@ export async function POST(request: Request, ctx: Ctx) {
 
     if (!user) return json({ error: 'sign in required' }, 401)
     const listingWrite = path === 'listings' || path === 'listings/update' || path.startsWith('listings/')
-    const body = await readBody(request, listingWrite ? 450_000 : 32_000)
+    const body = await readBody(request, listingWrite ? 2_400_000 : 32_000)
 
     if (path === 'categories') {
       if (rateLimited(`category:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
@@ -288,7 +288,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
     if (!path.startsWith('listings/') || path === 'listings/update') return json({ error: 'not found' }, 404)
     const listingId = path.slice('listings/'.length)
     if (listingId.includes('/')) return json({ error: 'not found' }, 404)
-    const body = await readBody(request, 450_000)
+    const body = await readBody(request, 2_400_000)
     await updateListing(user, listingId, body)
     return json({ ok: true })
   } catch (error) {

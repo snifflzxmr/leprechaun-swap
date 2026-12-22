@@ -4,12 +4,12 @@ import { isIP } from 'node:net'
 import { isValidMoneroAddress } from '@/lib/monero-address'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import { SAMPLE_ADDRESSES } from './seed'
-import { compareXmr, usdEstimate, validAmount } from './money'
+import { compareXmr, validAmount } from './money'
 import { addressAccepted, makeOrderAmount, paymentBundle, sandboxEnabled, SANDBOX_PROOF, validTxid, verifyOnChain } from './xmrpay'
 import type { BazaarUser } from './auth'
 import { BazaarError, looksLikeSeed } from './http'
 import { isCategorySlug, resolveListingCategory } from './categories'
-import { parseListingImage, publicListingImage } from './image'
+import { listingImagesFromStored, parseListingImages, serializeListingImages } from './image'
 
 export type ListingRow = {
   id: string
@@ -28,6 +28,7 @@ export type ListingRow = {
   digital_content: string | null
   ships_from: string | null
   image_data: string | null
+  images_json: string | null
   stock: number | string | null
   created_at: string
   seller_name: string
@@ -91,8 +92,10 @@ export async function getListing(id: string, viewer?: BazaarUser | null) {
       where b.listing_id = ? order by cast(b.amount_xmr as real) desc, b.created_at asc`,
     [id]
   )
+  const listing = publicListing(row)
   return {
-    ...publicListing(row),
+    ...listing,
+    images: listingImagesFromStored(row.images_json, row.image_data),
     description: row.description,
     bids,
     auctionEndsAt: row.auction_ends_at,
@@ -105,6 +108,7 @@ export async function getListing(id: string, viewer?: BazaarUser | null) {
 }
 
 function publicListing(row: ListingRow) {
+  const images = listingImagesFromStored(row.images_json, row.image_data)
   return {
     id: row.id,
     title: row.title,
@@ -112,7 +116,6 @@ function publicListing(row: ListingRow) {
     category: row.category,
     deliveryType: row.delivery_type,
     priceXmr: row.price_xmr,
-    usd: usdEstimate(row.price_xmr),
     paymentDirect: Boolean(row.payment_direct),
     paymentEscrow: Boolean(row.payment_escrow),
     seller: row.seller_name,
@@ -124,7 +127,8 @@ function publicListing(row: ListingRow) {
     reviewCount: Number(row.review_count),
     createdAt: row.created_at,
     auction: row.category === 'auctions',
-    image: publicListingImage(row.image_data),
+    image: images[0] ?? null,
+    photoCount: images.length,
     stock: Math.max(0, Number(row.stock ?? 1))
   }
 }
@@ -161,12 +165,12 @@ export async function createListing(user: BazaarUser, body: Record<string, unkno
   if (category === 'auctions' && (!auctionEndsAt || Number.isNaN(Date.parse(auctionEndsAt)))) {
     throw new Error('Auction end time is required.')
   }
-  const image = parseListingImage(body.image)
+  const photos = serializeListingImages(parseListingImages(body))
   const stock = parseStock(body.stock)
   const id = newId('lst')
   await sqlRun(
-    `insert into listings (id, seller_id, title, summary, description, category, delivery_type, price_xmr, payment_direct, payment_escrow, xmr_address, status, auction_ends_at, digital_content, ships_from, image_data, stock, created_at)
-     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?)`,
+    `insert into listings (id, seller_id, title, summary, description, category, delivery_type, price_xmr, payment_direct, payment_escrow, xmr_address, status, auction_ends_at, digital_content, ships_from, image_data, images_json, stock, created_at)
+     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       user.id,
@@ -182,7 +186,8 @@ export async function createListing(user: BazaarUser, body: Record<string, unkno
       auctionEndsAt || null,
       digital || null,
       shipsFrom || null,
-      image,
+      photos.cover,
+      photos.imagesJson,
       stock,
       nowIso()
     ]
@@ -325,7 +330,6 @@ export async function getOrder(user: BazaarUser, orderId: string) {
     status: order.status,
     paymentMode: order.payment_mode,
     amountXmr: bundle.amount,
-    usd: usdEstimate(bundle.amount),
     payAddress: order.pay_address,
     uri: bundle.uri,
     qr: bundle.qr,
@@ -542,7 +546,14 @@ export async function sellerProfile(username: string) {
 
 export async function sellerListings(user: BazaarUser) {
   const rows = await sqlAll<ListingRow>(`${LISTING_SELECT} where l.seller_id = ? and l.status <> 'removed' order by l.created_at desc`, [user.id])
-  return rows.map(row => ({ ...publicListing(row), status: row.status, description: row.description, shipsFrom: row.ships_from, auctionEndsAt: row.auction_ends_at }))
+  return rows.map(row => ({
+    ...publicListing(row),
+    images: listingImagesFromStored(row.images_json, row.image_data),
+    status: row.status,
+    description: row.description,
+    shipsFrom: row.ships_from,
+    auctionEndsAt: row.auction_ends_at
+  }))
 }
 
 export async function listMediators() {
@@ -607,16 +618,16 @@ export async function updateListing(user: BazaarUser, listingId: string, body: R
   if (!validAmount(price) || price.length > 32) throw new Error('Price must be a positive XMR amount with up to 12 decimals.')
   const category = await resolveListingCategory(user.id, body)
   const stock = parseStock(body.stock)
-  const image = body.image === undefined ? undefined : parseListingImage(body.image)
-  if (image === undefined) {
+  const photos = body.images === undefined && body.image === undefined ? undefined : serializeListingImages(parseListingImages(body))
+  if (photos === undefined) {
     await sqlRun(
       'update listings set title = ?, summary = ?, description = ?, price_xmr = ?, category = ?, stock = ? where id = ? and seller_id = ?',
       [title, summary, description, price, category, stock, listingId, user.id]
     )
   } else {
     await sqlRun(
-      'update listings set title = ?, summary = ?, description = ?, price_xmr = ?, category = ?, stock = ?, image_data = ? where id = ? and seller_id = ?',
-      [title, summary, description, price, category, stock, image, listingId, user.id]
+      'update listings set title = ?, summary = ?, description = ?, price_xmr = ?, category = ?, stock = ?, image_data = ?, images_json = ? where id = ? and seller_id = ?',
+      [title, summary, description, price, category, stock, photos.cover, photos.imagesJson, listingId, user.id]
     )
   }
   if (body.status === 'active' || body.status === 'paused') {

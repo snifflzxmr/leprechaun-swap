@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { bazaarGet, type BazaarCategory, type ListingCard } from './api'
 import { ListingThumb } from './listing-thumb'
+import { UsdEstimate } from './usd-estimate'
 
 export function BazaarBrowse() {
   const [q, setQ] = useState('')
@@ -96,13 +97,13 @@ export function BazaarBrowse() {
         {listings.map(listing => (
           <article key={listing.id} className="overflow-hidden rounded-2xl border border-[var(--hairline)]">
             <Link href={`/bazaar/listing/${listing.id}`} className="block">
-              <ListingThumb image={listing.image} title={listing.title} />
+              <ListingThumb image={listing.image} title={listing.title} photoCount={listing.photoCount} />
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <h2 className="text-txt-high-contrast text-lg font-semibold">{listing.title}</h2>
                   <div className="text-right">
                     <div className="font-semibold">{listing.priceXmr} XMR</div>
-                    <div className="text-txt-med-contrast text-xs">{listing.usd} est.</div>
+                    <UsdEstimate amount={listing.priceXmr} suffix=" est." className="text-txt-med-contrast text-xs" />
                   </div>
                 </div>
                 <p className="text-txt-med-contrast mt-2 text-sm">{listing.summary}</p>

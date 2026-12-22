@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { bazaarGet, bazaarPost } from './api'
-import { ListingThumb } from './listing-thumb'
+import { ListingGallery } from './listing-gallery'
+import { UsdEstimate } from './usd-estimate'
 
 type Listing = {
   id: string
@@ -14,7 +15,6 @@ type Listing = {
   category: string
   deliveryType: string
   priceXmr: string
-  usd: string
   paymentDirect: boolean
   paymentEscrow: boolean
   seller: string
@@ -27,6 +27,8 @@ type Listing = {
   auctionEndsAt: string | null
   shipsFrom: string | null
   image: string | null
+  images: string[]
+  photoCount: number
   stock: number
   bids: Array<{ amount_xmr: string; username: string }>
 }
@@ -58,7 +60,7 @@ export function BazaarListing({ id }: { id: string }) {
   return (
     <article className="grid gap-6 md:grid-cols-[1.4fr_0.8fr]">
       <div>
-        <ListingThumb image={listing.image} title={listing.title} hero />
+        <ListingGallery images={listing.images?.length ? listing.images : listing.image ? [listing.image] : []} title={listing.title} />
         <p className="text-txt-med-contrast mt-4 text-xs uppercase">{listing.category}</p>
         <h2 className="text-txt-high-contrast mt-1 text-2xl font-bold">{listing.title}</h2>
         <p className="mt-3 whitespace-pre-wrap text-sm">{listing.description}</p>
@@ -74,6 +76,7 @@ export function BazaarListing({ id }: { id: string }) {
               {listing.bids.map(item => (
                 <li key={`${item.username}-${item.amount_xmr}`}>
                   {item.username}: {item.amount_xmr} XMR
+                  <UsdEstimate amount={item.amount_xmr} suffix=" est." className="text-txt-med-contrast ml-1 text-xs" />
                 </li>
               ))}
             </ul>
@@ -95,7 +98,7 @@ export function BazaarListing({ id }: { id: string }) {
       </div>
       <aside className="rounded-2xl border border-[var(--hairline)] p-4">
         <div className="text-2xl font-semibold">{listing.priceXmr} XMR</div>
-        <div className="text-txt-med-contrast text-sm">{listing.usd} reference estimate</div>
+        <UsdEstimate amount={listing.priceXmr} suffix=" reference estimate" className="text-txt-med-contrast text-sm" />
         <p className="mt-3 text-sm">
           <Link className="underline" href={`/bazaar/seller/${listing.seller}`}>
             {listing.seller}

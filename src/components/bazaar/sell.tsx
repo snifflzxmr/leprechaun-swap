@@ -5,14 +5,15 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { bazaarGet, bazaarPatch, bazaarPost, type BazaarCategory, type ListingCard, type Me } from './api'
 import { CategoryPicker } from './category-picker'
-import { compressListingImage } from './listing-image'
-import { ListingThumb } from './listing-thumb'
+import { ListingPhotos } from './listing-photos'
+import { UsdEstimate } from './usd-estimate'
 
 type SellerListing = ListingCard & {
   status: string
   description: string
   shipsFrom: string | null
   auctionEndsAt: string | null
+  images: string[]
 }
 
 type OrderRow = { id: string; title: string; status: string; amount_xmr: string }
@@ -31,7 +32,7 @@ const emptyForm = {
   digitalContent: '',
   shipsFrom: '',
   auctionEndsAt: '',
-  image: '' as string,
+  images: [] as string[],
   status: 'active'
 }
 
@@ -73,16 +74,6 @@ export function BazaarSell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  async function onPhoto(file: File | undefined) {
-    if (!file) return
-    try {
-      set('image', await compressListingImage(file))
-      setError('')
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not use that photo')
-    }
-  }
-
   function startEdit(listing: SellerListing) {
     setEditingId(listing.id)
     setForm({
@@ -99,7 +90,7 @@ export function BazaarSell() {
       digitalContent: '',
       shipsFrom: listing.shipsFrom ?? '',
       auctionEndsAt: listing.auctionEndsAt ?? '',
-      image: listing.image ?? '',
+      images: listing.images?.length ? listing.images : listing.image ? [listing.image] : [],
       status: listing.status === 'paused' ? 'paused' : 'active'
     })
   }
@@ -124,7 +115,8 @@ export function BazaarSell() {
           const payload = {
             ...form,
             stock: Number(form.stock),
-            image: form.image || null
+            images: form.images,
+            image: form.images[0] ?? null
           }
           const action = editingId
             ? bazaarPatch(`listings/${editingId}`, payload)
@@ -158,6 +150,7 @@ export function BazaarSell() {
           <option value="local">Local</option>
         </select>
         <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="Price in XMR" value={form.priceXmr} onChange={event => set('priceXmr', event.target.value)} />
+        {form.priceXmr ? <UsdEstimate amount={form.priceXmr} suffix=" est." className="text-txt-med-contrast text-xs" /> : null}
         <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="Stock" value={form.stock} onChange={event => set('stock', event.target.value)} />
         {editingId ? null : (
           <input className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="Your Monero address" value={form.xmrAddress} onChange={event => set('xmrAddress', event.target.value)} />
@@ -169,11 +162,7 @@ export function BazaarSell() {
         {form.deliveryType === 'digital_instant' && !editingId ? (
           <textarea className="min-h-24 rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" placeholder="Digital content unlocked after payment verifies" value={form.digitalContent} onChange={event => set('digitalContent', event.target.value)} />
         ) : null}
-        <label className="grid gap-1 text-sm">
-          Listing photo (optional PNG, JPEG, or WebP)
-          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => void onPhoto(event.target.files?.[0])} />
-        </label>
-        {form.image ? <ListingThumb image={form.image} title={form.title || 'Listing photo'} /> : null}
+        <ListingPhotos images={form.images} onChange={images => set('images', images)} onError={setError} />
         {editingId ? (
           <select className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={form.status} onChange={event => set('status', event.target.value)}>
             <option value="active">Active</option>
@@ -217,7 +206,8 @@ export function BazaarSell() {
                       {listing.title}
                     </Link>
                     <p className="text-txt-med-contrast mt-1 text-xs">
-                      {listing.priceXmr} XMR · {listing.status} · stock {listing.stock}
+                      {listing.priceXmr} XMR
+                      <UsdEstimate amount={listing.priceXmr} suffix=" est." className="ml-1" /> · {listing.status} · stock {listing.stock}
                     </p>
                   </div>
                   <button className="rounded-xl border border-[var(--hairline)] px-3 py-1 text-sm" onClick={() => startEdit(listing)}>

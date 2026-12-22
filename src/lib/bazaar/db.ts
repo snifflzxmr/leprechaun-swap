@@ -59,6 +59,7 @@ export const BAZAAR_SCHEMA = [
       digital_content text,
       ships_from text,
       image_data text,
+      images_json text,
       stock integer not null default 1,
       created_at text not null
     )`,
@@ -239,6 +240,11 @@ async function listingColumns(store: BazaarStore): Promise<Set<string>> {
 async function migrateStore(store: BazaarStore) {
   const columns = await listingColumns(store)
   if (!columns.has('image_data')) await store.run('alter table listings add column image_data text')
+  if (store.kind === 'postgres') {
+    await store.run('alter table listings add column if not exists images_json text')
+  } else if (!columns.has('images_json')) {
+    await store.run('alter table listings add column images_json text')
+  }
   if (!columns.has('stock')) await store.run('alter table listings add column stock integer not null default 1')
   const created = nowIso()
   for (const [id, slug, name] of DEFAULT_CATEGORIES) {
