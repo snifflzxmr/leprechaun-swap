@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless'
-import { seedIfEmpty } from './seed'
+import { hardenHostedAccounts, seedIfEmpty } from './seed'
 
 export type SqlParam = string | number | null
 
@@ -210,6 +210,7 @@ async function openStore(): Promise<BazaarStore> {
     const store = postgresStore(sql)
     for (const statement of BAZAAR_SCHEMA) await store.run(statement)
     await seedIfEmpty(store)
+    await hardenHostedAccounts(store)
     return store
   }
 
@@ -224,6 +225,7 @@ async function openStore(): Promise<BazaarStore> {
   }
   const store = sqliteStore(cache.bazaarSqlite)
   await seedIfEmpty(store)
+  await hardenHostedAccounts(store)
   return store
 }
 

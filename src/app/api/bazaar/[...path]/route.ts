@@ -1,16 +1,18 @@
-import { newId, nowIso, sqlGet, sqlRun } from '@/lib/bazaar/db'
+import { bazaarStoreKind, newId, nowIso, sqlGet, sqlRun } from '@/lib/bazaar/db'
 import {
   clearSessionCookie,
   createSession,
   destroySession,
   hashPassword,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
   publicUser,
   readSessionToken,
   sessionCookie,
   userFromRequest,
-  verifyPassword
+  verifyPasswordOrDummy
 } from '@/lib/bazaar/auth'
-import { assertBrowserWrite, clientKey, json, rateLimited } from '@/lib/bazaar/http'
+import { assertBrowserWrite, BazaarError, clientKey, json, publicError, rateLimited } from '@/lib/bazaar/http'
 import {
   addMessage,
   addReview,
@@ -26,9 +28,12 @@ import {
   saveSellerPay,
   searchListings,
   sellerProfile,
+  setListingStatus,
   updateEscrow,
+  updateListing,
   verifyOrderPayment
 } from '@/lib/bazaar/service'
+import { handleXmrpayWebhook } from '@/lib/bazaar/webhook'
 import { probeMoneroNode, sandboxEnabled, signWebhook } from '@/lib/bazaar/xmrpay'
 
 export const runtime = 'nodejs'
@@ -40,47 +45,76 @@ function parts(path: string[]) {
   return path.join('/')
 }
 
+function fail(error: unknown): Response {
+  if (error instanceof BazaarError) return json({ error: error.message }, error.status)
+  return json({ error: publicError(error) }, 400)
+}
+
+async function readBody(request: Request): Promise<Record<string, unknown>> {
+  const raw = await request.text()
+  if (raw.length > 32_000) throw new BazaarError('payload too large', 413)
+  if (!raw) return {}
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new BazaarError('invalid json', 400)
+    return parsed as Record<string, unknown>
+  } catch (error) {
+    if (error instanceof BazaarError) throw error
+    throw new BazaarError('invalid json', 400)
+  }
+}
+
 export async function GET(request: Request, ctx: Ctx) {
   const path = parts((await ctx.params).path)
   const url = new URL(request.url)
   const user = await userFromRequest(request)
 
-  if (path === 'me') return json({ user: user ? publicUser(user) : null, sandbox: sandboxEnabled() })
-  if (path === 'node') return json({ node: await probeMoneroNode(), sandbox: sandboxEnabled() })
-  if (path === 'listings') {
-    return json({
-      listings: await searchListings({
-        q: url.searchParams.get('q') ?? '',
-        category: url.searchParams.get('category') ?? '',
-        sort: url.searchParams.get('sort') ?? 'newest',
-        pay: url.searchParams.get('pay') ?? ''
-      }),
-      sandbox: sandboxEnabled()
-    })
+  try {
+    if (path === 'me') return json({ user: user ? publicUser(user) : null, sandbox: sandboxEnabled() })
+    if (path === 'node') {
+      return json({
+        node: await probeMoneroNode(),
+        storage: bazaarStoreKind(),
+        sandbox: sandboxEnabled()
+      })
+    }
+    if (path === 'listings') {
+      return json({
+        listings: await searchListings({
+          q: url.searchParams.get('q') ?? '',
+          category: url.searchParams.get('category') ?? '',
+          sort: url.searchParams.get('sort') ?? 'newest',
+          pay: url.searchParams.get('pay') ?? ''
+        }),
+        sandbox: sandboxEnabled()
+      })
+    }
+    if (path.startsWith('listings/')) {
+      const listing = await getListing(path.slice('listings/'.length))
+      return listing ? json({ listing }) : json({ error: 'not found' }, 404)
+    }
+    if (path === 'mediators') return json({ mediators: await listMediators() })
+    if (path.startsWith('sellers/')) {
+      const profile = await sellerProfile(decodeURIComponent(path.slice('sellers/'.length)))
+      return profile ? json({ profile }) : json({ error: 'not found' }, 404)
+    }
+    if (path === 'orders') {
+      if (!user) return json({ error: 'sign in required' }, 401)
+      return json({ orders: await listOrders(user) })
+    }
+    if (path.startsWith('orders/')) {
+      if (!user) return json({ error: 'sign in required' }, 401)
+      const order = await getOrder(user, path.slice('orders/'.length))
+      return order ? json({ order }) : json({ error: 'not found' }, 404)
+    }
+    if (path === 'seller-pay') {
+      if (!user) return json({ error: 'sign in required' }, 401)
+      return json({ settings: await getSellerPay(user.id), sandbox: sandboxEnabled() })
+    }
+    return json({ error: 'not found' }, 404)
+  } catch (error) {
+    return fail(error)
   }
-  if (path.startsWith('listings/')) {
-    const listing = await getListing(path.slice('listings/'.length))
-    return listing ? json({ listing }) : json({ error: 'not found' }, 404)
-  }
-  if (path === 'mediators') return json({ mediators: await listMediators() })
-  if (path.startsWith('sellers/')) {
-    const profile = await sellerProfile(decodeURIComponent(path.slice('sellers/'.length)))
-    return profile ? json({ profile }) : json({ error: 'not found' }, 404)
-  }
-  if (path === 'orders') {
-    if (!user) return json({ error: 'sign in required' }, 401)
-    return json({ orders: await listOrders(user) })
-  }
-  if (path.startsWith('orders/')) {
-    if (!user) return json({ error: 'sign in required' }, 401)
-    const order = await getOrder(user, path.slice('orders/'.length))
-    return order ? json({ order }) : json({ error: 'not found' }, 404)
-  }
-  if (path === 'seller-pay') {
-    if (!user) return json({ error: 'sign in required' }, 401)
-    return json({ settings: await getSellerPay(user.id), sandbox: sandboxEnabled() })
-  }
-  return json({ error: 'not found' }, 404)
 }
 
 export async function POST(request: Request, ctx: Ctx) {
@@ -95,17 +129,22 @@ export async function POST(request: Request, ctx: Ctx) {
     }
 
     if (path === 'auth/signup') {
-      const body = (await request.json()) as { username?: string; password?: string; pgpPublicKey?: string; pgpFingerprint?: string }
+      const body = await readBody(request)
       const username = String(body.username ?? '').trim().toLowerCase()
       const password = String(body.password ?? '')
+      const pgpPublicKey = String(body.pgpPublicKey ?? '').trim()
+      const pgpFingerprint = String(body.pgpFingerprint ?? '').trim()
       if (!/^[a-z0-9_]{3,24}$/.test(username)) return json({ error: 'Username must be 3–24 letters, numbers, or underscores.' }, 400)
-      if (password.length < 8) return json({ error: 'Password must be at least 8 characters.' }, 400)
+      if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+        return json({ error: 'Password must be 8 to 128 characters.' }, 400)
+      }
+      if (pgpPublicKey.length > 8000 || pgpFingerprint.length > 80) return json({ error: 'PGP details are too long.' }, 400)
       const id = newId('usr')
       try {
         await sqlRun(
           `insert into users (id, username, password_hash, pgp_public_key, pgp_fingerprint, bio, created_at)
            values (?, ?, ?, ?, ?, '', ?)`,
-          [id, username, hashPassword(password), body.pgpPublicKey?.trim() || null, body.pgpFingerprint?.trim() || null, nowIso()]
+          [id, username, hashPassword(password), pgpPublicKey || null, pgpFingerprint || null, nowIso()]
         )
       } catch {
         return json({ error: 'That username is taken.' }, 409)
@@ -114,8 +153,10 @@ export async function POST(request: Request, ctx: Ctx) {
       return json({ ok: true }, 200, { 'set-cookie': sessionCookie(token) })
     }
 
+    if (path === 'auth/demo' && !sandboxEnabled()) return json({ error: 'Demo sign-in is disabled.' }, 403)
+
     if (path === 'auth/login' || path === 'auth/demo') {
-      const body = (await request.json()) as { username?: string; password?: string; role?: string }
+      const body = await readBody(request)
       const username =
         path === 'auth/demo'
           ? body.role === 'seller'
@@ -125,8 +166,9 @@ export async function POST(request: Request, ctx: Ctx) {
               : 'demo_buyer'
           : String(body.username ?? '').trim().toLowerCase()
       const password = path === 'auth/demo' ? 'bazaar-demo' : String(body.password ?? '')
+      if (username.length > 24 || password.length > PASSWORD_MAX) return json({ error: 'Username or password is wrong.' }, 401)
       const row = await sqlGet<{ id: string; password_hash: string }>('select id, password_hash from users where username = ?', [username])
-      if (!row || !verifyPassword(password, row.password_hash)) return json({ error: 'Username or password is wrong.' }, 401)
+      if (!verifyPasswordOrDummy(password, row?.password_hash) || !row) return json({ error: 'Username or password is wrong.' }, 401)
       const token = await createSession(row.id)
       return json({ ok: true }, 200, { 'set-cookie': sessionCookie(token) })
     }
@@ -137,15 +179,32 @@ export async function POST(request: Request, ctx: Ctx) {
     }
 
     if (!user) return json({ error: 'sign in required' }, 401)
-    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    const body = await readBody(request)
 
-    if (path === 'listings') return json({ id: await createListing(user, body) })
+    if (path === 'listings') {
+      if (rateLimited(`listing:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
+      return json({ id: await createListing(user, body) })
+    }
+    if (path === 'listings/update') {
+      await updateListing(user, String(body.listingId ?? ''), body)
+      return json({ ok: true })
+    }
+    if (path === 'listings/pause' || path === 'listings/resume' || path === 'listings/delete') {
+      const status = path.endsWith('pause') ? 'paused' : path.endsWith('resume') ? 'active' : 'removed'
+      await setListingStatus(user, String(body.listingId ?? ''), status)
+      return json({ ok: true })
+    }
     if (path === 'bids') {
+      if (rateLimited(`bid:${clientKey(request)}`, 20, 60_000)) return json({ error: 'slow down' }, 429)
       await placeBid(user, String(body.listingId ?? ''), String(body.amountXmr ?? ''))
       return json({ ok: true })
     }
-    if (path === 'orders') return json({ id: await createOrder(user, body) })
+    if (path === 'orders') {
+      if (rateLimited(`order:${clientKey(request)}`, 20, 60_000)) return json({ error: 'slow down' }, 429)
+      return json({ id: await createOrder(user, body) })
+    }
     if (path === 'messages') {
+      if (rateLimited(`message:${clientKey(request)}`, 40, 60_000)) return json({ error: 'slow down' }, 429)
       await addMessage(user, String(body.orderId ?? ''), String(body.body ?? ''), Boolean(body.pgp))
       return json({ ok: true })
     }
@@ -167,12 +226,26 @@ export async function POST(request: Request, ctx: Ctx) {
       const result = await verifyOrderPayment(user, String(body.orderId ?? ''), String(body.txid ?? ''), String(body.proof ?? ''))
       return json(result)
     }
-    if (path === 'seller-pay') return json({ settings: await saveSellerPay(user.id, body) })
+    if (path === 'seller-pay') {
+      if (rateLimited(`seller-pay:${clientKey(request)}`, 20, 60_000)) return json({ error: 'slow down' }, 429)
+      return json({ settings: await saveSellerPay(user.id, body) })
+    }
     if (path === 'webhook-test') {
+      if (rateLimited(`webhook-test:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
       const settings = await getSellerPay(user.id)
+      const secret = settings.webhook_secret?.trim() ?? ''
+      if (!secret) return json({ error: 'Webhook secret is not configured.' }, 400)
       const orderId = String(body.orderId ?? '')
-      const order = await sqlGet<{ id: string; seller_id: string; status: string }>('select id, seller_id, status from orders where id = ?', [orderId])
-      if (!order || order.seller_id !== user.id) return json({ error: 'Choose one of your pending orders.' }, 400)
+      if (!/^ord_[a-z0-9]+$/.test(orderId)) return json({ error: 'Order not found.' }, 404)
+      const order = await sqlGet<{ id: string; seller_id: string; buyer_id: string; status: string }>(
+        'select id, seller_id, buyer_id, status from orders where id = ?',
+        [orderId]
+      )
+      if (!order) return json({ error: 'Order not found.' }, 404)
+      if (order.seller_id !== user.id && order.buyer_id !== user.id) {
+        return json({ error: 'Only an order participant can test this webhook.' }, 403)
+      }
+      if (order.seller_id !== user.id) return json({ error: 'Only the seller can send a test webhook.' }, 403)
       const payload = JSON.stringify({
         event: 'order.paid',
         order_id: order.id,
@@ -180,19 +253,12 @@ export async function POST(request: Request, ctx: Ctx) {
         confirmations: 1,
         event_ts: Date.now()
       })
-      const signature = signWebhook(payload, settings.webhook_secret || '')
-      const origin = new URL(request.url).origin
-      const response = await fetch(`${origin}/api/xmrpay/webhook`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-xmr-pay-signature': signature },
-        body: payload,
-        redirect: 'error'
-      })
-      return json({ status: response.status, body: await response.json(), signature })
+      const signature = signWebhook(payload, secret)
+      const result = await handleXmrpayWebhook(payload, signature, { dryRun: true })
+      return json({ status: result.status, body: result.body, dryRun: true })
     }
     return json({ error: 'not found' }, 404)
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'request failed'
-    return json({ error: message }, 400)
+    return fail(error)
   }
 }

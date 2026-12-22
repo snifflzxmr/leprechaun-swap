@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { bazaarGet, bazaarPost, type Me } from './api'
 
@@ -9,9 +9,13 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null)
   const [node, setNode] = useState<string>('Checking Leprechaun Monero Node…')
   const router = useRouter()
+  const pathname = usePathname()
 
   useEffect(() => {
     void bazaarGet<Me>('me').then(setMe).catch(() => setMe({ user: null, sandbox: true }))
+  }, [pathname])
+
+  useEffect(() => {
     void bazaarGet<{ node: { online: boolean; height: number | null; network: string | null; rpc: string } }>('node')
       .then(data => {
         setNode(

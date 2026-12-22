@@ -27,8 +27,7 @@ export function BazaarSettings() {
       <p className="mt-2 text-sm">Proof Mode is the default. The buyer pastes a txid and proof. No always-on process is required.</p>
       <p className="text-txt-med-contrast mt-2 text-sm">
         View-Only Watch Agent: run <code>npx xmr-pay</code> on a machine you control. It holds only a view key. Point it at this site&apos;s webhook
-        <code> /api/xmrpay/webhook</code> and paste the agent URL and token below. The agent API uses <code>POST /order</code> and <code>GET /order/:id</code> with
-        <code> Authorization: Bearer</code>.
+        <code> /api/xmrpay/webhook</code> and sign <code>order.paid</code> with the webhook secret below. This site never calls a seller-supplied agent URL.
       </p>
       <div className="mt-4 grid gap-2">
         <select className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={mode} onChange={event => setMode(event.target.value)}>
@@ -50,8 +49,8 @@ export function BazaarSettings() {
         <button
           className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
           onClick={() => {
-            void bazaarPost<{ status: number }>('webhook-test', { orderId })
-              .then(data => setNote(`Test webhook status ${data.status}`))
+            void bazaarPost<{ status: number; dryRun?: boolean }>('webhook-test', { orderId })
+              .then(data => setNote(`Dry-run webhook status ${data.status}. The order was not marked paid.`))
               .catch(err => setNote(err instanceof Error ? err.message : 'Webhook test failed'))
           }}
         >

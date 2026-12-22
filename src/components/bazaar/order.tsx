@@ -77,7 +77,9 @@ export function BazaarOrder({ id }: { id: string }) {
           <div className="mt-4 rounded-2xl border border-[var(--hairline)] p-4">
             <p className="text-sm font-semibold">{order.amountXmr} XMR</p>
             <p className="text-txt-med-contrast text-xs">{order.usd} reference estimate</p>
-            <div className="mt-3 max-w-[240px] rounded-xl bg-white p-2" dangerouslySetInnerHTML={{ __html: order.qr }} />
+            {order.qr.startsWith('<svg ') && order.qr.endsWith('</svg>') && !order.qr.includes('<script') ? (
+              <div className="mt-3 max-w-[240px] rounded-xl bg-white p-2" dangerouslySetInnerHTML={{ __html: order.qr }} />
+            ) : null}
             <p className="mt-3 break-all text-xs">{order.payAddress}</p>
             {order.sampleAddress ? (
               <p className="mt-2 text-xs">Sample listing address. Do not send real XMR to it.</p>

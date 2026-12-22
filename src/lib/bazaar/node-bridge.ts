@@ -35,9 +35,23 @@ function torProxy(): { host: string; port: number } {
   return { host: host || '127.0.0.1', port: Number(port || '9050') }
 }
 
+function rpcUrl(raw: string): string | null {
+  try {
+    const url = new URL(raw)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+    if (url.username || url.password) return null
+    return raw.replace(/\/$/, '')
+  } catch {
+    return null
+  }
+}
+
 function configuredNode(): string {
   const raw = process.env.MONERO_NODE_URL?.trim()
-  if (raw) return raw.split(',')[0].trim()
+  if (raw) {
+    const configured = rpcUrl(raw.split(',')[0].trim())
+    if (configured) return configured
+  }
   return `http://${MONERO_NODE_ONION}:${MONERO_NODE_RPC_PORT}`
 }
 
@@ -154,7 +168,9 @@ async function startBridge(onionUrl: string): Promise<string> {
 
 export function fallbackNodes(): string[] {
   const raw = process.env.MONERO_FALLBACK_NODES?.trim()
-  const list = (raw ? raw.split(',') : DEFAULT_FALLBACK_NODES).map(part => part.trim().replace(/\/$/, '')).filter(Boolean)
+  const list = (raw ? raw.split(',') : DEFAULT_FALLBACK_NODES)
+    .map(part => rpcUrl(part.trim()))
+    .filter((part): part is string => Boolean(part))
   return [...new Set(list)]
 }
 
@@ -249,7 +265,7 @@ export async function probeMoneroNode(): Promise<NodeStatus> {
     const value = statusFromInfo(info, primaryLabel, primaryIsOnion, false)
     cache.bazaarNodeStatus = { at: now, value }
     return value
-  } catch (primaryError) {
+  } catch {
     for (const fallback of fallbackNodes()) {
       try {
         const info = await readInfo(fallback, FALLBACK_TIMEOUT_MS)
@@ -268,7 +284,7 @@ export async function probeMoneroNode(): Promise<NodeStatus> {
       rpc: primaryLabel,
       viaTor: primaryIsOnion,
       fallback: false,
-      error: primaryError instanceof Error ? primaryError.message : 'node unreachable'
+      error: 'node unreachable'
     }
     cache.bazaarNodeStatus = { at: now, value }
     return value

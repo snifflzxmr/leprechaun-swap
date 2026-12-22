@@ -1,4 +1,6 @@
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createRequire } from 'node:module'
+import { isValidMoneroAddress } from '@/lib/monero-address'
 import { probeMoneroNode, verificationNodes as reachableNodes } from './node-bridge'
 
 const require = createRequire(import.meta.url)
@@ -9,11 +11,6 @@ type Core = {
   qrSvg: (text: string, opts?: { moduleColor?: string; finderColor?: string; scale?: number; quietZone?: number }) => string
   xmrToPico: (amount: string) => bigint
   isValidTxid: (txid: string) => boolean
-}
-
-type Webhook = {
-  signPayload: (body: string, secret: string) => string
-  verifySignature: (body: string, secret: string, header: string | null | undefined) => boolean
 }
 
 type VerifyResult = {
@@ -35,10 +32,6 @@ function core(): Core {
   return require('xmr-pay/core') as Core
 }
 
-function webhook(): Webhook {
-  return require('xmr-pay/webhook') as Webhook
-}
-
 export function moneroNetwork(): 'mainnet' | 'stagenet' | 'testnet' {
   const value = (process.env.MONERO_NETWORK || 'mainnet').trim().toLowerCase()
   if (value === 'stagenet' || value === 'testnet') return value
@@ -55,10 +48,12 @@ export function moneroNodes(): string[] {
 }
 
 export function sandboxEnabled(): boolean {
-  // Demo proofs stay available so the sample catalog can be checked out.
-  // Real txid + proof submissions are verified on the Leprechaun Monero Node,
-  // then on a clearnet mainnet fallback when that onion RPC is unreachable.
-  return process.env.BAZAAR_SANDBOX !== '0'
+  // Demo proofs stay available outside production so the sample catalog can be checked out.
+  // Production refuses SANDBOX-PROOF unless BAZAAR_SANDBOX=1 is set explicitly.
+  const flag = process.env.BAZAAR_SANDBOX?.trim()
+  if (flag === '1') return true
+  if (flag === '0') return false
+  return process.env.NODE_ENV !== 'production'
 }
 
 export async function verificationNodes(): Promise<string[]> {
@@ -79,20 +74,35 @@ export function makeOrderAmount(baseXmr: string): string {
   return twelveDecimal(core().makeAmountNonce(baseXmr))
 }
 
+export function safeQrSvg(svg: string): string {
+  svg = svg.trim()
+  if (!svg.startsWith('<svg ') || !svg.endsWith('</svg>') || svg.length > 200_000) throw new Error('QR unavailable')
+  if (/<script|on[a-z]+\s*=|javascript:|foreignObject|<image|href\s*=|xlink:/i.test(svg)) throw new Error('QR unavailable')
+  const remainder = svg.replace(/<\/?(?:svg|g|path|rect)(?:\s[^>]*)?>/g, '')
+  if (remainder.trim()) throw new Error('QR unavailable')
+  return svg
+}
+
 export function paymentBundle(address: string, amount: string, orderId: string) {
+  if (!isValidMoneroAddress(address)) throw new Error('QR unavailable')
+  if (!/^ord_[a-z0-9]+$/.test(orderId)) throw new Error('QR unavailable')
   const exact = twelveDecimal(amount)
+  if (!/^\d+\.\d{12}$/.test(exact)) throw new Error('QR unavailable')
   const uri = core().makePaymentURI({
     address,
     amount: exact,
     description: orderId,
     networkType: moneroNetwork()
   })
-  const qr = core().qrSvg(uri, {
-    moduleColor: '#102018',
-    finderColor: '#102018',
-    scale: 5,
-    quietZone: 2
-  })
+  if (!uri.startsWith(`monero:${address}?`) || /[<>"']/.test(uri)) throw new Error('QR unavailable')
+  const qr = safeQrSvg(
+    core().qrSvg(uri, {
+      moduleColor: '#102018',
+      finderColor: '#102018',
+      scale: 5,
+      quietZone: 2
+    })
+  )
   return { amount: exact, uri, qr }
 }
 
@@ -103,11 +113,14 @@ export function isFreshEventTs(eventTs: unknown, now = Date.now(), windowMs = 5 
 }
 
 export function signWebhook(body: string, secret: string): string {
-  return webhook().signPayload(body, secret)
+  return `sha256=${createHmac('sha256', secret).update(body).digest('hex')}`
 }
 
 export function verifyWebhook(body: string, secret: string, header: string | null | undefined): boolean {
-  return webhook().verifySignature(body, secret, header)
+  if (!secret || !header) return false
+  const expected = Buffer.from(signWebhook(body, secret))
+  const actual = Buffer.from(header)
+  return expected.length === actual.length && timingSafeEqual(expected, actual)
 }
 
 export function validTxid(txid: string): boolean {

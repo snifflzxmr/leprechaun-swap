@@ -1,5 +1,7 @@
-import { hashPassword } from './auth'
+import { randomBytes } from 'node:crypto'
+import { hashPassword, verifyPassword } from './auth'
 import type { BazaarStore } from './db'
+import { sandboxEnabled } from './xmrpay'
 
 export const SAMPLE_ADDRESSES = new Set<string>()
 
@@ -124,6 +126,29 @@ export async function seedIfEmpty(db: BazaarStore) {
   ])
 
   for (const id of ['usr_seller', 'usr_oak', 'usr_night', 'usr_cairn', 'usr_signal', 'usr_moss']) {
-    await db.run('insert into seller_pay (user_id, mode, webhook_secret, min_confirmations) values (?, ?, ?, 1)', [id, 'proof', `demo-webhook-${id}`])
+    await db.run('insert into seller_pay (user_id, mode, webhook_secret, min_confirmations) values (?, ?, ?, 1)', [
+      id,
+      'proof',
+      randomBytes(32).toString('hex')
+    ])
+  }
+}
+
+const DEMO_USERS = ['demo_buyer', 'demo_seller', 'demo_mediator', 'oak_privacy', 'nightferry', 'cairn_guides', 'signal_forge', 'moss_relay', 'northfen', 'quiet_ledger']
+
+/** Rotate guessable demo secrets, and lock demo passwords when sandbox checkout is off. */
+export async function hardenHostedAccounts(db: BazaarStore) {
+  const secrets = await db.all<{ user_id: string; webhook_secret: string | null }>('select user_id, webhook_secret from seller_pay')
+  for (const row of secrets) {
+    if (!row.webhook_secret || row.webhook_secret.startsWith('demo-webhook-')) {
+      await db.run('update seller_pay set webhook_secret = ? where user_id = ?', [randomBytes(32).toString('hex'), row.user_id])
+    }
+  }
+  if (sandboxEnabled()) return
+  for (const username of DEMO_USERS) {
+    const user = await db.get<{ id: string; password_hash: string }>('select id, password_hash from users where username = ?', [username])
+    if (user && verifyPassword('bazaar-demo', user.password_hash)) {
+      await db.run('update users set password_hash = ? where id = ?', [hashPassword(randomBytes(24).toString('base64url')), user.id])
+    }
   }
 }

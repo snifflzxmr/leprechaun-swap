@@ -1,10 +1,13 @@
+import { randomBytes } from 'node:crypto'
+import { lookup } from 'node:dns/promises'
+import { isIP } from 'node:net'
 import { isValidMoneroAddress } from '@/lib/monero-address'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import { SAMPLE_ADDRESSES } from './seed'
 import { compareXmr, usdEstimate, validAmount } from './money'
 import { addressAccepted, makeOrderAmount, paymentBundle, sandboxEnabled, SANDBOX_PROOF, validTxid, verifyOnChain } from './xmrpay'
 import type { BazaarUser } from './auth'
-import { looksLikeSeed } from './http'
+import { BazaarError, looksLikeSeed } from './http'
 
 export type ListingRow = {
   id: string
@@ -41,12 +44,13 @@ const LISTING_SELECT = `
 export async function searchListings(query: { q?: string; category?: string; sort?: string; pay?: string }) {
   const where = ["l.status = 'active'"]
   const params: Array<string> = []
-  if (query.q) {
+  const q = (query.q ?? '').trim().slice(0, 80).replaceAll('%', '').replaceAll('_', '')
+  if (q) {
     where.push('(lower(l.title) like lower(?) or lower(l.summary) like lower(?) or lower(l.description) like lower(?) or lower(u.username) like lower(?))')
-    const like = `%${query.q}%`
+    const like = `%${q}%`
     params.push(like, like, like, like)
   }
-  if (query.category) {
+  if (query.category && ['products', 'services', 'digital', 'jobs', 'auctions', 'local'].includes(query.category)) {
     where.push('l.category = ?')
     params.push(query.category)
   }
@@ -64,7 +68,8 @@ export async function searchListings(query: { q?: string; category?: string; sor
 }
 
 export async function getListing(id: string) {
-  const row = await sqlGet<ListingRow>(`${LISTING_SELECT} where l.id = ?`, [id])
+  if (!/^lst_[a-z0-9]+$/.test(id)) return null
+  const row = await sqlGet<ListingRow>(`${LISTING_SELECT} where l.id = ? and l.status = 'active'`, [id])
   if (!row) return null
   const bids = await sqlAll<{ amount_xmr: string; created_at: string; username: string }>(
     `select b.amount_xmr, b.created_at, u.username
@@ -109,11 +114,20 @@ export async function createListing(user: BazaarUser, body: Record<string, unkno
   const categories = ['products', 'services', 'digital', 'jobs', 'auctions', 'local']
   const deliveries = ['physical', 'digital_instant', 'service', 'local']
   if (title.length < 3 || title.length > 80) throw new Error('Title must be 3 to 80 characters.')
-  if (summary.length < 8 || description.length < 20) throw new Error('Add a short summary and a fuller description.')
+  if (summary.length < 8 || summary.length > 200) throw new Error('Summary must be 8 to 200 characters.')
+  if (description.length < 20 || description.length > 8000) throw new Error('Description must be 20 to 8000 characters.')
   if (!categories.includes(category) || !deliveries.includes(delivery)) throw new Error('Choose a category and delivery type.')
-  if (!validAmount(price)) throw new Error('Price must be a positive XMR amount with up to 12 decimals.')
+  if (!validAmount(price) || price.length > 32) throw new Error('Price must be a positive XMR amount with up to 12 decimals.')
   if (!isValidMoneroAddress(address) || !(await addressAccepted(address))) {
     throw new Error('Enter a valid mainnet Monero address you control.')
+  }
+  const digital = delivery === 'digital_instant' ? String(body.digitalContent ?? '') : ''
+  if (digital.length > 20_000) throw new Error('Digital delivery text is too long.')
+  const shipsFrom = String(body.shipsFrom ?? '').trim()
+  if (shipsFrom.length > 80) throw new Error('Ships-from text is too long.')
+  const auctionEndsAt = category === 'auctions' ? String(body.auctionEndsAt || '') : ''
+  if (category === 'auctions' && (!auctionEndsAt || Number.isNaN(Date.parse(auctionEndsAt)))) {
+    throw new Error('Auction end time is required.')
   }
   const id = newId('lst')
   await sqlRun(
@@ -131,9 +145,9 @@ export async function createListing(user: BazaarUser, body: Record<string, unkno
       body.paymentDirect === false ? 0 : 1,
       body.paymentEscrow ? 1 : 0,
       address,
-      category === 'auctions' ? String(body.auctionEndsAt || '') || null : null,
-      delivery === 'digital_instant' ? String(body.digitalContent ?? '') : null,
-      String(body.shipsFrom ?? '') || null,
+      auctionEndsAt || null,
+      digital || null,
+      shipsFrom || null,
       nowIso()
     ]
   )
@@ -144,11 +158,12 @@ export async function createListing(user: BazaarUser, body: Record<string, unkno
 }
 
 export async function placeBid(user: BazaarUser, listingId: string, amount: string) {
+  if (!/^lst_[a-z0-9]+$/.test(listingId)) throw new Error('This listing is not an auction.')
   const listing = await sqlGet<ListingRow>('select * from listings where id = ?', [listingId])
-  if (!listing || listing.category !== 'auctions') throw new Error('This listing is not an auction.')
+  if (!listing || listing.category !== 'auctions' || listing.status !== 'active') throw new Error('This listing is not an auction.')
   if (listing.seller_id === user.id) throw new Error('You cannot bid on your own auction.')
   if (!listing.auction_ends_at || Date.parse(listing.auction_ends_at) <= Date.now()) throw new Error('This auction has ended.')
-  if (!validAmount(amount)) throw new Error('Enter a valid bid.')
+  if (!validAmount(amount) || amount.length > 32) throw new Error('Enter a valid bid.')
   const high = await sqlGet<{ amount_xmr: string }>('select amount_xmr from bids where listing_id = ? order by cast(amount_xmr as real) desc limit 1', [listingId])
   const floor = high?.amount_xmr ?? listing.price_xmr
   if (compareXmr(amount, floor) <= 0) throw new Error(`Bid must be above ${floor} XMR.`)
@@ -156,7 +171,9 @@ export async function placeBid(user: BazaarUser, listingId: string, amount: stri
 }
 
 export async function createOrder(user: BazaarUser, body: Record<string, unknown>) {
-  const listing = await sqlGet<ListingRow & { seller_id: string }>('select * from listings where id = ?', [String(body.listingId ?? '')])
+  const listingId = String(body.listingId ?? '')
+  if (!/^lst_[a-z0-9]+$/.test(listingId)) throw new Error('Listing is not available.')
+  const listing = await sqlGet<ListingRow & { seller_id: string }>('select * from listings where id = ?', [listingId])
   if (!listing || listing.status !== 'active') throw new Error('Listing is not available.')
   if (listing.seller_id === user.id) throw new Error('You cannot buy your own listing.')
   const mode = body.paymentMode === 'escrow' ? 'escrow' : 'direct'
@@ -165,8 +182,12 @@ export async function createOrder(user: BazaarUser, body: Record<string, unknown
   let mediatorId: string | null = null
   if (mode === 'escrow') {
     mediatorId = String(body.mediatorId ?? '')
-    const mediator = await sqlGet<{ id: string }>('select id from mediators where id = ?', [mediatorId])
+    if (!/^med_[a-z0-9]+$/.test(mediatorId)) throw new Error('Choose a mediator.')
+    const mediator = await sqlGet<{ id: string; user_id: string }>('select id, user_id from mediators where id = ?', [mediatorId])
     if (!mediator) throw new Error('Choose a mediator.')
+    if (mediator.user_id === user.id || mediator.user_id === listing.seller_id) {
+      throw new BazaarError('Choose a mediator who is not the buyer or the seller.', 400)
+    }
   }
 
   let price = listing.price_xmr
@@ -181,12 +202,9 @@ export async function createOrder(user: BazaarUser, body: Record<string, unknown
   }
 
   const amount = makeOrderAmount(price)
-  let payAddress = listing.xmr_address
-  const settings = await sellerSettings(listing.seller_id)
-  if (settings.mode === 'watch' && settings.agent_url && settings.agent_token) {
-    const created = await createAgentOrder(settings.agent_url, settings.agent_token, amount)
-    if (created) payAddress = created
-  }
+  const payAddress = listing.xmr_address
+  // Watch-mode agents confirm payment by posting a signed webhook.
+  // The marketplace never fetches a seller-supplied agent URL.
 
   const id = newId('ord')
   await sqlRun(
@@ -200,45 +218,52 @@ export async function createOrder(user: BazaarUser, body: Record<string, unknown
   return id
 }
 
-async function sellerSettings(userId: string) {
-  const row = await sqlGet<{ mode: string; webhook_secret: string | null; agent_url: string | null; agent_token: string | null }>(
-    'select * from seller_pay where user_id = ?',
-    [userId]
-  )
-  return row ?? { mode: 'proof', webhook_secret: null, agent_url: null, agent_token: null }
+function isPrivateAddress(address: string): boolean {
+  const value = address.toLowerCase()
+  if (value === '::1' || value === '0.0.0.0') return true
+  if (value.startsWith('fe80:') || value.startsWith('fc') || value.startsWith('fd')) return true
+  const mapped = value.startsWith('::ffff:') ? value.slice(7) : value
+  if (!isIP(mapped)) return false
+  const parts = mapped.split('.').map(Number)
+  if (parts.length !== 4 || parts.some(part => !Number.isInteger(part))) return false
+  const [a, b] = parts
+  return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127)
 }
 
-async function createAgentOrder(agentUrl: string, token: string, amount: string): Promise<string | null> {
-  const url = assertAgentUrl(agentUrl)
-  const response = await fetch(new URL('/order', url), {
-    method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ amount }),
-    redirect: 'error',
-    signal: AbortSignal.timeout(5000)
-  })
-  if (!response.ok) return null
-  const data = (await response.json()) as { address?: string }
-  return data.address && isValidMoneroAddress(data.address) && (await addressAccepted(data.address)) ? data.address : null
-}
-
-export function assertAgentUrl(raw: string): URL {
+export async function assertAgentUrl(raw: string): Promise<URL> {
+  if (raw.length > 300) throw new Error('Agent URL is too long.')
   const url = new URL(raw)
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('Agent URL must be http or https.')
   if (url.username || url.password) throw new Error('Agent URL must not include credentials.')
-  const host = url.hostname.toLowerCase()
-  if (host === 'metadata.google.internal' || host.endsWith('.internal') || host === '169.254.169.254') {
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '')
+  const local = host === 'localhost' || host === '127.0.0.1' || host === '::1'
+  if (process.env.NODE_ENV === 'production') {
+    if (url.protocol !== 'https:') throw new Error('Agent URL must be https.')
+    if (local) throw new Error('That agent host is not allowed.')
+  } else if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) {
+    throw new Error('Agent URL must be https, or http on localhost during local development.')
+  }
+  if (host === 'metadata.google.internal' || host.endsWith('.internal') || host.endsWith('.local') || host.endsWith('.localhost')) {
     throw new Error('That agent host is not allowed.')
+  }
+  if (isIP(host) && isPrivateAddress(host) && !(local && process.env.NODE_ENV !== 'production')) {
+    throw new Error('That agent host is not allowed.')
+  }
+  if (!local) {
+    const records = await lookup(host, { all: true })
+    if (records.length === 0 || records.some(record => isPrivateAddress(record.address))) {
+      throw new Error('That agent host is not allowed.')
+    }
   }
   return url
 }
 
 export async function getOrder(user: BazaarUser, orderId: string) {
+  if (!/^ord_[a-z0-9]+$/.test(orderId)) return null
   const order = await sqlGet<Record<string, string | number | null>>('select * from orders where id = ?', [orderId])
   if (!order) return null
   const mediator = order.mediator_id ? await sqlGet<{ user_id: string }>('select user_id from mediators where id = ?', [String(order.mediator_id)]) : undefined
   const allowed = order.buyer_id === user.id || order.seller_id === user.id || mediator?.user_id === user.id
-  if (!allowed) return null
+  if (!allowed) throw new BazaarError('You cannot view this order.', 403)
   const listing = await sqlGet<{ title: string; delivery_type: string; digital_content: string | null }>(
     'select title, delivery_type, digital_content from listings where id = ?',
     [String(order.listing_id)]
@@ -287,15 +312,15 @@ export async function listOrders(user: BazaarUser) {
   return sqlAll(
     `select o.id, o.status, o.amount_xmr, o.payment_mode, o.created_at, l.title
        from orders o join listings l on l.id = o.listing_id
-      where o.buyer_id = ? or o.seller_id = ?
+      where o.buyer_id = ? or o.seller_id = ? or o.mediator_id in (select id from mediators where user_id = ?)
       order by o.created_at desc`,
-    [user.id, user.id]
+    [user.id, user.id, user.id]
   )
 }
 
 export async function addMessage(user: BazaarUser, orderId: string, body: string, pgp: boolean) {
   const order = await getOrder(user, orderId)
-  if (!order) throw new Error('Order not found.')
+  if (!order) throw new BazaarError('Order not found.', 404)
   const text = body.trim()
   if (text.length < 1 || text.length > 8000) throw new Error('Message must be 1 to 8000 characters.')
   if (looksLikeSeed(text)) throw new Error('Do not paste a seed phrase or private key.')
@@ -310,11 +335,14 @@ export async function addMessage(user: BazaarUser, orderId: string, body: string
 }
 
 export async function verifyOrderPayment(user: BazaarUser, orderId: string, txid: string, proof: string) {
+  if (!/^ord_[a-z0-9]+$/.test(orderId)) throw new BazaarError('Order not found.', 404)
   const order = await sqlGet<{ id: string; buyer_id: string; status: string; amount_xmr: string; pay_address: string; listing_id: string }>(
-    'select * from orders where id = ?',
+    'select id, buyer_id, status, amount_xmr, pay_address, listing_id from orders where id = ?',
     [orderId]
   )
-  if (!order || order.buyer_id !== user.id) throw new Error('Only the buyer can submit a payment proof.')
+  if (!order) throw new BazaarError('Order not found.', 404)
+  if (order.buyer_id !== user.id) throw new BazaarError('Only the buyer can submit a payment proof.', 403)
+  if (txid.length > 64 || proof.length > 4000) throw new Error('Payment proof is too long.')
   if (order.status !== 'pending_payment') return { paid: true, status: 'paid', reason: 'already confirmed', sandbox: sandboxEnabled() }
 
   const used = async (id: string) => Boolean(await sqlGet('select id from orders where txid = ?', [id]))
@@ -361,31 +389,43 @@ export async function markPaid(orderId: string, listingId: string, txid: string,
 }
 
 export async function advanceOrder(user: BazaarUser, orderId: string, action: 'fulfill' | 'complete' | 'dispute') {
-  const order = await sqlGet<{ buyer_id: string; seller_id: string; status: string; listing_id: string }>('select * from orders where id = ?', [orderId])
-  if (!order) throw new Error('Order not found.')
+  if (!/^ord_[a-z0-9]+$/.test(orderId)) throw new BazaarError('Order not found.', 404)
+  const order = await sqlGet<{ buyer_id: string; seller_id: string; status: string; listing_id: string; mediator_id: string | null }>(
+    'select * from orders where id = ?',
+    [orderId]
+  )
+  if (!order) throw new BazaarError('Order not found.', 404)
+  const mediator = order.mediator_id ? await sqlGet<{ user_id: string }>('select user_id from mediators where id = ?', [order.mediator_id]) : undefined
+  const participant = order.buyer_id === user.id || order.seller_id === user.id || mediator?.user_id === user.id
+  if (!participant) throw new BazaarError('You cannot update this order.', 403)
   if (action === 'fulfill') {
-    if (order.seller_id !== user.id) throw new Error('Only the seller can mark an order fulfilled.')
+    if (order.seller_id !== user.id) throw new BazaarError('Only the seller can mark an order fulfilled.', 403)
     if (order.status !== 'payment_verified') throw new Error('Payment is not verified yet.')
     await sqlRun('update orders set status = ?, fulfilled_at = ? where id = ?', ['fulfilled', nowIso(), orderId])
   } else if (action === 'complete') {
-    if (order.buyer_id !== user.id) throw new Error('Only the buyer can complete an order.')
+    if (order.buyer_id !== user.id) throw new BazaarError('Only the buyer can complete an order.', 403)
     if (order.status !== 'fulfilled') throw new Error('The order is not fulfilled yet.')
     await sqlRun('update orders set status = ?, completed_at = ? where id = ?', ['completed', nowIso(), orderId])
     await sqlRun('update users set completed_trades = completed_trades + 1 where id = ?', [order.seller_id])
   } else {
-    if (order.buyer_id !== user.id && order.seller_id !== user.id) throw new Error('Only the buyer or seller can dispute.')
-    if (order.status === 'completed') throw new Error('A completed order cannot be disputed here.')
+    if (order.buyer_id !== user.id && order.seller_id !== user.id) throw new BazaarError('Only the buyer or seller can dispute.', 403)
+    if (order.status === 'completed' || order.status === 'pending_payment') throw new Error('This order cannot be disputed here.')
     await sqlRun('update orders set status = ? where id = ?', ['disputed', orderId])
   }
 }
 
 export async function addReview(user: BazaarUser, orderId: string, rating: number, body: string) {
-  const order = await sqlGet<{ buyer_id: string; seller_id: string; listing_id: string; status: string }>('select * from orders where id = ?', [orderId])
-  if (!order || order.buyer_id !== user.id) throw new Error('Only the buyer can review.')
+  if (!/^ord_[a-z0-9]+$/.test(orderId)) throw new BazaarError('Order not found.', 404)
+  const order = await sqlGet<{ buyer_id: string; seller_id: string; listing_id: string; status: string }>(
+    'select buyer_id, seller_id, listing_id, status from orders where id = ?',
+    [orderId]
+  )
+  if (!order) throw new BazaarError('Order not found.', 404)
+  if (order.buyer_id !== user.id) throw new BazaarError('Only the buyer can review.', 403)
   if (order.status !== 'completed') throw new Error('Reviews unlock after the order is completed.')
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new Error('Rating must be 1 to 5.')
   const text = body.trim()
-  if (text.length < 4) throw new Error('Write a short review.')
+  if (text.length < 4 || text.length > 1000) throw new Error('Review must be 4 to 1000 characters.')
   await sqlRun('insert into reviews (id, order_id, listing_id, seller_id, buyer_id, rating, body, created_at) values (?, ?, ?, ?, ?, ?, ?, ?)', [
     newId('rev'),
     orderId,
@@ -402,26 +442,36 @@ export async function updateEscrow(user: BazaarUser, orderId: string, body: Reco
   const view = await getOrder(user, orderId)
   if (!view || view.paymentMode !== 'escrow') throw new Error('This order is not in escrow.')
   const payload = String(body.payload ?? '')
+  if (payload.length > 8000) throw new Error('Escrow payload is too long.')
   if (payload && looksLikeSeed(payload)) throw new Error('Escrow accepts multisig sync payloads only. Never paste a seed or spend key.')
   const role = view.role
   if (payload) {
-    const column = role === 'buyer' ? 'buyer_payload' : role === 'seller' ? 'seller_payload' : 'mediator_payload'
-    await sqlRun(`update escrow set ${column} = ?, updated_at = ? where order_id = ?`, [payload, nowIso(), orderId])
+    if (role === 'buyer') await sqlRun('update escrow set buyer_payload = ?, updated_at = ? where order_id = ?', [payload, nowIso(), orderId])
+    else if (role === 'seller') await sqlRun('update escrow set seller_payload = ?, updated_at = ? where order_id = ?', [payload, nowIso(), orderId])
+    else if (role === 'mediator') await sqlRun('update escrow set mediator_payload = ?, updated_at = ? where order_id = ?', [payload, nowIso(), orderId])
+    else throw new BazaarError('You cannot update this escrow.', 403)
   }
   if (body.signoff) {
-    const column = role === 'buyer' ? 'buyer_signoff' : role === 'seller' ? 'seller_signoff' : 'mediator_signoff'
-    await sqlRun(`update escrow set ${column} = 1, updated_at = ? where order_id = ?`, [nowIso(), orderId])
+    if (role === 'buyer') await sqlRun('update escrow set buyer_signoff = 1, updated_at = ? where order_id = ?', [nowIso(), orderId])
+    else if (role === 'seller') await sqlRun('update escrow set seller_signoff = 1, updated_at = ? where order_id = ?', [nowIso(), orderId])
+    else if (role === 'mediator') await sqlRun('update escrow set mediator_signoff = 1, updated_at = ? where order_id = ?', [nowIso(), orderId])
+    else throw new BazaarError('You cannot update this escrow.', 403)
   }
-  if (typeof body.stage === 'string' && ['preparation', 'deposit', 'decision', 'payout'].includes(body.stage)) {
+  if (typeof body.stage === 'string') {
+    if (!['preparation', 'deposit', 'decision', 'payout'].includes(body.stage)) throw new Error('Unknown escrow stage.')
+    if ((body.stage === 'decision' || body.stage === 'payout') && role !== 'mediator') {
+      throw new BazaarError('Only the mediator can move escrow to decision or payout.', 403)
+    }
     await sqlRun('update escrow set stage = ?, updated_at = ? where order_id = ?', [body.stage, nowIso(), orderId])
   }
   if (body.decision === 'release' || body.decision === 'refund') {
-    if (role !== 'mediator' && role !== 'buyer') throw new Error('The buyer or mediator records the decision.')
+    if (role !== 'mediator') throw new BazaarError('Only the mediator records the escrow decision.', 403)
     await sqlRun('update escrow set decision = ?, stage = ?, updated_at = ? where order_id = ?', [String(body.decision), 'payout', nowIso(), orderId])
   }
 }
 
 export async function sellerProfile(username: string) {
+  if (!/^[a-z0-9_]{3,24}$/.test(username)) return null
   const user = await sqlGet<Record<string, string | number | null>>(
     'select id, username, bio, bonded, bond_xmr, completed_trades, pgp_fingerprint, pgp_public_key from users where username = ?',
     [username]
@@ -450,11 +500,11 @@ export async function getSellerPay(userId: string) {
     [userId]
   )
   if (!row) {
-    const secret = newId('whsec')
+    const secret = randomBytes(32).toString('hex')
     await sqlRun('insert into seller_pay (user_id, mode, webhook_secret) values (?, ?, ?)', [userId, 'proof', secret])
     row = { mode: 'proof', webhook_secret: secret, agent_url: null, min_confirmations: 1 }
   } else if (!row.webhook_secret) {
-    const secret = newId('whsec')
+    const secret = randomBytes(32).toString('hex')
     await sqlRun('update seller_pay set webhook_secret = ? where user_id = ?', [secret, userId])
     row.webhook_secret = secret
   }
@@ -465,8 +515,11 @@ export async function saveSellerPay(userId: string, body: Record<string, unknown
   await getSellerPay(userId)
   const mode = body.mode === 'watch' ? 'watch' : 'proof'
   const agentUrl = String(body.agentUrl ?? '').trim()
-  if (agentUrl) assertAgentUrl(agentUrl)
+  if (agentUrl) await assertAgentUrl(agentUrl)
   const token = String(body.agentToken ?? '').trim()
+  if (token.length > 200) throw new Error('Agent token is too long.')
+  if (mode === 'watch' && !agentUrl) throw new Error('Watch mode needs an agent URL.')
+  // The saved URL is a seller note. Payment confirmation arrives only as a signed inbound webhook.
   await sqlRun('update seller_pay set mode = ?, agent_url = ?, agent_token = coalesce(nullif(?, \'\'), agent_token) where user_id = ?', [
     mode,
     agentUrl || null,
@@ -474,6 +527,47 @@ export async function saveSellerPay(userId: string, body: Record<string, unknown
     userId
   ])
   return getSellerPay(userId)
+}
+
+async function ownedListing(user: BazaarUser, listingId: string) {
+  if (!/^lst_[a-z0-9]+$/.test(listingId)) throw new BazaarError('Listing not found.', 404)
+  const listing = await sqlGet<{ id: string; seller_id: string; status: string }>('select id, seller_id, status from listings where id = ?', [listingId])
+  if (!listing) throw new BazaarError('Listing not found.', 404)
+  if (listing.seller_id !== user.id) throw new BazaarError('Only the seller can change this listing.', 403)
+  return listing
+}
+
+export async function updateListing(user: BazaarUser, listingId: string, body: Record<string, unknown>) {
+  await ownedListing(user, listingId)
+  const title = String(body.title ?? '').trim()
+  const summary = String(body.summary ?? '').trim()
+  const description = String(body.description ?? '').trim()
+  const price = String(body.priceXmr ?? '').trim()
+  if (title.length < 3 || title.length > 80) throw new Error('Title must be 3 to 80 characters.')
+  if (summary.length < 8 || summary.length > 200) throw new Error('Summary must be 8 to 200 characters.')
+  if (description.length < 20 || description.length > 8000) throw new Error('Description must be 20 to 8000 characters.')
+  if (!validAmount(price) || price.length > 32) throw new Error('Price must be a positive XMR amount with up to 12 decimals.')
+  await sqlRun('update listings set title = ?, summary = ?, description = ?, price_xmr = ? where id = ? and seller_id = ?', [
+    title,
+    summary,
+    description,
+    price,
+    listingId,
+    user.id
+  ])
+}
+
+export async function setListingStatus(user: BazaarUser, listingId: string, status: 'active' | 'paused' | 'removed') {
+  const listing = await ownedListing(user, listingId)
+  if (listing.status === 'removed') throw new Error('This listing was removed.')
+  if (status === 'removed') {
+    const open = await sqlGet<{ id: string }>(
+      `select id from orders where listing_id = ? and status not in ('completed', 'disputed') limit 1`,
+      [listingId]
+    )
+    if (open) throw new Error('Finish or dispute open orders before removing this listing.')
+  }
+  await sqlRun('update listings set status = ? where id = ? and seller_id = ?', [status, listingId, user.id])
 }
 
 export async function logWebhook(entry: { orderId?: string; event?: string; txid?: string; accepted: boolean; reason: string }) {

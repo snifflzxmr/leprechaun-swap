@@ -16,6 +16,9 @@ export type BazaarUser = {
 const COOKIE = 'lb_bazaar'
 const MAX_AGE = 60 * 60 * 24 * 14
 
+export const PASSWORD_MIN = 8
+export const PASSWORD_MAX = 128
+
 export function hashPassword(password: string): string {
   const salt = randomBytes(16)
   const key = scryptSync(password, salt, 32, { N: 16384, r: 8, p: 1 })
@@ -23,16 +26,28 @@ export function hashPassword(password: string): string {
 }
 
 export function verifyPassword(password: string, stored: string): boolean {
-  const parts = stored.split('$')
-  if (parts.length !== 6 || parts[0] !== 'scrypt') return false
-  const salt = Buffer.from(parts[4], 'base64')
-  const expected = Buffer.from(parts[5], 'base64')
-  const actual = scryptSync(password, salt, expected.length, {
-    N: Number(parts[1]),
-    r: Number(parts[2]),
-    p: Number(parts[3])
-  })
-  return actual.length === expected.length && timingSafeEqual(actual, expected)
+  if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) return false
+  try {
+    const parts = stored.split('$')
+    if (parts.length !== 6 || parts[0] !== 'scrypt') return false
+    const salt = Buffer.from(parts[4], 'base64')
+    const expected = Buffer.from(parts[5], 'base64')
+    if (salt.length < 16 || expected.length < 32) return false
+    const actual = scryptSync(password, salt, expected.length, {
+      N: Number(parts[1]),
+      r: Number(parts[2]),
+      p: Number(parts[3])
+    })
+    return actual.length === expected.length && timingSafeEqual(actual, expected)
+  } catch {
+    return false
+  }
+}
+
+const DUMMY_PASSWORD_HASH = hashPassword('timing-safe-dummy')
+
+export function verifyPasswordOrDummy(password: string, stored: string | undefined): boolean {
+  return verifyPassword(password, stored ?? DUMMY_PASSWORD_HASH) && Boolean(stored)
 }
 
 function sha256(value: string): string {
@@ -59,11 +74,13 @@ export function clearSessionCookie(): string {
 export function readSessionToken(request: Request): string | undefined {
   const cookie = request.headers.get('cookie') ?? ''
   const match = cookie.match(/(?:^|;\s*)lb_bazaar=([^;]+)/)
-  return match?.[1]
+  const token = match?.[1]
+  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return undefined
+  return token
 }
 
 export async function userFromToken(token: string | undefined): Promise<BazaarUser | null> {
-  if (!token) return null
+  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null
   const row = await sqlGet<BazaarUser>(
     `select u.id, u.username, u.pgp_public_key, u.pgp_fingerprint, u.xmr_address, u.bio,
             u.bonded, u.bond_xmr, u.completed_trades
