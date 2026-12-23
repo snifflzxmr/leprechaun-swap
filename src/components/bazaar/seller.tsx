@@ -23,10 +23,15 @@ type Profile = {
 export function BazaarSeller({ username }: { username: string }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [copied, setCopied] = useState('')
+  const [error, setError] = useState('')
 
   useEffect(() => {
     window.scrollTo(0, 0)
-    void bazaarGet<{ profile: Profile }>(`sellers/${username}`).then(data => setProfile(data.profile))
+    setProfile(null)
+    setError('')
+    void bazaarGet<{ profile: Profile }>(`sellers/${username}`)
+      .then(data => setProfile(data.profile))
+      .catch(err => setError(err instanceof Error && err.message !== 'not found' ? err.message : 'Seller not found.'))
   }, [username])
 
   async function copy(label: string, value: string) {
@@ -34,7 +39,7 @@ export function BazaarSeller({ username }: { username: string }) {
     setCopied(label)
   }
 
-  if (!profile) return <p>Loading seller…</p>
+  if (!profile) return <p>{error || 'Loading seller…'}</p>
   return (
     <div>
       <h2 className="text-2xl font-semibold">{profile.username}</h2>

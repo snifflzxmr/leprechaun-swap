@@ -41,12 +41,15 @@ export async function bazaarPatch<T>(path: string, body: unknown = {}): Promise<
 
 export type Me = {
   user: null | {
+    id: string
     username: string
     bonded: boolean
     completedTrades: number
     xmrAddress: string | null
     pgpFingerprint: string | null
     pgpPublicKey: string | null
+    bio: string
+    passwordEnabled: boolean
   }
 }
 

@@ -112,6 +112,14 @@ export async function listDirectThreads(user: BazaarUser) {
   return [...threads.values()]
 }
 
+export async function unreadDirectCount(user: BazaarUser): Promise<number> {
+  const row = await sqlGet<{ n: number | string }>(
+    'select count(*) as n from direct_messages where recipient_id = ? and read_at is null',
+    [user.id]
+  )
+  return Number(row?.n ?? 0)
+}
+
 export async function getDirectThread(user: BazaarUser, username: string) {
   const peer = await lookupMessenger(username)
   if (!peer) throw new BazaarError('Recipient not found.', 404)

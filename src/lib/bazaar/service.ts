@@ -9,6 +9,11 @@ import type { BazaarUser } from './auth'
 import { BazaarError, looksLikeSeed } from './http'
 import { isCategorySlug, resolveListingCategory } from './categories'
 import { listingImagesFromStored, parseListingImages, serializeListingImages } from './image'
+import { validateCiphertext } from './pgp'
+
+export const UNPAID_ORDER_TTL_MS = 24 * 60 * 60 * 1000
+const PAID_ORDER_STATUSES = new Set(['payment_verified', 'fulfilled', 'completed', 'disputed'])
+const CLOSED_UNPAID_STATUSES = new Set(['cancelled', 'expired'])
 
 export type ListingRow = {
   id: string
@@ -210,13 +215,29 @@ export async function placeBid(user: BazaarUser, listingId: string, amount: stri
   await sqlRun('insert into bids (id, listing_id, bidder_id, amount_xmr, created_at) values (?, ?, ?, ?, ?)', [newId('bid'), listingId, user.id, amount, nowIso()])
 }
 
+export async function expireStaleOrders() {
+  const cutoff = new Date(Date.now() - UNPAID_ORDER_TTL_MS).toISOString()
+  await sqlRun(`update orders set status = 'expired' where status = 'pending_payment' and created_at < ?`, [cutoff])
+}
+
+async function pendingOrderCount(listingId: string): Promise<number> {
+  const row = await sqlGet<{ n: number | string }>(
+    `select count(*) as n from orders where listing_id = ? and status = 'pending_payment'`,
+    [listingId]
+  )
+  return Number(row?.n ?? 0)
+}
+
 export async function createOrder(user: BazaarUser, body: Record<string, unknown>) {
+  await expireStaleOrders()
   const listingId = String(body.listingId ?? '')
   if (!/^lst_[a-z0-9]+$/.test(listingId)) throw new Error('Listing is not available.')
   const listing = await sqlGet<ListingRow & { seller_id: string }>('select * from listings where id = ?', [listingId])
   if (!listing || listing.status !== 'active') throw new Error('Listing is not available.')
   if (listing.seller_id === user.id) throw new Error('You cannot buy your own listing.')
-  if (Number(listing.stock ?? 1) <= 0) throw new Error('This listing is out of stock.')
+  const stock = Number(listing.stock ?? 1)
+  if (stock <= 0) throw new Error('This listing is out of stock.')
+  if ((await pendingOrderCount(listing.id)) >= stock) throw new Error('This listing is out of stock.')
   const mode = body.paymentMode === 'escrow' ? 'escrow' : 'direct'
   if (mode === 'direct' && !listing.payment_direct) throw new Error('This listing does not accept direct payment.')
   if (mode === 'escrow' && !listing.payment_escrow) throw new Error('This listing does not offer escrow.')
@@ -299,6 +320,7 @@ export async function assertAgentUrl(raw: string): Promise<URL> {
 }
 
 export async function getOrder(user: BazaarUser, orderId: string) {
+  await expireStaleOrders()
   if (!/^ord_[a-z0-9]+$/.test(orderId)) return null
   const order = await sqlGet<Record<string, string | number | null>>('select * from orders where id = ?', [orderId])
   if (!order) return null
@@ -309,8 +331,14 @@ export async function getOrder(user: BazaarUser, orderId: string) {
     'select title, delivery_type, digital_content from listings where id = ?',
     [String(order.listing_id)]
   )
-  const buyer = await sqlGet<{ username: string }>('select username from users where id = ?', [String(order.buyer_id)])
-  const seller = await sqlGet<{ username: string }>('select username from users where id = ?', [String(order.seller_id)])
+  const buyer = await sqlGet<{ username: string; pgp_public_key: string | null }>(
+    'select username, pgp_public_key from users where id = ?',
+    [String(order.buyer_id)]
+  )
+  const seller = await sqlGet<{ username: string; pgp_public_key: string | null }>(
+    'select username, pgp_public_key from users where id = ?',
+    [String(order.seller_id)]
+  )
   if (!listing || !buyer || !seller) return null
   const messages = await sqlAll(
     `select m.id, m.body, m.pgp_armored, m.created_at, u.username
@@ -320,21 +348,25 @@ export async function getOrder(user: BazaarUser, orderId: string) {
   )
   const escrow = (await sqlGet<Record<string, string | number | null>>('select * from escrow where order_id = ?', [orderId])) ?? null
   const review = (await sqlGet('select rating, body from reviews where order_id = ?', [orderId])) ?? null
-  const paid = order.status !== 'pending_payment'
+  const paid = PAID_ORDER_STATUSES.has(String(order.status))
   const multisigAddress = escrow?.multisig_address ? String(escrow.multisig_address) : ''
   const awaitingMultisig = order.payment_mode === 'escrow' && !multisigAddress
   const depositAddress = awaitingMultisig ? '' : multisigAddress || String(order.pay_address)
-  const bundle = awaitingMultisig
-    ? { amount: twelveDecimal(String(order.amount_xmr)), uri: '', qr: '' }
-    : paymentBundle(depositAddress, String(order.amount_xmr), orderId)
+  const unpaidOpen = order.status === 'pending_payment'
+  const bundle =
+    !unpaidOpen || awaitingMultisig
+      ? { amount: twelveDecimal(String(order.amount_xmr)), uri: '', qr: '' }
+      : paymentBundle(depositAddress, String(order.amount_xmr), orderId)
   const digital =
     paid && listing.delivery_type === 'digital_instant' && (order.buyer_id === user.id || order.seller_id === user.id) ? listing.digital_content : null
+  const counterpartyKey =
+    order.buyer_id === user.id ? seller.pgp_public_key : order.seller_id === user.id ? buyer.pgp_public_key : seller.pgp_public_key || buyer.pgp_public_key
   return {
     id: orderId,
     status: order.status,
     paymentMode: order.payment_mode,
-    amountXmr: bundle.amount,
-    payAddress: depositAddress,
+    amountXmr: unpaidOpen && !awaitingMultisig ? bundle.amount : twelveDecimal(String(order.amount_xmr)),
+    payAddress: unpaidOpen ? depositAddress : '',
     uri: bundle.uri,
     qr: bundle.qr,
     awaitingMultisig,
@@ -344,18 +376,23 @@ export async function getOrder(user: BazaarUser, orderId: string) {
     deliveryType: listing.delivery_type,
     buyer: buyer.username,
     seller: seller.username,
+    buyerPgpPublicKey: buyer.pgp_public_key,
+    sellerPgpPublicKey: seller.pgp_public_key,
+    counterpartyPgpPublicKey: counterpartyKey,
     role: order.buyer_id === user.id ? 'buyer' : order.seller_id === user.id ? 'seller' : 'mediator',
     messages,
     escrow,
     review,
     digital,
+    shippingNote: order.shipping_note ? String(order.shipping_note) : null,
     createdAt: order.created_at
   }
 }
 
 export async function listOrders(user: BazaarUser) {
+  await expireStaleOrders()
   return sqlAll(
-    `select o.id, o.status, o.amount_xmr, o.payment_mode, o.created_at, l.title
+    `select o.id, o.status, o.amount_xmr, o.payment_mode, o.created_at, o.buyer_id, o.seller_id, l.title
        from orders o join listings l on l.id = o.listing_id
       where o.buyer_id = ? or o.seller_id = ? or o.mediator_id in (select id from mediators where user_id = ?)
       order by o.created_at desc`,
@@ -363,18 +400,32 @@ export async function listOrders(user: BazaarUser) {
   )
 }
 
+export async function listIncomingOrders(user: BazaarUser) {
+  await expireStaleOrders()
+  return sqlAll(
+    `select o.id, o.status, o.amount_xmr, o.payment_mode, o.created_at, o.buyer_id, o.seller_id, l.title
+       from orders o join listings l on l.id = o.listing_id
+      where o.seller_id = ?
+      order by o.created_at desc`,
+    [user.id]
+  )
+}
+
 export async function addMessage(user: BazaarUser, orderId: string, body: string, pgp: boolean) {
   const order = await getOrder(user, orderId)
   if (!order) throw new BazaarError('Order not found.', 404)
-  const text = body.trim()
+  if (CLOSED_UNPAID_STATUSES.has(String(order.status))) throw new Error('This order is closed.')
+  let text = body.trim()
   if (text.length < 1 || text.length > 8000) throw new Error('Message must be 1 to 8000 characters.')
   if (looksLikeSeed(text)) throw new Error('Do not paste a seed phrase or private key.')
+  const armored = pgp || (text.includes('-----BEGIN PGP MESSAGE-----') && text.includes('-----END PGP MESSAGE-----'))
+  if (armored) text = await validateCiphertext(text)
   await sqlRun('insert into messages (id, order_id, sender_id, body, pgp_armored, created_at) values (?, ?, ?, ?, ?, ?)', [
     newId('msg'),
     orderId,
     user.id,
     text,
-    pgp ? 1 : 0,
+    armored ? 1 : 0,
     nowIso()
   ])
 }
@@ -392,6 +443,7 @@ export async function depositAddressForOrder(order: {
 }
 
 export async function verifyOrderPayment(user: BazaarUser, orderId: string, txid: string, proof: string) {
+  await expireStaleOrders()
   if (!/^ord_[a-z0-9]+$/.test(orderId)) throw new BazaarError('Order not found.', 404)
   const order = await sqlGet<{
     id: string
@@ -405,7 +457,9 @@ export async function verifyOrderPayment(user: BazaarUser, orderId: string, txid
   if (!order) throw new BazaarError('Order not found.', 404)
   if (order.buyer_id !== user.id) throw new BazaarError('Only the buyer can submit a payment proof.', 403)
   if (txid.length > 64 || proof.length > 4000) throw new Error('Payment proof is too long.')
-  if (order.status !== 'pending_payment') return { paid: true, status: 'paid', reason: 'already confirmed' }
+  if (CLOSED_UNPAID_STATUSES.has(order.status)) throw new Error('This order is no longer awaiting payment.')
+  if (PAID_ORDER_STATUSES.has(order.status)) return { paid: true, status: 'paid', reason: 'already confirmed' }
+  if (order.status !== 'pending_payment') throw new Error('This order is no longer awaiting payment.')
 
   const used = async (id: string) => Boolean(await sqlGet('select id from orders where txid = ?', [id]))
   const address = await depositAddressForOrder(order)
@@ -421,21 +475,48 @@ export async function verifyOrderPayment(user: BazaarUser, orderId: string, txid
   return result
 }
 
-export async function markPaid(orderId: string, listingId: string, txid: string) {
-  const listing = await sqlGet<{ delivery_type: string }>('select delivery_type from listings where id = ?', [listingId])
-  if (!listing) throw new Error('Listing is not available.')
-  const instant = listing.delivery_type === 'digital_instant'
-  await sqlRun(`update orders set status = ?, txid = ?, sandbox = ?, paid_at = ?, fulfilled_at = ? where id = ? and status = 'pending_payment'`, [
-    instant ? 'fulfilled' : 'payment_verified',
-    txid,
-    0,
-    nowIso(),
-    instant ? nowIso() : null,
-    orderId
-  ])
+async function decrementListingStock(listingId: string) {
+  await sqlRun('update listings set stock = stock - 1 where id = ? and stock > 0', [listingId])
+  const listing = await sqlGet<{ stock: number | string; status: string }>('select stock, status from listings where id = ?', [listingId])
+  if (listing && Number(listing.stock) <= 0 && listing.status === 'active') {
+    await sqlRun(`update listings set status = 'sold' where id = ? and status = 'active'`, [listingId])
+  }
 }
 
-export async function advanceOrder(user: BazaarUser, orderId: string, action: 'fulfill' | 'complete' | 'dispute') {
+export async function markPaid(orderId: string, listingId: string, txid: string) {
+  await expireStaleOrders()
+  const listing = await sqlGet<{ delivery_type: string }>('select delivery_type from listings where id = ?', [listingId])
+  if (!listing) throw new Error('Listing is not available.')
+  const current = await sqlGet<{ status: string }>('select status from orders where id = ?', [orderId])
+  if (!current || current.status !== 'pending_payment') return
+  const instant = listing.delivery_type === 'digital_instant'
+  const updated = await sqlGet<{ id: string }>(
+    `update orders set status = ?, txid = ?, sandbox = ?, paid_at = ?, fulfilled_at = ? where id = ? and status = 'pending_payment' returning id`,
+    [instant ? 'fulfilled' : 'payment_verified', txid, 0, nowIso(), instant ? nowIso() : null, orderId]
+  )
+  if (!updated) return
+  await decrementListingStock(listingId)
+}
+
+export async function cancelOrder(user: BazaarUser, orderId: string) {
+  await expireStaleOrders()
+  if (!/^ord_[a-z0-9]+$/.test(orderId)) throw new BazaarError('Order not found.', 404)
+  const order = await sqlGet<{ buyer_id: string; seller_id: string; status: string }>('select buyer_id, seller_id, status from orders where id = ?', [
+    orderId
+  ])
+  if (!order) throw new BazaarError('Order not found.', 404)
+  if (order.buyer_id !== user.id && order.seller_id !== user.id) throw new BazaarError('Only the buyer or seller can cancel this order.', 403)
+  if (order.status !== 'pending_payment') throw new Error('Only unpaid orders can be cancelled.')
+  await sqlRun(`update orders set status = 'cancelled' where id = ? and status = 'pending_payment'`, [orderId])
+}
+
+export async function advanceOrder(
+  user: BazaarUser,
+  orderId: string,
+  action: 'fulfill' | 'complete' | 'dispute',
+  extra: { shippingNote?: string } = {}
+) {
+  await expireStaleOrders()
   if (!/^ord_[a-z0-9]+$/.test(orderId)) throw new BazaarError('Order not found.', 404)
   const order = await sqlGet<{ buyer_id: string; seller_id: string; status: string; listing_id: string; mediator_id: string | null }>(
     'select * from orders where id = ?',
@@ -448,7 +529,15 @@ export async function advanceOrder(user: BazaarUser, orderId: string, action: 'f
   if (action === 'fulfill') {
     if (order.seller_id !== user.id) throw new BazaarError('Only the seller can mark an order fulfilled.', 403)
     if (order.status !== 'payment_verified') throw new Error('Payment is not verified yet.')
-    await sqlRun('update orders set status = ?, fulfilled_at = ? where id = ?', ['fulfilled', nowIso(), orderId])
+    const note = String(extra.shippingNote ?? '').trim()
+    if (note.length > 1000) throw new Error('Shipping note must be 1000 characters or fewer.')
+    if (note && looksLikeSeed(note)) throw new Error('Do not paste a seed phrase or private key.')
+    await sqlRun('update orders set status = ?, fulfilled_at = ?, shipping_note = ? where id = ?', [
+      'fulfilled',
+      nowIso(),
+      note || null,
+      orderId
+    ])
   } else if (action === 'complete') {
     if (order.buyer_id !== user.id) throw new BazaarError('Only the buyer can complete an order.', 403)
     if (order.status !== 'fulfilled') throw new Error('The order is not fulfilled yet.')
@@ -456,7 +545,7 @@ export async function advanceOrder(user: BazaarUser, orderId: string, action: 'f
     await sqlRun('update users set completed_trades = completed_trades + 1 where id = ?', [order.seller_id])
   } else {
     if (order.buyer_id !== user.id && order.seller_id !== user.id) throw new BazaarError('Only the buyer or seller can dispute.', 403)
-    if (order.status === 'completed' || order.status === 'pending_payment') throw new Error('This order cannot be disputed here.')
+    if (order.status !== 'payment_verified' && order.status !== 'fulfilled') throw new Error('This order cannot be disputed here.')
     await sqlRun('update orders set status = ? where id = ?', ['disputed', orderId])
   }
 }
@@ -499,6 +588,13 @@ export async function updateEscrow(user: BazaarUser, orderId: string, body: Reco
     if (role === 'buyer') await sqlRun('update escrow set buyer_payload = ?, updated_at = ? where order_id = ?', [payload, nowIso(), orderId])
     else if (role === 'seller') await sqlRun('update escrow set seller_payload = ?, updated_at = ? where order_id = ?', [payload, nowIso(), orderId])
     else if (role === 'mediator') await sqlRun('update escrow set mediator_payload = ?, updated_at = ? where order_id = ?', [payload, nowIso(), orderId])
+    else throw new BazaarError('You cannot update this escrow.', 403)
+  }
+  if (body.clearSignoff) {
+    if (view.status !== 'pending_payment') throw new Error('Signoffs are locked after payment.')
+    if (role === 'buyer') await sqlRun('update escrow set buyer_signoff = 0, updated_at = ? where order_id = ?', [nowIso(), orderId])
+    else if (role === 'seller') await sqlRun('update escrow set seller_signoff = 0, updated_at = ? where order_id = ?', [nowIso(), orderId])
+    else if (role === 'mediator') await sqlRun('update escrow set mediator_signoff = 0, updated_at = ? where order_id = ?', [nowIso(), orderId])
     else throw new BazaarError('You cannot update this escrow.', 403)
   }
   if (body.signoff) {
@@ -561,7 +657,9 @@ export async function sellerListings(user: BazaarUser) {
     status: row.status,
     description: row.description,
     shipsFrom: row.ships_from,
-    auctionEndsAt: row.auction_ends_at
+    auctionEndsAt: row.auction_ends_at,
+    paymentDirect: Boolean(row.payment_direct),
+    paymentEscrow: Boolean(row.payment_escrow)
   }))
 }
 
@@ -583,6 +681,18 @@ async function saveEscrowMultisigAddress(user: BazaarUser, orderId: string, raw:
   const mediator = order.mediator_id ? await sqlGet<{ user_id: string }>('select user_id from mediators where id = ?', [order.mediator_id]) : undefined
   const allowed = order.buyer_id === user.id || order.seller_id === user.id || mediator?.user_id === user.id
   if (!allowed) throw new BazaarError('You cannot update this escrow.', 403)
+  const escrow = await sqlGet<{
+    multisig_address: string | null
+    buyer_signoff: number
+    seller_signoff: number
+    mediator_signoff: number
+  }>('select multisig_address, buyer_signoff, seller_signoff, mediator_signoff from escrow where order_id = ?', [orderId])
+  const signed = Boolean(escrow?.buyer_signoff || escrow?.seller_signoff || escrow?.mediator_signoff)
+  const existing = escrow?.multisig_address?.trim() ?? ''
+  if (signed && existing && existing !== address) {
+    throw new Error('Clear participant signoffs before changing the multisig address.')
+  }
+  if (signed && existing === address) return
   await sqlRun('update escrow set multisig_address = ?, updated_at = ? where order_id = ?', [address, nowIso(), orderId])
   await sqlRun('update orders set pay_address = ? where id = ? and status = ?', [address, orderId, 'pending_payment'])
 }
@@ -654,7 +764,7 @@ export async function unregisterMediator(user: BazaarUser) {
   const existing = await sqlGet<{ id: string }>('select id from mediators where user_id = ? and active = 1', [user.id])
   if (!existing) throw new BazaarError('You are not registered as a mediator.', 400)
   const open = await sqlGet<{ id: string }>(
-    `select id from orders where mediator_id = ? and payment_mode = 'escrow' and status <> 'completed' limit 1`,
+    `select id from orders where mediator_id = ? and payment_mode = 'escrow' and status not in ('completed', 'cancelled', 'expired') limit 1`,
     [existing.id]
   )
   if (open) throw new Error('Finish open escrow orders before unregistering as a mediator.')
@@ -719,6 +829,10 @@ async function ownedListing(user: BazaarUser, listingId: string) {
 
 export async function updateListing(user: BazaarUser, listingId: string, body: Record<string, unknown>) {
   await ownedListing(user, listingId)
+  const current = await sqlGet<{ payment_direct: number; payment_escrow: number; ships_from: string | null }>(
+    'select payment_direct, payment_escrow, ships_from from listings where id = ?',
+    [listingId]
+  )
   const title = String(body.title ?? '').trim()
   const summary = String(body.summary ?? '').trim()
   const description = String(body.description ?? '').trim()
@@ -729,34 +843,52 @@ export async function updateListing(user: BazaarUser, listingId: string, body: R
   if (!validAmount(price) || price.length > 32) throw new Error('Price must be a positive XMR amount with up to 12 decimals.')
   const category = await resolveListingCategory(user.id, body)
   const stock = parseStock(body.stock)
+  const shipsFrom = body.shipsFrom === undefined ? (current?.ships_from ?? '') : String(body.shipsFrom ?? '').trim()
+  if (shipsFrom.length > 80) throw new Error('Ships-from text is too long.')
+  if (shipsFrom && looksLikeSeed(shipsFrom)) throw new Error('Do not paste a seed phrase or private key.')
+  const paymentDirect = body.paymentDirect === undefined ? Number(current?.payment_direct ?? 1) : body.paymentDirect === false ? 0 : 1
+  const paymentEscrow = body.paymentEscrow === undefined ? Number(current?.payment_escrow ?? 0) : body.paymentEscrow ? 1 : 0
+  if (!paymentDirect && !paymentEscrow) throw new Error('Enable direct XMRPay, escrow, or both.')
   const photos = body.images === undefined && body.image === undefined ? undefined : serializeListingImages(parseListingImages(body))
   if (photos === undefined) {
     await sqlRun(
-      'update listings set title = ?, summary = ?, description = ?, price_xmr = ?, category = ?, stock = ? where id = ? and seller_id = ?',
-      [title, summary, description, price, category, stock, listingId, user.id]
+      `update listings set title = ?, summary = ?, description = ?, price_xmr = ?, category = ?, stock = ?, ships_from = ?, payment_direct = ?, payment_escrow = ? where id = ? and seller_id = ?`,
+      [title, summary, description, price, category, stock, shipsFrom || null, paymentDirect, paymentEscrow, listingId, user.id]
     )
   } else {
     await sqlRun(
-      'update listings set title = ?, summary = ?, description = ?, price_xmr = ?, category = ?, stock = ?, image_data = ?, images_json = ? where id = ? and seller_id = ?',
-      [title, summary, description, price, category, stock, photos.cover, photos.imagesJson, listingId, user.id]
+      `update listings set title = ?, summary = ?, description = ?, price_xmr = ?, category = ?, stock = ?, ships_from = ?, payment_direct = ?, payment_escrow = ?, image_data = ?, images_json = ? where id = ? and seller_id = ?`,
+      [title, summary, description, price, category, stock, shipsFrom || null, paymentDirect, paymentEscrow, photos.cover, photos.imagesJson, listingId, user.id]
     )
   }
-  if (body.status === 'active' || body.status === 'paused') {
+  if (body.status === 'active' || body.status === 'paused' || body.status === 'sold') {
     await setListingStatus(user, listingId, body.status)
   }
 }
 
-export async function setListingStatus(user: BazaarUser, listingId: string, status: 'active' | 'paused' | 'removed') {
+export async function setListingStatus(user: BazaarUser, listingId: string, status: 'active' | 'paused' | 'removed' | 'sold') {
   const listing = await ownedListing(user, listingId)
   if (listing.status === 'removed') throw new Error('This listing was removed.')
   if (status === 'removed') {
     const open = await sqlGet<{ id: string }>(
-      `select id from orders where listing_id = ? and status not in ('completed', 'disputed') limit 1`,
+      `select id from orders where listing_id = ? and status not in ('completed', 'disputed', 'cancelled', 'expired') limit 1`,
       [listingId]
     )
     if (open) throw new Error('Finish or dispute open orders before removing this listing.')
   }
+  if (status === 'active') {
+    const row = await sqlGet<{ stock: number | string }>('select stock from listings where id = ?', [listingId])
+    if (Number(row?.stock ?? 0) <= 0) throw new Error('Restock this listing before making it active.')
+  }
   await sqlRun('update listings set status = ? where id = ? and seller_id = ?', [status, listingId, user.id])
+}
+
+export async function updateBio(user: BazaarUser, bio: string) {
+  const text = bio.trim()
+  if (text.length > 400) throw new Error('Bio must be 400 characters or fewer.')
+  if (text && looksLikeSeed(text)) throw new Error('Do not paste a seed phrase or private key.')
+  await sqlRun('update users set bio = ? where id = ?', [text, user.id])
+  return text
 }
 
 export async function logWebhook(entry: { orderId?: string; event?: string; txid?: string; accepted: boolean; reason: string }) {

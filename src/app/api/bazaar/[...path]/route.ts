@@ -1,8 +1,10 @@
 import { bazaarStore, bazaarStoreKind, newId, nowIso, sqlGet, sqlRun } from '@/lib/bazaar/db'
 import { ensureSnifflzMediator } from '@/lib/bazaar/cleanup'
 import {
+  changePassword,
   clearSessionCookie,
   createSession,
+  destroyAllSessions,
   destroySession,
   hashPassword,
   PASSWORD_MAX,
@@ -18,11 +20,13 @@ import {
   addMessage,
   addReview,
   advanceOrder,
+  cancelOrder,
   createListing,
   createOrder,
   getListing,
   getOrder,
   getSellerPay,
+  listIncomingOrders,
   listMediators,
   listOrders,
   myMediatorProfile,
@@ -34,6 +38,7 @@ import {
   sellerProfile,
   setListingStatus,
   unregisterMediator,
+  updateBio,
   updateEscrow,
   updateListing,
   verifyOrderPayment
@@ -41,7 +46,8 @@ import {
 import { createCategory, listCategories } from '@/lib/bazaar/categories'
 import { handleXmrpayWebhook } from '@/lib/bazaar/webhook'
 import { probeMoneroNode, signWebhook } from '@/lib/bazaar/xmrpay'
-import { getDirectThread, listDirectThreads, sendDirectMessage } from '@/lib/bazaar/dm'
+import { getDirectThread, listDirectThreads, sendDirectMessage, unreadDirectCount } from '@/lib/bazaar/dm'
+import { listingCoverImage } from '@/lib/bazaar/metadata'
 import {
   consumePgpChallenge,
   disabledPasswordHash,
@@ -111,6 +117,20 @@ export async function GET(request: Request, ctx: Ctx) {
       if (!user) return json({ error: 'sign in required' }, 401)
       return json({ listings: await sellerListings(user) })
     }
+    if (path.startsWith('listings/') && path.endsWith('/cover')) {
+      const listingId = path.slice('listings/'.length, -'/cover'.length)
+      if (!listingId || listingId.includes('/')) return json({ error: 'not found' }, 404)
+      const cover = await listingCoverImage(listingId)
+      if (!cover) return json({ error: 'not found' }, 404)
+      return new Response(new Uint8Array(cover.bytes), {
+        status: 200,
+        headers: {
+          'content-type': cover.type,
+          'cache-control': 'public, max-age=300',
+          'cross-origin-resource-policy': 'cross-origin'
+        }
+      })
+    }
     if (path.startsWith('listings/')) {
       const listing = await getListing(path.slice('listings/'.length), user)
       return listing ? json({ listing }) : json({ error: 'not found' }, 404)
@@ -129,6 +149,7 @@ export async function GET(request: Request, ctx: Ctx) {
     }
     if (path === 'orders') {
       if (!user) return json({ error: 'sign in required' }, 401)
+      if (url.searchParams.get('role') === 'seller') return json({ orders: await listIncomingOrders(user) })
       return json({ orders: await listOrders(user) })
     }
     if (path.startsWith('orders/')) {
@@ -143,6 +164,7 @@ export async function GET(request: Request, ctx: Ctx) {
     if (path === 'dm' || path.startsWith('dm/')) {
       if (!user) return json({ error: 'sign in required' }, 401)
       if (path === 'dm') return json({ threads: await listDirectThreads(user) })
+      if (path === 'dm/unread') return json({ unread: await unreadDirectCount(user) })
       const username = decodeURIComponent(path.slice('dm/'.length))
       if (!username || username.includes('/')) return json({ error: 'not found' }, 404)
       return json(await getDirectThread(user, username))
@@ -326,6 +348,12 @@ export async function POST(request: Request, ctx: Ctx) {
       return json({ ok: true }, 200, { 'set-cookie': clearSessionCookie() })
     }
 
+    if (path === 'auth/logout-all') {
+      if (!user) return json({ error: 'sign in required' }, 401)
+      await destroyAllSessions(user.id)
+      return json({ ok: true }, 200, { 'set-cookie': clearSessionCookie() })
+    }
+
     if (!user) return json({ error: 'sign in required' }, 401)
     const listingWrite = path === 'listings' || path === 'listings/update' || path.startsWith('listings/')
     const dmWrite = path === 'dm'
@@ -354,8 +382,8 @@ export async function POST(request: Request, ctx: Ctx) {
       await updateListing(user, String(body.listingId ?? ''), body)
       return json({ ok: true })
     }
-    if (path === 'listings/pause' || path === 'listings/resume' || path === 'listings/delete') {
-      const status = path.endsWith('pause') ? 'paused' : path.endsWith('resume') ? 'active' : 'removed'
+    if (path === 'listings/pause' || path === 'listings/resume' || path === 'listings/delete' || path === 'listings/sold') {
+      const status = path.endsWith('pause') ? 'paused' : path.endsWith('resume') ? 'active' : path.endsWith('sold') ? 'sold' : 'removed'
       await setListingStatus(user, String(body.listingId ?? ''), status)
       return json({ ok: true })
     }
@@ -375,7 +403,19 @@ export async function POST(request: Request, ctx: Ctx) {
     }
     if (path === 'orders/fulfill' || path === 'orders/complete' || path === 'orders/dispute') {
       const action = path.endsWith('fulfill') ? 'fulfill' : path.endsWith('complete') ? 'complete' : 'dispute'
-      await advanceOrder(user, String(body.orderId ?? ''), action)
+      await advanceOrder(user, String(body.orderId ?? ''), action, { shippingNote: String(body.shippingNote ?? '') })
+      return json({ ok: true })
+    }
+    if (path === 'orders/cancel') {
+      await cancelOrder(user, String(body.orderId ?? ''))
+      return json({ ok: true })
+    }
+    if (path === 'account/bio') {
+      return json({ bio: await updateBio(user, String(body.bio ?? '')) })
+    }
+    if (path === 'account/password') {
+      if (rateLimited(`password:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
+      await changePassword(user.id, String(body.currentPassword ?? ''), String(body.newPassword ?? ''))
       return json({ ok: true })
     }
     if (path === 'reviews') {

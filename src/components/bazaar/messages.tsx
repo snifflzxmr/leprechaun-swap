@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { bazaarGet, bazaarPost, type Me } from './api'
+import { encryptInBrowser } from './pgp-browser'
 
 type Thread = {
   username: string
@@ -26,18 +27,6 @@ type ThreadMessage = {
 type ThreadView = {
   peer: { username: string; pgpPublicKey: string | null; pgpFingerprint: string | null }
   messages: ThreadMessage[]
-}
-
-async function encryptInBrowser(plaintext: string, recipientKey: string, senderKey: string | null): Promise<string> {
-  const openpgp = await import('openpgp')
-  const keys = [await openpgp.readKey({ armoredKey: recipientKey })]
-  if (senderKey) keys.push(await openpgp.readKey({ armoredKey: senderKey }))
-  const encrypted = await openpgp.encrypt({
-    message: await openpgp.createMessage({ text: plaintext }),
-    encryptionKeys: keys,
-    format: 'armored'
-  })
-  return String(encrypted)
 }
 
 export function BazaarMessages() {

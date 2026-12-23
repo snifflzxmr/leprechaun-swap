@@ -11,6 +11,7 @@ export type BazaarUser = {
   bonded: number
   bond_xmr: string
   completed_trades: number
+  password_enabled?: number | boolean
 }
 
 const COOKIE = 'lb_bazaar'
@@ -83,7 +84,8 @@ export async function userFromToken(token: string | undefined): Promise<BazaarUs
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null
   const row = await sqlGet<BazaarUser>(
     `select u.id, u.username, u.pgp_public_key, u.pgp_fingerprint, u.xmr_address, u.bio,
-            u.bonded, u.bond_xmr, u.completed_trades
+            u.bonded, u.bond_xmr, u.completed_trades,
+            case when u.password_hash like 'scrypt$%' then 1 else 0 end as password_enabled
        from sessions s join users u on u.id = s.user_id
       where s.token_hash = ? and s.expires_at > ?`,
     [sha256(token), nowIso()]
@@ -100,6 +102,26 @@ export async function destroySession(token: string | undefined) {
   await sqlRun('delete from sessions where token_hash = ?', [sha256(token)])
 }
 
+export async function destroyAllSessions(userId: string) {
+  await sqlRun('delete from sessions where user_id = ?', [userId])
+}
+
+export function passwordEnabled(hash: string | null | undefined): boolean {
+  return Boolean(hash && hash.startsWith('scrypt$'))
+}
+
+export async function changePassword(userId: string, currentPassword: string, nextPassword: string) {
+  if (nextPassword.length < PASSWORD_MIN || nextPassword.length > PASSWORD_MAX) {
+    throw new Error('Password must be 8 to 128 characters.')
+  }
+  const row = await sqlGet<{ password_hash: string }>('select password_hash from users where id = ?', [userId])
+  if (!row) throw new Error('Account not found.')
+  if (passwordEnabled(row.password_hash) && !verifyPassword(currentPassword, row.password_hash)) {
+    throw new Error('Current password is incorrect.')
+  }
+  await sqlRun('update users set password_hash = ? where id = ?', [hashPassword(nextPassword), userId])
+}
+
 export function publicUser(user: BazaarUser) {
   return {
     id: user.id,
@@ -110,6 +132,7 @@ export function publicUser(user: BazaarUser) {
     bio: user.bio,
     bonded: Boolean(user.bonded),
     bondXmr: user.bond_xmr,
-    completedTrades: user.completed_trades
+    completedTrades: user.completed_trades,
+    passwordEnabled: Boolean(user.password_enabled)
   }
 }
