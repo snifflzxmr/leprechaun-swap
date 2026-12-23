@@ -104,6 +104,11 @@ export function BazaarListing({ id }: { id: string }) {
             {listing.seller}
           </Link>
         </p>
+        <p className="mt-2 text-sm">
+          <Link className="underline" href={`/bazaar/messages?to=${encodeURIComponent(listing.seller)}&listing=${encodeURIComponent(listing.id)}`}>
+            Message seller
+          </Link>
+        </p>
         <ul className="mt-2 space-y-1 text-sm">
           {listing.bonded ? <li>Bonded seller</li> : null}
           {listing.paymentEscrow ? <li>Escrow enabled</li> : null}

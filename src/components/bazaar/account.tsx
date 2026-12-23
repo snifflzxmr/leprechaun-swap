@@ -2,22 +2,80 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { bazaarGet, type Me } from './api'
+import { bazaarGet, bazaarPost, type Me } from './api'
+
+type Challenge = {
+  challengeId: string
+  fingerprint: string
+  encryptedChallenge: string
+  cleartextChallenge: string
+}
 
 export function BazaarAccount() {
   const [me, setMe] = useState<Me | null>(null)
   const [orders, setOrders] = useState<Array<{ id: string; title: string; status: string; amount_xmr: string }>>([])
   const [error, setError] = useState('')
+  const [pgp, setPgp] = useState('')
+  const [proof, setProof] = useState('')
+  const [challenge, setChallenge] = useState<Challenge | null>(null)
+  const [note, setNote] = useState('')
+  const [copied, setCopied] = useState('')
+
+  async function refresh() {
+    const data = await bazaarGet<Me>('me')
+    setMe(data)
+    if (!data.user) setError('Sign in to see orders.')
+  }
 
   useEffect(() => {
-    void bazaarGet<Me>('me').then(data => {
-      setMe(data)
-      if (!data.user) setError('Sign in to see orders.')
-    })
+    void refresh()
     void bazaarGet<{ orders: Array<{ id: string; title: string; status: string; amount_xmr: string }> }>('orders')
       .then(data => setOrders(data.orders))
       .catch(() => undefined)
   }, [])
+
+  async function copy(label: string, value: string) {
+    await navigator.clipboard.writeText(value)
+    setCopied(label)
+  }
+
+  function downloadKey() {
+    const key = me?.user?.pgpPublicKey
+    if (!key) return
+    const blob = new Blob([key], { type: 'application/pgp-keys' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${me?.user?.username ?? 'bazaar'}-public.asc`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  async function startLink() {
+    setNote('')
+    try {
+      const issued = await bazaarPost<Challenge>('auth/pgp/start', { purpose: 'link', pgpPublicKey: pgp })
+      setChallenge(issued)
+      setProof('')
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : 'Could not start PGP verification')
+    }
+  }
+
+  async function finishLink() {
+    if (!challenge) return
+    setNote('')
+    try {
+      await bazaarPost('auth/pgp/finish', { purpose: 'link', challengeId: challenge.challengeId, proof })
+      setChallenge(null)
+      setPgp('')
+      setProof('')
+      setNote('PGP key verified.')
+      await refresh()
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : 'PGP verification failed')
+    }
+  }
 
   return (
     <div>
@@ -35,6 +93,67 @@ export function BazaarAccount() {
         </p>
       )}
       {error ? <p className="mt-2 text-sm">{error}</p> : null}
+      {me?.user ? (
+        <div className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
+          <h3 className="font-semibold">PGP key</h3>
+          <p className="text-txt-med-contrast mt-2 text-sm">Link a verified public key to sign in with PGP and receive encrypted messages. Private keys never leave your device.</p>
+          {me.user.pgpFingerprint ? (
+            <div className="mt-3 text-sm">
+              <p className="break-all">Verified fingerprint: {me.user.pgpFingerprint}</p>
+              <div className="mt-2 flex flex-wrap gap-3">
+                <button className="underline" onClick={() => void copy('fingerprint', me.user?.pgpFingerprint || '')}>
+                  Copy fingerprint
+                </button>
+                {me.user.pgpPublicKey ? (
+                  <>
+                    <button className="underline" onClick={() => void copy('public key', me.user?.pgpPublicKey || '')}>
+                      Copy public key
+                    </button>
+                    <button className="underline" onClick={downloadKey}>
+                      Download public key
+                    </button>
+                  </>
+                ) : null}
+              </div>
+              {me.user.pgpPublicKey ? <pre className="mt-3 overflow-auto text-xs whitespace-pre-wrap">{me.user.pgpPublicKey}</pre> : null}
+            </div>
+          ) : (
+            <p className="mt-3 text-sm">No verified PGP key yet.</p>
+          )}
+          {!challenge ? (
+            <div className="mt-4 grid gap-2">
+              <label className="grid gap-1 text-sm">
+                {me.user.pgpFingerprint ? 'Replace with a new armored public key' : 'Armored PGP public key'}
+                <textarea className="min-h-36 rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 font-mono text-xs" value={pgp} onChange={event => setPgp(event.target.value)} />
+              </label>
+              <button className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm" onClick={() => void startLink()}>
+                Verify PGP key
+              </button>
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-3 text-sm">
+              <p>Prove ownership of {challenge.fingerprint}. Decrypt the code with <code>gpg -d</code> or clearsign the challenge with <code>gpg --clearsign</code>.</p>
+              <pre className="max-w-full overflow-auto break-all rounded-xl border border-[var(--hairline)] p-3 text-xs whitespace-pre-wrap">{challenge.encryptedChallenge}</pre>
+              <button className="text-left underline" onClick={() => void copy('encrypted challenge', challenge.encryptedChallenge)}>
+                Copy encrypted challenge
+              </button>
+              <pre className="max-w-full overflow-auto break-all rounded-xl border border-[var(--hairline)] p-3 text-xs whitespace-pre-wrap">{challenge.cleartextChallenge}</pre>
+              <button className="text-left underline" onClick={() => void copy('cleartext challenge', challenge.cleartextChallenge)}>
+                Copy cleartext challenge
+              </button>
+              <textarea className="min-h-28 rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 font-mono text-xs" placeholder="Decrypted code or signed challenge" value={proof} onChange={event => setProof(event.target.value)} />
+              <button className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white" onClick={() => void finishLink()}>
+                Confirm PGP key
+              </button>
+              <button className="text-sm underline" onClick={() => setChallenge(null)}>
+                Cancel
+              </button>
+            </div>
+          )}
+          {copied ? <p className="mt-2 text-xs">Copied {copied}.</p> : null}
+          {note ? <p className="mt-2 text-sm">{note}</p> : null}
+        </div>
+      ) : null}
       {me?.user && orders.length === 0 ? <p className="text-txt-med-contrast mt-4 text-sm">No orders yet. Browse listings to start a trade.</p> : null}
       <ul className="mt-4 space-y-2">
         {orders.map(order => (

@@ -46,6 +46,7 @@ export type Me = {
     completedTrades: number
     xmrAddress: string | null
     pgpFingerprint: string | null
+    pgpPublicKey: string | null
   }
 }
 

@@ -41,6 +41,17 @@ import {
 import { createCategory, listCategories } from '@/lib/bazaar/categories'
 import { handleXmrpayWebhook } from '@/lib/bazaar/webhook'
 import { probeMoneroNode, signWebhook } from '@/lib/bazaar/xmrpay'
+import { getDirectThread, listDirectThreads, sendDirectMessage } from '@/lib/bazaar/dm'
+import {
+  consumePgpChallenge,
+  disabledPasswordHash,
+  fingerprintTaken,
+  isPgpFingerprint,
+  issuePgpChallenge,
+  normalizeFingerprint,
+  parsePublicKey,
+  type PgpChallengePurpose
+} from '@/lib/bazaar/pgp'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -129,6 +140,13 @@ export async function GET(request: Request, ctx: Ctx) {
       if (!user) return json({ error: 'sign in required' }, 401)
       return json({ settings: await getSellerPay(user.id) })
     }
+    if (path === 'dm' || path.startsWith('dm/')) {
+      if (!user) return json({ error: 'sign in required' }, 401)
+      if (path === 'dm') return json({ threads: await listDirectThreads(user) })
+      const username = decodeURIComponent(path.slice('dm/'.length))
+      if (!username || username.includes('/')) return json({ error: 'not found' }, 404)
+      return json(await getDirectThread(user, username))
+    }
     return json({ error: 'not found' }, 404)
   } catch (error) {
     return fail(error)
@@ -142,7 +160,7 @@ export async function POST(request: Request, ctx: Ctx) {
   const user = await userFromRequest(request)
 
   try {
-    if (path === 'auth/signup' || path === 'auth/login') {
+    if (path === 'auth/signup' || path === 'auth/login' || path.startsWith('auth/pgp/')) {
       if (rateLimited(`auth:${clientKey(request)}`, 20, 60_000)) return json({ error: 'slow down' }, 429)
     }
 
@@ -150,19 +168,16 @@ export async function POST(request: Request, ctx: Ctx) {
       const body = await readBody(request)
       const username = String(body.username ?? '').trim().toLowerCase()
       const password = String(body.password ?? '')
-      const pgpPublicKey = String(body.pgpPublicKey ?? '').trim()
-      const pgpFingerprint = String(body.pgpFingerprint ?? '').trim()
       if (!/^[a-z0-9_]{3,24}$/.test(username)) return json({ error: 'Username must be 3–24 letters, numbers, or underscores.' }, 400)
       if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
         return json({ error: 'Password must be 8 to 128 characters.' }, 400)
       }
-      if (pgpPublicKey.length > 8000 || pgpFingerprint.length > 80) return json({ error: 'PGP details are too long.' }, 400)
       const id = newId('usr')
       try {
         await sqlRun(
           `insert into users (id, username, password_hash, pgp_public_key, pgp_fingerprint, bio, created_at)
            values (?, ?, ?, ?, ?, '', ?)`,
-          [id, username, hashPassword(password), pgpPublicKey || null, pgpFingerprint || null, nowIso()]
+          [id, username, hashPassword(password), null, null, nowIso()]
         )
       } catch {
         return json({ error: 'That username is taken.' }, 409)
@@ -176,11 +191,134 @@ export async function POST(request: Request, ctx: Ctx) {
       const body = await readBody(request)
       const username = String(body.username ?? '').trim().toLowerCase()
       const password = String(body.password ?? '')
-      if (username.length > 24 || password.length > PASSWORD_MAX) return json({ error: 'Username or password is wrong.' }, 401)
+      if (username.length > 24 || password.length > PASSWORD_MAX) return json({ error: 'Invalid username or password' }, 401)
       const row = await sqlGet<{ id: string; password_hash: string }>('select id, password_hash from users where username = ?', [username])
-      if (!verifyPasswordOrDummy(password, row?.password_hash) || !row) return json({ error: 'Username or password is wrong.' }, 401)
+      if (!verifyPasswordOrDummy(password, row?.password_hash) || !row) return json({ error: 'Invalid username or password' }, 401)
       const token = await createSession(row.id)
       return json({ ok: true }, 200, { 'set-cookie': sessionCookie(token) })
+    }
+
+    if (path === 'auth/pgp/start') {
+      if (rateLimited(`pgp:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
+      const body = await readBody(request)
+      const purpose = String(body.purpose ?? '') as PgpChallengePurpose
+      if (purpose !== 'register' && purpose !== 'login' && purpose !== 'link') {
+        return json({ error: 'Unknown PGP challenge purpose.' }, 400)
+      }
+      if (purpose === 'link' && !user) return json({ error: 'sign in required' }, 401)
+
+      if (purpose === 'register') {
+        const username = String(body.username ?? '').trim().toLowerCase()
+        const password = String(body.password ?? '')
+        if (!/^[a-z0-9_]{3,24}$/.test(username)) return json({ error: 'Username must be 3–24 letters, numbers, or underscores.' }, 400)
+        if (password && (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX)) {
+          return json({ error: 'Password must be 8 to 128 characters.' }, 400)
+        }
+        const taken = await sqlGet<{ id: string }>('select id from users where username = ?', [username])
+        if (taken) return json({ error: 'That username is taken.' }, 409)
+        const parsed = await parsePublicKey(String(body.pgpPublicKey ?? ''))
+        if (await fingerprintTaken(parsed.fingerprint)) return json({ error: 'That PGP fingerprint is already registered.' }, 409)
+        const issued = await issuePgpChallenge({
+          purpose,
+          publicKey: parsed.armored,
+          username,
+          passwordHash: password ? hashPassword(password) : disabledPasswordHash()
+        })
+        return json(issued)
+      }
+
+      if (purpose === 'login') {
+        const identity = String(body.username ?? body.fingerprint ?? '').trim()
+        const fingerprint = isPgpFingerprint(identity) ? normalizeFingerprint(identity) : ''
+        const username = fingerprint ? '' : identity.toLowerCase()
+        const row = fingerprint
+          ? await sqlGet<{ id: string; username: string; pgp_public_key: string | null }>(
+              'select id, username, pgp_public_key from users where pgp_fingerprint = ?',
+              [fingerprint]
+            )
+          : await sqlGet<{ id: string; username: string; pgp_public_key: string | null }>(
+              'select id, username, pgp_public_key from users where username = ?',
+              [username]
+            )
+        if (!row?.pgp_public_key) return json({ error: 'PGP login is not available for that account.' }, 400)
+        const issued = await issuePgpChallenge({
+          purpose,
+          publicKey: row.pgp_public_key,
+          username: row.username,
+          userId: row.id
+        })
+        return json(issued)
+      }
+
+      if (!user) return json({ error: 'sign in required' }, 401)
+      const parsed = await parsePublicKey(String(body.pgpPublicKey ?? ''))
+      if (await fingerprintTaken(parsed.fingerprint, user.id)) {
+        return json({ error: 'That PGP fingerprint is already registered.' }, 409)
+      }
+      const issued = await issuePgpChallenge({
+        purpose: 'link',
+        publicKey: parsed.armored,
+        username: user.username,
+        userId: user.id
+      })
+      return json(issued)
+    }
+
+    if (path === 'auth/pgp/finish') {
+      if (rateLimited(`pgp-finish:${clientKey(request)}`, 20, 60_000)) return json({ error: 'slow down' }, 429)
+      const body = await readBody(request)
+      const purpose = String(body.purpose ?? '') as PgpChallengePurpose
+      if (purpose !== 'register' && purpose !== 'login' && purpose !== 'link') {
+        return json({ error: 'Unknown PGP challenge purpose.' }, 400)
+      }
+      if (purpose === 'link' && !user) return json({ error: 'sign in required' }, 401)
+      const proof = String(body.proof ?? body.signedChallenge ?? body.code ?? '')
+      const signed = proof.includes('BEGIN PGP SIGNED MESSAGE')
+      const challenge = await consumePgpChallenge({
+        challengeId: String(body.challengeId ?? ''),
+        purpose,
+        code: signed ? '' : proof,
+        signedChallenge: signed ? proof : String(body.signedChallenge ?? ''),
+        userId: purpose === 'link' ? user?.id : null
+      })
+
+      if (purpose === 'register') {
+        const username = String(challenge.username ?? '').trim().toLowerCase()
+        if (!/^[a-z0-9_]{3,24}$/.test(username) || !challenge.password_hash) {
+          return json({ error: 'That PGP challenge is invalid.' }, 400)
+        }
+        if (await fingerprintTaken(challenge.fingerprint)) return json({ error: 'That PGP fingerprint is already registered.' }, 409)
+        const id = newId('usr')
+        try {
+          await sqlRun(
+            `insert into users (id, username, password_hash, pgp_public_key, pgp_fingerprint, bio, created_at)
+             values (?, ?, ?, ?, ?, '', ?)`,
+            [id, username, challenge.password_hash, challenge.public_key, challenge.fingerprint, nowIso()]
+          )
+        } catch {
+          return json({ error: 'That username is taken.' }, 409)
+        }
+        if (username === 'snifflz') await ensureSnifflzMediator(await bazaarStore())
+        const token = await createSession(id)
+        return json({ ok: true, fingerprint: challenge.fingerprint }, 200, { 'set-cookie': sessionCookie(token) })
+      }
+
+      if (purpose === 'login') {
+        if (!challenge.user_id) return json({ error: 'That PGP challenge is invalid.' }, 400)
+        const token = await createSession(challenge.user_id)
+        return json({ ok: true }, 200, { 'set-cookie': sessionCookie(token) })
+      }
+
+      if (!user) return json({ error: 'sign in required' }, 401)
+      if (await fingerprintTaken(challenge.fingerprint, user.id)) {
+        return json({ error: 'That PGP fingerprint is already registered.' }, 409)
+      }
+      await sqlRun('update users set pgp_public_key = ?, pgp_fingerprint = ? where id = ?', [
+        challenge.public_key,
+        challenge.fingerprint,
+        user.id
+      ])
+      return json({ ok: true, fingerprint: challenge.fingerprint, pgpPublicKey: challenge.public_key })
     }
 
     if (path === 'auth/logout') {
@@ -190,7 +328,19 @@ export async function POST(request: Request, ctx: Ctx) {
 
     if (!user) return json({ error: 'sign in required' }, 401)
     const listingWrite = path === 'listings' || path === 'listings/update' || path.startsWith('listings/')
-    const body = await readBody(request, listingWrite ? 2_400_000 : 32_000)
+    const dmWrite = path === 'dm'
+    const body = await readBody(request, listingWrite ? 2_400_000 : dmWrite ? 40_000 : 32_000)
+
+    if (path === 'dm') {
+      if (rateLimited(`dm:${clientKey(request)}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
+      return json(
+        await sendDirectMessage(user, {
+          to: String(body.to ?? ''),
+          ciphertext: String(body.ciphertext ?? ''),
+          listingId: body.listingId == null ? null : String(body.listingId)
+        })
+      )
+    }
 
     if (path === 'categories') {
       if (rateLimited(`category:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
