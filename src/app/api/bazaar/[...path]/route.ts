@@ -11,6 +11,7 @@ import {
   PASSWORD_MIN,
   publicUser,
   readSessionToken,
+  saveAvatar,
   sessionCookie,
   userFromRequest,
   verifyPasswordOrDummy
@@ -47,7 +48,9 @@ import { createCategory, listCategories } from '@/lib/bazaar/categories'
 import { handleXmrpayWebhook } from '@/lib/bazaar/webhook'
 import { probeMoneroNode, signWebhook } from '@/lib/bazaar/xmrpay'
 import { getDirectThread, listDirectThreads, sendDirectMessage, unreadDirectCount } from '@/lib/bazaar/dm'
+import { deleteChatMessage, listChatMessages, postChatMessage } from '@/lib/bazaar/chat'
 import { listingCoverImage } from '@/lib/bazaar/metadata'
+import { parseAvatarImage } from '@/lib/bazaar/image'
 import {
   consumePgpChallenge,
   disabledPasswordHash,
@@ -168,6 +171,15 @@ export async function GET(request: Request, ctx: Ctx) {
       const username = decodeURIComponent(path.slice('dm/'.length))
       if (!username || username.includes('/')) return json({ error: 'not found' }, 404)
       return json(await getDirectThread(user, username))
+    }
+    if (path === 'chat') {
+      if (!user) return json({ error: 'sign in required' }, 401)
+      return json({
+        messages: await listChatMessages(user, {
+          after: url.searchParams.get('after'),
+          limit: url.searchParams.get('limit')
+        })
+      })
     }
     return json({ error: 'not found' }, 404)
   } catch (error) {
@@ -357,7 +369,8 @@ export async function POST(request: Request, ctx: Ctx) {
     if (!user) return json({ error: 'sign in required' }, 401)
     const listingWrite = path === 'listings' || path === 'listings/update' || path.startsWith('listings/')
     const dmWrite = path === 'dm'
-    const body = await readBody(request, listingWrite ? 2_400_000 : dmWrite ? 40_000 : 32_000)
+    const avatarWrite = path === 'account/avatar'
+    const body = await readBody(request, listingWrite ? 2_400_000 : avatarWrite ? 800_000 : dmWrite ? 40_000 : 32_000)
 
     if (path === 'dm') {
       if (rateLimited(`dm:${clientKey(request)}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
@@ -368,6 +381,16 @@ export async function POST(request: Request, ctx: Ctx) {
           listingId: body.listingId == null ? null : String(body.listingId)
         })
       )
+    }
+
+    if (path === 'chat') {
+      if (rateLimited(`chat:${user.id}`, 20, 60_000)) return json({ error: 'slow down' }, 429)
+      return json({ message: await postChatMessage(user, body.body) })
+    }
+    if (path === 'chat/delete') {
+      if (rateLimited(`chat-delete:${user.id}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
+      await deleteChatMessage(user, body.id)
+      return json({ ok: true })
     }
 
     if (path === 'categories') {
@@ -412,6 +435,13 @@ export async function POST(request: Request, ctx: Ctx) {
     }
     if (path === 'account/bio') {
       return json({ bio: await updateBio(user, String(body.bio ?? '')) })
+    }
+    if (path === 'account/avatar') {
+      if (rateLimited(`avatar:${user.id}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
+      const raw = body.avatarUrl === undefined ? body.avatar : body.avatarUrl
+      const avatarUrl = raw == null || raw === '' ? null : parseAvatarImage(raw)
+      await saveAvatar(user.id, avatarUrl)
+      return json({ avatarUrl })
     }
     if (path === 'account/password') {
       if (rateLimited(`password:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
@@ -479,6 +509,13 @@ export async function DELETE(request: Request, ctx: Ctx) {
   const user = await userFromRequest(request)
   try {
     if (!user) return json({ error: 'sign in required' }, 401)
+    if (path.startsWith('chat/')) {
+      const id = path.slice('chat/'.length)
+      if (!id || id.includes('/') || id === 'delete') return json({ error: 'not found' }, 404)
+      if (rateLimited(`chat-delete:${user.id}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
+      await deleteChatMessage(user, id)
+      return json({ ok: true })
+    }
     if (path !== 'mediators') return json({ error: 'not found' }, 404)
     if (rateLimited(`mediator:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
     await unregisterMediator(user)

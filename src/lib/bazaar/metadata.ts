@@ -57,6 +57,14 @@ export function bazaarLayoutMetadata(): Metadata {
   })
 }
 
+export function bazaarChatMetadata(): Metadata {
+  return bazaarShareMetadata({
+    title: 'Bazaar Chat · Leprechaun Bazaar',
+    description: 'Members-only community chat for signed-in Leprechaun Bazaar accounts. Sign in with a password or PGP key to read and post.',
+    path: '/bazaar/chat'
+  })
+}
+
 function clip(value: string, max: number): string {
   const text = value.replaceAll(/\s+/g, ' ').trim()
   if (text.length <= max) return text

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { bazaarGet, type ListingCard } from './api'
+import { BazaarAvatar } from './avatar'
 import { ListingThumb } from './listing-thumb'
 import { UsdEstimate } from './usd-estimate'
 
@@ -14,6 +15,7 @@ type Profile = {
   completedTrades: number
   pgpFingerprint: string | null
   pgpPublicKey: string | null
+  avatarUrl: string | null
   rating: string | null
   reviewCount: number
   listings: ListingCard[]
@@ -42,7 +44,10 @@ export function BazaarSeller({ username }: { username: string }) {
   if (!profile) return <p>{error || 'Loading seller…'}</p>
   return (
     <div>
-      <h2 className="text-2xl font-semibold">{profile.username}</h2>
+      <div className="flex items-center gap-3">
+        <BazaarAvatar username={profile.username} avatarUrl={profile.avatarUrl} size={64} />
+        <h2 className="text-2xl font-semibold">{profile.username}</h2>
+      </div>
       <p className="mt-2 text-sm">
         <Link className="underline" href={`/bazaar/messages?to=${encodeURIComponent(profile.username)}`}>
           Message seller

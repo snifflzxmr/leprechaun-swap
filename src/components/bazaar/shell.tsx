@@ -83,6 +83,11 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
         <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/account">
           Account
         </Link>
+        {me?.user ? (
+          <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href={`/bazaar/seller/${encodeURIComponent(me.user.username)}`}>
+            Profile
+          </Link>
+        ) : null}
         <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/messages">
           Messages
           {unread > 0 ? (
@@ -90,6 +95,9 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
               {unread}
             </span>
           ) : null}
+        </Link>
+        <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/chat">
+          Chat
         </Link>
         <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/settings">
           XMRPay

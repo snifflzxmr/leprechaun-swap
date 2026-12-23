@@ -1,5 +1,6 @@
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto'
 import { newId, nowIso, sqlGet, sqlRun } from './db'
+import { publicAvatarImage } from './image'
 
 export type BazaarUser = {
   id: string
@@ -11,6 +12,7 @@ export type BazaarUser = {
   bonded: number
   bond_xmr: string
   completed_trades: number
+  avatar_url?: string | null
   password_enabled?: number | boolean
 }
 
@@ -84,7 +86,7 @@ export async function userFromToken(token: string | undefined): Promise<BazaarUs
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null
   const row = await sqlGet<BazaarUser>(
     `select u.id, u.username, u.pgp_public_key, u.pgp_fingerprint, u.xmr_address, u.bio,
-            u.bonded, u.bond_xmr, u.completed_trades,
+            u.bonded, u.bond_xmr, u.completed_trades, u.avatar_url,
             case when u.password_hash like 'scrypt$%' then 1 else 0 end as password_enabled
        from sessions s join users u on u.id = s.user_id
       where s.token_hash = ? and s.expires_at > ?`,
@@ -133,6 +135,11 @@ export function publicUser(user: BazaarUser) {
     bonded: Boolean(user.bonded),
     bondXmr: user.bond_xmr,
     completedTrades: user.completed_trades,
+    avatarUrl: publicAvatarImage(user.avatar_url),
     passwordEnabled: Boolean(user.password_enabled)
   }
+}
+
+export async function saveAvatar(userId: string, avatarUrl: string | null) {
+  await sqlRun('update users set avatar_url = ? where id = ?', [avatarUrl, userId])
 }

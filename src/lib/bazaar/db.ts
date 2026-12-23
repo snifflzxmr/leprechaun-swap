@@ -174,6 +174,12 @@ export const BAZAAR_SCHEMA = [
       listing_id text,
       created_at text not null,
       read_at text
+    )`,
+  `create table if not exists bazaar_chat_messages (
+      id text primary key,
+      user_id text not null references users(id),
+      body text not null,
+      created_at text not null
     )`
 ]
 
@@ -253,7 +259,7 @@ function postgresStore(sql: NeonQueryFunction<false, false>): BazaarStore {
   }
 }
 
-async function tableColumns(store: BazaarStore, table: 'listings' | 'escrow' | 'mediators' | 'orders'): Promise<Set<string>> {
+async function tableColumns(store: BazaarStore, table: 'listings' | 'escrow' | 'mediators' | 'orders' | 'users'): Promise<Set<string>> {
   if (store.kind === 'sqlite') {
     const rows = await store.all<{ name: string }>(`pragma table_info(${table})`)
     return new Set(rows.map(row => row.name))
@@ -292,6 +298,12 @@ async function migrateStore(store: BazaarStore) {
   } else if (!orderColumns.has('shipping_note')) {
     await store.run('alter table orders add column shipping_note text')
   }
+  const userColumns = await tableColumns(store, 'users')
+  if (store.kind === 'postgres') {
+    await store.run('alter table users add column if not exists avatar_url text')
+  } else if (!userColumns.has('avatar_url')) {
+    await store.run('alter table users add column avatar_url text')
+  }
   await store.run('create unique index if not exists mediators_user_id_uidx on mediators(user_id)')
   await store.run(
     `create unique index if not exists users_pgp_fingerprint_uidx on users(pgp_fingerprint) where pgp_fingerprint is not null and pgp_fingerprint <> ''`
@@ -299,6 +311,7 @@ async function migrateStore(store: BazaarStore) {
   await store.run('create index if not exists pgp_challenges_expires_idx on pgp_challenges(expires_at)')
   await store.run('create index if not exists direct_messages_sender_idx on direct_messages(sender_id, created_at)')
   await store.run('create index if not exists direct_messages_recipient_idx on direct_messages(recipient_id, created_at)')
+  await store.run('create index if not exists bazaar_chat_messages_created_idx on bazaar_chat_messages(created_at)')
   const created = nowIso()
   for (const [id, slug, name] of DEFAULT_CATEGORIES) {
     if (store.kind === 'postgres') {

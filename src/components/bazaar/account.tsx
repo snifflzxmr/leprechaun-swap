@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { bazaarGet, bazaarPost, type Me } from './api'
+import { BazaarAvatar } from './avatar'
+import { compressAvatarImage } from './listing-image'
 
 type Challenge = {
   challengeId: string
@@ -23,6 +25,7 @@ export function BazaarAccount() {
   const [note, setNote] = useState('')
   const [copied, setCopied] = useState('')
   const [bio, setBio] = useState('')
+  const [avatarDraft, setAvatarDraft] = useState<string | null>(null)
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
 
@@ -30,6 +33,7 @@ export function BazaarAccount() {
     const data = await bazaarGet<Me>('me')
     setMe(data)
     setBio(data.user?.bio ?? '')
+    setAvatarDraft(data.user?.avatarUrl ?? null)
     if (!data.user) setError('Sign in to see orders.')
   }
 
@@ -87,10 +91,18 @@ export function BazaarAccount() {
     <div>
       <h2 className="text-xl font-semibold">Account</h2>
       {me?.user ? (
-        <p className="mt-2 text-sm">
-          {me.user.username} · {me.user.completedTrades} completed trades
-          {me.user.bonded ? ' · Bonded' : ''}
-        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <p className="text-sm">
+            {me.user.username} · {me.user.completedTrades} completed trades
+            {me.user.bonded ? ' · Bonded' : ''}
+          </p>
+          <Link
+            className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
+            href={`/bazaar/seller/${encodeURIComponent(me.user.username)}`}
+          >
+            View Profile
+          </Link>
+        </div>
       ) : (
         <p className="mt-2 text-sm">
           <Link className="underline" href="/bazaar/login">
@@ -99,6 +111,62 @@ export function BazaarAccount() {
         </p>
       )}
       {error ? <p className="mt-2 text-sm">{error}</p> : null}
+      {me?.user ? (
+        <div className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
+          <h3 className="font-semibold">Profile picture</h3>
+          <p className="text-txt-med-contrast mt-2 text-sm">PNG, JPEG, or WebP. The photo is cropped square and resized in this browser before upload.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <BazaarAvatar username={me.user.username} avatarUrl={avatarDraft} size={72} />
+            <div className="grid gap-2">
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={event => {
+                  const file = event.target.files?.[0]
+                  event.target.value = ''
+                  if (!file) return
+                  void compressAvatarImage(file)
+                    .then(image => {
+                      setAvatarDraft(image)
+                      setError('')
+                    })
+                    .catch(err => setError(err instanceof Error ? err.message : 'Could not use that photo'))
+                }}
+              />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
+                  onClick={() =>
+                    void bazaarPost<{ avatarUrl: string | null }>('account/avatar', { avatarUrl: avatarDraft })
+                      .then(async () => {
+                        setNote('Profile picture saved.')
+                        await refresh()
+                      })
+                      .catch(err => setError(err instanceof Error ? err.message : 'Could not save profile picture'))
+                  }
+                >
+                  Save picture
+                </button>
+                <button
+                  className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
+                  onClick={() =>
+                    void bazaarPost<{ avatarUrl: string | null }>('account/avatar', { avatarUrl: null })
+                      .then(async () => {
+                        setAvatarDraft(null)
+                        setNote('Profile picture removed.')
+                        await refresh()
+                      })
+                      .catch(err => setError(err instanceof Error ? err.message : 'Could not remove profile picture'))
+                  }
+                >
+                  Remove
+                </button>
+              </div>
+              {note ? <p className="text-sm">{note}</p> : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
       {me?.user ? (
         <div className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
           <h3 className="font-semibold">Seller bio</h3>

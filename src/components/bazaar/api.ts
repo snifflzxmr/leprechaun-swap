@@ -49,6 +49,7 @@ export type Me = {
     pgpFingerprint: string | null
     pgpPublicKey: string | null
     bio: string
+    avatarUrl: string | null
     passwordEnabled: boolean
   }
 }
@@ -67,6 +68,7 @@ export type ListingCard = {
   category: string
   priceXmr: string
   seller: string
+  sellerAvatarUrl: string | null
   bonded: boolean
   escrowEnabled: boolean
   pgpVerified: boolean

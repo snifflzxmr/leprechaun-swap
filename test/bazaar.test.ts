@@ -58,7 +58,7 @@ test('bazaar store stays on sqlite until a postgres url is set', async () => {
     assert.equal(db.bazaarStoreKind(), 'sqlite')
     assert.equal(db.getDb(), null)
     assert.equal(db.BAZAAR_SCHEMA.every(statement => statement.includes('create table if not exists')), true)
-    for (const table of ['users', 'sessions', 'listings', 'orders', 'messages', 'escrow', 'bids', 'reviews', 'webhook_logs', 'app_kv', 'bazaar_categories', 'pgp_challenges', 'direct_messages']) {
+    for (const table of ['users', 'sessions', 'listings', 'orders', 'messages', 'escrow', 'bids', 'reviews', 'webhook_logs', 'app_kv', 'bazaar_categories', 'pgp_challenges', 'direct_messages', 'bazaar_chat_messages']) {
       assert.equal(db.BAZAAR_SCHEMA.some(statement => statement.includes(`create table if not exists ${table}`)), true)
     }
     const store = await db.bazaarStore()
@@ -81,6 +81,9 @@ test('bazaar store stays on sqlite until a postgres url is set', async () => {
     assert.match(dbSource, /alter table listings add column if not exists images_json text/)
     assert.match(dbSource, /alter table escrow add column if not exists multisig_address text/)
     assert.match(dbSource, /alter table orders add column if not exists shipping_note text/)
+    assert.match(dbSource, /alter table users add column if not exists avatar_url text/)
+    const userColumns = await db.sqlAll<{ name: string }>('pragma table_info(users)')
+    assert.equal(userColumns.some(column => column.name === 'avatar_url'), true)
     const orderColumns = await db.sqlAll<{ name: string }>('pragma table_info(orders)')
     assert.equal(orderColumns.some(column => column.name === 'shipping_note'), true)
     assert.match(dbSource, /ensureSnifflzMediator/)

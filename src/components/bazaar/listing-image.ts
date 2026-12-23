@@ -37,6 +37,42 @@ export function safeListingImageSrc(value: string | null | undefined): string | 
   return null
 }
 
+const AVATAR_EDGE = 256
+const AVATAR_MAX_BYTES = 500_000
+
+/** Square-crop and compress a profile picture to about 256×256 JPEG/WebP under 500KB. */
+export async function compressAvatarImage(file: File): Promise<string> {
+  const type = file.type.toLowerCase()
+  if (type !== 'image/png' && type !== 'image/jpeg' && type !== 'image/webp') {
+    throw new Error('Use a PNG, JPEG, or WebP photo.')
+  }
+  const original = await readFile(file)
+  const image = await loadImage(original)
+  const edge = Math.min(image.width, image.height)
+  const sx = Math.max(0, Math.round((image.width - edge) / 2))
+  const sy = Math.max(0, Math.round((image.height - edge) / 2))
+  const canvas = document.createElement('canvas')
+  canvas.width = AVATAR_EDGE
+  canvas.height = AVATAR_EDGE
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Could not prepare that photo.')
+  ctx.drawImage(image, sx, sy, edge, edge, 0, 0, AVATAR_EDGE, AVATAR_EDGE)
+
+  const prefer = type === 'image/webp' ? 'image/webp' : 'image/jpeg'
+  let quality = 0.86
+  let output = canvasToDataUrl(canvas, prefer, quality)
+  while (dataUrlBytes(output) > AVATAR_MAX_BYTES && quality > 0.45) {
+    quality -= 0.1
+    output = canvasToDataUrl(canvas, prefer, quality)
+  }
+  if (dataUrlBytes(output) > AVATAR_MAX_BYTES) {
+    output = canvasToDataUrl(canvas, 'image/jpeg', 0.45)
+  }
+  if (dataUrlBytes(output) > AVATAR_MAX_BYTES) throw new Error('Photo is still too large after compression. Try a smaller image.')
+  if (!safeListingImageSrc(output)) throw new Error('Use a PNG, JPEG, or WebP photo.')
+  return output
+}
+
 /** Resize and compress a seller photo to a PNG/JPEG/WebP data URL under 250KB. */
 export async function compressListingImage(file: File): Promise<string> {
   const type = file.type.toLowerCase()

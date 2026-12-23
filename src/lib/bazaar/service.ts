@@ -8,7 +8,7 @@ import { addressAccepted, makeOrderAmount, paymentBundle, twelveDecimal, verifyO
 import type { BazaarUser } from './auth'
 import { BazaarError, looksLikeSeed } from './http'
 import { isCategorySlug, resolveListingCategory } from './categories'
-import { listingImagesFromStored, parseListingImages, serializeListingImages } from './image'
+import { listingImagesFromStored, parseListingImages, publicAvatarImage, serializeListingImages } from './image'
 import { validateCiphertext } from './pgp'
 
 export const UNPAID_ORDER_TTL_MS = 24 * 60 * 60 * 1000
@@ -39,12 +39,13 @@ export type ListingRow = {
   bonded: number
   completed_trades: number
   pgp_fingerprint: string | null
+  avatar_url: string | null
   rating: number | string | null
   review_count: number | string
 }
 
 const LISTING_SELECT = `
-  select l.*, u.username as seller_name, u.bonded, u.completed_trades, u.pgp_fingerprint,
+  select l.*, u.username as seller_name, u.bonded, u.completed_trades, u.pgp_fingerprint, u.avatar_url,
          (select avg(rating) from reviews r where r.seller_id = l.seller_id) as rating,
          (select count(*) from reviews r where r.seller_id = l.seller_id) as review_count
     from listings l join users u on u.id = l.seller_id
@@ -126,6 +127,7 @@ function publicListing(row: ListingRow) {
     bonded: Boolean(row.bonded),
     completedTrades: Number(row.completed_trades),
     pgpVerified: Boolean(row.pgp_fingerprint),
+    sellerAvatarUrl: publicAvatarImage(row.avatar_url),
     escrowEnabled: Boolean(row.payment_escrow),
     rating: row.rating ? Number(row.rating).toFixed(1) : null,
     reviewCount: Number(row.review_count),
@@ -619,7 +621,7 @@ export async function updateEscrow(user: BazaarUser, orderId: string, body: Reco
 export async function sellerProfile(username: string) {
   if (!/^[a-z0-9_]{3,24}$/.test(username)) return null
   const user = await sqlGet<Record<string, string | number | null>>(
-    'select id, username, bio, bonded, bond_xmr, completed_trades, pgp_fingerprint, pgp_public_key from users where username = ?',
+    'select id, username, bio, bonded, bond_xmr, completed_trades, pgp_fingerprint, pgp_public_key, avatar_url from users where username = ?',
     [username]
   )
   if (!user) return null
@@ -642,6 +644,7 @@ export async function sellerProfile(username: string) {
     completedTrades: Number(user.completed_trades),
     pgpFingerprint: user.pgp_fingerprint ? String(user.pgp_fingerprint) : null,
     pgpPublicKey: user.pgp_public_key ? String(user.pgp_public_key) : null,
+    avatarUrl: publicAvatarImage(user.avatar_url ? String(user.avatar_url) : null),
     rating: ratingRow?.rating ? Number(ratingRow.rating).toFixed(1) : null,
     reviewCount: Number(ratingRow?.n ?? 0),
     listings,
@@ -722,23 +725,28 @@ function parseMediatorProfile(body: Record<string, unknown>, fallbackName: strin
   return { displayName, blurb, feeNote, region, languages }
 }
 
+function publicMediator<T extends { avatar_url?: string | null }>(row: T) {
+  const avatarUrl = publicAvatarImage(row.avatar_url)
+  return { ...row, avatar_url: avatarUrl, avatarUrl }
+}
+
 export async function myMediatorProfile(user: BazaarUser) {
-  return (
-    (await sqlGet<{
-      id: string
-      display_name: string
-      blurb: string
-      fee_note: string
-      region: string
-      languages: string
-      username: string
-    }>(
-      `select m.id, m.display_name, m.blurb, m.fee_note, m.region, m.languages, u.username
-         from mediators m join users u on u.id = m.user_id
-        where m.user_id = ? and m.active = 1`,
-      [user.id]
-    )) ?? null
+  const row = await sqlGet<{
+    id: string
+    display_name: string
+    blurb: string
+    fee_note: string
+    region: string
+    languages: string
+    username: string
+    avatar_url: string | null
+  }>(
+    `select m.id, m.display_name, m.blurb, m.fee_note, m.region, m.languages, u.username, u.avatar_url
+       from mediators m join users u on u.id = m.user_id
+      where m.user_id = ? and m.active = 1`,
+    [user.id]
   )
+  return row ? publicMediator(row) : null
 }
 
 export async function saveMediatorProfile(user: BazaarUser, body: Record<string, unknown>) {
@@ -777,11 +785,23 @@ export async function unregisterMediator(user: BazaarUser) {
 }
 
 export async function listMediators() {
-  return sqlAll(
-    `select m.id, m.display_name, m.blurb, m.fee_note, m.region, m.languages, u.username, u.pgp_fingerprint, u.completed_trades
+  const rows = await sqlAll<{
+    id: string
+    display_name: string
+    blurb: string
+    fee_note: string
+    region: string
+    languages: string
+    username: string
+    pgp_fingerprint: string | null
+    completed_trades: number
+    avatar_url: string | null
+  }>(
+    `select m.id, m.display_name, m.blurb, m.fee_note, m.region, m.languages, u.username, u.pgp_fingerprint, u.completed_trades, u.avatar_url
        from mediators m join users u on u.id = m.user_id
       where m.active = 1`
   )
+  return rows.map(publicMediator)
 }
 
 export async function getSellerPay(userId: string) {
