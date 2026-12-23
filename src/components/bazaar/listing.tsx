@@ -8,6 +8,7 @@ import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 import { ListingGallery } from './listing-gallery'
 import { StarRating } from './stars'
+import { multiplyXmr } from '@/lib/bazaar/money'
 import { UsdEstimate } from './usd-estimate'
 
 type Listing = {
@@ -121,6 +122,11 @@ export function BazaarListing({ id }: { id: string }) {
       <aside className="rounded-2xl border border-[var(--hairline)] p-4">
         <div className="text-2xl font-semibold">{listing.priceXmr} XMR</div>
         <UsdEstimate amount={listing.priceXmr} suffix=" reference estimate" className="text-txt-med-contrast text-sm" />
+        {quantity > 1 ? (
+          <p className="mt-1 text-sm">
+            Total for {quantity}: {multiplyXmr(listing.priceXmr, quantity)} XMR
+          </p>
+        ) : null}
         <p className="mt-3 flex items-center gap-2 text-sm">
           <BazaarAvatar username={listing.seller} avatarUrl={listing.sellerAvatarUrl} size={32} />
           <Link className="underline" href={`/bazaar/seller/${listing.seller}`}>

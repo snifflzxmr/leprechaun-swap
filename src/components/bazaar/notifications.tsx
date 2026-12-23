@@ -38,12 +38,12 @@ export function BazaarNotificationBell() {
   }, [])
 
   return (
-    <div className="relative" ref={box}>
+    <div className="relative w-full sm:w-auto" ref={box}>
       <button
         type="button"
         className="rounded-full border border-[var(--hairline)] px-3 py-1"
         aria-expanded={open}
-        aria-label={unread > 0 ? `${unread} unread notifications` : 'Notifications'}
+        aria-label={unread > 0 ? `Alerts, ${unread} unread` : 'Alerts'}
         onClick={() => {
           setOpen(value => !value)
           void load()
@@ -55,7 +55,7 @@ export function BazaarNotificationBell() {
         ) : null}
       </button>
       {open ? (
-        <div className="absolute right-0 z-20 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-[var(--hairline)] bg-[var(--body)] p-3 shadow-lg">
+        <div className="relative z-30 mt-2 w-full rounded-2xl border border-[var(--hairline)] bg-[var(--body)] p-3 shadow-lg sm:absolute sm:right-0 sm:w-[min(22rem,calc(100vw-2rem))]">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold">Notifications</p>
             <button
