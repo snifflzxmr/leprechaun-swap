@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { bazaarGet, bazaarPost } from './api'
+import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 import { ListingGallery } from './listing-gallery'
 import { UsdEstimate } from './usd-estimate'
@@ -19,6 +20,7 @@ type Listing = {
   paymentDirect: boolean
   paymentEscrow: boolean
   seller: string
+  sellerIsAdmin: boolean
   sellerAvatarUrl: string | null
   bonded: boolean
   completedTrades: number
@@ -110,6 +112,7 @@ export function BazaarListing({ id }: { id: string }) {
           <Link className="underline" href={`/bazaar/seller/${listing.seller}`}>
             {listing.seller}
           </Link>
+          {listing.sellerIsAdmin ? <AdminBadge size="sm" /> : null}
         </p>
         <p className="mt-2 text-sm">
           <Link className="underline" href={`/bazaar/messages?to=${encodeURIComponent(listing.seller)}&listing=${encodeURIComponent(listing.id)}`}>

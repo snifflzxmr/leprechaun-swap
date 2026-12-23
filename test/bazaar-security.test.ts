@@ -66,6 +66,7 @@ test('session cookies and password checks stay hardened', { concurrency: false }
   })
   assert.equal('password_hash' in user, false)
   assert.equal('passwordHash' in user, false)
+  assert.equal(user.isAdmin, false)
 })
 
 test('agent urls cannot target metadata or private hosts', { concurrency: false }, async () => {

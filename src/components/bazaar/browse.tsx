@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { bazaarGet, type BazaarCategory, type ListingCard } from './api'
+import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 import { ListingThumb } from './listing-thumb'
 import { UsdEstimate } from './usd-estimate'
@@ -126,6 +127,7 @@ export function BazaarBrowse() {
               <Link className="underline" href={`/bazaar/seller/${listing.seller}`}>
                 {listing.seller}
               </Link>
+              {listing.sellerIsAdmin ? <AdminBadge size="sm" /> : null}
               <span>{listing.completedTrades} trades</span>
               {listing.rating ? <span>{listing.rating}★</span> : null}
               {listing.escrowEnabled ? <span className="rounded-full border border-[var(--hairline)] px-2 py-0.5">Escrow</span> : null}

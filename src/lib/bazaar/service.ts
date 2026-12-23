@@ -5,7 +5,7 @@ import { isValidMoneroAddress } from '@/lib/monero-address'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import { compareXmr, validAmount } from './money'
 import { addressAccepted, makeOrderAmount, paymentBundle, twelveDecimal, verifyOnChain } from './xmrpay'
-import type { BazaarUser } from './auth'
+import { isBazaarAdminUsername, type BazaarUser } from './auth'
 import { BazaarError, looksLikeSeed } from './http'
 import { isCategorySlug, resolveListingCategory } from './categories'
 import { listingImagesFromStored, parseListingImages, publicAvatarImage, serializeListingImages } from './image'
@@ -124,6 +124,7 @@ function publicListing(row: ListingRow) {
     paymentDirect: Boolean(row.payment_direct),
     paymentEscrow: Boolean(row.payment_escrow),
     seller: row.seller_name,
+    sellerIsAdmin: isBazaarAdminUsername(row.seller_name),
     bonded: Boolean(row.bonded),
     completedTrades: Number(row.completed_trades),
     pgpVerified: Boolean(row.pgp_fingerprint),
@@ -638,6 +639,7 @@ export async function sellerProfile(username: string) {
   )
   return {
     username: String(user.username),
+    isAdmin: isBazaarAdminUsername(String(user.username)),
     bio: String(user.bio ?? ''),
     bonded: Boolean(user.bonded),
     bondXmr: String(user.bond_xmr ?? '0'),
@@ -725,9 +727,9 @@ function parseMediatorProfile(body: Record<string, unknown>, fallbackName: strin
   return { displayName, blurb, feeNote, region, languages }
 }
 
-function publicMediator<T extends { avatar_url?: string | null }>(row: T) {
+function publicMediator<T extends { avatar_url?: string | null; username: string }>(row: T) {
   const avatarUrl = publicAvatarImage(row.avatar_url)
-  return { ...row, avatar_url: avatarUrl, avatarUrl }
+  return { ...row, avatar_url: avatarUrl, avatarUrl, isAdmin: isBazaarAdminUsername(row.username) }
 }
 
 export async function myMediatorProfile(user: BazaarUser) {

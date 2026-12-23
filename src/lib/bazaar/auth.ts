@@ -124,6 +124,11 @@ export async function changePassword(userId: string, currentPassword: string, ne
   await sqlRun('update users set password_hash = ? where id = ?', [hashPassword(nextPassword), userId])
 }
 
+/** Server-side Bazaar admin check. Derived only from the stored username. */
+export function isBazaarAdminUsername(username: string): boolean {
+  return username.trim().toLowerCase() === 'snifflz'
+}
+
 export function publicUser(user: BazaarUser) {
   return {
     id: user.id,
@@ -136,7 +141,8 @@ export function publicUser(user: BazaarUser) {
     bondXmr: user.bond_xmr,
     completedTrades: user.completed_trades,
     avatarUrl: publicAvatarImage(user.avatar_url),
-    passwordEnabled: Boolean(user.password_enabled)
+    passwordEnabled: Boolean(user.password_enabled),
+    isAdmin: isBazaarAdminUsername(user.username)
   }
 }
 

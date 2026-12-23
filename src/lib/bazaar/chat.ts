@@ -1,4 +1,4 @@
-import type { BazaarUser } from './auth'
+import { isBazaarAdminUsername, type BazaarUser } from './auth'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import { BazaarError, looksLikeSeed } from './http'
 import { publicAvatarImage } from './image'
@@ -29,6 +29,7 @@ export type ChatMessage = {
   pgpFingerprint: string | null
   avatarUrl: string | null
   isMediator: boolean
+  isAdmin: boolean
   mine: boolean
 }
 
@@ -54,6 +55,7 @@ function publicMessage(row: ChatRow, viewerId: string): ChatMessage {
     pgpFingerprint: truncatedFingerprint(fingerprint),
     avatarUrl: publicAvatarImage(row.avatar_url),
     isMediator: asBool(row.is_mediator),
+    isAdmin: isBazaarAdminUsername(row.username),
     mine: row.user_id === viewerId
   }
 }

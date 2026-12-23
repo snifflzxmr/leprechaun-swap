@@ -4741,3 +4741,99 @@ h2 {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.bazaar-admin-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--lp-gold-bright) 78%, var(--lp-emerald-bright));
+  background-image: linear-gradient(135deg, #041910 0%, #0a4f32 38%, #0c6e42 62%, #b48b2c 100%);
+  color: #f6e7b4;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  box-shadow:
+    0 0 14px rgba(245, 158, 11, 0.28),
+    0 0 10px color-mix(in oklab, var(--lp-emerald-bright) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  vertical-align: middle;
+}
+
+.bazaar-admin-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 26%, rgba(255, 248, 220, 0.42) 48%, transparent 70%);
+  transform: translateX(-130%);
+  animation: bazaar-admin-sheen 2.8s ease-in-out infinite;
+}
+
+.bazaar-admin-badge-icon,
+.bazaar-admin-badge-label {
+  position: relative;
+  z-index: 2;
+}
+
+.bazaar-admin-badge-icon {
+  flex-shrink: 0;
+}
+
+.bazaar-admin-badge-crown,
+.bazaar-admin-badge-shield {
+  fill: #f0c85a;
+}
+
+.bazaar-admin-badge-star {
+  fill: #0a3d28;
+}
+
+.bazaar-admin-badge-sm {
+  gap: 0.22rem;
+  padding: 0.14rem 0.46rem 0.14rem 0.32rem;
+  font-size: 0.58rem;
+}
+
+.bazaar-admin-badge-sm .bazaar-admin-badge-icon {
+  width: 0.72rem;
+  height: 0.72rem;
+}
+
+.bazaar-admin-badge-md {
+  gap: 0.34rem;
+  padding: 0.28rem 0.72rem 0.28rem 0.5rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  box-shadow:
+    0 0 18px rgba(245, 158, 11, 0.34),
+    0 0 14px color-mix(in oklab, var(--lp-emerald-bright) 32%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.bazaar-admin-badge-md .bazaar-admin-badge-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+@keyframes bazaar-admin-sheen {
+  0%,
+  52% {
+    transform: translateX(-130%);
+  }
+  78%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bazaar-admin-badge::after {
+    animation: none;
+    opacity: 0;
+  }
+}

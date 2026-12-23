@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { bazaarGet, bazaarPost, type Me } from './api'
+import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 
 const CHAT_BODY_MAX = 1000
@@ -17,6 +18,7 @@ type ChatMessage = {
   pgpFingerprint: string | null
   avatarUrl: string | null
   isMediator: boolean
+  isAdmin: boolean
   mine: boolean
 }
 
@@ -163,6 +165,7 @@ export function BazaarChat() {
                 <Link className="font-medium underline" href={`/bazaar/seller/${encodeURIComponent(message.username)}`}>
                   {message.username}
                 </Link>
+                {message.isAdmin ? <AdminBadge size="sm" /> : null}
                 {message.pgpVerified ? (
                   <span className="rounded-full border border-[var(--lp-gold)] px-2 py-0.5 text-[10px] tracking-wide text-[var(--lp-gold)] uppercase">
                     PGP{message.pgpFingerprint ? ` ${message.pgpFingerprint}` : ''}
