@@ -148,6 +148,31 @@ export const BAZAAR_SCHEMA = [
       is_default integer not null default 0,
       created_by text,
       created_at text not null
+    )`,
+  `create table if not exists pgp_challenges (
+      id text primary key,
+      purpose text not null,
+      username text,
+      user_id text,
+      fingerprint text not null,
+      public_key text not null,
+      password_hash text,
+      code_hash text not null,
+      challenge text not null,
+      expires_at text not null,
+      consumed_at text,
+      created_at text not null
+    )`,
+  `create table if not exists direct_messages (
+      id text primary key,
+      sender_id text not null references users(id),
+      recipient_id text not null references users(id),
+      ciphertext text not null,
+      sender_fingerprint text,
+      recipient_fingerprint text,
+      listing_id text,
+      created_at text not null,
+      read_at text
     )`
 ]
 
@@ -261,6 +286,12 @@ async function migrateStore(store: BazaarStore) {
     await store.run('alter table mediators add column active integer not null default 1')
   }
   await store.run('create unique index if not exists mediators_user_id_uidx on mediators(user_id)')
+  await store.run(
+    `create unique index if not exists users_pgp_fingerprint_uidx on users(pgp_fingerprint) where pgp_fingerprint is not null and pgp_fingerprint <> ''`
+  )
+  await store.run('create index if not exists pgp_challenges_expires_idx on pgp_challenges(expires_at)')
+  await store.run('create index if not exists direct_messages_sender_idx on direct_messages(sender_id, created_at)')
+  await store.run('create index if not exists direct_messages_recipient_idx on direct_messages(recipient_id, created_at)')
   const created = nowIso()
   for (const [id, slug, name] of DEFAULT_CATEGORIES) {
     if (store.kind === 'postgres') {

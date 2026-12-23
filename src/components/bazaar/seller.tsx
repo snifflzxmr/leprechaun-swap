@@ -38,6 +38,11 @@ export function BazaarSeller({ username }: { username: string }) {
   return (
     <div>
       <h2 className="text-2xl font-semibold">{profile.username}</h2>
+      <p className="mt-2 text-sm">
+        <Link className="underline" href={`/bazaar/messages?to=${encodeURIComponent(profile.username)}`}>
+          Message seller
+        </Link>
+      </p>
       <p className="mt-2 text-sm">{profile.bio || 'No bio yet.'}</p>
       <p className="text-txt-med-contrast mt-2 text-sm">
         {profile.bonded ? `Bonded · ${profile.bondXmr} XMR` : 'Not bonded'} · {profile.completedTrades} completed trades

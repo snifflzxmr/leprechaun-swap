@@ -70,6 +70,9 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
         <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/account">
           Account
         </Link>
+        <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/messages">
+          Messages
+        </Link>
         <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/settings">
           XMRPay
         </Link>
