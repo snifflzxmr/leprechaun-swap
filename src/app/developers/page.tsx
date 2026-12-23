@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Footer } from '@/components/footer/footer'
+import { PlainSiteHeader } from '@/components/plain-site-header'
 import { AppConfig } from '@/config'
 import { CORE_MCP } from '@/lib/agent/core-mcp'
 import {
@@ -85,16 +86,7 @@ function Code({ children }: { children: React.ReactNode }) {
 export default function DevelopersPage() {
   return (
     <main className="bg-body min-h-screen">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center justify-between p-4">
-          <Link href="/" className="text-txt-high-contrast text-sm font-semibold">
-            Leprechaun Swap
-          </Link>
-          <Link href="/" className="text-txt-med-contrast text-sm underline">
-            Open the swap interface
-          </Link>
-        </div>
-      </header>
+      <PlainSiteHeader />
 
       <NonceScript type="application/ld+json" html={jsonForInlineScript(developersJsonLd)} />
       <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28">

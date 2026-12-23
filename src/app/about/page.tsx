@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Footer } from '@/components/footer/footer'
+import { PlainSiteHeader } from '@/components/plain-site-header'
 import { AppConfig } from '@/config'
 import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
@@ -31,16 +32,7 @@ const aboutJsonLd = {
 export default function AboutPage() {
   return (
     <main lang="en" className="bg-body min-h-screen">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center justify-between p-4">
-          <Link href="/" className="text-txt-high-contrast text-sm font-semibold">
-            Leprechaun Swap
-          </Link>
-          <Link href="/" className="text-txt-med-contrast text-sm underline">
-            Open the swap interface
-          </Link>
-        </div>
-      </header>
+      <PlainSiteHeader />
       <NonceScript type="application/ld+json" html={jsonForInlineScript(aboutJsonLd)} />
       <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">About Leprechaun Swap</h1>

@@ -1,8 +1,10 @@
 import { Footer } from '@/components/footer/footer'
+import { PlainSiteHeader } from '@/components/plain-site-header'
 
 export default function TermsPage() {
   return (
     <>
+      <PlainSiteHeader />
       <div className="max-w-2xl mx-auto px-6 pt-6 pb-28 prose">
         <h1>Terms of Use – Leprechaun Swap</h1>
         <p>By using this site you agree that:</p>

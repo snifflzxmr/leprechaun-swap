@@ -285,6 +285,7 @@ ${scanRow()}
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>
 <a href="/nojs/rescue?theme=${theme}">Stuck swap rescue</a>
 <a href="/">Main swap</a>
+<a href="/bazaar">Market</a>
 <a href="/privacy">Privacy</a>
 </div>
 <p class="fine">${escapeHtml(note ?? 'No account. The addresses you type are used to build this quote and are not stored.')}</p>
@@ -305,7 +306,8 @@ export function htmlResponse(document: string, status = 200, headers?: Record<st
 
 export function themeLinks(theme: NojsTheme, path: string): string {
   const href = (next: NojsTheme) => `${path}${path.includes('?') ? '&' : '?'}theme=${next}`
-  return `<nav class="themes" aria-label="Theme">
+  return `<nav class="themes" aria-label="Site">
+<a href="/bazaar">Market</a>
 <a href="${href('forest')}" ${theme === 'forest' ? 'aria-current="true"' : ''}>Forest</a>
 <a href="${href('plasma')}" ${theme === 'plasma' ? 'aria-current="true"' : ''}>Plasma</a>
 </nav>`
