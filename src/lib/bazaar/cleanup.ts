@@ -210,6 +210,40 @@ export async function ensureSnifflzMediator(store: BazaarStore) {
   }
 }
 
+export const SNIFFLZ_PGP_FINGERPRINT = '8427E134CA86E71C6ACC5DCAF6B5BDEFCF72C42F'
+export const SNIFFLZ_PGP_PUBLIC_KEY = `-----BEGIN PGP PUBLIC KEY BLOCK-----
+Comment: PGPony - PGPony.app
+
+xjMEapDvEBYJKwYBBAHaRw8BAQdAvNZXMPeCmqB661Zm2Pfa12kKTyVVPKZ9Lf1L
+KkFTHyHNJ3NuaWZmbHogPHNuaWZmbHouY2VkYXIyNTJAcGFzc21haWwubmV0PsKI
+BBMWCAAwBYJqkO8QAhsDBAsJCAcEFQgJChYhBIQn4TTKhuccasxdyva1ve/PcsQv
+BQkDww/AAAoJEPa1ve/PcsQv3nYA/2LIlKww/FYluhfgExOVClD8k3KCZ00bDEpO
+3B+PT1MWAP40PXgVfLfOQQag59fORzhY39RIlKvFVh4mQTOHyYLoBs44BGqQ7xAS
+CisGAQQBl1UBBQEBB0BuCme/eV3iu7WW/Jmokhr/LHXT9fp86W7ZI5cfv1kBVQMB
+CAfCYQQYFggACQWCapDvEAIbDAAKCRD2tb3vz3LEL/voAQDT92MQqq6mtkbrC0Zg
+bsCcU8s9Oayw4PJ+tVMVLO22wwD/XCNws4p/8TTGx+k5OM4H/5X4aEp2vP4DeIw4
+z0tsHgY=
+=GAfK
+-----END PGP PUBLIC KEY BLOCK-----`
+
+/**
+ * One-time link of the verified PGP public key to the existing `snifflz` account.
+ * Never creates a user, never overwrites an already linked fingerprint, and
+ * never writes the key if another account already holds it.
+ */
+export async function ensureSnifflzPgpKey(store: BazaarStore) {
+  await store.run(
+    `update users
+        set pgp_public_key = ?, pgp_fingerprint = ?
+      where lower(username) = ?
+        and pgp_fingerprint is null
+        and not exists (
+          select 1 from users as taken where taken.pgp_fingerprint = ?
+        )`,
+    [SNIFFLZ_PGP_PUBLIC_KEY, SNIFFLZ_PGP_FINGERPRINT, SNIFFLZ_USERNAME, SNIFFLZ_PGP_FINGERPRINT]
+  )
+}
+
 /** Fill empty or leftover placeholder webhook secrets for remaining real sellers. */
 export async function rotateMissingWebhookSecrets(store: BazaarStore) {
   const secrets = await store.all<{ user_id: string; webhook_secret: string | null }>('select user_id, webhook_secret from seller_pay')
