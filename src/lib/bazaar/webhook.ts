@@ -1,5 +1,5 @@
 import { sqlGet } from './db'
-import { logWebhook, markPaid } from './service'
+import { expireStaleOrders, logWebhook, markPaid } from './service'
 import { isFreshEventTs, verifyWebhook } from './xmrpay'
 
 export type WebhookHandleResult = {
@@ -68,7 +68,9 @@ export async function handleXmrpayWebhook(
     return reject(order.id, payload.event, txid, 'watch mode is not enabled', 403)
   }
 
-  if (order.status === 'pending_payment') {
+  await expireStaleOrders()
+  const latest = await sqlGet<{ status: string }>('select status from orders where id = ?', [order.id])
+  if (latest?.status === 'pending_payment') {
     await markPaid(order.id, order.listing_id, txid)
   }
   await logWebhook({ orderId: order.id, event: payload.event, txid, accepted: true, reason: 'accepted' })

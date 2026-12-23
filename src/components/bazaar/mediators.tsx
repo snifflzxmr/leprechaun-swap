@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { bazaarDelete, bazaarGet, bazaarPost } from './api'
 
@@ -11,6 +12,7 @@ type Mediator = {
   region: string
   languages: string
   username: string
+  pgp_fingerprint: string | null
 }
 
 type ProfileForm = {
@@ -148,7 +150,11 @@ export function BazaarMediators() {
             <h3 className="font-semibold">{mediator.display_name}</h3>
             <p className="mt-1 text-sm">{mediator.blurb}</p>
             <p className="text-txt-med-contrast mt-2 text-xs">
-              {mediator.fee_note} · {mediator.region} · {mediator.languages} · {mediator.username}
+              {mediator.fee_note} · {mediator.region} · {mediator.languages} ·{' '}
+              <Link className="underline" href={`/bazaar/seller/${mediator.username}`}>
+                {mediator.username}
+              </Link>
+              {mediator.pgp_fingerprint ? ` · PGP ${mediator.pgp_fingerprint}` : ''}
             </p>
           </article>
         ))}

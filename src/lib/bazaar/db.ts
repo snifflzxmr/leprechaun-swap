@@ -86,7 +86,8 @@ export const BAZAAR_SCHEMA = [
       created_at text not null,
       paid_at text,
       fulfilled_at text,
-      completed_at text
+      completed_at text,
+      shipping_note text
     )`,
   `create table if not exists messages (
       id text primary key,
@@ -252,7 +253,7 @@ function postgresStore(sql: NeonQueryFunction<false, false>): BazaarStore {
   }
 }
 
-async function tableColumns(store: BazaarStore, table: 'listings' | 'escrow' | 'mediators'): Promise<Set<string>> {
+async function tableColumns(store: BazaarStore, table: 'listings' | 'escrow' | 'mediators' | 'orders'): Promise<Set<string>> {
   if (store.kind === 'sqlite') {
     const rows = await store.all<{ name: string }>(`pragma table_info(${table})`)
     return new Set(rows.map(row => row.name))
@@ -284,6 +285,12 @@ async function migrateStore(store: BazaarStore) {
     await store.run('alter table mediators add column if not exists active integer not null default 1')
   } else if (!mediatorColumns.has('active')) {
     await store.run('alter table mediators add column active integer not null default 1')
+  }
+  const orderColumns = await tableColumns(store, 'orders')
+  if (store.kind === 'postgres') {
+    await store.run('alter table orders add column if not exists shipping_note text')
+  } else if (!orderColumns.has('shipping_note')) {
+    await store.run('alter table orders add column shipping_note text')
   }
   await store.run('create unique index if not exists mediators_user_id_uidx on mediators(user_id)')
   await store.run(

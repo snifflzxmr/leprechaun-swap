@@ -1,14 +1,9 @@
-import type { Metadata } from 'next'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { BazaarShell } from '@/components/bazaar/shell'
-import { AppConfig } from '@/config'
+import { bazaarLayoutMetadata } from '@/lib/bazaar/metadata'
 
-export const metadata: Metadata = {
-  title: 'Leprechaun Bazaar',
-  description: 'Non-custodial Monero marketplace on Leprechaun Swap. Pay the seller directly with XMRPay.',
-  alternates: { canonical: `${AppConfig.baseUrl}/bazaar` }
-}
+export const metadata = bazaarLayoutMetadata()
 
 export default function BazaarLayout({ children }: { children: React.ReactNode }) {
   return (

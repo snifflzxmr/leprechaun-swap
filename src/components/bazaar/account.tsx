@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { bazaarGet, bazaarPost, type Me } from './api'
 
@@ -12,6 +13,7 @@ type Challenge = {
 }
 
 export function BazaarAccount() {
+  const router = useRouter()
   const [me, setMe] = useState<Me | null>(null)
   const [orders, setOrders] = useState<Array<{ id: string; title: string; status: string; amount_xmr: string }>>([])
   const [error, setError] = useState('')
@@ -20,10 +22,14 @@ export function BazaarAccount() {
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [note, setNote] = useState('')
   const [copied, setCopied] = useState('')
+  const [bio, setBio] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
 
   async function refresh() {
     const data = await bazaarGet<Me>('me')
     setMe(data)
+    setBio(data.user?.bio ?? '')
     if (!data.user) setError('Sign in to see orders.')
   }
 
@@ -95,6 +101,98 @@ export function BazaarAccount() {
       {error ? <p className="mt-2 text-sm">{error}</p> : null}
       {me?.user ? (
         <div className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
+          <h3 className="font-semibold">Seller bio</h3>
+          <textarea
+            className="mt-3 min-h-24 w-full rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
+            maxLength={400}
+            value={bio}
+            onChange={event => setBio(event.target.value)}
+            placeholder="Short public bio. Never paste a seed phrase."
+          />
+          <p className="text-txt-med-contrast mt-1 text-xs">{bio.length}/400</p>
+          <button
+            className="mt-2 rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
+            onClick={() =>
+              void bazaarPost<{ bio: string }>('account/bio', { bio })
+                .then(data => {
+                  setBio(data.bio)
+                  setNote('Bio saved.')
+                  setError('')
+                })
+                .catch(err => setError(err instanceof Error ? err.message : 'Could not save bio'))
+            }
+          >
+            Save bio
+          </button>
+        </div>
+      ) : null}
+      {me?.user ? (
+        <div className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
+          <h3 className="font-semibold">Password</h3>
+          {me.user.passwordEnabled ? (
+            <p className="text-txt-med-contrast mt-2 text-sm">Change the password for this account. Current password is required.</p>
+          ) : (
+            <p className="text-txt-med-contrast mt-2 text-sm">This account is PGP-only. Set a password while signed in if you also want password login.</p>
+          )}
+          <div className="mt-3 grid gap-2">
+            {me.user.passwordEnabled ? (
+              <input
+                className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
+                type="password"
+                autoComplete="current-password"
+                placeholder="Current password"
+                value={currentPassword}
+                onChange={event => setCurrentPassword(event.target.value)}
+              />
+            ) : null}
+            <input
+              className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
+              type="password"
+              autoComplete="new-password"
+              placeholder="New password"
+              value={newPassword}
+              onChange={event => setNewPassword(event.target.value)}
+            />
+            <button
+              className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
+              onClick={() =>
+                void bazaarPost('account/password', { currentPassword, newPassword })
+                  .then(() => {
+                    setCurrentPassword('')
+                    setNewPassword('')
+                    setNote(me.user?.passwordEnabled ? 'Password changed.' : 'Password set.')
+                    setError('')
+                    return refresh()
+                  })
+                  .catch(err => setError(err instanceof Error ? err.message : 'Could not update password'))
+              }
+            >
+              {me.user.passwordEnabled ? 'Change password' : 'Set password'}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {me?.user ? (
+        <div className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
+          <h3 className="font-semibold">Sessions</h3>
+          <p className="text-txt-med-contrast mt-2 text-sm">Sign out every browser session for this account.</p>
+          <button
+            className="mt-3 rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
+            onClick={() =>
+              void bazaarPost('auth/logout-all')
+                .then(() => {
+                  router.push('/bazaar/login')
+                  router.refresh()
+                })
+                .catch(err => setError(err instanceof Error ? err.message : 'Could not sign out sessions'))
+            }
+          >
+            Sign out all sessions
+          </button>
+        </div>
+      ) : null}
+      {me?.user ? (
+        <div className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
           <h3 className="font-semibold">PGP key</h3>
           <p className="text-txt-med-contrast mt-2 text-sm">Link a verified public key to sign in with PGP and receive encrypted messages. Private keys never leave your device.</p>
           {me.user.pgpFingerprint ? (
@@ -126,6 +224,9 @@ export function BazaarAccount() {
                 {me.user.pgpFingerprint ? 'Replace with a new armored public key' : 'Armored PGP public key'}
                 <textarea className="min-h-36 rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 font-mono text-xs" value={pgp} onChange={event => setPgp(event.target.value)} />
               </label>
+              {me.user.pgpFingerprint ? (
+                <p className="text-sm">Replacing this key means previously encrypted DMs to the old key cannot be decrypted with the new key.</p>
+              ) : null}
               <button className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm" onClick={() => void startLink()}>
                 Verify PGP key
               </button>

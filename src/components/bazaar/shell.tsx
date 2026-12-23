@@ -8,12 +8,25 @@ import { bazaarGet, bazaarPost, type Me } from './api'
 
 export function BazaarShell({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null)
+  const [unread, setUnread] = useState(0)
   const [node, setNode] = useState<string>('Checking Leprechaun Monero Node…')
   const router = useRouter()
   const pathname = usePathname()
 
   useEffect(() => {
-    void bazaarGet<Me>('me').then(setMe).catch(() => setMe({ user: null }))
+    void bazaarGet<Me>('me')
+      .then(data => {
+        setMe(data)
+        if (!data.user) {
+          setUnread(0)
+          return
+        }
+        return bazaarGet<{ unread: number }>('dm/unread').then(count => setUnread(count.unread))
+      })
+      .catch(() => {
+        setMe({ user: null })
+        setUnread(0)
+      })
   }, [pathname])
 
   useEffect(() => {
@@ -72,6 +85,11 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
         </Link>
         <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/messages">
           Messages
+          {unread > 0 ? (
+            <span className="ml-1 rounded-full bg-[var(--lp-emerald)] px-1.5 py-0.5 text-[10px] text-white" aria-label={`${unread} unread messages`}>
+              {unread}
+            </span>
+          ) : null}
         </Link>
         <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/settings">
           XMRPay

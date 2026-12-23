@@ -14,9 +14,11 @@ type SellerListing = ListingCard & {
   shipsFrom: string | null
   auctionEndsAt: string | null
   images: string[]
+  paymentDirect: boolean
+  paymentEscrow: boolean
 }
 
-type OrderRow = { id: string; title: string; status: string; amount_xmr: string }
+type OrderRow = { id: string; title: string; status: string; amount_xmr: string; seller_id: string }
 
 const emptyForm = {
   title: '',
@@ -53,7 +55,7 @@ export function BazaarSell() {
   async function reload() {
     const [mine, orderData, categoryData] = await Promise.all([
       bazaarGet<{ listings: SellerListing[] }>('my-listings'),
-      bazaarGet<{ orders: OrderRow[] }>('orders'),
+      bazaarGet<{ orders: OrderRow[] }>('orders?role=seller'),
       bazaarGet<{ categories: BazaarCategory[] }>('categories')
     ])
     setListings(mine.listings)
@@ -85,13 +87,13 @@ export function BazaarSell() {
       priceXmr: listing.priceXmr,
       stock: String(listing.stock ?? 1),
       xmrAddress: '',
-      paymentDirect: true,
-      paymentEscrow: listing.escrowEnabled,
+      paymentDirect: listing.paymentDirect,
+      paymentEscrow: listing.paymentEscrow,
       digitalContent: '',
       shipsFrom: listing.shipsFrom ?? '',
       auctionEndsAt: listing.auctionEndsAt ?? '',
       images: listing.images?.length ? listing.images : listing.image ? [listing.image] : [],
-      status: listing.status === 'paused' ? 'paused' : 'active'
+      status: listing.status === 'paused' || listing.status === 'sold' ? listing.status : 'active'
     })
   }
 
@@ -167,17 +169,15 @@ export function BazaarSell() {
           <select className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={form.status} onChange={event => set('status', event.target.value)}>
             <option value="active">Active</option>
             <option value="paused">Paused</option>
+            <option value="sold">Sold</option>
           </select>
-        ) : (
-          <>
-            <label className="flex gap-2 text-sm">
-              <input type="checkbox" checked={form.paymentDirect} onChange={event => set('paymentDirect', event.target.checked)} /> Direct XMRPay
-            </label>
-            <label className="flex gap-2 text-sm">
-              <input type="checkbox" checked={form.paymentEscrow} onChange={event => set('paymentEscrow', event.target.checked)} /> 2-of-3 escrow
-            </label>
-          </>
-        )}
+        ) : null}
+        <label className="flex gap-2 text-sm">
+          <input type="checkbox" checked={form.paymentDirect} onChange={event => set('paymentDirect', event.target.checked)} /> Direct XMRPay
+        </label>
+        <label className="flex gap-2 text-sm">
+          <input type="checkbox" checked={form.paymentEscrow} onChange={event => set('paymentEscrow', event.target.checked)} /> 2-of-3 escrow
+        </label>
         <button className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white">{editingId ? 'Save listing' : 'Publish listing'}</button>
         {editingId ? (
           <button
@@ -219,11 +219,29 @@ export function BazaarSell() {
                     <button className="text-sm underline" onClick={() => void bazaarPost('listings/pause', { listingId: listing.id }).then(reload)}>
                       Pause
                     </button>
-                  ) : (
+                  ) : listing.status !== 'removed' ? (
                     <button className="text-sm underline" onClick={() => void bazaarPost('listings/resume', { listingId: listing.id }).then(reload)}>
                       Resume
                     </button>
-                  )}
+                  ) : null}
+                  {listing.status !== 'sold' && listing.status !== 'removed' ? (
+                    <button className="text-sm underline" onClick={() => void bazaarPost('listings/sold', { listingId: listing.id }).then(reload)}>
+                      Mark sold
+                    </button>
+                  ) : null}
+                  {listing.status !== 'removed' ? (
+                    <button
+                      className="text-sm underline"
+                      onClick={() => {
+                        if (!window.confirm('Delete this listing? This cannot be undone.')) return
+                        void bazaarPost('listings/delete', { listingId: listing.id })
+                          .then(reload)
+                          .catch(err => setError(err instanceof Error ? err.message : 'Could not delete listing'))
+                      }}
+                    >
+                      Delete
+                    </button>
+                  ) : null}
                 </div>
               </li>
             ))}
@@ -231,9 +249,13 @@ export function BazaarSell() {
         </section>
         <section>
           <h3 className="font-semibold">Incoming orders</h3>
-          {orders.length === 0 ? <p className="text-txt-med-contrast mt-2 text-sm">No incoming orders yet.</p> : null}
+          {orders.filter(order => !me?.user?.id || order.seller_id === me.user.id).length === 0 ? (
+            <p className="text-txt-med-contrast mt-2 text-sm">No incoming orders yet.</p>
+          ) : null}
           <ul className="mt-3 space-y-2 text-sm">
-            {orders.map(order => (
+            {orders
+              .filter(order => !me?.user?.id || order.seller_id === me.user.id)
+              .map(order => (
               <li key={order.id} className="rounded-xl border border-[var(--hairline)] p-3">
                 <Link className="underline" href={`/bazaar/orders/${order.id}`}>
                   {order.title}
@@ -247,7 +269,7 @@ export function BazaarSell() {
                   </button>
                 ) : null}
               </li>
-            ))}
+              ))}
           </ul>
         </section>
       </div>

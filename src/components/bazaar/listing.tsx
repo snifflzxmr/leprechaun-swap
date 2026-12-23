@@ -45,17 +45,21 @@ export function BazaarListing({ id }: { id: string }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    void bazaarGet<{ listing: Listing }>(`listings/${id}`).then(data => {
-      setListing(data.listing)
-      setMode(data.listing.paymentDirect ? 'direct' : 'escrow')
-    })
+    setListing(null)
+    setError('')
+    void bazaarGet<{ listing: Listing }>(`listings/${id}`)
+      .then(data => {
+        setListing(data.listing)
+        setMode(data.listing.paymentDirect ? 'direct' : 'escrow')
+      })
+      .catch(err => setError(err instanceof Error && err.message !== 'not found' ? err.message : 'Listing not found.'))
     void bazaarGet<{ mediators: Mediator[] }>('mediators').then(data => {
       setMediators(data.mediators)
       setMediatorId(data.mediators[0]?.id ?? '')
     })
   }, [id])
 
-  if (!listing) return <p>Loading listing…</p>
+  if (!listing) return <p>{error || 'Loading listing…'}</p>
 
   return (
     <article className="grid gap-6 md:grid-cols-[1.4fr_0.8fr]">
