@@ -48,6 +48,19 @@ const LISTING = {
   shipsFrom: 'Oregon'
 }
 
+test('bazaar pages swap the site header mark for the bazaar logo', () => {
+  const header = readFileSync(new URL('../src/components/header/header.tsx', import.meta.url), 'utf8')
+  assert.match(header, /usePathname/)
+  assert.match(header, /\/bazaar-logo\.png/)
+  assert.match(header, /alt="Leprechaun Bazaar"/)
+  assert.match(header, /href=\{bazaar \? '\/bazaar' : logoHref\(\)\}/)
+  assert.match(header, /Leprechaun Swap/)
+  assert.match(header, /logo-mark\.png/)
+  assert.match(header, /t\('market'\)/)
+  assert.match(header, /href="\/bazaar"/)
+  assert.match(header, /aria-current=\{bazaar \? 'page' : undefined\}/)
+})
+
 test('quantity totals stay on 12-decimal XMR units', () => {
   assert.equal(multiplyXmr('0.20', 1), '0.2')
   assert.equal(multiplyXmr('0.20', 3), '0.6')
