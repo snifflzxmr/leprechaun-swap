@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { bazaarGet, bazaarPost } from './api'
+import { BazaarAvatar } from './avatar'
 import { ListingGallery } from './listing-gallery'
 import { UsdEstimate } from './usd-estimate'
 
@@ -18,6 +19,7 @@ type Listing = {
   paymentDirect: boolean
   paymentEscrow: boolean
   seller: string
+  sellerAvatarUrl: string | null
   bonded: boolean
   completedTrades: number
   pgpVerified: boolean
@@ -103,7 +105,8 @@ export function BazaarListing({ id }: { id: string }) {
       <aside className="rounded-2xl border border-[var(--hairline)] p-4">
         <div className="text-2xl font-semibold">{listing.priceXmr} XMR</div>
         <UsdEstimate amount={listing.priceXmr} suffix=" reference estimate" className="text-txt-med-contrast text-sm" />
-        <p className="mt-3 text-sm">
+        <p className="mt-3 flex items-center gap-2 text-sm">
+          <BazaarAvatar username={listing.seller} avatarUrl={listing.sellerAvatarUrl} size={32} />
           <Link className="underline" href={`/bazaar/seller/${listing.seller}`}>
             {listing.seller}
           </Link>

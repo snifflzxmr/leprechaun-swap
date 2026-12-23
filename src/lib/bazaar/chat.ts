@@ -1,6 +1,7 @@
 import type { BazaarUser } from './auth'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import { BazaarError, looksLikeSeed } from './http'
+import { publicAvatarImage } from './image'
 
 export const CHAT_BODY_MAX = 1000
 export const CHAT_DEFAULT_LIMIT = 80
@@ -15,6 +16,7 @@ type ChatRow = {
   created_at: string
   username: string
   pgp_fingerprint: string | null
+  avatar_url: string | null
   is_mediator: number | boolean | string | null
 }
 
@@ -25,6 +27,7 @@ export type ChatMessage = {
   createdAt: string
   pgpVerified: boolean
   pgpFingerprint: string | null
+  avatarUrl: string | null
   isMediator: boolean
   mine: boolean
 }
@@ -49,12 +52,13 @@ function publicMessage(row: ChatRow, viewerId: string): ChatMessage {
     createdAt: row.created_at,
     pgpVerified: Boolean(fingerprint),
     pgpFingerprint: truncatedFingerprint(fingerprint),
+    avatarUrl: publicAvatarImage(row.avatar_url),
     isMediator: asBool(row.is_mediator),
     mine: row.user_id === viewerId
   }
 }
 
-const CHAT_SELECT = `select m.id, m.user_id, m.body, m.created_at, u.username, u.pgp_fingerprint,
+const CHAT_SELECT = `select m.id, m.user_id, m.body, m.created_at, u.username, u.pgp_fingerprint, u.avatar_url,
             case when exists (
               select 1 from mediators med where med.user_id = u.id and med.active = 1
             ) then 1 else 0 end as is_mediator

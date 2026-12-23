@@ -259,7 +259,7 @@ function postgresStore(sql: NeonQueryFunction<false, false>): BazaarStore {
   }
 }
 
-async function tableColumns(store: BazaarStore, table: 'listings' | 'escrow' | 'mediators' | 'orders'): Promise<Set<string>> {
+async function tableColumns(store: BazaarStore, table: 'listings' | 'escrow' | 'mediators' | 'orders' | 'users'): Promise<Set<string>> {
   if (store.kind === 'sqlite') {
     const rows = await store.all<{ name: string }>(`pragma table_info(${table})`)
     return new Set(rows.map(row => row.name))
@@ -297,6 +297,12 @@ async function migrateStore(store: BazaarStore) {
     await store.run('alter table orders add column if not exists shipping_note text')
   } else if (!orderColumns.has('shipping_note')) {
     await store.run('alter table orders add column shipping_note text')
+  }
+  const userColumns = await tableColumns(store, 'users')
+  if (store.kind === 'postgres') {
+    await store.run('alter table users add column if not exists avatar_url text')
+  } else if (!userColumns.has('avatar_url')) {
+    await store.run('alter table users add column avatar_url text')
   }
   await store.run('create unique index if not exists mediators_user_id_uidx on mediators(user_id)')
   await store.run(

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { bazaarGet, bazaarPost, type Me } from './api'
+import { BazaarAvatar } from './avatar'
 
 const CHAT_BODY_MAX = 1000
 const POLL_MS = 5000
@@ -14,6 +15,7 @@ type ChatMessage = {
   createdAt: string
   pgpVerified: boolean
   pgpFingerprint: string | null
+  avatarUrl: string | null
   isMediator: boolean
   mine: boolean
 }
@@ -157,6 +159,7 @@ export function BazaarChat() {
           {messages.map(message => (
             <li key={message.id} className="rounded-xl border border-[var(--hairline)] p-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
+                <BazaarAvatar username={message.username} avatarUrl={message.avatarUrl} size={28} />
                 <Link className="font-medium underline" href={`/bazaar/seller/${encodeURIComponent(message.username)}`}>
                   {message.username}
                 </Link>

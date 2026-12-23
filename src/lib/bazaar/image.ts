@@ -1,7 +1,9 @@
 const MAX_IMAGE_BYTES = 300_000
+const MAX_AVATAR_BYTES = 500_000
 const DATA_URL = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/
 
 export const LISTING_IMAGE_MAX_BYTES = MAX_IMAGE_BYTES
+export const AVATAR_IMAGE_MAX_BYTES = MAX_AVATAR_BYTES
 export const LISTING_IMAGE_MAX_COUNT = 5
 
 function magicKind(bytes: Buffer): 'png' | 'jpeg' | 'webp' | null {
@@ -25,35 +27,53 @@ function magicKind(bytes: Buffer): 'png' | 'jpeg' | 'webp' | null {
   return null
 }
 
-/** Accept a self-contained PNG/JPEG/WebP data URL. Reject SVG, HTML, and remote URLs. */
-export function parseListingImage(value: unknown): string | null {
+function parseRasterDataUrl(value: unknown, maxBytes: number, maxChars: number, label: string): string | null {
   if (value == null || value === '') return null
-  if (typeof value !== 'string') throw new Error('Listing photo must be a PNG, JPEG, or WebP image.')
+  if (typeof value !== 'string') throw new Error(`${label} must be a PNG, JPEG, or WebP image.`)
   const raw = value.trim()
-  if (raw.length > 420_000) throw new Error('Listing photo is too large.')
+  if (raw.length > maxChars) throw new Error(`${label} is too large.`)
   const lowered = raw.slice(0, 64).toLowerCase()
   if (lowered.startsWith('http:') || lowered.startsWith('https:') || lowered.startsWith('data:image/svg') || lowered.includes('<svg') || lowered.includes('<html')) {
-    throw new Error('Listing photo must be a PNG, JPEG, or WebP image.')
+    throw new Error(`${label} must be a PNG, JPEG, or WebP image.`)
   }
   const match = DATA_URL.exec(raw)
-  if (!match) throw new Error('Listing photo must be a PNG, JPEG, or WebP image.')
+  if (!match) throw new Error(`${label} must be a PNG, JPEG, or WebP image.`)
   const declared = match[1] === 'jpeg' ? 'jpeg' : match[1]
   let bytes: Buffer
   try {
     bytes = Buffer.from(match[2], 'base64')
   } catch {
-    throw new Error('Listing photo must be a PNG, JPEG, or WebP image.')
+    throw new Error(`${label} must be a PNG, JPEG, or WebP image.`)
   }
-  if (bytes.length < 12 || bytes.length > MAX_IMAGE_BYTES) throw new Error('Listing photo is too large.')
+  if (bytes.length < 12 || bytes.length > maxBytes) throw new Error(`${label} is too large.`)
   const kind = magicKind(bytes)
-  if (!kind || kind !== declared) throw new Error('Listing photo must be a PNG, JPEG, or WebP image.')
+  if (!kind || kind !== declared) throw new Error(`${label} must be a PNG, JPEG, or WebP image.`)
   return `data:image/${kind};base64,${bytes.toString('base64')}`
+}
+
+/** Accept a self-contained PNG/JPEG/WebP data URL. Reject SVG, HTML, and remote URLs. */
+export function parseListingImage(value: unknown): string | null {
+  return parseRasterDataUrl(value, MAX_IMAGE_BYTES, 420_000, 'Listing photo')
+}
+
+/** Accept a self-contained PNG/JPEG/WebP avatar. Reject SVG, HTML, remote URLs, and oversized payloads. */
+export function parseAvatarImage(value: unknown): string | null {
+  return parseRasterDataUrl(value, MAX_AVATAR_BYTES, 700_000, 'Profile picture')
 }
 
 export function publicListingImage(value: string | null | undefined): string | null {
   if (!value) return null
   try {
     return parseListingImage(value)
+  } catch {
+    return null
+  }
+}
+
+export function publicAvatarImage(value: string | null | undefined): string | null {
+  if (!value) return null
+  try {
+    return parseAvatarImage(value)
   } catch {
     return null
   }

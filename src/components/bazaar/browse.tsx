@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { bazaarGet, type BazaarCategory, type ListingCard } from './api'
+import { BazaarAvatar } from './avatar'
 import { ListingThumb } from './listing-thumb'
 import { UsdEstimate } from './usd-estimate'
 
@@ -121,6 +122,7 @@ export function BazaarBrowse() {
               </div>
             </Link>
             <div className="flex flex-wrap items-center gap-2 px-4 pb-4 text-xs">
+              <BazaarAvatar username={listing.seller} avatarUrl={listing.sellerAvatarUrl} size={22} />
               <Link className="underline" href={`/bazaar/seller/${listing.seller}`}>
                 {listing.seller}
               </Link>

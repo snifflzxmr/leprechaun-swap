@@ -11,6 +11,7 @@ import {
   PASSWORD_MIN,
   publicUser,
   readSessionToken,
+  saveAvatar,
   sessionCookie,
   userFromRequest,
   verifyPasswordOrDummy
@@ -49,6 +50,7 @@ import { probeMoneroNode, signWebhook } from '@/lib/bazaar/xmrpay'
 import { getDirectThread, listDirectThreads, sendDirectMessage, unreadDirectCount } from '@/lib/bazaar/dm'
 import { deleteChatMessage, listChatMessages, postChatMessage } from '@/lib/bazaar/chat'
 import { listingCoverImage } from '@/lib/bazaar/metadata'
+import { parseAvatarImage } from '@/lib/bazaar/image'
 import {
   consumePgpChallenge,
   disabledPasswordHash,
@@ -367,7 +369,8 @@ export async function POST(request: Request, ctx: Ctx) {
     if (!user) return json({ error: 'sign in required' }, 401)
     const listingWrite = path === 'listings' || path === 'listings/update' || path.startsWith('listings/')
     const dmWrite = path === 'dm'
-    const body = await readBody(request, listingWrite ? 2_400_000 : dmWrite ? 40_000 : 32_000)
+    const avatarWrite = path === 'account/avatar'
+    const body = await readBody(request, listingWrite ? 2_400_000 : avatarWrite ? 800_000 : dmWrite ? 40_000 : 32_000)
 
     if (path === 'dm') {
       if (rateLimited(`dm:${clientKey(request)}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
@@ -432,6 +435,13 @@ export async function POST(request: Request, ctx: Ctx) {
     }
     if (path === 'account/bio') {
       return json({ bio: await updateBio(user, String(body.bio ?? '')) })
+    }
+    if (path === 'account/avatar') {
+      if (rateLimited(`avatar:${user.id}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
+      const raw = body.avatarUrl === undefined ? body.avatar : body.avatarUrl
+      const avatarUrl = raw == null || raw === '' ? null : parseAvatarImage(raw)
+      await saveAvatar(user.id, avatarUrl)
+      return json({ avatarUrl })
     }
     if (path === 'account/password') {
       if (rateLimited(`password:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
