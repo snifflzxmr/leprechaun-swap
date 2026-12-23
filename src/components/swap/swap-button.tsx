@@ -10,6 +10,7 @@ import { useDialog } from '@/components/global-dialog'
 import { useBalance } from '@/hooks/use-balance'
 import { useIsLimitSwapPaused, useIsMemolessHalted, useMimir } from '@/hooks/use-mimir'
 import { useQuote } from '@/hooks/use-quote'
+import { useRoutedQuote } from '@/hooks/use-routed-quote'
 import { useSimulation } from '@/hooks/use-simulation'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
 import { useExternalWalletMode, useSelectedAccount, useSetExternalWalletMode } from '@/hooks/use-wallets'
@@ -48,6 +49,7 @@ export const SwapButton = ({ instantSwapSupported, instantSwapAvailable }: SwapB
   const setExternalWalletMode = useSetExternalWalletMode()
   const { valueFrom } = useSwap()
   const { quote, isLoading: isQuoting, refetch: refetchQuote } = useQuote()
+  const { quote: routedQuote, isLoading: routedQuoting } = useRoutedQuote()
   const { isLoading: isSimulating, approveData } = useSimulation()
   const { balance, isLoading: isBalanceLoading } = useBalance()
   const { mimir } = useMimir()
@@ -67,6 +69,12 @@ export const SwapButton = ({ instantSwapSupported, instantSwapAvailable }: SwapB
   const onSwap = (quote: QuoteResponseRoute) => {
     void import('@/components/swap/swap-dialog').then(({ SwapDialog }) => {
       openDialog(SwapDialog, { provider: quote.providers[0] })
+    })
+  }
+
+  const onRoutedSwap = () => {
+    void import('@/components/swap/routed-swap-dialog').then(({ RoutedSwapDialog }) => {
+      openDialog(RoutedSwapDialog, {})
     })
   }
 
@@ -127,7 +135,11 @@ export const SwapButton = ({ instantSwapSupported, instantSwapAvailable }: SwapB
 
     if (valueFrom.eqValue(0)) return { text: t('button.enterAmount'), spinner: false, accent: false }
 
-    if (isQuoting || isSimulating) return { text: t('button.quoting'), spinner: true, accent: false }
+    if (isQuoting || isSimulating || routedQuoting) return { text: t('button.quoting'), spinner: true, accent: false }
+
+    if (!quote && routedQuote) {
+      return { text: t('button.swap'), spinner: false, accent: true, onClick: onRoutedSwap }
+    }
 
     // A halt is called out by the banner under the button, so every no-quote case reads the same here.
     if (!quote) return { text: t('button.noValidQuotes'), spinner: false, accent: false }

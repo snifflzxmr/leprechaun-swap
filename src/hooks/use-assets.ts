@@ -6,6 +6,7 @@ import { Asset } from '@/components/swap/asset'
 import { AppConfig } from '@/config'
 import { useXmrSwapsEnabled } from '@/hooks/use-xmr-swaps'
 import { ensureAggregatorClient } from '@/lib/aggregator'
+import { getMayaMidgardPools, getMidgardPools } from '@/lib/api'
 import { isDeniedAssetId, isDeniedChain } from '@/lib/denied-assets'
 import { isXmrAssetId, isXmrChain, syntheticXmrAsset, THOR_BASE_DECIMALS, tokenIsXmr } from '@/lib/xmr'
 import { tokenIsZano, ZANO_DECIMALS } from '@/lib/zano'
@@ -73,12 +74,16 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
           .then(response => (response.ok ? (response.json() as Promise<PrivateCatalogue>) : { assets: [], marks: [] }))
           .catch(() => ({ assets: [], marks: [] }) as PrivateCatalogue)
       ])
-      const entries = tokenLists.flatMap((l, i) =>
+      const listed = tokenLists.flatMap((l, i) =>
         l.tokens.map(token => ({
           token,
           provider: providers[i]
         }))
       )
+      // The aggregator token list needs the site key. A local checkout without
+      // that key still has to list RUNE, CACAO, and the pool assets so a routed
+      // swap can be selected.
+      const entries = listed.length > 0 ? listed : ((await poolFallbackEntries()) as typeof listed)
 
       const offerXmr = xmrEnabled
 
@@ -181,6 +186,65 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
     xmrListed: data?.xmrEnabled ?? false,
     xmrEnabled
   }
+}
+
+type TokenEntry = {
+  token: {
+    chain?: string
+    chainId?: string
+    identifier: string
+    ticker: string
+    decimals: number
+    address?: string
+    logoURI?: string
+    name?: string
+    shortCode?: string
+  }
+  provider: ProviderName
+}
+
+function poolToken(identifier: string, provider: ProviderName): TokenEntry | undefined {
+  const chain = identifier.split(/[./-]/)[0]?.toUpperCase()
+  if (!chain || isDeniedChain(chain) || isDeniedAssetId(identifier)) return undefined
+  if (!(Object.values(Chain) as string[]).includes(chain)) return undefined
+  const ticker = (identifier.split('.')[1] || chain).split('-')[0] || chain
+  let decimals = 8
+  try {
+    decimals = getChainConfig(chain as Chain).baseDecimal
+  } catch {
+    decimals = 8
+  }
+  if (identifier.toUpperCase() === 'MAYA.CACAO') decimals = 10
+  return {
+    provider,
+    token: {
+      chain,
+      chainId: chain,
+      identifier,
+      ticker,
+      decimals,
+      name: ticker
+    }
+  }
+}
+
+async function poolFallbackEntries(): Promise<TokenEntry[]> {
+  const [thor, maya] = await Promise.all([getMidgardPools().catch(() => []), getMayaMidgardPools().catch(() => [])])
+  const entries: TokenEntry[] = []
+  const seen = new Set<string>()
+  const add = (identifier: string, provider: ProviderName) => {
+    const key = `${provider}:${identifier.toUpperCase()}`
+    if (seen.has(key)) return
+    const entry = poolToken(identifier, provider)
+    if (!entry) return
+    seen.add(key)
+    entries.push(entry)
+  }
+  add('THOR.RUNE', ProviderName.THORCHAIN)
+  add('MAYA.CACAO', ProviderName.MAYACHAIN)
+  for (const pool of thor) if (pool.asset) add(pool.asset, ProviderName.THORCHAIN)
+  for (const pool of maya) if (pool.asset) add(pool.asset, ProviderName.MAYACHAIN)
+  return entries
 }
 
 // The assets selectable in the current tab (see isAssetInMode).
