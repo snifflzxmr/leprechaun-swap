@@ -57,10 +57,12 @@ export function ListingPhotos({
             if (!src) return null
             return (
               <li key={`${index}-${src.slice(-16)}`} className="relative overflow-hidden rounded-xl border border-[var(--hairline)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={index === 0 ? 'Cover photo' : `Photo ${index + 1}`} className="h-28 w-full object-cover" />
-                {index === 0 ? <span className="absolute top-1 left-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] text-white">Cover</span> : null}
+                <div className="flex aspect-square items-center justify-center bg-[var(--lp-night)] p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt={index === 0 ? 'Cover photo' : `Photo ${index + 1}`} className="max-h-full max-w-full object-contain" />
+                </div>
                 <div className="flex flex-wrap gap-2 p-2 text-xs">
+                  {index === 0 ? <span className="rounded-full bg-black/65 px-2 py-0.5 text-[11px] text-white">Cover</span> : null}
                   {index > 0 ? (
                     <button
                       type="button"

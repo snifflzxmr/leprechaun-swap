@@ -411,10 +411,13 @@ export async function getOrder(user: BazaarUser, orderId: string) {
   const mediator = order.mediator_id ? await sqlGet<{ user_id: string }>('select user_id from mediators where id = ?', [String(order.mediator_id)]) : undefined
   const allowed = order.buyer_id === user.id || order.seller_id === user.id || mediator?.user_id === user.id
   if (!allowed) throw new BazaarError('You cannot view this order.', 403)
-  const listing = await sqlGet<{ title: string; delivery_type: string; digital_content: string | null }>(
-    'select title, delivery_type, digital_content from listings where id = ?',
-    [String(order.listing_id)]
-  )
+  const listing = await sqlGet<{
+    title: string
+    delivery_type: string
+    digital_content: string | null
+    image_data: string | null
+    images_json: string | null
+  }>('select title, delivery_type, digital_content, image_data, images_json from listings where id = ?', [String(order.listing_id)])
   const buyer = await sqlGet<{ username: string; pgp_public_key: string | null }>(
     'select username, pgp_public_key from users where id = ?',
     [String(order.buyer_id)]
@@ -456,7 +459,9 @@ export async function getOrder(user: BazaarUser, orderId: string) {
     awaitingMultisig,
     multisigAddress: multisigAddress || null,
     txid: order.txid,
+    listingId: String(order.listing_id),
     listingTitle: listing.title,
+    listingImage: listingImagesFromStored(listing.images_json, listing.image_data)[0] ?? null,
     deliveryType: listing.delivery_type,
     quantity: Math.max(1, Number(order.quantity ?? 1)),
     buyer: buyer.username,
@@ -477,7 +482,7 @@ export async function getOrder(user: BazaarUser, orderId: string) {
 export async function listOrders(user: BazaarUser) {
   await expireStaleOrders()
   return sqlAll(
-    `select o.id, o.status, o.amount_xmr, o.payment_mode, o.created_at, o.buyer_id, o.seller_id, l.title
+    `select o.id, o.status, o.amount_xmr, o.payment_mode, o.created_at, o.buyer_id, o.seller_id, o.listing_id, l.title
        from orders o join listings l on l.id = o.listing_id
       where o.buyer_id = ? or o.seller_id = ? or o.mediator_id in (select id from mediators where user_id = ?)
       order by o.created_at desc`,
@@ -488,7 +493,7 @@ export async function listOrders(user: BazaarUser) {
 export async function listIncomingOrders(user: BazaarUser) {
   await expireStaleOrders()
   return sqlAll(
-    `select o.id, o.status, o.amount_xmr, o.payment_mode, o.created_at, o.buyer_id, o.seller_id, l.title
+    `select o.id, o.status, o.amount_xmr, o.payment_mode, o.created_at, o.buyer_id, o.seller_id, o.listing_id, l.title
        from orders o join listings l on l.id = o.listing_id
       where o.seller_id = ?
       order by o.created_at desc`,

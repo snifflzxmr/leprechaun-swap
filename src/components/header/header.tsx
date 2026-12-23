@@ -20,18 +20,23 @@ function isBazaarPath(pathname: string | null): boolean {
   return pathname === '/bazaar' || Boolean(pathname?.startsWith('/bazaar/'))
 }
 
+function isSwapPath(pathname: string | null): boolean {
+  return pathname === '/' || Boolean(pathname?.startsWith('/swap'))
+}
+
 export function Header() {
   const t = useTranslations('header')
   const { openDialog } = useDialog()
   const pathname = usePathname()
   const bazaar = isBazaarPath(pathname)
+  const swap = isSwapPath(pathname)
 
   return (
     <>
       <ReplacementOrderWatcher />
       <AnnouncementBanner />
       <header className="site-header sticky inset-x-0 top-11 z-50 flex h-[80px] items-center border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_74%,transparent)] backdrop-blur-xl md:h-[114px]">
-        <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-2 px-4">
+        <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-2 px-3 sm:px-4">
           <a href={bazaar ? '/bazaar' : logoHref()} className="flex shrink-0 items-center gap-2.5">
             {bazaar ? (
               <Image
@@ -42,7 +47,7 @@ export function Header() {
                 sizes="(min-width: 768px) 90px, 60px"
                 quality={80}
                 priority
-                className="size-[60px] shrink-0 object-contain md:size-[90px]"
+                className="size-[52px] shrink-0 object-contain sm:size-[60px] md:size-[90px]"
               />
             ) : (
               <>
@@ -57,17 +62,17 @@ export function Header() {
                   sizes="(min-width: 768px) 90px, 60px"
                   quality={80}
                   priority
-                  className="size-[60px] shrink-0 object-cover md:size-[90px]"
+                  className="size-[52px] shrink-0 object-cover sm:size-[60px] md:size-[90px]"
                 />
                 <span className="footer-name text-txt-high-contrast hidden text-lg leading-none sm:inline md:text-xl">Leprechaun Swap</span>
               </>
             )}
           </a>
 
-          <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1.5 min-[390px]:gap-2 sm:gap-3">
-            {/* Onion and theme also live in the menu. Below 640px the Market
-                control needs that room so the logo stays fully visible on a
-                375px screen. Under 390px the control gap is one step tighter. */}
+          <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1 min-[390px]:gap-1.5 sm:gap-3">
+            {/* Onion and theme also live in the menu. Below 640px Swap and Market
+                need that room so the logo stays fully visible on a 375px screen.
+                Under 390px the control gap is one step tighter. */}
             <span className="max-sm:hidden">
               <OnionSiteButton tone="header" />
             </span>
@@ -75,7 +80,12 @@ export function Header() {
               <ThemeSwitchButton />
             </span>
             <LanguageSwitchButton />
-            <GenericButton asChild size="medium" colorType={bazaar ? '3' : '1'} className="max-sm:px-2.5 max-sm:text-sm">
+            <GenericButton asChild size="medium" colorType={swap ? '3' : '1'} className="max-sm:h-9 max-sm:px-2 max-sm:text-xs">
+              <a href="/" aria-current={swap ? 'page' : undefined}>
+                {t('swap')}
+              </a>
+            </GenericButton>
+            <GenericButton asChild size="medium" colorType={bazaar ? '3' : '1'} className="max-sm:h-9 max-sm:px-2 max-sm:text-xs">
               <a href="/bazaar" aria-current={bazaar ? 'page' : undefined}>
                 {t('market')}
               </a>

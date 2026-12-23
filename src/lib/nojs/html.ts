@@ -284,7 +284,7 @@ ${scanRow()}
 <a href="/nojs/node?theme=${theme}">${escapeHtml(MONERO_NODE_NAME)}</a>
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>
 <a href="/nojs/rescue?theme=${theme}">Stuck swap rescue</a>
-<a href="/">Main swap</a>
+<a href="/">Swap</a>
 <a href="/bazaar">Market</a>
 <a href="/privacy">Privacy</a>
 </div>
@@ -307,6 +307,7 @@ export function htmlResponse(document: string, status = 200, headers?: Record<st
 export function themeLinks(theme: NojsTheme, path: string): string {
   const href = (next: NojsTheme) => `${path}${path.includes('?') ? '&' : '?'}theme=${next}`
   return `<nav class="themes" aria-label="Site">
+<a href="/">Swap</a>
 <a href="/bazaar">Market</a>
 <a href="${href('forest')}" ${theme === 'forest' ? 'aria-current="true"' : ''}>Forest</a>
 <a href="${href('plasma')}" ${theme === 'plasma' ? 'aria-current="true"' : ''}>Plasma</a>
