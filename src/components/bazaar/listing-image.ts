@@ -73,6 +73,42 @@ export async function compressAvatarImage(file: File): Promise<string> {
   return output
 }
 
+const BANNER_WIDTH = 1200
+const BANNER_HEIGHT = 360
+const BANNER_MAX_BYTES = 500_000
+
+/** Resize a shop banner to a wide PNG/JPEG/WebP under the avatar size limit. */
+export async function compressBannerImage(file: File): Promise<string> {
+  const type = file.type.toLowerCase()
+  if (type !== 'image/png' && type !== 'image/jpeg' && type !== 'image/webp') {
+    throw new Error('Use a PNG, JPEG, or WebP photo.')
+  }
+  const original = await readFile(file)
+  const image = await loadImage(original)
+  const scale = Math.min(1, BANNER_WIDTH / image.width, BANNER_HEIGHT / image.height)
+  const width = Math.max(1, Math.round(image.width * scale))
+  const height = Math.max(1, Math.round(image.height * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Could not prepare that photo.')
+  ctx.drawImage(image, 0, 0, width, height)
+  const prefer = type === 'image/webp' ? 'image/webp' : 'image/jpeg'
+  let quality = 0.86
+  let output = canvasToDataUrl(canvas, prefer, quality)
+  while (dataUrlBytes(output) > BANNER_MAX_BYTES && quality > 0.45) {
+    quality -= 0.1
+    output = canvasToDataUrl(canvas, prefer, quality)
+  }
+  if (dataUrlBytes(output) > BANNER_MAX_BYTES) {
+    output = canvasToDataUrl(canvas, 'image/jpeg', 0.45)
+  }
+  if (dataUrlBytes(output) > BANNER_MAX_BYTES) throw new Error('Photo is still too large after compression. Try a smaller image.')
+  if (!safeListingImageSrc(output)) throw new Error('Use a PNG, JPEG, or WebP photo.')
+  return output
+}
+
 /** Resize and compress a seller photo to a PNG/JPEG/WebP data URL under 250KB. */
 export async function compressListingImage(file: File): Promise<string> {
   const type = file.type.toLowerCase()

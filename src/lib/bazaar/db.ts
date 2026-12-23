@@ -180,6 +180,50 @@ export const BAZAAR_SCHEMA = [
       user_id text not null references users(id),
       body text not null,
       created_at text not null
+    )`,
+  `create table if not exists bazaar_reviews (
+      id text primary key,
+      order_id text not null unique,
+      listing_id text not null,
+      seller_username text not null,
+      buyer_username text not null,
+      rating integer not null,
+      comment text not null default '',
+      created_at text not null
+    )`,
+  `create table if not exists bazaar_notifications (
+      id text primary key,
+      username text not null,
+      type text not null,
+      title text not null,
+      body text not null,
+      href text not null,
+      is_read integer not null default 0,
+      created_at text not null
+    )`,
+  `create table if not exists bazaar_offers (
+      id text primary key,
+      listing_id text not null,
+      buyer_username text not null,
+      seller_username text not null,
+      quantity integer not null,
+      offered_xmr text not null,
+      note text not null default '',
+      status text not null,
+      created_at text not null,
+      updated_at text not null
+    )`,
+  `create table if not exists bazaar_watchlist (
+      username text not null,
+      listing_id text not null,
+      created_at text not null,
+      primary key (username, listing_id)
+    )`,
+  `create table if not exists bazaar_follows (
+      follower_username text not null,
+      seller_username text not null,
+      created_at text not null,
+      primary key (follower_username, seller_username)
     )`
 ]
 
@@ -259,7 +303,10 @@ function postgresStore(sql: NeonQueryFunction<false, false>): BazaarStore {
   }
 }
 
-async function tableColumns(store: BazaarStore, table: 'listings' | 'escrow' | 'mediators' | 'orders' | 'users'): Promise<Set<string>> {
+async function tableColumns(
+  store: BazaarStore,
+  table: 'listings' | 'escrow' | 'mediators' | 'orders' | 'users'
+): Promise<Set<string>> {
   if (store.kind === 'sqlite') {
     const rows = await store.all<{ name: string }>(`pragma table_info(${table})`)
     return new Set(rows.map(row => row.name))
@@ -301,8 +348,25 @@ async function migrateStore(store: BazaarStore) {
   const userColumns = await tableColumns(store, 'users')
   if (store.kind === 'postgres') {
     await store.run('alter table users add column if not exists avatar_url text')
-  } else if (!userColumns.has('avatar_url')) {
-    await store.run('alter table users add column avatar_url text')
+    await store.run('alter table users add column if not exists is_banned boolean not null default false')
+    await store.run('alter table users add column if not exists is_muted boolean not null default false')
+    await store.run('alter table users add column if not exists ban_reason text')
+    await store.run('alter table users add column if not exists banner_url text')
+    await store.run('alter table users add column if not exists shipping_policy text')
+    await store.run('alter table users add column if not exists pgp_identity_proof text')
+    await store.run('alter table listings add column if not exists hidden_by_admin boolean not null default false')
+    await store.run('alter table orders add column if not exists quantity integer not null default 1')
+  } else {
+    if (!userColumns.has('avatar_url')) await store.run('alter table users add column avatar_url text')
+    if (!userColumns.has('is_banned')) await store.run('alter table users add column is_banned integer not null default 0')
+    if (!userColumns.has('is_muted')) await store.run('alter table users add column is_muted integer not null default 0')
+    if (!userColumns.has('ban_reason')) await store.run('alter table users add column ban_reason text')
+    if (!userColumns.has('banner_url')) await store.run('alter table users add column banner_url text')
+    if (!userColumns.has('shipping_policy')) await store.run('alter table users add column shipping_policy text')
+    if (!userColumns.has('pgp_identity_proof')) await store.run('alter table users add column pgp_identity_proof text')
+    const listingColumns = await tableColumns(store, 'listings')
+    if (!listingColumns.has('hidden_by_admin')) await store.run('alter table listings add column hidden_by_admin integer not null default 0')
+    if (!orderColumns.has('quantity')) await store.run('alter table orders add column quantity integer not null default 1')
   }
   await store.run('create unique index if not exists mediators_user_id_uidx on mediators(user_id)')
   await store.run(
@@ -312,6 +376,13 @@ async function migrateStore(store: BazaarStore) {
   await store.run('create index if not exists direct_messages_sender_idx on direct_messages(sender_id, created_at)')
   await store.run('create index if not exists direct_messages_recipient_idx on direct_messages(recipient_id, created_at)')
   await store.run('create index if not exists bazaar_chat_messages_created_idx on bazaar_chat_messages(created_at)')
+  await store.run('create index if not exists bazaar_reviews_seller_idx on bazaar_reviews(seller_username, created_at)')
+  await store.run('create index if not exists bazaar_notifications_user_idx on bazaar_notifications(username, created_at)')
+  await store.run('create index if not exists bazaar_offers_buyer_idx on bazaar_offers(buyer_username, created_at)')
+  await store.run('create index if not exists bazaar_offers_seller_idx on bazaar_offers(seller_username, created_at)')
+  await store.run('create index if not exists bazaar_watchlist_user_idx on bazaar_watchlist(username, created_at)')
+  await store.run('create index if not exists bazaar_follows_seller_idx on bazaar_follows(seller_username)')
+  await backfillBazaarReviews(store)
   const created = nowIso()
   for (const [id, slug, name] of DEFAULT_CATEGORIES) {
     if (store.kind === 'postgres') {
@@ -325,6 +396,41 @@ async function migrateStore(store: BazaarStore) {
         `insert or ignore into bazaar_categories (id, slug, name, name_key, is_default, created_at)
          values (?, ?, ?, ?, 1, ?)`,
         [id, slug, name, name.toLowerCase(), created]
+      )
+    }
+  }
+}
+
+async function backfillBazaarReviews(store: BazaarStore) {
+  const rows = await store.all<{
+    id: string
+    order_id: string
+    listing_id: string
+    seller_username: string
+    buyer_username: string
+    rating: number
+    body: string
+    created_at: string
+  }>(
+    `select r.id, r.order_id, r.listing_id, s.username as seller_username, b.username as buyer_username, r.rating, r.body, r.created_at
+       from reviews r
+       join users s on s.id = r.seller_id
+       join users b on b.id = r.buyer_id
+      where not exists (select 1 from bazaar_reviews br where br.order_id = r.order_id)`
+  )
+  for (const row of rows) {
+    const comment = String(row.body ?? '').slice(0, 500)
+    if (store.kind === 'postgres') {
+      await store.run(
+        `insert into bazaar_reviews (id, order_id, listing_id, seller_username, buyer_username, rating, comment, created_at)
+         values (?, ?, ?, ?, ?, ?, ?, ?) on conflict (order_id) do nothing`,
+        [row.id, row.order_id, row.listing_id, row.seller_username, row.buyer_username, Number(row.rating), comment, row.created_at]
+      )
+    } else {
+      await store.run(
+        `insert or ignore into bazaar_reviews (id, order_id, listing_id, seller_username, buyer_username, rating, comment, created_at)
+         values (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [row.id, row.order_id, row.listing_id, row.seller_username, row.buyer_username, Number(row.rating), comment, row.created_at]
       )
     }
   }

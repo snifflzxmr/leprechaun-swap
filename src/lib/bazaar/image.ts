@@ -61,6 +61,11 @@ export function parseAvatarImage(value: unknown): string | null {
   return parseRasterDataUrl(value, MAX_AVATAR_BYTES, 700_000, 'Profile picture')
 }
 
+/** Shop banners use the same PNG/JPEG/WebP magic-byte and size checks as avatars. */
+export function parseBannerImage(value: unknown): string | null {
+  return parseRasterDataUrl(value, MAX_AVATAR_BYTES, 700_000, 'Shop banner')
+}
+
 export function publicListingImage(value: string | null | undefined): string | null {
   if (!value) return null
   try {
@@ -74,6 +79,15 @@ export function publicAvatarImage(value: string | null | undefined): string | nu
   if (!value) return null
   try {
     return parseAvatarImage(value)
+  } catch {
+    return null
+  }
+}
+
+export function publicBannerImage(value: string | null | undefined): string | null {
+  if (!value) return null
+  try {
+    return parseBannerImage(value)
   } catch {
     return null
   }

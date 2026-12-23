@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { bazaarGet, bazaarPost, type Me } from './api'
+import { bazaarDelete, bazaarGet, bazaarPost, type Me } from './api'
 import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 
@@ -102,7 +102,8 @@ export function BazaarChat() {
   async function remove(id: string) {
     setError('')
     try {
-      await bazaarPost('chat/delete', { id })
+      if (me?.user?.isAdmin) await bazaarDelete(`admin/chat/${id}`)
+      else await bazaarPost('chat/delete', { id })
       await loadMessages()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete message')
@@ -177,7 +178,7 @@ export function BazaarChat() {
                   </span>
                 ) : null}
                 <span className="text-txt-med-contrast text-xs">{formatTime(message.createdAt)}</span>
-                {message.mine ? (
+                {message.mine || me.user?.isAdmin ? (
                   <button className="text-txt-med-contrast ml-auto text-xs underline" onClick={() => void remove(message.id)}>
                     Delete
                   </button>

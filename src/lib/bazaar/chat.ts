@@ -2,6 +2,8 @@ import { isBazaarAdminUsername, type BazaarUser } from './auth'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import { BazaarError, looksLikeSeed } from './http'
 import { publicAvatarImage } from './image'
+import { assertNotBanned, assertNotMuted } from './moderation'
+import { notifyChatMentions } from './notifications'
 
 export const CHAT_BODY_MAX = 1000
 export const CHAT_DEFAULT_LIMIT = 80
@@ -117,20 +119,29 @@ export async function listChatMessages(
 }
 
 export async function postChatMessage(user: BazaarUser, rawBody: unknown): Promise<ChatMessage> {
+  await assertNotMuted(user)
   const body = validateChatBody(rawBody)
   const id = newId('cht')
   const createdAt = nowIso()
   await sqlRun('insert into bazaar_chat_messages (id, user_id, body, created_at) values (?, ?, ?, ?)', [id, user.id, body, createdAt])
   const row = await sqlGet<ChatRow>(`${CHAT_SELECT} where m.id = ?`, [id])
   if (!row) throw new BazaarError('Could not store the message.', 500)
+  await notifyChatMentions(user, body)
   return publicMessage(row, user.id)
 }
 
 export async function deleteChatMessage(user: BazaarUser, rawId: unknown): Promise<void> {
+  await assertNotBanned(user, 'delete chat messages')
   const id = String(rawId ?? '').trim()
   if (!CHAT_ID_RE.test(id)) throw new BazaarError('Message not found.', 404)
   const row = await sqlGet<{ id: string; user_id: string }>('select id, user_id from bazaar_chat_messages where id = ?', [id])
   if (!row) throw new BazaarError('Message not found.', 404)
-  if (row.user_id !== user.id) throw new BazaarError('You can only delete your own messages.', 403)
+  if (row.user_id !== user.id && !isBazaarAdminUsername(user.username)) {
+    throw new BazaarError('You can only delete your own messages.', 403)
+  }
+  if (isBazaarAdminUsername(user.username)) {
+    await sqlRun('delete from bazaar_chat_messages where id = ?', [id])
+    return
+  }
   await sqlRun('delete from bazaar_chat_messages where id = ? and user_id = ?', [id, user.id])
 }

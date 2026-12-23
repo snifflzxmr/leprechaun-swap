@@ -25,6 +25,7 @@
   },
   "header": {
     "wallet": "Wallet",
+    "market": "Market",
     "history": "History",
     "colorTheme": "Switch color theme",
     "switchToDark": "Switch to dark theme",

@@ -2,6 +2,8 @@ import type { BazaarUser } from './auth'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import { BazaarError } from './http'
 import { validateCiphertext } from './pgp'
+import { assertNotBanned } from './moderation'
+import { notifyUser } from './notifications'
 
 const USERNAME_RE = /^[a-z0-9_]{3,24}$/
 const LISTING_RE = /^lst_[a-z0-9]+$/
@@ -39,6 +41,7 @@ export async function sendDirectMessage(
   user: BazaarUser,
   input: { to: string; ciphertext: string; listingId?: string | null }
 ) {
+  await assertNotBanned(user, 'send messages')
   const recipient = await lookupMessenger(input.to)
   if (!recipient) throw new BazaarError('Recipient not found.', 404)
   if (recipient.id === user.id) throw new BazaarError('You cannot message yourself.', 400)
@@ -68,6 +71,13 @@ export async function sendDirectMessage(
       nowIso()
     ]
   )
+  await notifyUser({
+    username: recipient.username,
+    type: 'dm',
+    title: 'New encrypted message',
+    body: `${user.username} sent you a message.`,
+    href: `/bazaar/messages?to=${encodeURIComponent(user.username)}`
+  })
   return { id }
 }
 

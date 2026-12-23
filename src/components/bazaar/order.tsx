@@ -17,6 +17,7 @@ type Order = {
   multisigAddress?: string | null
   listingTitle: string
   deliveryType: string
+  quantity?: number
   buyer: string
   seller: string
   buyerPgpPublicKey?: string | null
@@ -144,7 +145,7 @@ export function BazaarOrder({ id }: { id: string }) {
       <section>
         <h2 className="text-xl font-semibold">{order.listingTitle}</h2>
         <p className="text-txt-med-contrast mt-1 text-sm">
-          {order.buyer} → {order.seller} · {order.paymentMode}
+          {order.buyer} → {order.seller} · {order.paymentMode} · qty {order.quantity ?? 1}
         </p>
         <ol className="mt-4 grid gap-2 sm:grid-cols-4">
           {STEPS.map(([status, label], index) => (
@@ -277,9 +278,11 @@ export function BazaarOrder({ id }: { id: string }) {
             </button>
           ) : null}
         </div>
-        {order.status === 'completed' && order.role === 'buyer' && !order.review ? (
+        {(order.status === 'payment_verified' || order.status === 'fulfilled' || order.status === 'completed') &&
+        order.role === 'buyer' &&
+        !order.review ? (
           <div className="mt-4 grid gap-2">
-            <p className="text-sm font-semibold">Verified buyer review</p>
+            <p className="text-sm font-semibold">Leave a Review</p>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map(star => (
                 <button
@@ -293,8 +296,21 @@ export function BazaarOrder({ id }: { id: string }) {
                 </button>
               ))}
             </div>
-            <textarea className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={review} onChange={event => setReview(event.target.value)} placeholder="How did the trade go?" />
-            <button className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm" onClick={() => void bazaarPost('reviews', { orderId: order.id, rating, body: review }).then(reload)}>
+            <textarea
+              className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
+              maxLength={500}
+              value={review}
+              onChange={event => setReview(event.target.value)}
+              placeholder="How did the trade go?"
+            />
+            <button
+              className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
+              onClick={() =>
+                void bazaarPost(`orders/${order.id}/review`, { rating, comment: review })
+                  .then(reload)
+                  .catch(err => setError(err instanceof Error ? err.message : 'Could not submit review'))
+              }
+            >
               Submit review
             </button>
           </div>

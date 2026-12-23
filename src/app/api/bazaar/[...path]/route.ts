@@ -51,6 +51,12 @@ import { getDirectThread, listDirectThreads, sendDirectMessage, unreadDirectCoun
 import { deleteChatMessage, listChatMessages, postChatMessage } from '@/lib/bazaar/chat'
 import { listingCoverImage } from '@/lib/bazaar/metadata'
 import { parseAvatarImage } from '@/lib/bazaar/image'
+import { usernameBanned, toggleListingHidden, adminDeleteChatMessage, moderateUser, assertNotBanned } from '@/lib/bazaar/moderation'
+import { addBuyerReview } from '@/lib/bazaar/reviews'
+import { listNotifications, markNotificationsRead } from '@/lib/bazaar/notifications'
+import { createOffer, listOffers, respondToOffer } from '@/lib/bazaar/offers'
+import { followSeller, getWatchlist, saveListing, unfollowSeller, unsaveListing } from '@/lib/bazaar/watchlist'
+import { parseBannerUpload, saveBanner, updateShopProfile } from '@/lib/bazaar/shop'
 import {
   consumePgpChallenge,
   disabledPasswordHash,
@@ -112,7 +118,11 @@ export async function GET(request: Request, ctx: Ctx) {
           pay: url.searchParams.get('pay') ?? '',
           escrow: url.searchParams.get('escrow') ?? '',
           bonded: url.searchParams.get('bonded') ?? '',
-          pgp: url.searchParams.get('pgp') ?? ''
+          pgp: url.searchParams.get('pgp') ?? '',
+          region: url.searchParams.get('region') ?? '',
+          minXmr: url.searchParams.get('minXmr') ?? '',
+          maxXmr: url.searchParams.get('maxXmr') ?? '',
+          paymentMode: url.searchParams.get('paymentMode') ?? ''
         })
       })
     }
@@ -147,7 +157,7 @@ export async function GET(request: Request, ctx: Ctx) {
       })
     }
     if (path.startsWith('sellers/')) {
-      const profile = await sellerProfile(decodeURIComponent(path.slice('sellers/'.length)))
+      const profile = await sellerProfile(decodeURIComponent(path.slice('sellers/'.length)), user)
       return profile ? json({ profile }) : json({ error: 'not found' }, 404)
     }
     if (path === 'orders') {
@@ -180,6 +190,18 @@ export async function GET(request: Request, ctx: Ctx) {
           limit: url.searchParams.get('limit')
         })
       })
+    }
+    if (path === 'notifications') {
+      if (!user) return json({ error: 'sign in required' }, 401)
+      return json(await listNotifications(user))
+    }
+    if (path === 'offers') {
+      if (!user) return json({ error: 'sign in required' }, 401)
+      return json(await listOffers(user))
+    }
+    if (path === 'watchlist') {
+      if (!user) return json({ error: 'sign in required' }, 401)
+      return json(await getWatchlist(user))
     }
     return json({ error: 'not found' }, 404)
   } catch (error) {
@@ -228,6 +250,7 @@ export async function POST(request: Request, ctx: Ctx) {
       if (username.length > 24 || password.length > PASSWORD_MAX) return json({ error: 'Invalid username or password' }, 401)
       const row = await sqlGet<{ id: string; password_hash: string }>('select id, password_hash from users where username = ?', [username])
       if (!verifyPasswordOrDummy(password, row?.password_hash) || !row) return json({ error: 'Invalid username or password' }, 401)
+      if (await usernameBanned(username)) return json({ error: 'This account is banned.' }, 403)
       const token = await createSession(row.id)
       return json({ ok: true }, 200, { 'set-cookie': sessionCookie(token) })
     }
@@ -339,6 +362,8 @@ export async function POST(request: Request, ctx: Ctx) {
 
       if (purpose === 'login') {
         if (!challenge.user_id) return json({ error: 'That PGP challenge is invalid.' }, 400)
+        const loginUser = await sqlGet<{ username: string }>('select username from users where id = ?', [challenge.user_id])
+        if (loginUser && (await usernameBanned(loginUser.username))) return json({ error: 'This account is banned.' }, 403)
         const token = await createSession(challenge.user_id)
         return json({ ok: true }, 200, { 'set-cookie': sessionCookie(token) })
       }
@@ -369,8 +394,10 @@ export async function POST(request: Request, ctx: Ctx) {
     if (!user) return json({ error: 'sign in required' }, 401)
     const listingWrite = path === 'listings' || path === 'listings/update' || path.startsWith('listings/')
     const dmWrite = path === 'dm'
-    const avatarWrite = path === 'account/avatar'
-    const body = await readBody(request, listingWrite ? 2_400_000 : avatarWrite ? 800_000 : dmWrite ? 40_000 : 32_000)
+    const avatarWrite = path === 'account/avatar' || path === 'account/banner'
+    const proofWrite = path === 'account/profile'
+    const body = await readBody(request, listingWrite ? 2_400_000 : avatarWrite ? 800_000 : proofWrite ? 16_000 : dmWrite ? 40_000 : 32_000)
+    await assertNotBanned(user, 'perform this action')
 
     if (path === 'dm') {
       if (rateLimited(`dm:${clientKey(request)}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
@@ -449,8 +476,57 @@ export async function POST(request: Request, ctx: Ctx) {
       return json({ ok: true })
     }
     if (path === 'reviews') {
-      await addReview(user, String(body.orderId ?? ''), Number(body.rating), String(body.body ?? ''))
+      await addReview(user, String(body.orderId ?? ''), Number(body.rating), String(body.body ?? body.comment ?? ''))
       return json({ ok: true })
+    }
+    if (path.startsWith('orders/') && path.endsWith('/review')) {
+      const orderId = path.slice('orders/'.length, -'/review'.length)
+      if (!orderId || orderId.includes('/')) return json({ error: 'not found' }, 404)
+      return json(await addBuyerReview(user, orderId, Number(body.rating), String(body.comment ?? body.body ?? '')))
+    }
+    if (path.startsWith('listings/') && path.endsWith('/offers')) {
+      const listingId = path.slice('listings/'.length, -'/offers'.length)
+      if (!listingId || listingId.includes('/')) return json({ error: 'not found' }, 404)
+      if (rateLimited(`offer:${clientKey(request)}`, 20, 60_000)) return json({ error: 'slow down' }, 429)
+      return json({ offer: await createOffer(user, listingId, body) })
+    }
+    if (path.startsWith('offers/') && path.endsWith('/respond')) {
+      const offerId = path.slice('offers/'.length, -'/respond'.length)
+      if (!offerId || offerId.includes('/')) return json({ error: 'not found' }, 404)
+      return json({ offer: await respondToOffer(user, offerId, body.action) })
+    }
+    if (path === 'notifications/read') {
+      return json(await markNotificationsRead(user, body))
+    }
+    if (path.startsWith('watchlist/')) {
+      const listingId = path.slice('watchlist/'.length)
+      if (!listingId || listingId.includes('/')) return json({ error: 'not found' }, 404)
+      return json(await saveListing(user, listingId))
+    }
+    if (path.startsWith('sellers/') && path.endsWith('/follow')) {
+      const username = decodeURIComponent(path.slice('sellers/'.length, -'/follow'.length))
+      if (!username || username.includes('/')) return json({ error: 'not found' }, 404)
+      return json(await followSeller(user, username))
+    }
+    if (path.startsWith('admin/listings/') && path.endsWith('/hide')) {
+      const listingId = path.slice('admin/listings/'.length, -'/hide'.length)
+      if (!listingId || listingId.includes('/')) return json({ error: 'not found' }, 404)
+      return json(await toggleListingHidden(user, listingId))
+    }
+    if (path.startsWith('admin/users/') && path.endsWith('/moderate')) {
+      const username = decodeURIComponent(path.slice('admin/users/'.length, -'/moderate'.length))
+      if (!username || username.includes('/')) return json({ error: 'not found' }, 404)
+      return json(await moderateUser(user, username, body.action, body.reason))
+    }
+    if (path === 'account/banner') {
+      if (rateLimited(`banner:${user.id}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
+      const raw = body.bannerUrl === undefined ? body.banner : body.bannerUrl
+      const bannerUrl = raw == null || raw === '' ? null : parseBannerUpload(raw)
+      await saveBanner(user.id, bannerUrl)
+      return json({ bannerUrl })
+    }
+    if (path === 'account/profile') {
+      return json(await updateShopProfile(user, body))
     }
     if (path === 'escrow') {
       await updateEscrow(user, String(body.orderId ?? ''), body)
@@ -509,12 +585,29 @@ export async function DELETE(request: Request, ctx: Ctx) {
   const user = await userFromRequest(request)
   try {
     if (!user) return json({ error: 'sign in required' }, 401)
+    if (path.startsWith('admin/chat/')) {
+      const id = path.slice('admin/chat/'.length)
+      if (!id || id.includes('/')) return json({ error: 'not found' }, 404)
+      if (rateLimited(`chat-delete:${user.id}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
+      await adminDeleteChatMessage(user, id)
+      return json({ ok: true })
+    }
     if (path.startsWith('chat/')) {
       const id = path.slice('chat/'.length)
       if (!id || id.includes('/') || id === 'delete') return json({ error: 'not found' }, 404)
       if (rateLimited(`chat-delete:${user.id}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
       await deleteChatMessage(user, id)
       return json({ ok: true })
+    }
+    if (path.startsWith('watchlist/')) {
+      const listingId = path.slice('watchlist/'.length)
+      if (!listingId || listingId.includes('/')) return json({ error: 'not found' }, 404)
+      return json(await unsaveListing(user, listingId))
+    }
+    if (path.startsWith('sellers/') && path.endsWith('/follow')) {
+      const username = decodeURIComponent(path.slice('sellers/'.length, -'/follow'.length))
+      if (!username || username.includes('/')) return json({ error: 'not found' }, 404)
+      return json(await unfollowSeller(user, username))
     }
     if (path !== 'mediators') return json({ error: 'not found' }, 404)
     if (rateLimited(`mediator:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)

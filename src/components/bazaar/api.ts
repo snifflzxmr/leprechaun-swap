@@ -52,6 +52,8 @@ export type Me = {
     avatarUrl: string | null
     passwordEnabled: boolean
     isAdmin: boolean
+    isBanned?: boolean
+    isMuted?: boolean
   }
 }
 
@@ -77,8 +79,37 @@ export type ListingCard = {
   completedTrades: number
   rating: string | null
   reviewCount: number
+  sellerAvgRating?: string | null
+  sellerReviewCount?: number
   deliveryType: string
   image: string | null
   photoCount: number
   stock: number
+  hiddenByAdmin?: boolean
+  saved?: boolean
+}
+
+export type BazaarNotice = {
+  id: string
+  type: string
+  title: string
+  body: string
+  href: string
+  isRead: boolean
+  createdAt: string
+}
+
+export type BazaarOffer = {
+  id: string
+  listingId: string
+  listingTitle: string
+  buyer: string
+  seller: string
+  quantity: number
+  offeredXmr: string
+  note: string
+  status: string
+  createdAt: string
+  updatedAt: string
+  direction: 'incoming' | 'outgoing'
 }
