@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react'
 import { bazaarGet, bazaarPost, type BazaarOffer, type ListingCard, type Me } from './api'
 import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
-import { compressAvatarImage, compressBannerImage } from './listing-image'
+import { compressAvatarImage, compressBannerImage, listingCoverSrc } from './listing-image'
+import { ListingThumb } from './listing-thumb'
 
 type Challenge = {
   challengeId: string
@@ -18,7 +19,7 @@ type Challenge = {
 export function BazaarAccount() {
   const router = useRouter()
   const [me, setMe] = useState<Me | null>(null)
-  const [orders, setOrders] = useState<Array<{ id: string; title: string; status: string; amount_xmr: string }>>([])
+  const [orders, setOrders] = useState<Array<{ id: string; title: string; status: string; amount_xmr: string; listing_id?: string }>>([])
   const [error, setError] = useState('')
   const [pgp, setPgp] = useState('')
   const [proof, setProof] = useState('')
@@ -54,7 +55,7 @@ export function BazaarAccount() {
 
   useEffect(() => {
     void refresh()
-    void bazaarGet<{ orders: Array<{ id: string; title: string; status: string; amount_xmr: string }> }>('orders')
+    void bazaarGet<{ orders: Array<{ id: string; title: string; status: string; amount_xmr: string; listing_id?: string }> }>('orders')
       .then(data => setOrders(data.orders))
       .catch(() => undefined)
     void bazaarGet<{ incoming: BazaarOffer[]; outgoing: BazaarOffer[] }>('offers')
@@ -282,9 +283,12 @@ export function BazaarAccount() {
           {savedListings.length === 0 && savedSellers.length === 0 ? (
             <p className="text-txt-med-contrast mt-2 text-sm">No saved listings or sellers yet.</p>
           ) : null}
-          <ul className="mt-2 space-y-1 text-sm">
+          <ul className="mt-2 space-y-2 text-sm">
             {savedListings.map(listing => (
-              <li key={listing.id}>
+              <li key={listing.id} className="flex items-center gap-3">
+                <Link href={`/bazaar/listing/${listing.id}`} className="shrink-0">
+                  <ListingThumb compact image={listing.image} title={listing.title} photoCount={listing.photoCount} />
+                </Link>
                 <Link className="underline" href={`/bazaar/listing/${listing.id}`}>
                   {listing.title}
                 </Link>
@@ -307,9 +311,14 @@ export function BazaarAccount() {
           <ul className="mt-3 space-y-3 text-sm">
             {[...offers.incoming, ...offers.outgoing].map(offer => (
               <li key={offer.id} className="rounded-xl border border-[var(--hairline)] p-3">
-                <p>
-                  {offer.listingTitle} · {offer.offeredXmr} XMR · qty {offer.quantity} · {offer.status}
-                </p>
+                <div className="flex items-start gap-3">
+                  <Link href={`/bazaar/listing/${offer.listingId}`} className="shrink-0">
+                    <ListingThumb compact image={listingCoverSrc(offer.listingId)} title={offer.listingTitle} />
+                  </Link>
+                  <p>
+                    {offer.listingTitle} · {offer.offeredXmr} XMR · qty {offer.quantity} · {offer.status}
+                  </p>
+                </div>
                 <p className="text-txt-med-contrast text-xs">
                   {offer.buyer} → {offer.seller}
                 </p>
@@ -531,11 +540,16 @@ export function BazaarAccount() {
       {me?.user && orders.length === 0 ? <p className="text-txt-med-contrast mt-4 text-sm">No orders yet. Browse listings to start a trade.</p> : null}
       <ul className="mt-4 space-y-2">
         {orders.map(order => (
-          <li key={order.id}>
-            <Link className="underline" href={`/bazaar/orders/${order.id}`}>
-              {order.title}
-            </Link>{' '}
-            · {order.amount_xmr} XMR · {order.status.replaceAll('_', ' ')}
+          <li key={order.id} className="flex items-center gap-3">
+            <Link href={`/bazaar/orders/${order.id}`} className="shrink-0">
+              <ListingThumb compact image={listingCoverSrc(order.listing_id)} title={order.title} />
+            </Link>
+            <span>
+              <Link className="underline" href={`/bazaar/orders/${order.id}`}>
+                {order.title}
+              </Link>{' '}
+              · {order.amount_xmr} XMR · {order.status.replaceAll('_', ' ')}
+            </span>
           </li>
         ))}
       </ul>

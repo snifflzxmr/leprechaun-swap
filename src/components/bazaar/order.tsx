@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { bazaarGet, bazaarPost, type Me } from './api'
 import { encryptInBrowser, looksLikePgpCiphertext } from './pgp-browser'
+import { ListingThumb } from './listing-thumb'
 import { UsdEstimate } from './usd-estimate'
 
 type Order = {
@@ -15,7 +16,9 @@ type Order = {
   qr: string
   awaitingMultisig?: boolean
   multisigAddress?: string | null
+  listingId?: string
   listingTitle: string
+  listingImage?: string | null
   deliveryType: string
   quantity?: number
   buyer: string
@@ -143,6 +146,9 @@ export function BazaarOrder({ id }: { id: string }) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <section>
+        <div className="mb-3 max-w-sm">
+          <ListingThumb image={order.listingImage} title={order.listingTitle} />
+        </div>
         <h2 className="text-xl font-semibold">{order.listingTitle}</h2>
         <p className="text-txt-med-contrast mt-1 text-sm">
           {order.buyer} → {order.seller} · {order.paymentMode} · qty {order.quantity ?? 1}

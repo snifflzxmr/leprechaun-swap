@@ -29,11 +29,19 @@ function dataUrlBytes(dataUrl: string): number {
   return Math.floor((base64.length * 3) / 4)
 }
 
+const LISTING_COVER_SRC = /^\/api\/bazaar\/listings\/lst_[a-z0-9]+\/cover$/
+
+export function listingCoverSrc(listingId: string | null | undefined): string | null {
+  if (!listingId || !/^lst_[a-z0-9]+$/.test(listingId)) return null
+  return `/api/bazaar/listings/${listingId}/cover`
+}
+
 export function safeListingImageSrc(value: string | null | undefined): string | null {
   if (!value) return null
   if (value.startsWith('data:image/png;base64,') || value.startsWith('data:image/jpeg;base64,') || value.startsWith('data:image/webp;base64,')) {
     return value
   }
+  if (LISTING_COVER_SRC.test(value)) return value
   return null
 }
 

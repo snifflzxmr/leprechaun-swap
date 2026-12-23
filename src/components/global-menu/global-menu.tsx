@@ -132,7 +132,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('timeMachine'), imageSrc: '/menu-time.svg', href: '/time-machine', onClick: closeMenu, delay: 95 },
     { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: '/nojs', onClick: closeMenu, delay: 100 },
     { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: '/swap', onClick: closeMenu, delay: 120 },
-    { label: home('aboutEyebrow'), imageSrc: '/menu-about.svg', framed: true, href: '/leprechaun', onClick: closeMenu, delay: 160 },
+    { label: home('aboutEyebrow'), imageSrc: '/about-tile.webp', imageFallback: '/about-tile.png', href: '/leprechaun', onClick: closeMenu, delay: 160 },
     { label: t('faq'), imageSrc: '/menu-faq.svg', href: '/faq', onClick: closeMenu, delay: 200 },
     { label: footer('privacyProof'), imageSrc: '/menu-proof.svg', href: '/privacy-proof', onClick: closeMenu, delay: 240 },
     { label: footer('developers'), imageSrc: '/menu-dev.svg', href: '/developers', onClick: closeMenu, delay: 280 }

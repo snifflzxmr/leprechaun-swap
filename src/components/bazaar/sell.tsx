@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { bazaarGet, bazaarPatch, bazaarPost, type BazaarCategory, type ListingCard, type Me } from './api'
 import { CategoryPicker } from './category-picker'
+import { listingCoverSrc } from './listing-image'
 import { ListingPhotos } from './listing-photos'
+import { ListingThumb } from './listing-thumb'
 import { UsdEstimate } from './usd-estimate'
 
 type SellerListing = ListingCard & {
@@ -18,7 +20,7 @@ type SellerListing = ListingCard & {
   paymentEscrow: boolean
 }
 
-type OrderRow = { id: string; title: string; status: string; amount_xmr: string; seller_id: string }
+type OrderRow = { id: string; title: string; status: string; amount_xmr: string; seller_id: string; listing_id?: string }
 
 const emptyForm = {
   title: '',
@@ -201,7 +203,11 @@ export function BazaarSell() {
             {listings.map(listing => (
               <li key={listing.id} className="rounded-2xl border border-[var(--hairline)] p-3">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
+                  <div className="flex min-w-0 items-start gap-3">
+                    <Link href={`/bazaar/listing/${listing.id}`} className="shrink-0">
+                      <ListingThumb compact image={listing.image} title={listing.title} photoCount={listing.photoCount} />
+                    </Link>
+                    <div>
                     <Link className="font-semibold underline" href={`/bazaar/listing/${listing.id}`}>
                       {listing.title}
                     </Link>
@@ -209,6 +215,7 @@ export function BazaarSell() {
                       {listing.priceXmr} XMR
                       <UsdEstimate amount={listing.priceXmr} suffix=" est." className="ml-1" /> · {listing.status} · stock {listing.stock}
                     </p>
+                    </div>
                   </div>
                   <button className="rounded-xl border border-[var(--hairline)] px-3 py-1 text-sm" onClick={() => startEdit(listing)}>
                     Edit
@@ -257,12 +264,19 @@ export function BazaarSell() {
               .filter(order => !me?.user?.id || order.seller_id === me.user.id)
               .map(order => (
               <li key={order.id} className="rounded-xl border border-[var(--hairline)] p-3">
-                <Link className="underline" href={`/bazaar/orders/${order.id}`}>
-                  {order.title}
-                </Link>
-                <p className="text-txt-med-contrast mt-1 text-xs">
-                  {order.amount_xmr} XMR · {order.status.replaceAll('_', ' ')}
-                </p>
+                <div className="flex items-start gap-3">
+                  <Link href={`/bazaar/orders/${order.id}`} className="shrink-0">
+                    <ListingThumb compact image={listingCoverSrc(order.listing_id)} title={order.title} />
+                  </Link>
+                  <div>
+                    <Link className="underline" href={`/bazaar/orders/${order.id}`}>
+                      {order.title}
+                    </Link>
+                    <p className="text-txt-med-contrast mt-1 text-xs">
+                      {order.amount_xmr} XMR · {order.status.replaceAll('_', ' ')}
+                    </p>
+                  </div>
+                </div>
                 {order.status === 'payment_verified' ? (
                   <button className="mt-2 rounded-xl border border-[var(--hairline)] px-3 py-1 text-sm" onClick={() => void bazaarPost('orders/fulfill', { orderId: order.id }).then(reload)}>
                     Mark Shipped / Fulfilled

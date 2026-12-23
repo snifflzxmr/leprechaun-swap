@@ -8,6 +8,9 @@ export function PlainSiteHeader({ trailing }: { trailing?: React.ReactNode }) {
           Leprechaun Swap
         </Link>
         <nav aria-label="Site" className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+          <Link href="/" className="text-txt-med-contrast text-sm underline">
+            Swap
+          </Link>
           <Link href="/bazaar" className="text-txt-med-contrast text-sm underline">
             Market
           </Link>
