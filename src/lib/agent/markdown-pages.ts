@@ -173,6 +173,22 @@ A tip address for the operator is on the HTML page. It is a Monero address, not 
 `
 }
 
+const payMarkdown = `# Monero pay link — Leprechaun Swap
+
+Create a payment request for a mainnet Monero address, share the link, and later check a transaction key. No account. The address, amount, note, and proof stay in the URL fragment after #, so this server does not receive them.
+
+- Page: ${AppConfig.baseUrl}/pay
+- No JavaScript: ${AppConfig.baseUrl}/nojs/pay
+
+The recipient enters a standard address (4…) or a subaddress (8…). Integrated addresses are not used. The amount in XMR and a short note are optional. The live XMR/USD price is an estimate only.
+
+The payer opens the link, pays from a Monero wallet, and can attach the transaction id and transaction key. The browser checks that proof with the same math as monero-wallet-cli check_tx_key. The public transaction is fetched through this site. The transaction key is not sent to the server.
+
+A matching proof shows paid or not paid, the amount received, and the confirmations. The payer can share a receipt link. The recipient reopens it and checks the same proof. A proof can also be checked without creating a request.
+
+This page never asks for a seed phrase, a private spend key, or a view key.
+`
+
 const rescueMarkdown = `# Stuck swap rescue — Leprechaun Swap
 
 Paste an inbound transaction hash, or the deposit address, memo, and amount. The page reads the public THORChain record and explains the usual reasons a swap sits still.
@@ -345,6 +361,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/status') return statusMarkdown
   if (pathname === '/pools') return poolsMarkdown
   if (pathname === '/rescue') return rescueMarkdown
+  if (pathname === '/pay') return payMarkdown
   if (pathname === '/bazaar') {
     return `# Leprechaun Bazaar
 

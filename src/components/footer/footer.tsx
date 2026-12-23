@@ -110,6 +110,7 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
         { href: '/swap', label: 'Pairs' },
         { href: '/track', label: 'Track' },
         { href: '/rescue', label: 'Rescue' },
+        { href: '/pay', label: t('pay') },
         { href: '/signals', label: 'Signals' },
         { href: '/monero', label: 'Monero' },
         { href: '/bazaar', label: 'Bazaar' },
