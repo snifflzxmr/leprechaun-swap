@@ -17,6 +17,8 @@ import { SwapError } from '@/components/swap/swap-error'
 import { ChainStatusStrip } from '@/components/swap/chain-status-strip'
 import { SwapCompare } from '@/components/swap/swap-compare'
 import { SwapHaltBanner } from '@/components/swap/swap-halt-banner'
+import { RoutedSwapPanel } from '@/components/swap/routed-swap-breakdown'
+import { RoutedSwapResume } from '@/components/swap/routed-swap-resume'
 import { SwapInputFrom } from '@/components/swap/swap-input-from'
 import { SwapInputTo } from '@/components/swap/swap-input-to'
 import { SwapLimit } from '@/components/swap/swap-limit'
@@ -30,6 +32,7 @@ import { isAssetInMode, useAssets } from '@/hooks/use-assets'
 import { useMemolessAssets } from '@/hooks/use-memoless-assets'
 import { useIsMemolessHalted } from '@/hooks/use-mimir'
 import { useQuote } from '@/hooks/use-quote'
+import { useRoutedQuote } from '@/hooks/use-routed-quote'
 import { useSwapRates } from '@/hooks/use-rates'
 import { useResolveSource } from '@/hooks/use-resolve-source'
 import { useAssetFrom, useAssetTo, useSetAssetFrom, useSetAssetTo, useSwap } from '@/hooks/use-swap'
@@ -67,6 +70,7 @@ export const Swap = () => {
   const { assets } = useAssets()
   const { valueFrom } = useSwap()
   const { quote, error: quoteError, isLoading: quoteLoading, haltedNotices } = useQuote()
+  const { quote: routedQuote, error: routedError, isLoading: routedLoading } = useRoutedQuote()
   const { assets: memolessAssets } = useMemolessAssets()
   const isMemolessHalted = useIsMemolessHalted()
   const { rateFrom, rateTo } = useSwapRates()
@@ -236,19 +240,21 @@ export const Swap = () => {
         </div>
         <NoJsHint />
 
-        {isHalted && !isPrivateTab && (
+        {isHalted && !isPrivateTab && !routedQuote && !routedLoading && !routedError && (
           <div className="pt-2">
             <SwapHaltBanner chains={haltedChains} details={haltDetails} />
           </div>
         )}
-        {!isPrivateTab && !isHalted && haltedNotices.length > 0 && (
+        {!isPrivateTab && !isHalted && haltedNotices.length > 0 && !routedQuote && (
           <p className="text-txt-label-small px-4 pt-2 text-xs leading-relaxed">{haltedNotices.join(' ')}</p>
         )}
 
-        {!isPrivateTab && <SwapCompare />}
-        <SwapRoutes />
+        {!isPrivateTab && !routedQuote && <SwapCompare />}
+        {!routedQuote && <SwapRoutes />}
+        {!isPrivateTab && <RoutedSwapResume />}
+        {!isPrivateTab && <RoutedSwapPanel />}
         <ClearnetTip />
-        <SwapDetails />
+        {!routedQuote && <SwapDetails />}
 
         {memolessError && (
           <div className="px-4 pt-2">
@@ -260,9 +266,9 @@ export const Swap = () => {
             <SwapError error={quoteError instanceof Error ? quoteError : new Error('No no-KYC, no-log route is available for this pair.')} />
           </div>
         )}
-        {!isPrivateTab && !quoteLoading && quoteError && !isHalted && (
+        {!isPrivateTab && !quoteLoading && !routedLoading && !routedQuote && (routedError || (!isHalted && quoteError)) && (
           <div className="px-4 pt-2">
-            <SwapError error={quoteError instanceof Error ? quoteError : new Error(t('error.quoteFailed'))} />
+            <SwapError error={new Error(routedError || (quoteError instanceof Error ? quoteError.message : t('error.quoteFailed')))} />
           </div>
         )}
       </div>
