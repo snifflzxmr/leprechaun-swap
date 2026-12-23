@@ -6,6 +6,7 @@ import { BazaarError, looksLikeSeed } from './http'
 export const PGP_PUBLIC_KEY_MAX = 16_000
 export const PGP_CIPHERTEXT_MAX = 32_000
 export const PGP_SIGNED_MAX = 8_000
+export const PGP_IDENTITY_PROOF_MAX = 4096
 export const PGP_CHALLENGE_TTL_MS = 10 * 60 * 1000
 
 const PRIVATE_KEY_MARK = 'PRIVATE KEY'
@@ -163,6 +164,34 @@ export async function verifyClearsign(armoredKey: string, signed: string, expect
     await signature.verified
   } catch {
     throw new BazaarError('The PGP signature could not be verified.', 400)
+  }
+}
+
+/** Verify an optional ASCII-armored clearsigned identity proof against a linked public key. */
+export async function verifyIdentityProof(armoredKey: string, signed: string): Promise<boolean> {
+  const block = signed.replaceAll('\r\n', '\n').trim()
+  rejectPgpSecrets(block)
+  if (!block) return false
+  if (block.length > PGP_IDENTITY_PROOF_MAX) throw new BazaarError('PGP identity proof must be 4096 characters or fewer.', 400)
+  if (!block.includes(SIGNED_BEGIN) || !block.includes('-----END PGP SIGNATURE-----')) {
+    throw new BazaarError('Paste an ASCII-armored PGP clearsigned identity proof.', 400)
+  }
+  const parsedKey = await parsePublicKey(armoredKey)
+  let message: openpgp.CleartextMessage
+  try {
+    message = await openpgp.readCleartextMessage({ cleartextMessage: block })
+  } catch {
+    throw new BazaarError('That PGP identity proof could not be parsed.', 400)
+  }
+  try {
+    const key = await openpgp.readKey({ armoredKey: parsedKey.armored })
+    const result = await openpgp.verify({ message, verificationKeys: key })
+    const signature = result.signatures[0]
+    if (!signature) return false
+    await signature.verified
+    return true
+  } catch {
+    return false
   }
 }
 

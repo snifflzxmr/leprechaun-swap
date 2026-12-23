@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { bazaarGet, bazaarPost, type Me } from './api'
+import { BazaarNotificationBell } from './notifications'
 
 export function BazaarShell({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null)
@@ -84,6 +85,11 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
           Account
         </Link>
         {me?.user ? (
+          <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/account#saved">
+            Saved
+          </Link>
+        ) : null}
+        {me?.user ? (
           <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href={`/bazaar/seller/${encodeURIComponent(me.user.username)}`}>
             Profile
           </Link>
@@ -99,6 +105,7 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
         <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/chat">
           Chat
         </Link>
+        {me?.user ? <BazaarNotificationBell /> : null}
         <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href="/bazaar/settings">
           XMRPay
         </Link>

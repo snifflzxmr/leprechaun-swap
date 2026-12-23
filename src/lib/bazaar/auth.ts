@@ -14,6 +14,8 @@ export type BazaarUser = {
   completed_trades: number
   avatar_url?: string | null
   password_enabled?: number | boolean
+  is_banned?: number | boolean | string | null
+  is_muted?: number | boolean | string | null
 }
 
 const COOKIE = 'lb_bazaar'
@@ -86,7 +88,7 @@ export async function userFromToken(token: string | undefined): Promise<BazaarUs
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null
   const row = await sqlGet<BazaarUser>(
     `select u.id, u.username, u.pgp_public_key, u.pgp_fingerprint, u.xmr_address, u.bio,
-            u.bonded, u.bond_xmr, u.completed_trades, u.avatar_url,
+            u.bonded, u.bond_xmr, u.completed_trades, u.avatar_url, u.is_banned, u.is_muted,
             case when u.password_hash like 'scrypt$%' then 1 else 0 end as password_enabled
        from sessions s join users u on u.id = s.user_id
       where s.token_hash = ? and s.expires_at > ?`,

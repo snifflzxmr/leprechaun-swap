@@ -3,10 +3,10 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { bazaarGet, bazaarPost, type Me } from './api'
+import { bazaarGet, bazaarPost, type BazaarOffer, type ListingCard, type Me } from './api'
 import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
-import { compressAvatarImage } from './listing-image'
+import { compressAvatarImage, compressBannerImage } from './listing-image'
 
 type Challenge = {
   challengeId: string
@@ -29,6 +29,12 @@ export function BazaarAccount() {
   const [avatarDraft, setAvatarDraft] = useState<string | null>(null)
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
+  const [bannerDraft, setBannerDraft] = useState<string | null>(null)
+  const [shippingPolicy, setShippingPolicy] = useState('')
+  const [pgpProof, setPgpProof] = useState('')
+  const [offers, setOffers] = useState<{ incoming: BazaarOffer[]; outgoing: BazaarOffer[] }>({ incoming: [], outgoing: [] })
+  const [savedListings, setSavedListings] = useState<ListingCard[]>([])
+  const [savedSellers, setSavedSellers] = useState<Array<{ username: string }>>([])
 
   async function refresh() {
     const data = await bazaarGet<Me>('me')
@@ -36,12 +42,29 @@ export function BazaarAccount() {
     setBio(data.user?.bio ?? '')
     setAvatarDraft(data.user?.avatarUrl ?? null)
     if (!data.user) setError('Sign in to see orders.')
+    if (data.user) {
+      const profile = await bazaarGet<{ profile: { bannerUrl?: string | null; shippingPolicy?: string; pgpIdentityProof?: string | null } }>(
+        `sellers/${data.user.username}`
+      ).catch(() => null)
+      setBannerDraft(profile?.profile.bannerUrl ?? null)
+      setShippingPolicy(profile?.profile.shippingPolicy ?? '')
+      setPgpProof(profile?.profile.pgpIdentityProof ?? '')
+    }
   }
 
   useEffect(() => {
     void refresh()
     void bazaarGet<{ orders: Array<{ id: string; title: string; status: string; amount_xmr: string }> }>('orders')
       .then(data => setOrders(data.orders))
+      .catch(() => undefined)
+    void bazaarGet<{ incoming: BazaarOffer[]; outgoing: BazaarOffer[] }>('offers')
+      .then(setOffers)
+      .catch(() => undefined)
+    void bazaarGet<{ listings: ListingCard[]; sellers: Array<{ username: string }> }>('watchlist')
+      .then(data => {
+        setSavedListings(data.listings)
+        setSavedSellers(data.sellers)
+      })
       .catch(() => undefined)
   }, [])
 
@@ -170,6 +193,183 @@ export function BazaarAccount() {
               {note ? <p className="text-sm">{note}</p> : null}
             </div>
           </div>
+        </div>
+      ) : null}
+      {me?.user ? (
+        <div className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
+          <h3 className="font-semibold">Shop banner</h3>
+          <p className="text-txt-med-contrast mt-2 text-sm">PNG, JPEG, or WebP. Same image checks as the profile picture.</p>
+          {bannerDraft ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={bannerDraft} alt="" className="mt-3 h-28 w-full rounded-xl object-cover" />
+          ) : null}
+          <input
+            className="mt-3"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={event => {
+              const file = event.target.files?.[0]
+              event.target.value = ''
+              if (!file) return
+              void compressBannerImage(file)
+                .then(image => {
+                  setBannerDraft(image)
+                  setError('')
+                })
+                .catch(err => setError(err instanceof Error ? err.message : 'Could not use that photo'))
+            }}
+          />
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
+              onClick={() =>
+                void bazaarPost<{ bannerUrl: string | null }>('account/banner', { bannerUrl: bannerDraft })
+                  .then(() => setNote('Shop banner saved.'))
+                  .catch(err => setError(err instanceof Error ? err.message : 'Could not save banner'))
+              }
+            >
+              Save banner
+            </button>
+            <button
+              className="rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
+              onClick={() =>
+                void bazaarPost<{ bannerUrl: string | null }>('account/banner', { bannerUrl: null })
+                  .then(() => {
+                    setBannerDraft(null)
+                    setNote('Shop banner removed.')
+                  })
+                  .catch(err => setError(err instanceof Error ? err.message : 'Could not remove banner'))
+              }
+            >
+              Remove banner
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {me?.user ? (
+        <div className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
+          <h3 className="font-semibold">Shipping & Returns Policy</h3>
+          <textarea
+            className="mt-3 min-h-24 w-full rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
+            maxLength={1000}
+            value={shippingPolicy}
+            onChange={event => setShippingPolicy(event.target.value)}
+            placeholder="Shipping times, regions, and returns. Never paste a seed phrase."
+          />
+          <h3 className="mt-4 font-semibold">PGP Identity Proof</h3>
+          <textarea
+            className="mt-3 min-h-28 w-full rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 font-mono text-xs"
+            maxLength={4096}
+            value={pgpProof}
+            onChange={event => setPgpProof(event.target.value)}
+            placeholder="-----BEGIN PGP SIGNED MESSAGE-----"
+          />
+          <button
+            className="mt-2 rounded-xl border border-[var(--hairline)] px-3 py-2 text-sm"
+            onClick={() =>
+              void bazaarPost<{ pgpProofVerified: boolean }>('account/profile', { shippingPolicy, pgpIdentityProof: pgpProof })
+                .then(data => setNote(data.pgpProofVerified ? 'Shop profile saved. PGP proof verified.' : 'Shop profile saved.'))
+                .catch(err => setError(err instanceof Error ? err.message : 'Could not save shop profile'))
+            }
+          >
+            Save shop profile
+          </button>
+        </div>
+      ) : null}
+      {me?.user ? (
+        <div id="saved" className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
+          <h3 className="font-semibold">Saved / Watchlist</h3>
+          {savedListings.length === 0 && savedSellers.length === 0 ? (
+            <p className="text-txt-med-contrast mt-2 text-sm">No saved listings or sellers yet.</p>
+          ) : null}
+          <ul className="mt-2 space-y-1 text-sm">
+            {savedListings.map(listing => (
+              <li key={listing.id}>
+                <Link className="underline" href={`/bazaar/listing/${listing.id}`}>
+                  {listing.title}
+                </Link>
+              </li>
+            ))}
+            {savedSellers.map(seller => (
+              <li key={seller.username}>
+                <Link className="underline" href={`/bazaar/seller/${seller.username}`}>
+                  {seller.username}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {me?.user ? (
+        <div className="mt-5 rounded-2xl border border-[var(--hairline)] p-4">
+          <h3 className="font-semibold">Offers</h3>
+          <p className="text-txt-med-contrast mt-2 text-sm">Incoming offers on your listings and offers you sent.</p>
+          <ul className="mt-3 space-y-3 text-sm">
+            {[...offers.incoming, ...offers.outgoing].map(offer => (
+              <li key={offer.id} className="rounded-xl border border-[var(--hairline)] p-3">
+                <p>
+                  {offer.listingTitle} · {offer.offeredXmr} XMR · qty {offer.quantity} · {offer.status}
+                </p>
+                <p className="text-txt-med-contrast text-xs">
+                  {offer.buyer} → {offer.seller}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {offer.direction === 'incoming' && offer.status === 'pending' ? (
+                    <>
+                      <button
+                        className="underline"
+                        onClick={() =>
+                          void bazaarPost(`offers/${offer.id}/respond`, { action: 'accept' }).then(() =>
+                            bazaarGet<{ incoming: BazaarOffer[]; outgoing: BazaarOffer[] }>('offers').then(setOffers)
+                          )
+                        }
+                      >
+                        Accept
+                      </button>
+                      <button
+                        className="underline"
+                        onClick={() =>
+                          void bazaarPost(`offers/${offer.id}/respond`, { action: 'decline' }).then(() =>
+                            bazaarGet<{ incoming: BazaarOffer[]; outgoing: BazaarOffer[] }>('offers').then(setOffers)
+                          )
+                        }
+                      >
+                        Decline
+                      </button>
+                    </>
+                  ) : null}
+                  {offer.direction === 'outgoing' && (offer.status === 'pending' || offer.status === 'accepted') ? (
+                    <button
+                      className="underline"
+                      onClick={() =>
+                        void bazaarPost(`offers/${offer.id}/respond`, { action: 'withdraw' }).then(() =>
+                          bazaarGet<{ incoming: BazaarOffer[]; outgoing: BazaarOffer[] }>('offers').then(setOffers)
+                        )
+                      }
+                    >
+                      Withdraw
+                    </button>
+                  ) : null}
+                  {offer.direction === 'outgoing' && offer.status === 'accepted' ? (
+                    <button
+                      className="underline"
+                      onClick={() =>
+                        void bazaarPost<{ id: string }>('orders', {
+                          listingId: offer.listingId,
+                          offerId: offer.id,
+                          paymentMode: 'direct'
+                        })
+                          .then(data => router.push(`/bazaar/orders/${data.id}`))
+                          .catch(err => setError(err instanceof Error ? err.message : 'Could not convert offer'))
+                      }
+                    >
+                      Checkout offer
+                    </button>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
       {me?.user ? (

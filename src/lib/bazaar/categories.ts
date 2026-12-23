@@ -1,4 +1,4 @@
-import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
+import { bazaarStore, newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 
 export const DEFAULT_CATEGORIES = [
   { slug: 'products', name: 'Products' },
@@ -60,9 +60,11 @@ function publicCategory(row: CategoryRow): BazaarCategory {
 }
 
 export async function listCategories(): Promise<BazaarCategory[]> {
+  const store = await bazaarStore()
+  const hidden = store.kind === 'postgres' ? 'l.hidden_by_admin is not true' : 'coalesce(l.hidden_by_admin, 0) = 0'
   const rows = await sqlAll<CategoryRow>(
     `select c.slug, c.name, c.is_default,
-            (select count(*) from listings l where l.category = c.slug and l.status = 'active') as listing_count
+            (select count(*) from listings l where l.category = c.slug and l.status = 'active' and ${hidden}) as listing_count
        from bazaar_categories c
       order by c.is_default desc, c.name asc`
   )
