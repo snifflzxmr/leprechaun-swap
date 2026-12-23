@@ -87,10 +87,18 @@ export function BazaarAccount() {
     <div>
       <h2 className="text-xl font-semibold">Account</h2>
       {me?.user ? (
-        <p className="mt-2 text-sm">
-          {me.user.username} · {me.user.completedTrades} completed trades
-          {me.user.bonded ? ' · Bonded' : ''}
-        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <p className="text-sm">
+            {me.user.username} · {me.user.completedTrades} completed trades
+            {me.user.bonded ? ' · Bonded' : ''}
+          </p>
+          <Link
+            className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
+            href={`/bazaar/seller/${encodeURIComponent(me.user.username)}`}
+          >
+            View Profile
+          </Link>
+        </div>
       ) : (
         <p className="mt-2 text-sm">
           <Link className="underline" href="/bazaar/login">

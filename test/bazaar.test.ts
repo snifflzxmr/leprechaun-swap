@@ -58,7 +58,7 @@ test('bazaar store stays on sqlite until a postgres url is set', async () => {
     assert.equal(db.bazaarStoreKind(), 'sqlite')
     assert.equal(db.getDb(), null)
     assert.equal(db.BAZAAR_SCHEMA.every(statement => statement.includes('create table if not exists')), true)
-    for (const table of ['users', 'sessions', 'listings', 'orders', 'messages', 'escrow', 'bids', 'reviews', 'webhook_logs', 'app_kv', 'bazaar_categories', 'pgp_challenges', 'direct_messages']) {
+    for (const table of ['users', 'sessions', 'listings', 'orders', 'messages', 'escrow', 'bids', 'reviews', 'webhook_logs', 'app_kv', 'bazaar_categories', 'pgp_challenges', 'direct_messages', 'bazaar_chat_messages']) {
       assert.equal(db.BAZAAR_SCHEMA.some(statement => statement.includes(`create table if not exists ${table}`)), true)
     }
     const store = await db.bazaarStore()

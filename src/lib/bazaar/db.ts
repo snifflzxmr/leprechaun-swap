@@ -174,6 +174,12 @@ export const BAZAAR_SCHEMA = [
       listing_id text,
       created_at text not null,
       read_at text
+    )`,
+  `create table if not exists bazaar_chat_messages (
+      id text primary key,
+      user_id text not null references users(id),
+      body text not null,
+      created_at text not null
     )`
 ]
 
@@ -299,6 +305,7 @@ async function migrateStore(store: BazaarStore) {
   await store.run('create index if not exists pgp_challenges_expires_idx on pgp_challenges(expires_at)')
   await store.run('create index if not exists direct_messages_sender_idx on direct_messages(sender_id, created_at)')
   await store.run('create index if not exists direct_messages_recipient_idx on direct_messages(recipient_id, created_at)')
+  await store.run('create index if not exists bazaar_chat_messages_created_idx on bazaar_chat_messages(created_at)')
   const created = nowIso()
   for (const [id, slug, name] of DEFAULT_CATEGORIES) {
     if (store.kind === 'postgres') {
