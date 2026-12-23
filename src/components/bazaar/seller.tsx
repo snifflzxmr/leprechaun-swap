@@ -3,12 +3,14 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { bazaarGet, type ListingCard } from './api'
+import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 import { ListingThumb } from './listing-thumb'
 import { UsdEstimate } from './usd-estimate'
 
 type Profile = {
   username: string
+  isAdmin: boolean
   bio: string
   bonded: boolean
   bondXmr: string
@@ -46,7 +48,10 @@ export function BazaarSeller({ username }: { username: string }) {
     <div>
       <div className="flex items-center gap-3">
         <BazaarAvatar username={profile.username} avatarUrl={profile.avatarUrl} size={64} />
-        <h2 className="text-2xl font-semibold">{profile.username}</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-2xl font-semibold">{profile.username}</h2>
+          {profile.isAdmin ? <AdminBadge size="md" /> : null}
+        </div>
       </div>
       <p className="mt-2 text-sm">
         <Link className="underline" href={`/bazaar/messages?to=${encodeURIComponent(profile.username)}`}>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { bazaarGet, bazaarPost, type Me } from './api'
+import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 import { compressAvatarImage } from './listing-image'
 
@@ -92,9 +93,13 @@ export function BazaarAccount() {
       <h2 className="text-xl font-semibold">Account</h2>
       {me?.user ? (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <p className="text-sm">
-            {me.user.username} · {me.user.completedTrades} completed trades
-            {me.user.bonded ? ' · Bonded' : ''}
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <span>{me.user.username}</span>
+            {me.user.isAdmin ? <AdminBadge size="sm" /> : null}
+            <span>
+              · {me.user.completedTrades} completed trades
+              {me.user.bonded ? ' · Bonded' : ''}
+            </span>
           </p>
           <Link
             className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"

@@ -51,6 +51,7 @@ export type Me = {
     bio: string
     avatarUrl: string | null
     passwordEnabled: boolean
+    isAdmin: boolean
   }
 }
 
@@ -68,6 +69,7 @@ export type ListingCard = {
   category: string
   priceXmr: string
   seller: string
+  sellerIsAdmin: boolean
   sellerAvatarUrl: string | null
   bonded: boolean
   escrowEnabled: boolean

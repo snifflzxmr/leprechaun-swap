@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { bazaarDelete, bazaarGet, bazaarPost } from './api'
+import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 
 type Mediator = {
@@ -13,6 +14,7 @@ type Mediator = {
   region: string
   languages: string
   username: string
+  isAdmin?: boolean
   pgp_fingerprint: string | null
   avatarUrl?: string | null
   avatar_url?: string | null
@@ -153,6 +155,7 @@ export function BazaarMediators() {
             <div className="flex items-center gap-3">
               <BazaarAvatar username={mediator.username} avatarUrl={mediator.avatarUrl ?? mediator.avatar_url} size={40} />
               <h3 className="font-semibold">{mediator.display_name}</h3>
+              {mediator.isAdmin ? <AdminBadge size="sm" /> : null}
             </div>
             <p className="mt-1 text-sm">{mediator.blurb}</p>
             <p className="text-txt-med-contrast mt-2 text-xs">
