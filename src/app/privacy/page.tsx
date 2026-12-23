@@ -1,4 +1,5 @@
 import { Footer } from '@/components/footer/footer'
+import { PlainSiteHeader } from '@/components/plain-site-header'
 import { ScanGrades } from '@/components/footer/scan-grades'
 import { AppConfig } from '@/config'
 import { SECURITY_SCANS } from '@/lib/security-scans'
@@ -6,6 +7,7 @@ import { SECURITY_SCANS } from '@/lib/security-scans'
 export default function PrivacyPage() {
   return (
     <>
+      <PlainSiteHeader />
       <div className="max-w-2xl mx-auto px-6 pt-6 pb-28 prose">
         <h1>Privacy Policy – Leprechaun Swap</h1>
         <p>Last updated: December 16, 2026</p>

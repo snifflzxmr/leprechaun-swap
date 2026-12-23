@@ -1,5 +1,6 @@
 import { CopyCommands } from '@/components/copy-commands'
 import { Footer } from '@/components/footer/footer'
+import { PlainSiteHeader } from '@/components/plain-site-header'
 import { getTranslations } from 'next-intl/server'
 import { deploymentBuild, publicSourceRepo, shortCommit } from '@/lib/deployment'
 import { buildPageMetadata } from '@/lib/page-metadata'
@@ -31,6 +32,7 @@ export default async function PrivacyProofPage() {
 
   return (
     <main className="bg-body min-h-screen">
+      <PlainSiteHeader />
       <div className="proof-sheet mx-auto mt-6 mb-28 w-[min(42rem,calc(100%-2rem))] px-6 py-8 md:mt-12 md:px-10 md:py-12">
         <h1 className="text-txt-high-contrast text-3xl font-semibold">{t('title')}</h1>
         <p className="mt-4 text-sm leading-relaxed text-[var(--ink-muted)]">{t('intro')}</p>

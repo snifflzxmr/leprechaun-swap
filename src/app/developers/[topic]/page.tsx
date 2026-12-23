@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Footer } from '@/components/footer/footer'
+import { PlainSiteHeader } from '@/components/plain-site-header'
 import { AppConfig } from '@/config'
 import { MarkdownArticle } from '@/components/markdown-article'
 import { DEVELOPER_DOCS, developerDocBySlug } from '@/lib/agent/developer-docs'
@@ -69,16 +70,13 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
 
   return (
     <main className="bg-body min-h-screen">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center justify-between p-4">
-          <Link href="/" className="text-txt-high-contrast text-sm font-semibold">
-            Leprechaun Swap
-          </Link>
+      <PlainSiteHeader
+        trailing={
           <Link href="/developers" className="text-txt-med-contrast text-sm underline">
             All developer resources
           </Link>
-        </div>
-      </header>
+        }
+      />
 
       <NonceScript type="application/ld+json" html={jsonForInlineScript(jsonLd)} />
       <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28" lang="en">
