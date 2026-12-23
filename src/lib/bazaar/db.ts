@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless'
-import { ensureSnifflzMediator, purgeSeededDemoData, rotateMissingWebhookSecrets } from './cleanup'
+import { ensureSnifflzMediator, ensureSnifflzPgpKey, purgeSeededDemoData, rotateMissingWebhookSecrets } from './cleanup'
 
 export type SqlParam = string | number | null
 
@@ -319,6 +319,7 @@ async function openStore(): Promise<BazaarStore> {
     await purgeSeededDemoData(store)
     await rotateMissingWebhookSecrets(store)
     await ensureSnifflzMediator(store)
+    await ensureSnifflzPgpKey(store)
     return store
   }
 
@@ -336,6 +337,7 @@ async function openStore(): Promise<BazaarStore> {
   await purgeSeededDemoData(store)
   await rotateMissingWebhookSecrets(store)
   await ensureSnifflzMediator(store)
+  await ensureSnifflzPgpKey(store)
   return store
 }
 
