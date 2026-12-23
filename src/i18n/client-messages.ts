@@ -25,6 +25,7 @@ const SEND_PATHS = new Set(['/memo', '/bond', '/pool', '/thorname', '/tcy'])
 function extraNamespaces(pathname: string): readonly string[] | 'all' {
   if (!pathname) return 'all'
   if (pathname === '/rescue' || pathname.startsWith('/rescue/')) return ['rescue']
+  if (pathname === '/pay' || pathname.startsWith('/pay/')) return ['pay']
   if (pathname === '/status' || pathname.startsWith('/status/') || pathname === '/track' || pathname.startsWith('/track/')) return ['status']
   if (pathname === '/privacy-proof' || pathname.startsWith('/privacy-proof/')) return ['proof']
   if (SEND_PATHS.has(pathname) || [...SEND_PATHS].some(path => pathname.startsWith(`${path}/`))) return ['send']

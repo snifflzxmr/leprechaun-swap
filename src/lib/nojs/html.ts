@@ -284,6 +284,7 @@ ${scanRow()}
 <a href="/nojs/node?theme=${theme}">${escapeHtml(MONERO_NODE_NAME)}</a>
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>
 <a href="/nojs/rescue?theme=${theme}">Stuck swap rescue</a>
+<a href="/nojs/pay?theme=${theme}">Monero pay link</a>
 <a href="/">Swap</a>
 <a href="/bazaar">Market</a>
 <a href="/privacy">Privacy</a>

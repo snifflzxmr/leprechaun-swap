@@ -1,0 +1,70 @@
+{
+  "txid": "fd3c1ed7cf69a085c1c3309a63143ef577a4aa6684d80ab0b7f5b9b9342cb8b9",
+  "inPool": false,
+  "confirmations": 1822928,
+  "blockHeight": 2011462,
+  "version": 2,
+  "unlockTime": 0,
+  "extra": [
+    1,
+    73,
+    58,
+    194,
+    83,
+    62,
+    164,
+    190,
+    150,
+    234,
+    92,
+    177,
+    6,
+    28,
+    216,
+    10,
+    77,
+    209,
+    165,
+    102,
+    198,
+    144,
+    29,
+    250,
+    232,
+    234,
+    222,
+    159,
+    51,
+    255,
+    182,
+    215,
+    20
+  ],
+  "vout": [
+    {
+      "amount": 0,
+      "target": {
+        "key": "4f0349276aaa58a1bb87a62ac381c397d6f40fb6cb87ab45b078f37401c2fc84"
+      }
+    },
+    {
+      "amount": 0,
+      "target": {
+        "key": "f84620efc0f115ce4c9337609be39ed7fae7e966574acd4b4f94ce4a5317272e"
+      }
+    }
+  ],
+  "rctType": 4,
+  "ecdhInfo": [
+    {
+      "amount": "a488ea45dd189588"
+    },
+    {
+      "amount": "3bc2f454dd2a676c"
+    }
+  ],
+  "outPk": [
+    "83e62a079b0a5bc6b00a2a7f789af60cf058ebb98b7356847225362917162945",
+    "0a60e4055d555cf4c8c03413181aa242abf2b2bd1cad988fa88fd213a7549709"
+  ]
+}

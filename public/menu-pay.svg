@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="pay-gold" x1="40" y1="30" x2="220" y2="230">
+      <stop offset="0" stop-color="#fff6d4"/>
+      <stop offset="0.5" stop-color="#f0c85a"/>
+      <stop offset="1" stop-color="#8a6a10"/>
+    </linearGradient>
+    <linearGradient id="pay-green" x1="30" y1="20" x2="200" y2="220">
+      <stop offset="0" stop-color="#8ef6c9"/>
+      <stop offset="0.5" stop-color="#12a468"/>
+      <stop offset="1" stop-color="#075c36"/>
+    </linearGradient>
+  </defs>
+  <rect x="48" y="40" width="160" height="176" rx="22" fill="none" stroke="url(#pay-green)" stroke-width="14"/>
+  <path d="M84 92h88M84 128h56" fill="none" stroke="url(#pay-gold)" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="168" cy="168" r="22" fill="none" stroke="url(#pay-gold)" stroke-width="12"/>
+</svg>

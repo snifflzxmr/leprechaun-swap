@@ -5,7 +5,7 @@ import { PAIR_PAGES, pairPath } from '@/lib/pair-pages'
 import { SIGNAL_ASSET_IDS, signalAsset } from '@/lib/signals/asset'
 import { signalFeedPaths } from '@/lib/signals/rss'
 
-const paths = ['', '/about', '/bazaar', '/contact', '/faq', '/guides', '/leprechaun', '/monero', '/node', '/nojs', '/pools', '/privacy-proof', '/rescue', '/signals', '/signals/all', '/signals/btc', '/status', '/swap', '/time-machine', '/track', '/verify'] as const
+const paths = ['', '/about', '/bazaar', '/contact', '/faq', '/guides', '/leprechaun', '/monero', '/node', '/nojs', '/pay', '/pools', '/privacy-proof', '/rescue', '/signals', '/signals/all', '/signals/btc', '/status', '/swap', '/time-machine', '/track', '/verify'] as const
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const core = paths.map(path => ({

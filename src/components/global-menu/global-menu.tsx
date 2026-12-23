@@ -124,6 +124,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('swap'), imageSrc: '/menu-swap.svg', framed: true, href: resolveHref('/'), onClick: closeMenu, delay: 40 },
     { label: t('track'), imageSrc: '/menu-track.svg', href: '/track', onClick: closeMenu, delay: 80 },
     { label: t('rescue'), imageSrc: '/menu-rescue.svg', href: '/rescue', onClick: closeMenu, delay: 85 },
+    { label: t('pay'), imageSrc: '/menu-pay.svg', href: '/pay', onClick: closeMenu, delay: 87 },
     { label: t('signals'), imageSrc: '/menu-signals.svg', href: '/signals', onClick: closeMenu, delay: 90 },
     { label: t('pools'), imageSrc: '/networks/thor.svg', framed: true, href: '/pools', onClick: closeMenu, delay: 91 },
     { label: t('monero'), imageSrc: '/monero-symbol.svg', framed: true, href: '/monero', onClick: closeMenu, delay: 92 },
