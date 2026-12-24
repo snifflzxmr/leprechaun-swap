@@ -281,6 +281,11 @@ test('bazaar share metadata falls back when a listing or seller is missing', { c
     assert.equal(missingListing.title, metadata.BAZAAR_TITLE)
     const missingSeller = await metadata.sellerShareMetadata('nobody_here')
     assert.equal(missingSeller.title, metadata.BAZAAR_TITLE)
+    const layoutMeta = metadata.bazaarLayoutMetadata()
+    const images = layoutMeta.openGraph?.images
+    const first = Array.isArray(images) ? images[0] : images
+    const imageUrl = first && typeof first === 'object' && 'url' in first ? String(first.url) : String(first ?? '')
+    assert.equal(imageUrl, 'https://www.leprechaunswap.io/bazaar-og-image.png')
     const layout = readFileSync(new URL('../src/app/bazaar/layout.tsx', import.meta.url), 'utf8')
     assert.match(layout, /bazaarLayoutMetadata/)
     const orderUi = readFileSync(new URL('../src/components/bazaar/order.tsx', import.meta.url), 'utf8')

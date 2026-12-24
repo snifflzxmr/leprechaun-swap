@@ -15,7 +15,17 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: '*', allow: '/' },
       {
         userAgent: 'Twitterbot',
-        allow: [...signalPaths, '/time-machine', '/time-machine/card', '/monero', '/monero/card', '/node']
+        allow: [
+          ...signalPaths,
+          '/time-machine',
+          '/time-machine/card',
+          '/monero',
+          '/monero/card',
+          '/node',
+          '/bazaar',
+          '/bazaar-og-image.png',
+          '/og-image.png'
+        ]
       }
     ],
     sitemap: 'https://www.leprechaunswap.io/sitemap.xml'

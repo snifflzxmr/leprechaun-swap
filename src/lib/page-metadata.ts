@@ -6,9 +6,10 @@ import { AppConfig } from '@/config'
 // its own must re-declare the image or it would be dropped from the card.
 const ogImage = {
   url: `${AppConfig.baseUrl}/og-image.png`,
-  width: 2400,
-  height: 1260,
-  alt: 'Leprechaun Swap'
+  width: 1200,
+  height: 630,
+  alt: 'Leprechaun Swap',
+  type: 'image/png'
 }
 
 /**

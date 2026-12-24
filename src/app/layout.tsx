@@ -55,7 +55,8 @@ export const metadata: Metadata = {
         url: `${AppConfig.baseUrl}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: AppConfig.appName
+        alt: AppConfig.appName,
+        type: 'image/png'
       }
     ],
     type: 'website',
@@ -72,7 +73,8 @@ export const metadata: Metadata = {
         url: `${AppConfig.baseUrl}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: AppConfig.appName
+        alt: AppConfig.appName,
+        type: 'image/png'
       }
     ]
   },

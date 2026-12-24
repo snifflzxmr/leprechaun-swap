@@ -126,6 +126,7 @@ export function baselineSecurityHeaders(): SecurityHeader[] {
 /** Share-card images are fetched by X and other unfurlers, which are not same-origin. */
 export function isShareCardPath(pathname: string): boolean {
   if (pathname === '/time-machine/card' || pathname === '/monero/card' || pathname === '/signals/card') return true
+  if (pathname === '/og-image.png' || pathname === '/bazaar-og-image.png') return true
   if (pathname.startsWith('/signals/') && pathname.endsWith('/card')) return true
   return /^\/api\/bazaar\/listings\/lst_[a-z0-9]+\/cover$/.test(pathname)
 }
