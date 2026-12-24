@@ -1,5 +1,6 @@
 import { Chain, WalletOption } from '@tcswap/core'
-import { supportedChains, walletConnectEnabled } from '@/lib/wallet-chains'
+import { supportedChains, THORWALLET_CHAINS, walletConnectEnabled } from '@/lib/wallet-chains'
+import { walletConnectChoice } from '@/lib/walletconnect-choice'
 
 export enum WalletType {
   browser,
@@ -117,6 +118,16 @@ export const WALLETS: WalletParams[] = [
     disabled: !walletConnectEnabled()
   },
   {
+    // Same WalletConnect session as the generic entry, listed so THORWallet is easy to pick.
+    key: 'thorwallet',
+    type: WalletType.mobile,
+    label: 'THORWallet',
+    option: WalletOption.WALLETCONNECT,
+    link: 'https://www.thorwallet.org',
+    supportedChains: THORWALLET_CHAINS,
+    disabled: !walletConnectEnabled()
+  },
+  {
     key: 'ledger',
     type: WalletType.hardware,
     label: 'Ledger',
@@ -144,4 +155,17 @@ export const WALLETS: WalletParams[] = [
 
 export const wallet = (option: WalletOption) => {
   return WALLETS.find(w => w.option === option)
+}
+
+export const walletByKey = (key: string) => {
+  return WALLETS.find(w => w.key === key)
+}
+
+// THORWallet and WalletConnect share one provider. After a connect, show the entry the user picked.
+export const walletForProvider = (option: WalletOption) => {
+  if (option === WalletOption.WALLETCONNECT && typeof window !== 'undefined') {
+    const chosen = walletByKey(walletConnectChoice() ?? '')
+    if (chosen) return chosen
+  }
+  return wallet(option)
 }

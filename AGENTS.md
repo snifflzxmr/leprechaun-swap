@@ -40,7 +40,8 @@ Two-component architecture:
   rather than TronLink's `tronWeb` surface. The Bitcoin provider exists only in the Binance App's in-app dApp browser — the Chrome extension serves
   EVM, Solana and TRON only, so the app filters BTC out of the wallet's chain list (`supportedChains` in `src/lib/wallets.ts`).
   WalletConnect is the SDK's `@tcswap/wallets/walletconnect` (`connectWalletconnect`), listed only when
-  `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` is set. One QR scan connects every selected chain the wallet supports; the app warns about the rest.
+  `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` is set. THORWallet is listed beside it and uses the same WalletConnect session, featured in the QR modal
+  by its WalletGuide id. One QR scan connects every selected chain the wallet supports; the app warns about the rest.
   A reload restores the stored sessions without a QR code (`restoreOnly`), and a session ended from the phone removes its chains
   (`onWalletconnectDisconnect`, then `disconnectWallet(WALLETCONNECT, chains)`). The connect dialog calls `preloadWalletconnect` when it opens, so
   the QR modal opens at once, and `isWalletconnectDismissed` tells a closed QR modal from a real error. Needs `@tcswap/wallets` 4.3.36 or later. Wallet adapter packages are loaded with dynamic `import()` when a wallet connects, or when the connect dialog preloads WalletConnect. The homepage must not statically import `@tcswap/wallets/*`. Picker chain lists live in `src/lib/wallet-chains.ts`.

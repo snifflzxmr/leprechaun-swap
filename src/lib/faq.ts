@@ -39,7 +39,7 @@ export const faqEntries: FaqEntry[] = [
   {
     question: 'Which wallets can I use?',
     answer:
-      'You can connect MetaMask, Phantom, Trust Wallet, Brave Wallet, Rabby, Binance Wallet, Exodus, OKX, Keplr, TronLink, Vultisig, Ledger, Trezor, or a keystore. WalletConnect is listed when it is turned on for the site. You can also swap without connecting: send the amount shown to the deposit address from any wallet you control.'
+      'You can connect MetaMask, Phantom, Trust Wallet, Brave Wallet, Rabby, Binance Wallet, Exodus, OKX, Keplr, TronLink, Vultisig, Ledger, Trezor, or a keystore. WalletConnect is listed when it is turned on for the site, and THORWallet is listed as a WalletConnect option. You can also swap without connecting: send the amount shown to the deposit address from any wallet you control.'
   },
   {
     question: 'Can I swap with JavaScript turned off?',

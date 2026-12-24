@@ -135,6 +135,24 @@ export const WALLETCONNECT_CHAINS: Chain[] = [
   Chain.XLayer
 ]
 
+// THORWallet talks WalletConnect on these chains, and this site's WalletConnect
+// connector can open them. Bitcoin, Litecoin and the other UTXO chains stay off:
+// the connector has no bip122 namespace. Zcash stays excluded.
+const THORWALLET_WALLETCONNECT = new Set<Chain>([
+  Chain.Arbitrum,
+  Chain.Avalanche,
+  Chain.Base,
+  Chain.BinanceSmartChain,
+  Chain.Cosmos,
+  Chain.Ethereum,
+  Chain.Maya,
+  Chain.Near,
+  Chain.THORChain,
+  Chain.Tron
+])
+
+export const THORWALLET_CHAINS: Chain[] = WALLETCONNECT_CHAINS.filter(chain => THORWALLET_WALLETCONNECT.has(chain))
+
 export const walletConnectEnabled = () => !!process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
 
 export const supportedChains = {

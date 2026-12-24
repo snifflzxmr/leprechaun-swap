@@ -34,7 +34,7 @@ export const BrowserWallet = ({ wallet, chains, onConnect }: { wallet: WalletPar
     connect(
       wallet.option,
       selectedChains.map(c => c as Chain),
-      undefined,
+      wallet.option === WalletOption.WALLETCONNECT ? { catalogKey: wallet.key } : undefined,
       wallet.option === WalletOption.WALLETCONNECT ? describeWalletconnectError : undefined
     )
       .then(accounts => {

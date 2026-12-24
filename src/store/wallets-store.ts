@@ -2,6 +2,7 @@ import { Chain, WalletOption } from '@tcswap/core'
 import { toast } from 'sonner'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { clearWalletConnectChoice } from '@/lib/walletconnect-choice'
 import { readWalletLink, writeWalletLink } from '@/store/wallets-store-cookie'
 
 export interface WalletAccount {
@@ -92,6 +93,7 @@ export const useWalletStore = create<WalletState>()(
             connectedWallets: wallets
           }
         })
+        if (wallet === WalletOption.WALLETCONNECT) clearWalletConnectChoice()
         void loadWallets().then(({ getUSwap }) => {
           getUSwap().disconnectWallet(wallet)
         })

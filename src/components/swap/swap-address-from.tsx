@@ -1,6 +1,6 @@
 import { Chain } from '@tcswap/core'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { wallet } from '@/components/connect-wallet/catalog'
+import { walletForProvider } from '@/components/connect-wallet/catalog'
 import { WalletIcon } from '@/components/wallet-icon'
 import { DropdownWalletButton } from '@/components/dropdown-wallet-button'
 import { useAssetFrom } from '@/hooks/use-swap'
@@ -29,7 +29,7 @@ export const SwapAddressFrom = ({ minOptions = 2, chain, showAddress = true }: S
       <DropdownMenuTrigger asChild>
         <DropdownWalletButton>
           <span className="flex items-center gap-1">
-            <WalletIcon walletKey={selectedAccount.provider.toLowerCase()} width={18} height={18} />
+            <WalletIcon walletKey={walletForProvider(selectedAccount.provider)?.key ?? selectedAccount.provider.toLowerCase()} width={18} height={18} />
             {showAddress && truncate(selectedAccount.address)}
           </span>
         </DropdownWalletButton>
@@ -43,8 +43,8 @@ export const SwapAddressFrom = ({ minOptions = 2, chain, showAddress = true }: S
               onSelect={() => selectAccount(account)}
             >
               <div className="flex items-center gap-4">
-                <WalletIcon walletKey={account.provider.toLowerCase()} width={20} height={20} />
-                <span className="text-txt-label-small text-xs font-semibold">{wallet(account.provider)?.label}</span>
+                <WalletIcon walletKey={walletForProvider(account.provider)?.key ?? account.provider.toLowerCase()} width={20} height={20} />
+                <span className="text-txt-label-small text-xs font-semibold">{walletForProvider(account.provider)?.label}</span>
               </div>
               <span
                 className={cn('ms-5 text-xs font-semibold', {

@@ -5,7 +5,7 @@ import { WalletOption } from '@tcswap/core'
 import { WalletIcon } from '@/components/wallet-icon'
 import { Credenza, CredenzaContent, CredenzaHeader, CredenzaTitle } from '@/components/ui/credenza'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { wallet, WALLETS } from '@/components/connect-wallet/catalog'
+import { walletForProvider, WALLETS } from '@/components/connect-wallet/catalog'
 import { tokenToAsset } from '@/components/send/send-helpers'
 import { TokenBalance, useWalletBalances } from '@/hooks/use-wallet-balances'
 import { WalletAccount } from '@/store/wallets-store'
@@ -44,7 +44,7 @@ export function SendSelectToken({ isOpen, onOpenChange, selected, selectedAccoun
         <ScrollArea className="min-h-0 flex-1">
           <div className="flex flex-col gap-4 px-6 pb-6">
             {Array.from(byProvider.entries()).map(([provider, entries]) => {
-              const walletInfo = wallet(provider) ?? WALLETS.find(w => w.option === provider)
+              const walletInfo = walletForProvider(provider) ?? WALLETS.find(w => w.option === provider)
               const walletKey = walletInfo?.key ?? provider.toLowerCase()
               const walletName = walletInfo?.label ?? provider
 
