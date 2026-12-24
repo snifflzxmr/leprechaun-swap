@@ -84,7 +84,7 @@ export default function PrivacyPage() {
           <a href={`mailto:${AppConfig.supportEmail}`}>{AppConfig.supportEmail}</a>
         </p>
       </div>
-      <Footer minimal />
+      <Footer />
     </>
   )
 }

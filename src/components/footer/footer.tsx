@@ -67,26 +67,6 @@ function FooterCredit({ createdOn }: { createdOn: string }) {
   )
 }
 
-function MinimalFooterBar({ noJs, createdOn }: { noJs: string; createdOn: string }) {
-  return (
-    <div className="container mx-auto flex flex-col gap-2 px-4 py-2.5 pr-16 text-xs md:pr-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="support-footer-wide">
-          <TelegramSupportButton tone="footer" />
-        </span>
-        <FooterCredit createdOn={createdOn} />
-        <BuildStamp />
-        <OnionSiteButton tone="footer" />
-        <a href="/nojs" className="underline-offset-2 hover:underline">
-          {noJs}
-        </a>
-        <InstallAppButton className="cursor-pointer underline-offset-2 hover:underline" />
-      </div>
-      <ScanGrades />
-    </div>
-  )
-}
-
 export function FooterContent({ className, createdOn = 'Created on' }: { className?: string; createdOn?: string }) {
   return (
     <div className={className}>
@@ -100,7 +80,7 @@ export function FooterContent({ className, createdOn = 'Created on' }: { classNa
   )
 }
 
-export async function Footer({ minimal = false }: { minimal?: boolean }) {
+export async function Footer() {
   const t = await getTranslations('footer')
   const columns = [
     {
@@ -158,17 +138,8 @@ export async function Footer({ minimal = false }: { minimal?: boolean }) {
       <p className="monero-note text-[11px] leading-relaxed text-[var(--ink-muted)]">{t('moneroNote')}</p>
     </div>
   )
-  if (minimal) {
-    return (
-      <SiteFooter minimal>
-        <MinimalFooterBar noJs={t('noJs')} createdOn={t('createdOn')} />
-        <div className="container mx-auto px-4 pb-2 pr-16 md:pr-4">{trademark}</div>
-      </SiteFooter>
-    )
-  }
-
   return (
-    <SiteFooter minimal={false}>
+    <SiteFooter>
       <div className="footer-brand mx-auto flex w-full max-w-6xl items-center gap-3 px-4 pt-12">
         <Image
           src={AppConfig.logo}

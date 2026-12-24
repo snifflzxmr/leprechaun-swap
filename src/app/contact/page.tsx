@@ -88,7 +88,7 @@ export default function ContactPage() {
           </section>
         </div>
       </article>
-      <Footer minimal />
+      <Footer />
     </main>
   )
 }

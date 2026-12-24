@@ -139,7 +139,7 @@ export default async function PrivacyProofPage() {
           </a>
         </p>
       </div>
-      <Footer minimal />
+      <Footer />
     </main>
   )
 }

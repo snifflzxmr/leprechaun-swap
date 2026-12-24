@@ -1494,10 +1494,6 @@ a.marquee-coin-body:focus-visible {
   font-size: 0.9375rem;
 }
 
-body:has(footer.site-footer.fixed) {
-  padding-bottom: var(--fixed-footer-h, 14rem);
-}
-
 .site-footer {
   background-color: var(--footer);
   background-image: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold-line) 70%, transparent), transparent);
@@ -1941,7 +1937,7 @@ html:not([data-onion]) .onion-here {
   position: fixed;
   z-index: 40;
   left: 1rem;
-  bottom: calc(var(--fixed-footer-h, 0px) + 1rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }
 
 .support-btn-footer {
@@ -1996,8 +1992,9 @@ html:not([data-onion]) .onion-here {
 }
 
 @media (max-width: 1099px) {
-  html[data-support-dock] .support-clear {
-    padding-left: 10.5rem;
+  /* Reserve a strip under the footer so the floating Support pill does not cover the credit row. */
+  html[data-support-dock] .site-footer {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
