@@ -19,7 +19,7 @@ let logo: string | null = null
 async function logoSrc(): Promise<string | null> {
   if (logo) return logo
   try {
-    const bytes = await readFile(join(process.cwd(), 'public/icon-192.png'))
+    const bytes = await readFile(join(process.cwd(), 'public/logo-mark.png'))
     logo = `data:image/png;base64,${bytes.toString('base64')}`
     return logo
   } catch {
@@ -64,7 +64,7 @@ function card(lines: { kicker: string; title: string; detail: string; accent: st
           {mark ? (
             // Satori renders this card. next/image does not run inside ImageResponse.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={mark} alt="" width={56} height={56} style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover', objectPosition: 'top' }} />
+            <img src={mark} alt="" width={72} height={72} style={{ width: 72, height: 72, borderRadius: 16, objectFit: 'contain' }} />
           ) : null}
           <div style={{ display: 'flex', marginLeft: mark ? 16 : 0, color: '#f0c85a', fontSize: 22, letterSpacing: 2 }}>LEPRECHAUN SWAP</div>
         </div>

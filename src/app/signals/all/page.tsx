@@ -21,7 +21,20 @@ export const metadata: Metadata = {
       'application/atom+xml': `${AppConfig.baseUrl}${signalFeedPaths('all').atom}`
     }
   },
-  openGraph: { title: 'All signals — educational, not advice', description, url: `${AppConfig.baseUrl}/signals/all`, siteName: AppConfig.appName, type: 'website' }
+  openGraph: {
+    title: 'All signals — educational, not advice',
+    description,
+    url: `${AppConfig.baseUrl}/signals/all`,
+    siteName: AppConfig.appName,
+    type: 'website',
+    images: [{ url: `${AppConfig.baseUrl}/og-image.png`, width: 1200, height: 630, alt: 'Leprechaun Swap', type: 'image/png' }]
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'All signals — educational, not advice',
+    description,
+    images: [`${AppConfig.baseUrl}/og-image.png`]
+  }
 }
 
 export default async function AllSignalsPage() {

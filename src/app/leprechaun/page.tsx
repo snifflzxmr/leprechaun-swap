@@ -22,9 +22,10 @@ export const metadata: Metadata = {
     images: [
       {
         url: `${AppConfig.baseUrl}/og-image.png`,
-        width: 2400,
-        height: 1260,
-        alt: title
+        width: 1200,
+        height: 630,
+        alt: title,
+        type: 'image/png'
       }
     ]
   },
@@ -37,9 +38,10 @@ export const metadata: Metadata = {
     images: [
       {
         url: `${AppConfig.baseUrl}/og-image.png`,
-        width: 2400,
-        height: 1260,
-        alt: title
+        width: 1200,
+        height: 630,
+        alt: title,
+        type: 'image/png'
       }
     ]
   }
