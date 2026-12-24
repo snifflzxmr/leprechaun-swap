@@ -109,7 +109,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
           </ul>
         </nav>
       </article>
-      <Footer minimal />
+      <Footer />
     </main>
   )
 }

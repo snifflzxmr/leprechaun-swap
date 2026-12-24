@@ -25,7 +25,7 @@ export default function TermsPage() {
         </ol>
         <p>We may update these terms. Continued use means acceptance.</p>
       </div>
-      <Footer minimal />
+      <Footer />
     </>
   )
 }

@@ -357,7 +357,7 @@ export default function DevelopersPage() {
           </ul>
         </Section>
       </article>
-      <Footer minimal />
+      <Footer />
     </main>
   )
 }

@@ -77,7 +77,7 @@ export default function AboutPage() {
           </section>
         </div>
       </article>
-      <Footer minimal />
+      <Footer />
     </main>
   )
 }
