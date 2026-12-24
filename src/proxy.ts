@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { AppConfig, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
 import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
-import { onionUrl } from '@/lib/onion'
+import { onionUrl, requestHostname } from '@/lib/onion'
 import { contentSecurityPolicy, corpForPath, documentSecurityHeaders } from '@/lib/security-headers'
 import { agentModeJson, agentModeMarkdown } from '@/lib/agent/agent-mode'
 import { discoveryFiles } from '@/lib/agent/discovery-files'
 import { markdownForPage, markdownForSuffixPath } from '@/lib/agent/markdown-pages'
 import { MCP_ENDPOINT_ALIASES } from '@/lib/agent/mcp-tools'
 import { coreMcpServerCardResponse, redirectToCoreMcp } from '@/lib/agent/core-mcp'
+import { apexCanonicalUrl, isApexHost, isNip05Path, NIP05_HEADERS, nip05Document } from '@/lib/nostr-nip05'
 
 function prefersMarkdown(req: NextRequest) {
   const accept = req.headers.get('accept')?.toLowerCase()
@@ -70,9 +71,41 @@ function nextWithNonce(req: NextRequest) {
   return applyCorp(response, req.nextUrl.pathname)
 }
 
+function nip05Response(req: NextRequest, nonce: string) {
+  const pathname = req.nextUrl.pathname
+  const method = req.method
+  const headers = { ...NIP05_HEADERS }
+  let response: NextResponse
+  if (method === 'OPTIONS') {
+    response = new NextResponse(null, { status: 204, headers })
+  } else {
+    const body = JSON.stringify(nip05Document(req.nextUrl.searchParams.get('name'), req.nextUrl.searchParams.has('name')))
+    response = new NextResponse(method === 'HEAD' ? null : body, { status: 200, headers })
+  }
+  withSecurityHeaders(response, pathname, nonce)
+  // documentSecurityHeaders sets CORP to same-origin. NIP-05 web clients need
+  // cross-origin, and the cache/CORS values above must win on this route only.
+  for (const [key, value] of Object.entries(NIP05_HEADERS)) response.headers.set(key, value)
+  return response
+}
+
 export async function proxy(req: NextRequest) {
   const nonce = requestNonce()
-  if (MCP_ENDPOINT_ALIASES.has(req.nextUrl.pathname)) {
+  const pathname = req.nextUrl.pathname
+
+  // NIP-05 fetchers refuse redirects, so this path is answered on every host,
+  // including apex leprechaunswap.io.
+  if (isNip05Path(pathname) && (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS')) {
+    return nip05Response(req, nonce)
+  }
+
+  // Once Vercel serves the apex host directly, keep canonical URLs on www.
+  // /.well-known/nostr.json is excluded above so NIP-05 stays on a 200.
+  if (isApexHost(req.headers.get('host'), req.nextUrl.hostname)) {
+    return NextResponse.redirect(apexCanonicalUrl(pathname, req.nextUrl.search), 308)
+  }
+
+  if (MCP_ENDPOINT_ALIASES.has(pathname)) {
     if (req.method === 'GET' || req.method === 'HEAD') return coreMcpServerCardResponse(req.method)
     return redirectToCoreMcp()
   }
@@ -106,12 +139,12 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  const host = (req.headers.get('host') || '').split(':')[0]
+  const host = requestHostname(req.headers.get('host')) || (req.headers.get('host') || '').split(':')[0]
   // A non-primary host skips the subdomain redirects below. It still needs the
   // per-request nonce, or Next renders the document without one.
   if (host !== PRIMARY_HOST && !host.endsWith('.thorchain.org')) return nextWithNonce(req)
 
-  const { pathname, search } = req.nextUrl
+  const { search } = req.nextUrl
 
   // ?mode=agent serves the structured agent view of the homepage instead of
   // the client-rendered swap UI: capabilities, endpoints, auth, and pricing.

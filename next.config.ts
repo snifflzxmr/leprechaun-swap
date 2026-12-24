@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
-import { SUBDOMAIN_ROUTES } from '@/config'
+import { PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
 import { resolveBuildIdentity, serverActionKey } from '@/lib/build-identity'
 import { onionOrigin } from '@/lib/onion'
 import { baselineSecurityHeaders } from '@/lib/security-headers'
@@ -106,7 +106,18 @@ const nextConfig: NextConfig = {
   // Predictable aliases for the developer resources, so a name-based guess
   // ("/docs", "/api-docs") lands on the documentation instead of a 404.
   async redirects() {
+    const apexHost = [{ type: 'host' as const, value: 'leprechaunswap.io' }]
     return [
+      // NIP-05 forbids redirects on /.well-known/nostr.json. Every other apex
+      // path still canonicalizes to www, including /api and /_next which the
+      // proxy matcher does not see.
+      { source: '/', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      {
+        source: '/:path((?!\\.well-known/nostr\\.json$).*)',
+        has: apexHost,
+        destination: `https://${PRIMARY_HOST}/:path`,
+        permanent: true
+      },
       { source: '/docs', destination: '/developers', permanent: false },
       { source: '/api-docs', destination: '/developers/api', permanent: false },
       { source: '/documentation', destination: '/developers', permanent: false },
