@@ -15,8 +15,10 @@ test('THORWallet is a WalletConnect picker entry with a local icon', () => {
 
   const icon = read('public/wallets/thorwallet.svg')
   assert.match(icon, /<svg[\s\S]*width="32"[\s\S]*height="32"/)
-  assert.equal(icon.includes('explorer-api.walletconnect.com'), false)
-  assert.equal(icon.includes('thorwallet.org'), false)
+  const remoteUrls = [...icon.matchAll(/https?:\/\/[^"'\\\s>]+/g)].map(match => match[0])
+  for (const value of remoteUrls) {
+    assert.equal(new URL(value).hostname, 'www.w3.org', value)
+  }
 })
 
 test('THORWallet WalletConnect chains stay inside the connector list and exclude Zcash', () => {
