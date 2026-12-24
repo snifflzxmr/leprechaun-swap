@@ -4,6 +4,8 @@ import { apiError } from '@/lib/api-error'
 import { aggregatorCacheHeaders, NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { filterListedAssetsJson, queryNamesDeniedAsset, requestNamesDeniedAsset } from '@/lib/denied-assets'
 import { normalizeQuoteResponse } from '@/lib/halted-quote'
+import { injectMayaAdaToken, repairMayaQuoteBody, sanitizeMayaQuoteBody } from '@/lib/maya-quote'
+import { quoteRoutedHop } from '@/lib/routed-quote-server'
 import { rateLimit } from '@/lib/rate-limit'
 import { isSameOrigin } from '@/lib/same-origin'
 import { upstreamFetch } from '@/lib/upstream'
@@ -82,6 +84,7 @@ async function forward(req: NextRequest, path: string[]) {
   const referral = referralCode(req)
 
   let bodies: string[] | undefined
+  let quoteRequest: unknown
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     const tooLarge = () =>
       apiError(413, 'payload_too_large', 'Request body is too large', `Aggregator requests are limited to ${MAX_BODY_BYTES} bytes.`)
@@ -97,7 +100,8 @@ async function forward(req: NextRequest, path: string[]) {
 
     if (raw && req.method === 'POST' && path.length === 1 && path[0] === 'quote') {
       try {
-        bodies = splitQuoteBodies(JSON.parse(raw), usingSiteKey).map(body => JSON.stringify(body))
+        quoteRequest = JSON.parse(raw) as unknown
+        bodies = splitQuoteBodies(quoteRequest, usingSiteKey).map(body => JSON.stringify(sanitizeMayaQuoteBody(body)))
       } catch {
         // A site-key quote that is not JSON is refused. Forwarding it raw would
         // skip the affiliate overwrite and let a client name the fee.
@@ -118,11 +122,17 @@ async function forward(req: NextRequest, path: string[]) {
       return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
     }
     const merged = mergeQuoteResponses(reached)
-    return NextResponse.json(merged.body, { status: merged.status, headers: NO_STORE_HEADERS })
+    const repaired = await repairMayaQuoteBody(quoteRequest, merged.body)
+    const status = repairedHasRoutes(repaired) ? 200 : merged.status
+    return NextResponse.json(repaired, { status, headers: NO_STORE_HEADERS })
   }
 
   const upstream = await callUpstream(target, req.method, key, referral, bodies?.[0])
   if (!upstream) {
+    if (path[0] === 'quote' && quoteRequest) {
+      const repaired = await repairMayaQuoteBody(quoteRequest, { routes: [], providerErrors: [{ message: 'The quote service did not respond.' }] })
+      if (repairedHasRoutes(repaired)) return NextResponse.json(repaired, { status: 200, headers: NO_STORE_HEADERS })
+    }
     return apiError(502, 'upstream_unreachable', 'The swap service is unreachable', 'The quote service did not respond. Retry in a moment.')
   }
 
@@ -130,11 +140,19 @@ async function forward(req: NextRequest, path: string[]) {
     const parsed = parsedJson(upstream.text)
     if (parsed !== undefined) {
       const normalized = normalizeQuoteResponse(upstream.status, parsed)
-      return NextResponse.json(normalized.body, { status: normalized.status, headers: NO_STORE_HEADERS })
+      const repaired = await repairMayaQuoteBody(quoteRequest ?? parsedJson(bodies?.[0] ?? ''), normalized.body)
+      if (repairedHasRoutes(repaired)) {
+        return NextResponse.json(repaired, { status: 200, headers: NO_STORE_HEADERS })
+      }
+      const fallback = await protocolQuoteFallback(quoteRequest ?? parsedJson(bodies?.[0] ?? ''))
+      if (fallback) return NextResponse.json(fallback, { status: 200, headers: NO_STORE_HEADERS })
+      const status = normalized.status
+      return NextResponse.json(repaired, { status, headers: NO_STORE_HEADERS })
     }
   }
 
-  const text = path[0] === 'tokens' ? (filterListedAssetsJson(upstream.text) ?? upstream.text) : upstream.text
+  const stripped = path[0] === 'tokens' ? (filterListedAssetsJson(upstream.text) ?? upstream.text) : upstream.text
+  const text = path[0] === 'tokens' ? (injectMayaAdaToken(stripped, req.nextUrl.searchParams.get('provider')) ?? stripped) : stripped
   return new NextResponse(text, {
     status: upstream.status,
     headers: {
@@ -148,6 +166,34 @@ async function forward(req: NextRequest, path: string[]) {
       })
     }
   })
+}
+
+function repairedHasRoutes(body: unknown): boolean {
+  return !!body && typeof body === 'object' && Array.isArray((body as { routes?: unknown }).routes) && ((body as { routes: unknown[] }).routes.length > 0)
+}
+
+async function protocolQuoteFallback(request: unknown) {
+  if (!request || typeof request !== 'object' || Array.isArray(request)) return undefined
+  const record = request as Record<string, unknown>
+  const sellAsset = typeof record.sellAsset === 'string' ? record.sellAsset : ''
+  const buyAsset = typeof record.buyAsset === 'string' ? record.buyAsset : ''
+  const sellAmount = typeof record.sellAmount === 'string' ? record.sellAmount : ''
+  if (!sellAsset || !buyAsset || !sellAmount) return undefined
+  try {
+    const quote = await quoteRoutedHop({
+      sellAsset,
+      buyAsset,
+      sellAmount,
+      destinationAddress: typeof record.destinationAddress === 'string' ? record.destinationAddress : undefined,
+      refundAddress: typeof record.refundAddress === 'string' ? record.refundAddress : undefined,
+      sourceAddress: typeof record.sourceAddress === 'string' ? record.sourceAddress : undefined,
+      providers: Array.isArray(record.providers) ? record.providers.filter((item): item is string => typeof item === 'string') : undefined
+    })
+    return { routes: [quote] }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'This route could not be quoted.'
+    return { routes: [], providerErrors: [{ message }] }
+  }
 }
 
 function parsedJson(raw: string): unknown {

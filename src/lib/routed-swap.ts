@@ -8,7 +8,7 @@ import { chainOfIdentifier, type ChainLive } from './chain-status.ts'
 import { isXmrAssetId } from './xmr.ts'
 import { isZanoAssetId } from './zano.ts'
 
-export type HopProtocol = 'thor' | 'maya'
+export type HopProtocol = 'thor' | 'maya' | 'private'
 
 export type RoutedAssetRef = {
   identifier: string
@@ -42,6 +42,15 @@ export type HopQuote = {
   meta?: { slippageBps?: number }
   recommendedMinAmountIn?: string
   dustThreshold?: string
+  privateHop?: {
+    provider: string
+    engine: string
+    kyc: 'A'
+    logPolicy: 'A'
+    floating: true
+    tradeId?: string
+    secret?: string
+  }
 }
 
 export type RoutedQuote = {
@@ -52,11 +61,17 @@ export type RoutedQuote = {
   bridgeAsset: string
   hop1: HopQuote
   hop2: HopQuote
+  hop3?: HopQuote
+  hops?: HopQuote[]
   hop1Protocol: HopProtocol
   hop2Protocol: HopProtocol
+  hop3Protocol?: HopProtocol
+  hopProtocols?: HopProtocol[]
   expectedBuyAmount: string
   estimatedSeconds: number
-  path: [string, string, string]
+  path: string[]
+  usesPrivate?: boolean
+  bridgeAssets?: string[]
 }
 
 export type HopQuoteRequest = {
@@ -80,6 +95,7 @@ export type DiscoverInput = {
   assets?: readonly RoutedAssetRef[]
   status?: readonly ChainLive[]
   quoteHop: HopQuoteFn
+  quotePrivate?: HopQuoteFn
 }
 
 export type DiscoverFailure = {
@@ -124,6 +140,7 @@ export function tickerOf(assetId: string, fallback?: string): string {
 export function familyOfProvider(provider: string | undefined): HopProtocol | undefined {
   if (!provider) return undefined
   const upper = provider.toUpperCase()
+  if (upper === 'KYCRIP' || upper.includes('PRIVATE')) return 'private'
   if (THOR_PROVIDERS.has(upper) || upper.includes('THOR')) return 'thor'
   if (MAYA_PROVIDERS.has(upper) || upper.includes('MAYA')) return 'maya'
   return undefined
@@ -132,13 +149,17 @@ export function familyOfProvider(provider: string | undefined): HopProtocol | un
 export function familiesOfAsset(asset: RoutedAssetRef | string): HopProtocol[] {
   const identifier = typeof asset === 'string' ? asset : asset.identifier
   const providers = typeof asset === 'string' ? undefined : asset.providers
+  const chain = chainOfIdentifier(identifier)
+  // Maya lists THOR.RUNE and THORChain can list MAYA.CACAO. Those rows are
+  // still native to one protocol, even when the other token list names them.
+  if (chain === 'THOR' && identifier.toUpperCase().startsWith('THOR.')) return ['thor']
+  if (chain === 'MAYA' && identifier.toUpperCase().startsWith('MAYA.')) return ['maya']
   const found = new Set<HopProtocol>()
   for (const provider of providers ?? []) {
     const family = familyOfProvider(provider)
-    if (family) found.add(family)
+    if (family && family !== 'private') found.add(family)
   }
   if (found.size > 0) return [...found]
-  const chain = chainOfIdentifier(identifier)
   if (chain === 'THOR') return ['thor']
   if (chain === 'MAYA') return ['maya']
   return ['thor', 'maya']
@@ -157,6 +178,7 @@ export function hopProtocol(from: RoutedAssetRef | string, to: RoutedAssetRef | 
 export function providersForHop(protocol: HopProtocol | 'either'): string[] {
   if (protocol === 'thor') return ['THORCHAIN']
   if (protocol === 'maya') return ['MAYACHAIN']
+  if (protocol === 'private') return ['KYCRIP']
   return ['THORCHAIN', 'MAYACHAIN']
 }
 
@@ -336,7 +358,19 @@ export function combineHops(input: {
 }
 
 export function protocolLabel(protocol: HopProtocol): string {
-  return protocol === 'maya' ? 'Maya Protocol' : 'THORChain'
+  if (protocol === 'maya') return 'Maya Protocol'
+  if (protocol === 'private') return 'Private A/A'
+  return 'THORChain'
+}
+
+export function routedHops(quote: RoutedQuote): HopQuote[] {
+  if (quote.hops?.length) return quote.hops
+  return quote.hop3 ? [quote.hop1, quote.hop2, quote.hop3] : [quote.hop1, quote.hop2]
+}
+
+export function routedProtocols(quote: RoutedQuote): HopProtocol[] {
+  if (quote.hopProtocols?.length) return quote.hopProtocols
+  return quote.hop3Protocol ? [quote.hop1Protocol, quote.hop2Protocol, quote.hop3Protocol] : [quote.hop1Protocol, quote.hop2Protocol]
 }
 
 async function quoteBridge(
@@ -419,6 +453,192 @@ async function quoteBridge(
   }
 }
 
+const PRIVATE_INBOUND = ['LTC.LTC', 'ETH.ETH'] as const
+const PRIVATE_OUTBOUND = ['BTC.BTC', 'ADA.ADA'] as const
+
+function parsePrivateMin(message: string): string | undefined {
+  const match = message.match(/minimum of\s*([0-9]*\.?[0-9]+)/i) || message.match(/below the minimum of\s*([0-9]*\.?[0-9]+)/i)
+  return match?.[1]
+}
+
+function scaleAmount(sellAmount: string, hopOut: string, needed: string): string | undefined {
+  const sell = Number(sellAmount)
+  const out = Number(hopOut)
+  const min = Number(needed)
+  if (![sell, out, min].every(value => Number.isFinite(value) && value > 0)) return undefined
+  const scaled = (sell * min * 1.08) / out
+  if (!Number.isFinite(scaled) || scaled <= 0) return undefined
+  return formatRoutedAmount(String(scaled), 4)
+}
+
+function protocolOpen(asset: string, other: string, status?: readonly ChainLive[], assets?: readonly RoutedAssetRef[]): boolean {
+  const hop = hopProtocol(assetRef(asset, assets), assetRef(other, assets))
+  return chainOpen(hop, chainOfIdentifier(asset), status) && chainOpen(hop, chainOfIdentifier(other), status)
+}
+
+export function candidatePrivatePaths(
+  sellAsset: string,
+  buyAsset: string,
+  assets?: readonly RoutedAssetRef[],
+  status?: readonly ChainLive[]
+): string[][] {
+  const sell = sellAsset.toUpperCase()
+  const buy = buyAsset.toUpperCase()
+  const paths: string[][] = []
+  const push = (path: string[]) => {
+    if (path.some(id => isExcludedBridge(id) && id !== sell && id !== buy)) return
+    if (path.some(id => isDeniedAssetId(id))) return
+    const key = path.join('>')
+    if (!paths.some(item => item.join('>') === key)) paths.push(path)
+  }
+
+  for (const out of PRIVATE_OUTBOUND) {
+    if (out === sell || out === buy) continue
+    if (sell !== out && protocolOpen(out, buy, status, assets) && hopProtocol(assetRef(out, assets), assetRef(buy, assets)) !== 'thor') {
+      push([sell, out, buy])
+    }
+  }
+  for (const inbound of PRIVATE_INBOUND) {
+    if (inbound === sell || inbound === buy) continue
+    if (protocolOpen(sell, inbound, status, assets)) {
+      for (const out of PRIVATE_OUTBOUND) {
+        if (out === sell || out === buy) continue
+        if (protocolOpen(out, buy, status, assets)) push([sell, inbound, out, buy])
+      }
+    }
+  }
+  return paths
+}
+
+function combinePrivateRoute(input: {
+  sellAsset: string
+  buyAsset: string
+  sellAmount: string
+  sellTicker?: string
+  buyTicker?: string
+  hops: HopQuote[]
+  assets: string[]
+}): RoutedQuote {
+  const protocols = input.hops.map(hop => familyOfProvider(hop.providers[0]) ?? 'thor')
+  const path = input.assets.map((id, index) => tickerOf(id, index === 0 ? input.sellTicker : index === input.assets.length - 1 ? input.buyTicker : undefined))
+  return {
+    kind: 'routed',
+    sellAsset: input.sellAsset,
+    buyAsset: input.buyAsset,
+    sellAmount: input.sellAmount,
+    bridgeAsset: input.assets[1],
+    hop1: input.hops[0],
+    hop2: input.hops[1],
+    hop3: input.hops[2],
+    hops: input.hops,
+    hop1Protocol: protocols[0],
+    hop2Protocol: protocols[1],
+    hop3Protocol: protocols[2],
+    hopProtocols: protocols,
+    expectedBuyAmount: input.hops[input.hops.length - 1].expectedBuyAmount,
+    estimatedSeconds: input.hops.reduce((sum, hop) => sum + secondsOf(hop), 0),
+    path,
+    usesPrivate: true,
+    bridgeAssets: input.assets.slice(1, -1)
+  }
+}
+
+function isPrivateBridgeHop(sellAsset: string, buyAsset: string): boolean {
+  const sell = sellAsset.toUpperCase()
+  const buy = buyAsset.toUpperCase()
+  return (
+    ((PRIVATE_INBOUND as readonly string[]).includes(sell) || (PRIVATE_OUTBOUND as readonly string[]).includes(sell)) &&
+    ((PRIVATE_INBOUND as readonly string[]).includes(buy) || (PRIVATE_OUTBOUND as readonly string[]).includes(buy)) &&
+    sell !== buy
+  )
+}
+
+async function quotePrivatePath(
+  input: DiscoverInput,
+  path: string[]
+): Promise<{ quote?: RoutedQuote; failure?: DiscoverFailure }> {
+  if (!input.quotePrivate) return { failure: { ok: false, error: 'No open bridge is available for this pair right now.' } }
+  const hops: HopQuote[] = []
+  let amount = input.sellAmount
+  for (let i = 0; i < path.length - 1; i += 1) {
+    const sellAsset = path[i]
+    const buyAsset = path[i + 1]
+    const sellRef = assetRef(sellAsset, input.assets)
+    const buyRef = assetRef(buyAsset, input.assets)
+    const usePrivate = isPrivateBridgeHop(sellAsset, buyAsset)
+    try {
+      const hop = usePrivate
+        ? await input.quotePrivate({ sellAsset, buyAsset, sellAmount: amount })
+        : await input.quoteHop({
+            sellAsset,
+            buyAsset,
+            sellAmount: amount,
+            providers: providersForHop(hopProtocol(sellRef, buyRef))
+          })
+      if (!hop.expectedBuyAmount || compareAmounts(hop.expectedBuyAmount, '0') <= 0) {
+        return { failure: { ok: false, hop: (i + 1) as 1 | 2, error: 'A hop did not return an amount.' } }
+      }
+      hops.push(hop)
+      amount = hop.expectedBuyAmount
+    } catch (error) {
+      const message = hopErrorMessage(error)
+      const privateMin = parsePrivateMin(message) || (usePrivate ? hops[hops.length - 1]?.recommendedMinAmountIn : undefined)
+      if (privateMin || isMinAmountError(message) || message.toLowerCase().includes('below the minimum') || message.toLowerCase().includes('amount is below')) {
+        const ticker = tickerOf(input.sellAsset, input.sellTicker)
+        const hopMin = privateMin || parseRecommendedMin(message, sellAsset)
+        const needed = i === 0 ? hopMin : hops[0] && hopMin ? scaleAmount(input.sellAmount, hops[0].expectedBuyAmount, hopMin) : undefined
+        const hopMinTicker = tickerOf(sellAsset)
+        return {
+          failure: {
+            ok: false,
+            hop: i === 0 ? 1 : 2,
+            minimumAmount: needed,
+            minimumTicker: ticker,
+            error: needed
+              ? `This routed swap needs at least ${needed} ${ticker} so the Private hop clears its minimum${hopMin ? ` of ${hopMin} ${hopMinTicker}` : ''}.`
+              : `This routed swap needs a larger ${ticker} amount so the Private hop clears its minimum.`
+          }
+        }
+      }
+      return { failure: { ok: false, hop: Math.min(i + 1, 2) as 1 | 2, error: message } }
+    }
+  }
+  return {
+    quote: combinePrivateRoute({
+      sellAsset: input.sellAsset,
+      buyAsset: input.buyAsset,
+      sellAmount: input.sellAmount,
+      sellTicker: input.sellTicker,
+      buyTicker: input.buyTicker,
+      hops,
+      assets: path
+    })
+  }
+}
+
+async function discoverPrivateFallback(input: DiscoverInput): Promise<DiscoverResult | undefined> {
+  if (!input.quotePrivate) return undefined
+  const paths = candidatePrivatePaths(input.sellAsset, input.buyAsset, input.assets, input.status)
+  if (paths.length === 0) return undefined
+  const successes: RoutedQuote[] = []
+  const failures: DiscoverFailure[] = []
+  for (const path of paths) {
+    const result = await quotePrivatePath(input, path)
+    if (result.quote) successes.push(result.quote)
+    else if (result.failure) failures.push(result.failure)
+  }
+  if (successes.length > 0) {
+    successes.sort((a, b) => compareAmounts(b.expectedBuyAmount, a.expectedBuyAmount))
+    return { ok: true, quote: successes[0] }
+  }
+  const minFailures = failures.filter(item => item.minimumAmount || item.error.toLowerCase().includes('private hop'))
+  if (minFailures.length > 0) {
+    minFailures.sort((a, b) => compareAmounts(a.minimumAmount || '999999', b.minimumAmount || '999999'))
+    return minFailures[0]
+  }
+  return undefined
+}
+
 export async function discoverRoutedQuote(input: DiscoverInput): Promise<DiscoverResult> {
   if (isDeniedAssetId(input.sellAsset) || isDeniedAssetId(input.buyAsset)) {
     return { ok: false, error: 'This pair is not available.' }
@@ -431,10 +651,6 @@ export async function discoverRoutedQuote(input: DiscoverInput): Promise<Discove
   }
 
   const bridges = candidateBridges(input.sellAsset, input.buyAsset, input.assets, input.status)
-  if (bridges.length === 0) {
-    return { ok: false, error: 'No open bridge is available for this pair right now.' }
-  }
-
   const successes: RoutedQuote[] = []
   const failures: DiscoverFailure[] = []
   for (const bridge of bridges) {
@@ -452,6 +668,14 @@ export async function discoverRoutedQuote(input: DiscoverInput): Promise<Discove
   }
 
   const minFailure = failures.find(item => item.minimumAmount || item.error.toLowerCase().includes('minimum') || item.error.toLowerCase().includes('larger amount'))
+  if (minFailure && bridges.length > 0) return minFailure
+
+  const privateResult = await discoverPrivateFallback(input)
+  if (privateResult) return privateResult
+
+  if (bridges.length === 0) {
+    return { ok: false, error: 'No open bridge is available for this pair right now.' }
+  }
   if (minFailure) return minFailure
   return { ok: false, error: 'No route is available for this pair right now.' }
 }

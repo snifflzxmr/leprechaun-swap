@@ -28,16 +28,21 @@ export function validateRoutedAddresses(input: {
   bridgeAsset: string
   buyAsset: string
   hop2Protocol: HopProtocol
-}): { intermediate?: AddressProblem; destination?: AddressProblem } {
+  extraIntermediates?: { address: string; asset: string; protocol?: HopProtocol }[]
+}): { intermediate?: AddressProblem; destination?: AddressProblem; extras?: AddressProblem[] } {
   const intermediate = validateRoutedAddress(input.intermediateAddress, input.bridgeAsset, {
-    protocol: input.hop2Protocol
+    protocol: input.hop2Protocol === 'maya' ? 'maya' : undefined
   })
   const destination = validateRoutedAddress(input.destinationAddress, input.buyAsset, {
-    protocol: input.hop2Protocol
+    protocol: input.hop2Protocol === 'maya' ? 'maya' : undefined
   })
+  const extras = (input.extraIntermediates ?? []).map(item =>
+    validateRoutedAddress(item.address, item.asset, { protocol: item.protocol === 'maya' ? 'maya' : undefined })
+  )
   return {
     ...(intermediate ? { intermediate } : {}),
-    ...(destination ? { destination } : {})
+    ...(destination ? { destination } : {}),
+    ...(extras.some(Boolean) ? { extras: extras.map(item => item ?? 'missing') } : {})
   }
 }
 

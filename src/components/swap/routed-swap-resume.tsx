@@ -28,11 +28,13 @@ export function RoutedSwapResume() {
     <div className="mt-3 rounded-2xl border border-[var(--gold-line)] p-3">
       <p className="text-txt-high-contrast text-sm font-semibold">{t('routed.resumeTitle')}</p>
       <p className="text-txt-label-small mt-1 text-xs leading-relaxed">
-        {t('routed.resumeBody', {
-          from: session.sellTicker,
-          bridge: session.bridgeTicker,
-          to: session.buyTicker
-        })}
+        {session.pathTickers?.length
+          ? t('routed.resumePath', { path: session.pathTickers.join(' → ') })
+          : t('routed.resumeBody', {
+              from: session.sellTicker,
+              bridge: session.bridgeTicker,
+              to: session.buyTicker
+            })}
       </p>
       <GenericButton
         colorType="3"

@@ -120,7 +120,14 @@ export function canValidateChain(chain: Chain): boolean {
   if ((EVMChains as readonly string[]).includes(chain)) return true
   if (UTXO_NETWORK[chain]) return true
   if (COSMOS_HRP[chain]) return true
-  return chain === Chain.BitcoinCash || chain === Chain.Zcash || chain === Chain.Tron || chain === Chain.Solana || chain === Chain.Ripple
+  return chain === Chain.BitcoinCash || chain === Chain.Zcash || chain === Chain.Tron || chain === Chain.Solana || chain === Chain.Ripple || chain === Chain.Cardano
+}
+
+function cardanoOk(address: string): boolean {
+  const value = address.trim()
+  if (value.length < 50 || value.length > 120 || /\s/.test(value)) return false
+  if (value.startsWith('addr1') && /^[0-9a-z]+$/.test(value)) return true
+  return value.startsWith('Ae2') || value.startsWith('DdzFF')
 }
 
 export function isValidChainAddress(chain: Chain, address: string): boolean {
@@ -137,6 +144,7 @@ export function isValidChainAddress(chain: Chain, address: string): boolean {
   if (chain === Chain.Tron) return tronOk(value)
   if (chain === Chain.Solana) return solanaOk(value)
   if (chain === Chain.Ripple) return isValidClassicAddress(value)
+  if (chain === Chain.Cardano) return cardanoOk(value)
 
   const hrp = COSMOS_HRP[chain]
   if (hrp) return bech32Ok(value, hrp)

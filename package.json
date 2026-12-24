@@ -16,7 +16,7 @@
     "test:menu": "node --experimental-strip-types --test test/menu-button.test.ts",
     "test:verify": "node --experimental-strip-types --test test/verify-build.test.ts",
     "test:cdn": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/cdn-cache.test.ts",
-    "test:routed": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/routed-swap.test.ts",
+    "test:routed": "node --experimental-strip-types --import ./test/alias-register.mjs --test test/routed-swap.test.ts test/maya-quote.test.ts",
     "test": "npm run test:agent-contracts && npm run test:i18n && node --experimental-strip-types --import ./test/alias-register.mjs --test test/*.test.ts",
     "i18n:translate": "node tools/i18n-translate.mjs",
     "i18n:check": "node tools/i18n-translate.mjs --check"

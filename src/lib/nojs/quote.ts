@@ -257,11 +257,18 @@ async function protocolQuote(body: Record<string, unknown>): Promise<{ route?: R
   url.searchParams.set('streaming_quantity', String(body.streamingQuantity ?? 0))
   const affiliate = body.affiliate
   const affiliateFee = body.affiliateFee
-  if (typeof affiliate === 'string' && affiliate && typeof affiliateFee === 'number') {
+  const skipMayaBtcAffiliate =
+    family === 'maya' &&
+    String(body.sellAsset ?? '').toUpperCase().startsWith('BTC.') &&
+    typeof affiliate === 'string' &&
+    (affiliate.length > 12 || affiliate.toLowerCase().startsWith('maya1'))
+  if (typeof affiliate === 'string' && affiliate && typeof affiliateFee === 'number' && !skipMayaBtcAffiliate) {
     url.searchParams.set('affiliate', affiliate)
     url.searchParams.set('affiliate_bps', String(affiliateFee))
   }
-  if (typeof body.refundAddress === 'string' && body.refundAddress) url.searchParams.set('refund_address', body.refundAddress)
+  const sellChain = String(body.sellAsset ?? '').split('.')[0]?.toUpperCase()
+  const mayaUtxo = family === 'maya' && (sellChain === 'BTC' || sellChain === 'LTC' || sellChain === 'BCH' || sellChain === 'DOGE' || sellChain === 'DASH')
+  if (typeof body.refundAddress === 'string' && body.refundAddress && !mayaUtxo) url.searchParams.set('refund_address', body.refundAddress)
 
   const response = await upstreamFetch(url, { signal: AbortSignal.timeout(20_000) }).catch(() => null)
   if (!response) return { error: 'The quote service did not respond. Try again in a moment.' }
