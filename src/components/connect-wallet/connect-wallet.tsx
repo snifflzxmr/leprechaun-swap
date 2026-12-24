@@ -61,9 +61,9 @@ export const ConnectWallet = ({ isOpen, onOpenChange, chain }: ConnectWalletProp
       return [...installed, ...others]
     }
 
-    // WalletConnect stays on top of the mobile list regardless of the alphabet.
-    const isWC = (w: WalletParams) => w.option === WalletOption.WALLETCONNECT
-    const mobile = sortGroup(WalletType.mobile).sort((a, b) => Number(isWC(b)) - Number(isWC(a)))
+    // WalletConnect stays on top of the mobile list, then THORWallet, then the alphabet.
+    const mobileRank = (w: WalletParams) => (w.key === 'walletconnect' ? 0 : w.key === 'thorwallet' ? 1 : 2)
+    const mobile = sortGroup(WalletType.mobile).sort((a, b) => mobileRank(a) - mobileRank(b) || a.label.localeCompare(b.label))
 
     return [
       { key: 'browser', label: t('browser'), wallets: sortGroup(WalletType.browser) },
@@ -81,11 +81,9 @@ export const ConnectWallet = ({ isOpen, onOpenChange, chain }: ConnectWalletProp
     setSelectedChain(prev => (prev === chain ? undefined : chain))
   }
 
-  const isWalletHighlighted = (walletOption: WalletOption) => {
+  const isWalletHighlighted = (wallet: WalletParams) => {
     if (!selectedChain) return true
-
-    const wallet = WALLETS.find(w => w.option === walletOption)
-    return wallet && wallet.supportedChains.includes(selectedChain)
+    return wallet.supportedChains.includes(selectedChain)
   }
 
   const walletList = (wallets: WalletParams[]) => {
@@ -93,7 +91,7 @@ export const ConnectWallet = ({ isOpen, onOpenChange, chain }: ConnectWalletProp
       const isConnected = connectedWallets.find(w => w === wallet.option)
       const isInstalled = isWalletAvailable(wallet.option)
       const isSelected = wallet === selectedWallet
-      const isHighlighted = isWalletHighlighted(wallet.option)
+      const isHighlighted = isWalletHighlighted(wallet)
       const isDisabled = !!wallet.disabled
       const isClickable =
         !isDisabled && isInstalled && isHighlighted && (!isConnected || wallet.option === WalletOption.LEDGER || wallet.option === WalletOption.TREZOR)

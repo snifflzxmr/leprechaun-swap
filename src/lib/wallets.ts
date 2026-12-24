@@ -23,6 +23,7 @@ import {
 export { walletConnectEnabled }
 import { AppConfig } from '@/config'
 import { aggregatorBaseUrl, ensureAggregatorClient, memolessBaseUrl } from '@/lib/aggregator'
+import { rememberWalletConnectChoice } from '@/lib/walletconnect-choice'
 import { onWalletconnectSessionEnded, useWalletStore } from '@/store/wallets-store'
 import { BTC_PURPOSE_ADDRESS_TYPE, btcAddressType } from '@/lib/swap-helpers'
 
@@ -188,6 +189,9 @@ export async function connectWallet(option: WalletOption, chains: Chain[], confi
       return uSwap.connectExodus(chains)
     case WalletOption.WALLETCONNECT:
       if (!walletConnectEnabled()) throw new Error('WalletConnect is unavailable.')
+      await featureThorWalletInWalletConnect()
+      // A reload restores the stored session; keep the picker label the user chose last time.
+      if (!config?.restoreOnly) rememberWalletConnectChoice(config?.catalogKey === 'thorwallet' ? 'thorwallet' : 'walletconnect')
       // One session — one QR scan — for every chain; `restoreOnly` reuses a stored one rather than show a QR code.
       return uSwap.connectWalletconnect(chains, { metadata: walletConnectMetadata, restoreOnly: config?.restoreOnly })
     case WalletOption.KEYSTORE:
@@ -351,7 +355,40 @@ function loadWalletconnect() {
 export function preloadWalletConnect() {
   if (!walletConnectEnabled()) return
   getUSwap()
-  void loadWalletconnect().then(mod => mod.preloadWalletconnect({ metadata: walletConnectMetadata }))
+  // Featured-wallet config has to land before the SDK builds the modal, which keeps the first options it sees.
+  void featureThorWalletInWalletConnect().then(() =>
+    loadWalletconnect().then(mod => mod.preloadWalletconnect({ metadata: walletConnectMetadata }))
+  )
+}
+
+// WalletGuide listing for THORWallet. The QR modal reads this before it fetches the explorer list.
+const THORWALLET_WC_ID = '19fcea5bdddbf5abbb9ecdcb53acf6fb17da23ab0984ee1dbe487688d8d4ffe7'
+
+// Common WalletConnect recommendations, with THORWallet first so a THORChain swap can pick it without searching.
+const FEATURED_WALLETCONNECT_IDS = [
+  THORWALLET_WC_ID,
+  'c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96', // MetaMask
+  '4622a2b2d6af1c9844944291e5e7351a6aa24cd7b23099efac1b2fd875da31a0', // Trust Wallet
+  '1ae92b26df02f0abca6304df07debccd18262fdf5fe82daa81593582dac9a369' // Rainbow
+]
+
+async function featureThorWalletInWalletConnect() {
+  if (typeof window === 'undefined') return
+
+  try {
+    const { ConfigCtrl } = await import('@walletconnect/modal-core')
+    const icon = `${window.location.origin}/wallets/thorwallet.svg`
+    const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || ConfigCtrl.state.projectId
+    ConfigCtrl.setConfig({
+      projectId,
+      explorerRecommendedWalletIds: FEATURED_WALLETCONNECT_IDS,
+      walletImages: {
+        [THORWALLET_WC_ID]: icon
+      }
+    })
+  } catch {
+    // The QR code still pairs if the modal config cannot be updated.
+  }
 }
 
 const BTC_ADDRESS_TYPE_LABEL = {

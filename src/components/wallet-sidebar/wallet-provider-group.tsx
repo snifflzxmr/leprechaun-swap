@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { WalletIcon } from '@/components/wallet-icon'
 import { WalletOption } from '@tcswap/core'
 import { chainLabel } from '@/components/connect-wallet/config'
-import { wallet, WALLETS } from '@/components/connect-wallet/catalog'
+import { walletForProvider, WALLETS } from '@/components/connect-wallet/catalog'
 import { ChainWalletData } from '@/hooks/use-wallet-balances'
 import { WalletChain } from '@/components/wallet-sidebar/wallet-chain'
 import { cn } from '@/lib/utils'
@@ -23,7 +23,7 @@ export interface WalletProviderGroupProps {
 
 export function WalletProviderGroup({ provider, chainDataList, expandedChains, onToggleChain, onDisconnect, disabled, sortBy }: WalletProviderGroupProps) {
   const t = useTranslations('wallet')
-  const walletInfo = wallet(provider) || WALLETS.find(w => w.option === provider)
+  const walletInfo = walletForProvider(provider) || WALLETS.find(w => w.option === provider)
   const walletKey = walletInfo?.key || provider.toLowerCase()
   const walletName = walletInfo?.label || provider
 
