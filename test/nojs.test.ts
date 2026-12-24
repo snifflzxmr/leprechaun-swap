@@ -53,7 +53,7 @@ test('monero, zano, and zcash are not no-js assets', () => {
   assert.equal(toNojsAsset('ZEC.ZEC'), null)
   assert.equal(toNojsAsset('zec.zec'), null)
   assert.equal(toNojsAsset('ZEC.ZEC-SHIELDED'), null)
-  assert.equal(toNojsAsset('ADA.ADA'), null)
+  assert.equal(toNojsAsset('ADA.ADA')?.id, 'ADA.ADA')
   assert.equal(toNojsAsset('btc.btc')?.id, 'btc.btc')
   assert.ok(toNojsAsset('BTC.BTC'))
   assert.equal(toNojsAsset('KUJI.KUJI'), null)

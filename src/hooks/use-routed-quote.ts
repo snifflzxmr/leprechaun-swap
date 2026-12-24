@@ -42,8 +42,7 @@ export const useRoutedQuote = (): UseRoutedQuote => {
     !isLimitSwap &&
     !directLoading &&
     !quote &&
-    !!directError &&
-    (crossProtocol || directHalted) &&
+    (crossProtocol || (!!directError && directHalted)) &&
     !valueFrom.eqValue(0) &&
     !!assetFrom?.identifier &&
     !!assetTo?.identifier

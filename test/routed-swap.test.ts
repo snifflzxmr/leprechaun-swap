@@ -12,6 +12,7 @@ import {
 } from '../src/lib/routed-session.ts'
 import {
   candidateBridges,
+  candidatePrivatePaths,
   discoverRoutedQuote,
   hop2SellAmount,
   isExcludedBridge,
@@ -30,6 +31,8 @@ const ASSETS = [
   { identifier: 'BTC.BTC', chain: 'BTC', ticker: 'BTC', providers: ['THORCHAIN', 'MAYACHAIN'] },
   { identifier: 'ETH.ETH', chain: 'ETH', ticker: 'ETH', providers: ['THORCHAIN', 'MAYACHAIN'] },
   { identifier: 'ARB.ETH', chain: 'ARB', ticker: 'ETH', providers: ['THORCHAIN', 'MAYACHAIN'] },
+  { identifier: 'LTC.LTC', chain: 'LTC', ticker: 'LTC', providers: ['THORCHAIN'] },
+  { identifier: 'ADA.ADA', chain: 'ADA', ticker: 'ADA', providers: ['MAYACHAIN'] },
   { identifier: 'ZEC.ZEC', chain: 'ZEC', ticker: 'ZEC', providers: ['THORCHAIN', 'MAYACHAIN'] }
 ]
 
@@ -208,6 +211,111 @@ test('hop 2 dust after a small hop 1 output asks for a larger sell amount', asyn
   assert.equal(result.hop, 2)
   assert.match(result.error, /below the second hop minimum/)
   assert.match(result.error, /Increase the RUNE amount/)
+})
+
+const NO_SHARED_BRIDGE = buildChainStatus({
+  thorMimir: { HALTBTCTRADING: 1 },
+  mayaMimir: { HALTTHORTRADING: 1, HALTETHTRADING: 1, HALTARBTRADING: 1 },
+  thorInbound: [
+    { chain: 'BTC', halted: true },
+    { chain: 'ETH', halted: false },
+    { chain: 'LTC', halted: false }
+  ],
+  mayaInbound: [
+    { chain: 'THOR', halted: true },
+    { chain: 'BTC', halted: false },
+    { chain: 'ETH', halted: true },
+    { chain: 'ADA', halted: false }
+  ]
+})
+
+test('private fallback paths never include ZEC', () => {
+  const paths = candidatePrivatePaths('THOR.RUNE', 'MAYA.CACAO', ASSETS, NO_SHARED_BRIDGE)
+  assert.equal(paths.some(path => path.some(id => id.includes('ZEC'))), false)
+  assert.equal(paths.some(path => path.includes('LTC.LTC') && path.includes('BTC.BTC')), true)
+})
+
+test('when no shared bridge is open a Private A/A fallback is quoted', async () => {
+  const result = await discoverRoutedQuote({
+    sellAsset: 'THOR.RUNE',
+    buyAsset: 'MAYA.CACAO',
+    sellAmount: '25',
+    sellTicker: 'RUNE',
+    buyTicker: 'CACAO',
+    assets: ASSETS,
+    status: NO_SHARED_BRIDGE,
+    quoteHop: async request => {
+      if (request.sellAsset.includes('ZEC') || request.buyAsset.includes('ZEC')) throw new Error('ZEC must not be quoted')
+      if (request.sellAsset === 'THOR.RUNE' && request.buyAsset === 'LTC.LTC') {
+        return hop({ ...request, expectedBuyAmount: '0.27', providers: ['THORCHAIN'] })
+      }
+      if (request.sellAsset === 'THOR.RUNE' && request.buyAsset === 'ETH.ETH') {
+        return hop({ ...request, expectedBuyAmount: '0.0075', providers: ['THORCHAIN'] })
+      }
+      if (request.sellAsset === 'BTC.BTC' && request.buyAsset === 'MAYA.CACAO') {
+        return hop({ ...request, expectedBuyAmount: '140', providers: ['MAYACHAIN'] })
+      }
+      if (request.sellAsset === 'ADA.ADA' && request.buyAsset === 'MAYA.CACAO') {
+        return hop({ ...request, expectedBuyAmount: '90', providers: ['MAYACHAIN'] })
+      }
+      throw new Error(`unexpected hop ${request.sellAsset} -> ${request.buyAsset}`)
+    },
+    quotePrivate: async request => {
+      if (request.sellAsset.includes('ZEC') || request.buyAsset.includes('ZEC')) throw new Error('ZEC must not be quoted')
+      if (request.buyAsset === 'BTC.BTC') {
+        return hop({
+          ...request,
+          expectedBuyAmount: request.sellAsset === 'LTC.LTC' ? '0.00024' : '0.00023',
+          providers: ['KYCRIP'],
+          privateHop: { provider: 'SageSwap', engine: 'sageswap', kyc: 'A', logPolicy: 'A', floating: true }
+        })
+      }
+      if (request.buyAsset === 'ADA.ADA') {
+        return hop({
+          ...request,
+          expectedBuyAmount: '80',
+          providers: ['KYCRIP'],
+          privateHop: { provider: 'Pegasusswap', engine: 'pegasusswap', kyc: 'A', logPolicy: 'A', floating: true }
+        })
+      }
+      throw new Error('no private route')
+    }
+  })
+  assert.equal(result.ok, true)
+  if (!result.ok) return
+  assert.equal(result.quote.usesPrivate, true)
+  assert.equal(result.quote.path[0], 'RUNE')
+  assert.equal(result.quote.path[result.quote.path.length - 1], 'CACAO')
+  assert.equal(result.quote.hop2Protocol, 'private')
+})
+
+test('a Private hop below its minimum asks for a larger input amount', async () => {
+  const result = await discoverRoutedQuote({
+    sellAsset: 'THOR.RUNE',
+    buyAsset: 'MAYA.CACAO',
+    sellAmount: '20',
+    sellTicker: 'RUNE',
+    buyTicker: 'CACAO',
+    assets: ASSETS,
+    status: NO_SHARED_BRIDGE,
+    quoteHop: async request => {
+      if (request.sellAsset === 'THOR.RUNE' && request.buyAsset === 'LTC.LTC') {
+        return hop({ ...request, expectedBuyAmount: '0.21', providers: ['THORCHAIN'] })
+      }
+      if (request.sellAsset === 'THOR.RUNE' && request.buyAsset === 'ETH.ETH') {
+        return hop({ ...request, expectedBuyAmount: '0.006', providers: ['THORCHAIN'] })
+      }
+      throw new Error('trading is halted')
+    },
+    quotePrivate: async () => {
+      throw new Error('Amount is below the minimum of 0.25')
+    }
+  })
+  assert.equal(result.ok, false)
+  if (result.ok) return
+  assert.match(result.error, /at least/)
+  assert.match(result.error, /RUNE/)
+  assert.match(result.error, /Private hop/)
 })
 
 test('when every shared bridge is halted the discovery reports no open bridge', async () => {

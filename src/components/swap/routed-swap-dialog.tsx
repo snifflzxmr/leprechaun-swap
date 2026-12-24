@@ -21,13 +21,20 @@ import { useAccounts } from '@/hooks/use-wallets'
 import { getQuotes } from '@/lib/api'
 import { readableError } from '@/lib/errors'
 import { loadUSwap } from '@/lib/load-uswap'
-import { addressProblemMessage, validateRoutedAddresses } from '@/lib/routed-address'
+import { addressProblemMessage, validateRoutedAddress, validateRoutedAddresses } from '@/lib/routed-address'
 import {
   advanceRoutedSession,
   clearRoutedSession,
+  currentHopNumber,
+  hopBuyAsset,
+  hopSellAsset,
+  hopStep,
+  hopTicker,
   loadRoutedSession,
   saveRoutedSession,
   sessionFromQuote,
+  sessionHopCount,
+  sessionPathLabel,
   type RoutedSession
 } from '@/lib/routed-session'
 import { hop2SellAmount, protocolLabel, providersForHop, type HopQuote } from '@/lib/routed-swap'
@@ -57,11 +64,56 @@ function asAsset(assets: Asset[] | undefined, identifier: string, fallbackTicker
   return {
     chain,
     chainId: chain,
-    decimals: identifier.toUpperCase() === 'MAYA.CACAO' ? 10 : 8,
+    decimals: identifier.toUpperCase() === 'MAYA.CACAO' ? 10 : identifier.toUpperCase() === 'ADA.ADA' ? 6 : 8,
     identifier,
     ticker: fallbackTicker,
     providers: []
   }
+}
+
+async function createPrivateHopOrder(input: {
+  sellAsset: string
+  buyAsset: string
+  sellAmount: string
+  destinationAddress: string
+  refundAddress?: string
+  engine?: string
+  provider?: string
+}): Promise<HopQuote> {
+  const response = await fetch('/api/private/order', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      ...input,
+      idempotencyKey: crypto.randomUUID()
+    })
+  })
+  const data = (await response.json().catch(() => null)) as { routes?: HopQuote[]; error?: string } | null
+  const route = data?.routes?.[0]
+  if (!response.ok || !route) throw new Error(data?.error || 'The private hop could not be opened.')
+  const meta = (route as HopQuote & { meta?: { private?: { engine?: string; provider?: string; tradeId?: string; secret?: string } } }).meta?.private
+  return {
+    ...route,
+    providers: ['KYCRIP'],
+    privateHop: {
+      provider: meta?.provider || input.provider || 'Private A/A',
+      engine: meta?.engine || input.engine || '',
+      kyc: 'A',
+      logPolicy: 'A',
+      floating: true,
+      tradeId: meta?.tradeId,
+      secret: meta?.secret
+    }
+  }
+}
+
+async function pollPrivateHop(order: { tradeId: string; engine: string; secret?: string }): Promise<{ status?: string; depositSeen?: boolean; toAmount?: string }> {
+  const response = await fetch('/api/private/status', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ id: order.tradeId, engine: order.engine, secret: order.secret })
+  })
+  return ((await response.json().catch(() => null)) as { status?: string; depositSeen?: boolean; toAmount?: string }) || {}
 }
 
 export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDialogProps) => {
@@ -75,26 +127,27 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
   const setTransaction = useSetTransaction()
 
   const [session, setSession] = useState<RoutedSession | undefined>()
-  const [intermediate, setIntermediate] = useState('')
+  const [intermediates, setIntermediates] = useState<string[]>([''])
   const [destination, setDestination] = useState('')
-  const [hop2Amount, setHop2Amount] = useState('')
+  const [hopAmount, setHopAmount] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<Error | undefined>()
   const [hopQuote, setHopQuote] = useState<HopQuote | undefined>()
   const [sdkRoute, setSdkRoute] = useState<QuoteResponseRoute | undefined>()
   const [qr, setQr] = useState<string | undefined>()
 
-  const hop1Tx = useTransaction(session?.hop1TxUid)
-  const hop2Tx = useTransaction(session?.hop2TxUid)
+  const hopCount = session ? sessionHopCount(session) : 2
+  const hopNumber = session ? currentHopNumber(session.step) : undefined
+  const hopTx = useTransaction(session && hopNumber ? session.hopTxUids?.[hopNumber - 1] || (hopNumber === 1 ? session.hop1TxUid : hopNumber === 2 ? session.hop2TxUid : session.hop3TxUid) : undefined)
 
   useEffect(() => {
     if (!isOpen) return
     const stored = resume ? loadRoutedSession() : undefined
     if (stored) {
       setSession(stored)
-      setIntermediate(stored.intermediateAddress)
+      setIntermediates(stored.intermediateAddresses?.length ? stored.intermediateAddresses : [stored.intermediateAddress])
       setDestination(stored.destinationAddress)
-      setHop2Amount(stored.hop2Amount)
+      setHopAmount(stored.hop2Amount)
       return
     }
     if (!quote || !assetFrom || !assetTo) return
@@ -105,51 +158,85 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
       bridgeTicker: quote.path[1]
     })
     setSession(next)
-    setHop2Amount(next.hop2Amount)
-    const bridgeAccount = accounts.find(account => account.network === (quote.bridgeAsset.split('.')[0] as Chain))
+    setHopAmount(next.hop2Amount)
+    const bridges = next.pathAssets?.slice(1, -1) ?? [quote.bridgeAsset]
+    setIntermediates(
+      bridges.map(asset => accounts.find(account => account.network === (asset.split('.')[0] as Chain))?.address || '')
+    )
     const destAccount = accounts.find(account => account.network === assetTo.chain)
-    if (bridgeAccount) setIntermediate(bridgeAccount.address)
     if (destAccount) setDestination(destAccount.address)
   }, [isOpen, resume, quote, assetFrom, assetTo, accounts])
 
   useEffect(() => {
     if (!isOpen || !session) return
-    if ((session.step === 'hop1' || session.step === 'hop2') && !hopQuote && !busy) {
-      void prepareHop(session, session.step === 'hop1' ? 1 : 2)
+    const hop = currentHopNumber(session.step)
+    if (hop && (session.step === 'hop1' || session.step === 'hop2' || session.step === 'hop3') && !hopQuote && !busy) {
+      void prepareHop(session, hop)
     }
     // Resume should fetch a fresh hop quote; prepareHop is recreated each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, session?.step, session?.id])
 
   useEffect(() => {
-    if (!session) return
-    if (session.step === 'hop1-tracking' && hop1Tx?.status === 'completed') {
-      const received = hop1Tx.amountTo || session.hop1ExpectedOut
-      const next = advanceRoutedSession(session, { step: 'hop2', hop2Amount: received, hop1Hash: hop1Tx.hash })
-      setSession(next)
-      setHop2Amount(received)
-      persist(next)
+    if (!session || !hopNumber) return
+    const tracking = session.step === 'hop1-tracking' || session.step === 'hop2-tracking' || session.step === 'hop3-tracking'
+    if (!tracking) return
+    const protocol = session.hopProtocols?.[hopNumber - 1] || (hopNumber === 1 ? session.hop1Protocol : hopNumber === 2 ? session.hop2Protocol : session.hop3Protocol)
+    if (protocol === 'private') {
+      const order = session.privateOrders?.find(item => item.hop === hopNumber)
+      if (!order) return
+      const timer = window.setInterval(() => {
+        void pollPrivateHop(order).then(status => {
+          if (status.status === 'completed') {
+            const received = status.toAmount || session.hopAmounts?.[hopNumber - 1] || session.hop2Amount
+            if (hopNumber >= hopCount) {
+              const next = advanceRoutedSession(session, { step: 'done' })
+              setSession(next)
+              persist(next)
+            } else {
+              const next = advanceRoutedSession(session, { step: hopStep(hopNumber + 1), hop2Amount: received })
+              setSession(next)
+              setHopAmount(received)
+              persist(next)
+            }
+          }
+        })
+      }, 4000)
+      return () => window.clearInterval(timer)
     }
-    if (session.step === 'hop2-tracking' && hop2Tx?.status === 'completed') {
-      const next = advanceRoutedSession(session, { step: 'done', hop2Hash: hop2Tx.hash })
-      setSession(next)
-      persist(next)
+    if (hopTx?.status === 'completed') {
+      const received = hopTx.amountTo || session.hopAmounts?.[hopNumber - 1] || session.hop1ExpectedOut
+      if (hopNumber >= hopCount) {
+        const next = advanceRoutedSession(session, { step: 'done', hop2Hash: hopTx.hash })
+        setSession(next)
+        persist(next)
+      } else {
+        const next = advanceRoutedSession(session, { step: hopStep(hopNumber + 1), hop2Amount: received })
+        setSession(next)
+        setHopAmount(received)
+        persist(next)
+      }
     }
-  }, [session, hop1Tx, hop2Tx])
+  }, [session, hopTx, hopNumber, hopCount])
 
   const problems = useMemo(() => {
     if (!session) return {}
+    const extras = (session.pathAssets?.slice(2, -1) ?? []).map((asset, index) => ({
+      address: intermediates[index + 1] || '',
+      asset,
+      protocol: session.hopProtocols?.[index + 2]
+    }))
     return validateRoutedAddresses({
-      intermediateAddress: intermediate,
+      intermediateAddress: intermediates[0] || '',
       destinationAddress: destination,
       bridgeAsset: session.bridgeAsset,
       buyAsset: session.buyAsset,
-      hop2Protocol: session.hop2Protocol
+      hop2Protocol: session.hop2Protocol,
+      extraIntermediates: extras
     })
-  }, [session, intermediate, destination])
+  }, [session, intermediates, destination])
 
   const sellAccount = accounts.find(account => account.network === assetFrom?.chain)
-  const bridgeAccount = accounts.find(account => session && account.network === (session.bridgeAsset.split('.')[0] as Chain))
 
   const paintQr = async (text: string) => {
     const { toDataURL } = await import('qrcode')
@@ -157,9 +244,12 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
   }
 
   const startSetup = () => {
-    if (!session || problems.intermediate || problems.destination) return
+    if (!session || problems.intermediate || problems.destination || problems.extras?.some(item => item && item !== 'missing')) return
+    if (!intermediates[0]?.trim() || !destination.trim()) return
+    if ((session.pathAssets?.length ?? 3) > 3 && intermediates.slice(0, (session.pathAssets?.length ?? 3) - 2).some(value => !value.trim())) return
     const next = advanceRoutedSession(session, {
-      intermediateAddress: intermediate.trim(),
+      intermediateAddress: intermediates[0].trim(),
+      intermediateAddresses: intermediates.map(value => value.trim()),
       destinationAddress: destination.trim(),
       step: 'hop1'
     })
@@ -168,22 +258,55 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
     void prepareHop(next, 1)
   }
 
-  const prepareHop = async (current: RoutedSession, hop: 1 | 2) => {
+  const hopDestination = (current: RoutedSession, hop: number) => {
+    if (hop >= sessionHopCount(current)) return current.destinationAddress
+    return current.intermediateAddresses?.[hop - 1] || current.intermediateAddress
+  }
+
+  const prepareHop = async (current: RoutedSession, hop: number) => {
     setBusy(true)
     setError(undefined)
     setHopQuote(undefined)
     setSdkRoute(undefined)
     setQr(undefined)
     try {
-      const sellAsset = hop === 1 ? current.sellAsset : current.bridgeAsset
-      const buyAsset = hop === 1 ? current.bridgeAsset : current.buyAsset
-      const sellAmount = hop === 1 ? current.sellAmount : hop2SellAmount(hop2Amount, current.hop2Amount)
-      const destinationAddress = hop === 1 ? current.intermediateAddress : current.destinationAddress
+      const sellAsset = hopSellAsset(current, hop)
+      const buyAsset = hopBuyAsset(current, hop)
+      const sellAmount = hop === 1 ? current.sellAmount : hop2SellAmount(hopAmount, current.hopAmounts?.[hop - 2] || current.hop2Amount)
+      const destinationAddress = hopDestination(current, hop)
+      const protocol = current.hopProtocols?.[hop - 1] || (hop === 1 ? current.hop1Protocol : hop === 2 ? current.hop2Protocol : current.hop3Protocol)
+      if (protocol === 'private') {
+        const quotedHop = current.hops?.[hop - 1]
+        const estimate = await fetch('/api/private/estimate', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ sellAsset, buyAsset, sellAmount })
+        })
+        const data = (await estimate.json().catch(() => null)) as { routes?: HopQuote[]; error?: string } | null
+        const route = data?.routes?.[0]
+        if (!estimate.ok || !route) throw new Error(data?.error || 'The private hop could not be quoted.')
+        const meta = (route as HopQuote & { meta?: { private?: { provider?: string; engine?: string } } }).meta?.private
+        setHopQuote({
+          ...route,
+          sellAsset,
+          buyAsset,
+          sellAmount,
+          privateHop: {
+            provider: meta?.provider || quotedHop?.privateHop?.provider || 'Private A/A',
+            engine: meta?.engine || quotedHop?.privateHop?.engine || '',
+            kyc: 'A',
+            logPolicy: 'A',
+            floating: true
+          }
+        })
+        return
+      }
+
       const sellChain = sellAsset.split('.')[0]?.toUpperCase()
-      const hop2Utxo = hop === 2 && (sellChain === 'BTC' || sellChain === 'LTC' || sellChain === 'BCH' || sellChain === 'DOGE')
-      const refundAddress = hop === 1 ? sellAccount?.address : hop2Utxo ? undefined : current.intermediateAddress
-      const sourceAddress = hop === 1 ? sellAccount?.address : bridgeAccount?.address
-      const providers = providersForHop(hop === 1 ? current.hop1Protocol : current.hop2Protocol)
+      const hopUtxo = sellChain === 'BTC' || sellChain === 'LTC' || sellChain === 'BCH' || sellChain === 'DOGE'
+      const refundAddress = hop === 1 ? sellAccount?.address : hopUtxo ? undefined : current.intermediateAddresses?.[hop - 2] || current.intermediateAddress
+      const sourceAddress = hop === 1 ? sellAccount?.address : accounts.find(account => account.network === (sellChain as Chain))?.address
+      const providers = providersForHop(protocol === 'maya' || protocol === 'thor' ? protocol : 'either')
 
       try {
         const routes = await getQuotes({
@@ -214,11 +337,9 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
       })
       setHopQuote(quoted)
       if (quoted.inboundAddress) await paintQr(quoted.inboundAddress)
-      if (hop === 2) {
-        const next = advanceRoutedSession(current, { hop2Amount: sellAmount, expectedBuyAmount: quoted.expectedBuyAmount })
-        setSession(next)
-        persist(next)
-      }
+      const next = advanceRoutedSession(current, { hop2Amount: sellAmount, expectedBuyAmount: quoted.expectedBuyAmount })
+      setSession(next)
+      persist(next)
     } catch (err) {
       setError(err instanceof Error ? err : new Error(t('error.quoteFailed')))
     } finally {
@@ -226,13 +347,13 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
     }
   }
 
-  const recordHop = (current: RoutedSession, hop: 1 | 2, hash: string | undefined, quoted: HopQuote) => {
+  const recordHop = (current: RoutedSession, hop: number, hash: string | undefined, quoted: HopQuote) => {
     const uid = generateId()
-    const from = asAsset(assets, hop === 1 ? current.sellAsset : current.bridgeAsset, hop === 1 ? current.sellTicker : current.bridgeTicker)
-    const to = asAsset(assets, hop === 1 ? current.bridgeAsset : current.buyAsset, hop === 1 ? current.bridgeTicker : current.buyTicker)
+    const from = asAsset(assets, hopSellAsset(current, hop), hopTicker(current, hop - 1))
+    const to = asAsset(assets, hopBuyAsset(current, hop), hopTicker(current, hop))
     setTransaction({
       uid,
-      provider: (quoted.providers[0] || (hop === 1 ? 'THORCHAIN' : 'MAYACHAIN')) as never,
+      provider: (quoted.providers[0] || 'THORCHAIN') as never,
       chainId: getChainConfig(from.chain).chainId,
       hash,
       timestamp: new Date(),
@@ -241,25 +362,66 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
       assetTo: to,
       amountFrom: quoted.sellAmount,
       amountTo: quoted.expectedBuyAmount,
-      addressFrom: hop === 1 ? sellAccount?.address : current.intermediateAddress,
-      addressTo: hop === 1 ? current.intermediateAddress : current.destinationAddress,
+      addressFrom: hop === 1 ? sellAccount?.address : current.intermediateAddresses?.[hop - 2] || current.intermediateAddress,
+      addressTo: hopDestination(current, hop),
       addressDeposit: quoted.inboundAddress,
       status: hash ? 'pending' : 'not_started',
       qrCodeData: qr,
       depositMemo: quoted.memo,
-      expiration: typeof quoted.expiration === 'number' ? quoted.expiration : undefined
+      expiration: typeof quoted.expiration === 'number' ? quoted.expiration : undefined,
+      providerSwapId: quoted.privateHop?.tradeId,
+      providerEngine: quoted.privateHop?.engine,
+      providerSwapSecret: quoted.privateHop?.secret
     })
-    const next = advanceRoutedSession(current, hop === 1 ? { hop1TxUid: uid, hop1Hash: hash, step: 'hop1-tracking' } : { hop2TxUid: uid, hop2Hash: hash, step: 'hop2-tracking' })
+    const hopTxUids = [...(current.hopTxUids ?? [])]
+    hopTxUids[hop - 1] = uid
+    const privateOrders = [...(current.privateOrders ?? [])]
+    if (quoted.privateHop?.tradeId && quoted.privateHop.engine) {
+      privateOrders.push({
+        hop,
+        tradeId: quoted.privateHop.tradeId,
+        secret: quoted.privateHop.secret,
+        engine: quoted.privateHop.engine,
+        provider: quoted.privateHop.provider
+      })
+    }
+    const next = advanceRoutedSession(current, {
+      hopTxUids,
+      privateOrders,
+      hop1TxUid: hop === 1 ? uid : current.hop1TxUid,
+      hop2TxUid: hop === 2 ? uid : current.hop2TxUid,
+      hop3TxUid: hop === 3 ? uid : current.hop3TxUid,
+      hop1Hash: hop === 1 ? hash : current.hop1Hash,
+      hop2Hash: hop === 2 ? hash : current.hop2Hash,
+      hop3Hash: hop === 3 ? hash : current.hop3Hash,
+      step: hopStep(hop, true)
+    })
     setSession(next)
     persist(next)
   }
 
-  const executeHop = async (hop: 1 | 2) => {
+  const executeHop = async (hop: number) => {
     if (!session || !hopQuote) return
     setBusy(true)
     setError(undefined)
     try {
-      const account = hop === 1 ? sellAccount : bridgeAccount
+      const protocol = session.hopProtocols?.[hop - 1]
+      if (protocol === 'private') {
+        const order = await createPrivateHopOrder({
+          sellAsset: hopSellAsset(session, hop),
+          buyAsset: hopBuyAsset(session, hop),
+          sellAmount: hopQuote.sellAmount,
+          destinationAddress: hopDestination(session, hop),
+          refundAddress: hop === 1 ? sellAccount?.address : session.intermediateAddresses?.[hop - 2] || session.intermediateAddress,
+          engine: hopQuote.privateHop?.engine,
+          provider: hopQuote.privateHop?.provider
+        })
+        setHopQuote(order)
+        if (order.inboundAddress) await paintQr(order.inboundAddress)
+        recordHop(session, hop, undefined, order)
+        return
+      }
+      const account = hop === 1 ? sellAccount : accounts.find(item => item.network === (hopSellAsset(session, hop).split('.')[0] as Chain))
       if (sdkRoute && account) {
         const uSwap = await loadUSwap()
         const hash = await uSwap.swap({ route: sdkRoute as never, feeOptionKey: FeeOption.Fast })
@@ -268,7 +430,7 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
         return
       }
       if (!hopQuote.inboundAddress && !hopQuote.memo) {
-        throw new Error(t('routed.needWallet', { chain: chainLabel((hop === 1 ? assetFrom?.chain : session.bridgeAsset.split('.')[0]) as Chain) }))
+        throw new Error(t('routed.needWallet', { chain: chainLabel((hopSellAsset(session, hop).split('.')[0] || Chain.THORChain) as Chain) }))
       }
       recordHop(session, hop, undefined, hopQuote)
     } catch (err) {
@@ -278,49 +440,73 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
     }
   }
 
-  const continueToHop2 = () => {
-    if (!session) return
-    const received = hop2SellAmount(hop1Tx?.amountTo, hop2Amount || session.hop1ExpectedOut)
-    const next = advanceRoutedSession(session, { step: 'hop2', hop2Amount: received })
+  const continueHop = () => {
+    if (!session || !hopNumber) return
+    const received = hop2SellAmount(hopTx?.amountTo, hopAmount || session.hopAmounts?.[hopNumber - 1] || session.hop1ExpectedOut)
+    const nextHop = hopNumber + 1
+    const next = advanceRoutedSession(session, { step: hopStep(nextHop), hop2Amount: received })
     setSession(next)
-    setHop2Amount(received)
+    setHopAmount(received)
     persist(next)
-    void prepareHop(next, 2)
+    void prepareHop(next, nextHop)
   }
 
   const title =
     session?.step === 'done'
       ? t('routed.doneTitle')
-      : session?.step === 'hop2' || session?.step === 'hop2-tracking'
-        ? t('routed.step2Title')
-        : session?.step === 'hop1' || session?.step === 'hop1-tracking'
-          ? t('routed.step1Title')
-          : t('routed.setupTitle')
+      : hopNumber
+        ? t('routed.stepTitle', { n: hopNumber, total: hopCount })
+        : t('routed.setupTitle')
+
+  const extraAssets = session?.pathAssets?.slice(2, -1) ?? []
 
   return (
     <Credenza open={isOpen} onOpenChange={onOpenChange}>
       <CredenzaContent className="flex h-auto max-h-5/6 flex-col md:max-w-xl">
         <CredenzaHeader>
           <CredenzaTitle>{title}</CredenzaTitle>
-          <CredenzaDescription>{t('routed.nonCustodial', { bridge: session?.bridgeTicker || 'BTC' })}</CredenzaDescription>
+          <CredenzaDescription>
+            {session?.usesPrivate
+              ? t('routed.privateFallback', { provider: session.hops?.find(hop => hop.privateHop)?.privateHop?.provider || t('routed.privateProvider') })
+              : t('routed.nonCustodial', { bridge: session?.bridgeTicker || 'BTC' })}
+          </CredenzaDescription>
         </CredenzaHeader>
 
         <div className="space-y-3 overflow-y-auto px-4 pb-6 md:px-6">
-          {session && (
-            <p className="text-txt-high-contrast text-sm font-semibold">
-              {session.sellTicker} → {session.bridgeTicker} → {session.buyTicker}
-            </p>
-          )}
+          {session && <p className="text-txt-high-contrast text-sm font-semibold">{sessionPathLabel(session)}</p>}
 
           {(!session || session.step === 'setup') && (
             <div className="space-y-3">
               <label className="block space-y-1">
                 <span className="text-txt-label-small text-xs font-semibold">{t('routed.bridgeAddress', { ticker: session?.bridgeTicker || 'BTC' })}</span>
-                <Input value={intermediate} onChange={event => setIntermediate(event.target.value)} autoComplete="off" spellCheck={false} />
-                {problems.intermediate && intermediate && (
+                <Input value={intermediates[0] || ''} onChange={event => setIntermediates(current => [event.target.value, ...current.slice(1)])} autoComplete="off" spellCheck={false} />
+                {problems.intermediate && intermediates[0] && (
                   <span className="text-lucian text-xs">{addressProblemMessage(problems.intermediate, session?.bridgeTicker || 'BTC')}</span>
                 )}
               </label>
+              {extraAssets.map((asset, index) => {
+                const problem = validateRoutedAddress(intermediates[index + 1] || '', asset)
+                return (
+                  <label key={asset} className="block space-y-1">
+                    <span className="text-txt-label-small text-xs font-semibold">{t('routed.secondBridgeAddress', { ticker: asset.split('.')[1] || asset })}</span>
+                    <Input
+                      value={intermediates[index + 1] || ''}
+                      onChange={event =>
+                        setIntermediates(current => {
+                          const next = [...current]
+                          next[index + 1] = event.target.value
+                          return next
+                        })
+                      }
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    {problem && intermediates[index + 1] && (
+                      <span className="text-lucian text-xs">{addressProblemMessage(problem, asset.split('.')[1] || asset)}</span>
+                    )}
+                  </label>
+                )
+              })}
               <label className="block space-y-1">
                 <span className="text-txt-label-small text-xs font-semibold">{t('routed.destinationAddress', { ticker: session?.buyTicker || assetTo?.ticker || '' })}</span>
                 <Input value={destination} onChange={event => setDestination(event.target.value)} autoComplete="off" spellCheck={false} />
@@ -332,7 +518,7 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
                 colorType="3"
                 size="large"
                 className="w-full disabled:opacity-50"
-                disabled={!session || !!problems.intermediate || !!problems.destination || !intermediate.trim() || !destination.trim()}
+                disabled={!session || !!problems.intermediate || !!problems.destination || !intermediates[0]?.trim() || !destination.trim()}
                 onClick={startSetup}
               >
                 {t('routed.startStep1')}
@@ -340,13 +526,13 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
             </div>
           )}
 
-          {(session?.step === 'hop1' || session?.step === 'hop2') && (
+          {(session?.step === 'hop1' || session?.step === 'hop2' || session?.step === 'hop3') && hopNumber && (
             <div className="space-y-3">
-              {session.step === 'hop2' && (
+              {hopNumber > 1 && (
                 <label className="block space-y-1">
-                  <span className="text-txt-label-small text-xs font-semibold">{t('routed.hop2Amount', { ticker: session.bridgeTicker })}</span>
-                  <Input value={hop2Amount} onChange={event => setHop2Amount(event.target.value)} inputMode="decimal" />
-                  <GenericButton colorType="1" size="medium" className="w-full" disabled={busy} onClick={() => session && void prepareHop(session, 2)}>
+                  <span className="text-txt-label-small text-xs font-semibold">{t('routed.hop2Amount', { ticker: hopTicker(session, hopNumber - 1) })}</span>
+                  <Input value={hopAmount} onChange={event => setHopAmount(event.target.value)} inputMode="decimal" />
+                  <GenericButton colorType="1" size="medium" className="w-full" disabled={busy} onClick={() => session && void prepareHop(session, hopNumber)}>
                     {t('routed.refreshHop2')}
                   </GenericButton>
                 </label>
@@ -360,61 +546,48 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
               {hopQuote && (
                 <div className="space-y-3 rounded-xl border p-3">
                   <p className="text-txt-high-contrast text-sm font-semibold">
-                    {protocolLabel(session.step === 'hop1' ? session.hop1Protocol : session.hop2Protocol)} · {hopQuote.sellAmount} → {hopQuote.expectedBuyAmount}
+                    {hopQuote.privateHop ? hopQuote.privateHop.provider : protocolLabel(session.hopProtocols?.[hopNumber - 1] || 'thor')} · {hopQuote.sellAmount} → {hopQuote.expectedBuyAmount}
                   </p>
-                  {hopQuote.inboundAddress && (
-                    <CopyRow label={t('routed.depositAddress')} value={hopQuote.inboundAddress} />
+                  {hopQuote.privateHop && (
+                    <p className="text-txt-label-small text-xs leading-relaxed">{t('routed.privateHopNote', { provider: hopQuote.privateHop.provider })}</p>
                   )}
+                  {hopQuote.inboundAddress && <CopyRow label={t('routed.depositAddress')} value={hopQuote.inboundAddress} />}
                   {hopQuote.memo && <CopyRow label={t('instant.memoRequired')} value={hopQuote.memo} />}
-                  <CopyRow label={t('routed.sendAmount')} value={`${hopQuote.sellAmount} ${session.step === 'hop1' ? session.sellTicker : session.bridgeTicker}`} />
+                  <CopyRow label={t('routed.sendAmount')} value={`${hopQuote.sellAmount} ${hopTicker(session, hopNumber - 1)}`} />
                   {qr && hopQuote.inboundAddress && (
                     <div className="mx-auto size-50 overflow-hidden rounded-4xl bg-white p-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={qr} alt={t('instant.qrCodeAlt')} className="h-full w-full" width={200} height={200} />
                     </div>
                   )}
-                  {!hopQuote.inboundAddress && hopQuote.memo && (
-                    <p className="text-txt-label-small text-xs leading-relaxed">{t('routed.nativeDeposit')}</p>
-                  )}
-                  {session.step === 'hop1' && !sellAccount && (
-                    <GenericButton
-                      colorType="1"
-                      size="medium"
-                      className="w-full"
-                      onClick={() => assetFrom && void openConnectDialog(openDialog, assetFrom.chain)}
-                    >
+                  {session.step === 'hop1' && !sellAccount && session.hop1Protocol !== 'private' && (
+                    <GenericButton colorType="1" size="medium" className="w-full" onClick={() => assetFrom && void openConnectDialog(openDialog, assetFrom.chain)}>
                       {t('button.connectWallet', { chain: chainLabel(assetFrom?.chain || Chain.THORChain) })}
                     </GenericButton>
                   )}
-                  {session.step === 'hop2' && !bridgeAccount && hopQuote.inboundAddress && (
-                    <p className="text-txt-label-small text-xs leading-relaxed">{t('routed.manualHop2', { ticker: session.bridgeTicker })}</p>
-                  )}
-                  <GenericButton colorType="3" size="large" className="w-full" disabled={busy} onClick={() => void executeHop(session.step === 'hop1' ? 1 : 2)}>
-                    {sdkRoute && ((session.step === 'hop1' && sellAccount) || (session.step === 'hop2' && bridgeAccount))
-                      ? t('confirm.button')
-                      : t('routed.sentDeposit')}
+                  <GenericButton colorType="3" size="large" className="w-full" disabled={busy} onClick={() => void executeHop(hopNumber)}>
+                    {sdkRoute && hopNumber === 1 && sellAccount ? t('confirm.button') : hopQuote.privateHop && !hopQuote.inboundAddress ? t('routed.showDeposit') : t('routed.sentDeposit')}
                   </GenericButton>
                 </div>
               )}
             </div>
           )}
 
-          {session?.step === 'hop1-tracking' && (
+          {(session?.step === 'hop1-tracking' || session?.step === 'hop2-tracking' || session?.step === 'hop3-tracking') && hopNumber && (
             <div className="space-y-3">
-              <p className="text-txt-label-small text-sm leading-relaxed">{t('routed.trackingHop1', { ticker: session.bridgeTicker })}</p>
-              {hop1Tx?.hash && <CopyRow label={t('routed.txHash')} value={hop1Tx.hash} />}
-              <p className="text-txt-high-contrast text-sm font-semibold">{hop1Tx?.status || 'pending'}</p>
-              <GenericButton colorType="3" size="large" className="w-full" onClick={continueToHop2}>
-                {t('routed.continueStep2')}
-              </GenericButton>
-            </div>
-          )}
-
-          {session?.step === 'hop2-tracking' && (
-            <div className="space-y-3">
-              <p className="text-txt-label-small text-sm leading-relaxed">{t('routed.trackingHop2', { ticker: session.buyTicker })}</p>
-              {hop2Tx?.hash && <CopyRow label={t('routed.txHash')} value={hop2Tx.hash} />}
-              <p className="text-txt-high-contrast text-sm font-semibold">{hop2Tx?.status || 'pending'}</p>
+              <p className="text-txt-label-small text-sm leading-relaxed">
+                {hopNumber >= hopCount ? t('routed.trackingHop2', { ticker: session.buyTicker }) : t('routed.trackingHop1', { ticker: hopTicker(session, hopNumber) })}
+              </p>
+              {hopTx?.hash && <CopyRow label={t('routed.txHash')} value={hopTx.hash} />}
+              {hopQuote?.inboundAddress && session.hopProtocols?.[hopNumber - 1] === 'private' && (
+                <CopyRow label={t('routed.depositAddress')} value={hopQuote.inboundAddress} />
+              )}
+              <p className="text-txt-high-contrast text-sm font-semibold">{hopTx?.status || 'pending'}</p>
+              {hopNumber < hopCount && (
+                <GenericButton colorType="3" size="large" className="w-full" onClick={continueHop}>
+                  {t('routed.continueStep2')}
+                </GenericButton>
+              )}
             </div>
           )}
 

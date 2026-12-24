@@ -8,6 +8,9 @@ import { affiliateForFamily, mergeQuoteResponses, splitQuoteBodies } from '@/lib
 import { buildChainStatus, type ChainLive, type InboundRow } from '@/lib/chain-status'
 import { isDeniedAssetId } from '@/lib/denied-assets'
 import { quoteFailureMessage } from '@/lib/halted-quote'
+import { isMayaBtcInbound, isMayaUtxoInbound, quoteMayaDirect } from '@/lib/maya-quote'
+import { estimatePrivateSwap } from '@/lib/kyc-rip'
+import { PRIVATE_PROVIDER } from '@/lib/private-provider'
 import { upstreamFetch } from '@/lib/upstream'
 import {
   baseFromHuman,
@@ -173,11 +176,14 @@ async function protocolHop(request: HopQuoteRequest, family: 'thor' | 'maya'): P
   // destination overflows that, and Maya refunds a UTXO swap to the sender
   // when the quote omits refund_address.
   const refund = request.refundAddress?.trim()
-  const sellChain = request.sellAsset.split('.')[0]?.toUpperCase()
-  const utxo = sellChain === 'BTC' || sellChain === 'LTC' || sellChain === 'BCH' || sellChain === 'DOGE'
-  if (refund && !(family === 'maya' && utxo)) url.searchParams.set('refund_address', refund)
+  if (refund && !(family === 'maya' && isMayaUtxoInbound(request.sellAsset))) url.searchParams.set('refund_address', refund)
   const affiliate = affiliateForFamily(family)
-  if (affiliate) {
+  const skipMayaBtcAffiliate =
+    family === 'maya' &&
+    isMayaBtcInbound(request.sellAsset) &&
+    !!affiliate &&
+    (affiliate.affiliate.length > 12 || affiliate.affiliate.toLowerCase().startsWith('maya1'))
+  if (affiliate && !skipMayaBtcAffiliate) {
     url.searchParams.set('affiliate', affiliate.affiliate)
     url.searchParams.set('affiliate_bps', String(affiliate.affiliateFee))
   }
@@ -232,13 +238,109 @@ async function protocolHop(request: HopQuoteRequest, family: 'thor' | 'maya'): P
   }
 }
 
-export async function quoteRoutedHop(request: HopQuoteRequest): Promise<HopQuote> {
+function hopFromPrivateQuote(
+  request: HopQuoteRequest,
+  quote: { amountTo: string; etaSeconds?: number; minDeposit?: string; provider: string; engine: string }
+): HopQuote {
+  return {
+    sellAsset: request.sellAsset,
+    buyAsset: request.buyAsset,
+    sellAmount: request.sellAmount,
+    expectedBuyAmount: quote.amountTo,
+    providers: [PRIVATE_PROVIDER],
+    estimatedTime: quote.etaSeconds ? { total: quote.etaSeconds } : undefined,
+    fees: [],
+    destinationAddress: request.destinationAddress,
+    refundAddress: request.refundAddress,
+    sourceAddress: request.sourceAddress,
+    recommendedMinAmountIn: quote.minDeposit,
+    privateHop: {
+      provider: quote.provider,
+      engine: quote.engine,
+      kyc: 'A',
+      logPolicy: 'A',
+      floating: true
+    }
+  }
+}
+
+const privateMinCache = new Map<string, { at: number; min?: string }>()
+
+async function privateMinimum(request: HopQuoteRequest, start: number): Promise<string | undefined> {
+  const cacheKey = `${request.sellAsset}>${request.buyAsset}`
+  const cached = privateMinCache.get(cacheKey)
+  if (cached && Date.now() - cached.at < 60_000) return cached.min
+
+  for (const factor of [1.25, 1.5, 2, 3, 4]) {
+    const amount = start * factor
+    try {
+      const probe = await estimatePrivateSwap({
+        sellAsset: request.sellAsset,
+        buyAsset: request.buyAsset,
+        sellAmount: String(amount)
+      })
+      const min = probe.minDeposit && Number(probe.minDeposit) > 0 ? probe.minDeposit : formatMin(amount)
+      privateMinCache.set(cacheKey, { at: Date.now(), min })
+      return min
+    } catch {
+      // Try the next larger probe. A missing route at this size is not a minimum by itself.
+    }
+  }
+  privateMinCache.set(cacheKey, { at: Date.now() })
+  return undefined
+}
+
+function formatMin(value: number): string {
+  return value.toFixed(8).replace(/\.?0+$/, '')
+}
+
+export async function quotePrivateHop(request: HopQuoteRequest): Promise<HopQuote> {
   if (isDeniedAssetId(request.sellAsset) || isDeniedAssetId(request.buyAsset)) {
     throw new Error('This pair is not available.')
   }
   try {
+    const quote = await estimatePrivateSwap({
+      sellAsset: request.sellAsset,
+      buyAsset: request.buyAsset,
+      sellAmount: request.sellAmount
+    })
+    return hopFromPrivateQuote(request, quote)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : ''
+    if (message.toLowerCase().includes('minimum')) throw error
+    const start = Number(request.sellAmount)
+    const min = Number.isFinite(start) && start > 0 ? await privateMinimum(request, start) : undefined
+    if (min && Number(min) > start) throw new Error(`Amount is below the minimum of ${min}`)
+    throw error instanceof Error ? error : new Error('No no-KYC, no-log route is available for this pair.')
+  }
+}
+
+export async function quoteRoutedHop(request: HopQuoteRequest): Promise<HopQuote> {
+  if (isDeniedAssetId(request.sellAsset) || isDeniedAssetId(request.buyAsset)) {
+    throw new Error('This pair is not available.')
+  }
+  const adaPair = request.sellAsset.toUpperCase().startsWith('ADA.') || request.buyAsset.toUpperCase().startsWith('ADA.')
+  if (adaPair || isMayaBtcInbound(request.sellAsset, request.providers)) {
+    try {
+      const direct = await quoteMayaDirect(request)
+      return direct
+    } catch (error) {
+      if (!adaPair) {
+        // BTC inbound still tries the aggregator/protocol path below when the
+        // direct Maya quote is halted or unreachable.
+      } else {
+        throw error instanceof Error ? error : new Error('This route could not be quoted.')
+      }
+    }
+  }
+  try {
     const aggregated = await aggregatorHop(request)
-    if (aggregated) return aggregated
+    if (aggregated) {
+      if (aggregated.memo && isMayaBtcInbound(aggregated.sellAsset, aggregated.providers) && aggregated.memo.length > 80) {
+        return await quoteMayaDirect(request)
+      }
+      return aggregated
+    }
   } catch (error) {
     // A halt or empty aggregator route still falls through to the protocol
     // quote, which is the source of truth for whether that hop is open.

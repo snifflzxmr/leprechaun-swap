@@ -3,7 +3,7 @@ import { apiError, methodNotAllowed } from '@/lib/api-error'
 import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
 import { isDeniedAssetId } from '@/lib/denied-assets'
 import { rateLimit } from '@/lib/rate-limit'
-import { loadRoutedChainStatus, quoteRoutedHop } from '@/lib/routed-quote-server'
+import { loadRoutedChainStatus, quotePrivateHop, quoteRoutedHop } from '@/lib/routed-quote-server'
 import { discoverRoutedQuote, type RoutedAssetRef } from '@/lib/routed-swap'
 import { isSameOrigin } from '@/lib/same-origin'
 
@@ -86,7 +86,8 @@ export async function POST(req: NextRequest) {
     buyTicker: field(record, 'buyTicker', 24) || undefined,
     assets: assetsFrom(record.assets),
     status,
-    quoteHop: quoteRoutedHop
+    quoteHop: quoteRoutedHop,
+    quotePrivate: quotePrivateHop
   })
 
   if (!result.ok) {

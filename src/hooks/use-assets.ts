@@ -162,6 +162,34 @@ export const useAssets = (): { assets?: Asset[]; isLoading: boolean; xmrEnabled:
         }
       }
 
+      // The aggregator Maya token list omits ADA even though ADA.ADA is live.
+      // Merge available Maya native pools so Standard can quote ADA <-> CACAO.
+      const mayaPools = await getMayaMidgardPools().catch(() => [])
+      for (const pool of mayaPools) {
+        const identifier = pool.asset
+        if (!identifier || identifier.includes('-') || identifier.includes('~') || identifier.includes('/')) continue
+        if (isDeniedAssetId(identifier)) continue
+        const entry = poolToken(identifier, ProviderName.MAYACHAIN)
+        if (!entry) continue
+        const key = `${entry.token.chain}-${entry.token.identifier}`.toLowerCase()
+        const existing = assets.get(key)
+        const providers = existing?.providers ?? []
+        if (!providers.includes(ProviderName.MAYACHAIN)) providers.push(ProviderName.MAYACHAIN)
+        assets.set(key, {
+          ...(existing ?? {
+            chain: entry.token.chain as Asset['chain'],
+            chainId: entry.token.chainId || entry.token.chain || 'ADA',
+            decimals: entry.token.decimals,
+            identifier: entry.token.identifier,
+            ticker: entry.token.ticker,
+            name: entry.token.name,
+            logoURI: entry.token.chain === 'ADA' ? '/networks/ada.svg' : entry.token.logoURI
+          }),
+          providers,
+          logoURI: existing?.logoURI || (entry.token.chain === 'ADA' ? '/networks/ada.svg' : entry.token.logoURI)
+        })
+      }
+
       const list = Array.from(assets.values())
       if (offerXmr) {
         const listed = list.find(asset => isXmrChain(asset.chain) || isXmrAssetId(asset.identifier))
