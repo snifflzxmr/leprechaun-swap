@@ -109,6 +109,21 @@ test('quote bodies keep the site affiliate split', () => {
     assert.equal(thor?.affiliateFee, 5)
     assert.equal(thor?.slippage, 1)
     assert.equal('affiliate' in (maya ?? {}), false)
+
+    process.env.AFFILIATE_MAYA_NAME = 'lps'
+    process.env.AFFILIATE_MAYA_BPS = '5'
+    const withMaya = splitQuoteBodies(
+      quoteRequestBody({
+        sell,
+        buy,
+        sellAmount: '0.1',
+        destination: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'
+      }),
+      true
+    ) as Array<Record<string, unknown>>
+    const mayaWithFee = withMaya.find(body => JSON.stringify(body.providers).includes('MAYA'))
+    assert.equal(mayaWithFee?.affiliate, 'lps')
+    assert.equal(mayaWithFee?.affiliateFee, 5)
   } finally {
     if (previous.name === undefined) delete process.env.AFFILIATE_THOR_NAME
     else process.env.AFFILIATE_THOR_NAME = previous.name

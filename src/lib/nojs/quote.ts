@@ -6,6 +6,7 @@ import { formatBaseAmount } from '@/lib/swap-status-model'
 import { upstreamFetch } from '@/lib/upstream'
 import { isDeniedAssetId } from '@/lib/denied-assets'
 import { quoteFailureMessage } from '@/lib/halted-quote'
+import { MAYA_BTC_MEMO_LIMIT, mayaBtcAffiliateFits, memoByteLength, sanitizeMayaQuoteBody } from '@/lib/maya-quote'
 import { isXmrAssetId } from '@/lib/xmr'
 import { isZanoAssetId } from '@/lib/zano'
 import { isValidChainAddress, mayaRejectsTaproot } from '@/lib/nojs/address'
@@ -261,7 +262,7 @@ async function protocolQuote(body: Record<string, unknown>): Promise<{ route?: R
     family === 'maya' &&
     String(body.sellAsset ?? '').toUpperCase().startsWith('BTC.') &&
     typeof affiliate === 'string' &&
-    (affiliate.length > 12 || affiliate.toLowerCase().startsWith('maya1'))
+    !mayaBtcAffiliateFits(affiliate, typeof affiliateFee === 'number' ? affiliateFee : undefined, destination)
   if (typeof affiliate === 'string' && affiliate && typeof affiliateFee === 'number' && !skipMayaBtcAffiliate) {
     url.searchParams.set('affiliate', affiliate)
     url.searchParams.set('affiliate_bps', String(affiliateFee))
@@ -289,6 +290,13 @@ async function protocolQuote(body: Record<string, unknown>): Promise<{ route?: R
   }
   if (!record.inbound_address || !record.memo || !record.expected_amount_out) {
     return { error: readableUpstream(data, response.status) }
+  }
+  if (
+    family === 'maya' &&
+    String(body.sellAsset ?? '').toUpperCase().startsWith('BTC.') &&
+    memoByteLength(record.memo) > MAYA_BTC_MEMO_LIMIT
+  ) {
+    return { error: `generated memo too long for source chain: ${record.memo} (${memoByteLength(record.memo)}/${MAYA_BTC_MEMO_LIMIT})` }
   }
 
   const feeAsset = record.fees?.asset || String(body.buyAsset)
@@ -335,6 +343,13 @@ function usable(route: RouteLike, destination: string): boolean {
   if (isXmrAssetId(route.sellAsset) || isXmrAssetId(route.buyAsset) || isZanoAssetId(route.sellAsset) || isZanoAssetId(route.buyAsset)) return false
   const provider = providerName(route.providers)
   if (provider.toUpperCase().includes('KYCRIP')) return false
+  if (
+    provider.toUpperCase().includes('MAYA') &&
+    String(route.sellAsset ?? '').toUpperCase().startsWith('BTC.') &&
+    memoByteLength(route.memo) > MAYA_BTC_MEMO_LIMIT
+  ) {
+    return false
+  }
   return !mayaRejectsTaproot(provider, chainFromId(route.buyAsset), destination)
 }
 
@@ -438,7 +453,7 @@ export async function quoteNojsSwap(input: {
   const request = quoteRequestBody({ sell, buy, sellAmount, destination, refund: refund || undefined })
   // usingSiteKey strips any client affiliate and writes the server pair, the
   // same split the aggregator's POST /quote performs for the main swap.
-  const bodies = splitQuoteBodies(request, true)
+  const bodies = splitQuoteBodies(request, true).map(body => sanitizeMayaQuoteBody(body))
   const aggregated = await aggregatorQuotes(bodies)
   const collected = aggregated === 'unavailable' ? await protocolQuotes(bodies) : aggregated
   const routes = collected.routes.filter(route => usable(route, destination))

@@ -35,6 +35,8 @@ export function familyOfProvider(provider: string): Family {
 
 // THOR and Maya each have their own pair. The generic pair is only for a
 // provider that is neither, so a THOR address is never used as Maya's fallback.
+// Production uses the THORName `lep` and the MAYAName `lps`; both stay in env
+// so a page cannot omit them.
 export function affiliateForFamily(family: Family): QuoteAffiliate | undefined {
   if (family === 'private') return undefined
   if (family === 'thor') return readPair('AFFILIATE_THOR_NAME', 'AFFILIATE_THOR_BPS')

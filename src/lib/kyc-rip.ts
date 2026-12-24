@@ -23,13 +23,15 @@ import {
 const ORIGIN = 'https://api.kyc.rip'
 
 export class KycRipError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly code?: string,
-    readonly retryAfter?: number
-  ) {
+  readonly status: number
+  readonly code?: string
+  readonly retryAfter?: number
+
+  constructor(message: string, status: number, code?: string, retryAfter?: number) {
     super(message)
+    this.status = status
+    this.code = code
+    this.retryAfter = retryAfter
   }
 }
 
