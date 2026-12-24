@@ -57,6 +57,24 @@ export function mayaMemoTooLong(message: string | undefined): boolean {
   return !!message && message.toLowerCase().includes('memo too long')
 }
 
+// A Maya-address affiliate plus a destination overflows the 80-byte BTC
+// OP_RETURN. A short MAYAName such as `lps` still fits, including the
+// aggregator's `:limit/1/0:name:bps` suffix.
+export function mayaBtcAffiliateFits(affiliate: string | undefined, affiliateFee?: number, destination?: string): boolean {
+  if (!affiliate) return false
+  const name = affiliate.trim()
+  if (!name || name.length > 12 || name.includes(':') || /\s/.test(name)) return false
+  const lower = name.toLowerCase()
+  if (lower.startsWith('maya1') || lower.startsWith('thor1') || lower.startsWith('0x')) return false
+  // A dry quote has no destination yet. ETH.ETH plus a 42-character address is
+  // the longer common BTC memo, so a missing destination is checked against that.
+  const dest = destination?.trim() || '0x52908400098527886E0F7030069857D2E4169EE7'
+  const asset = dest.toLowerCase().startsWith('0x') ? 'ETH.ETH' : dest.toLowerCase().startsWith('bc1') ? 'b' : 'c'
+  const fee = Number.isInteger(affiliateFee) && affiliateFee! >= 0 ? String(affiliateFee) : '1000'
+  const memo = `=:${asset}:${dest}:99999999999999/1/0:${name}:${fee}`
+  return memoByteLength(memo) <= MAYA_BTC_MEMO_LIMIT
+}
+
 export function mayaTokenMissing(message: string | undefined): boolean {
   if (!message) return false
   const lower = message.toLowerCase()
@@ -92,8 +110,13 @@ export function sanitizeMayaQuoteBody(body: unknown): unknown {
     delete record.refundAddress
   }
   if (isMayaBtcInbound(sell, providers.length ? providers : ['MAYACHAIN'])) {
-    delete record.affiliate
-    delete record.affiliateFee
+    const affiliate = typeof record.affiliate === 'string' ? record.affiliate : ''
+    const fee = typeof record.affiliateFee === 'number' ? record.affiliateFee : undefined
+    const destination = typeof record.destinationAddress === 'string' ? record.destinationAddress : undefined
+    if (affiliate && !mayaBtcAffiliateFits(affiliate, fee, destination)) {
+      delete record.affiliate
+      delete record.affiliateFee
+    }
     record.streamingInterval = 0
     record.streamingQuantity = 0
   }
@@ -158,31 +181,41 @@ export async function quoteMayaDirect(input: {
 
   // A Maya-address affiliate plus a destination overflows BTC OP_RETURN.
   // Keep the fee only when the resulting memo still fits, which a short
-  // MAYAName can. Address affiliates are skipped for BTC inbound.
+  // MAYAName such as `lps` can. Address affiliates are skipped for BTC inbound.
   const affiliate = affiliateForFamily('maya')
   const affiliateFits =
-    !!affiliate &&
-    !(isMayaBtcInbound(input.sellAsset) && (affiliate.affiliate.length > 12 || affiliate.affiliate.toLowerCase().startsWith('maya1')))
+    !!affiliate && (!isMayaBtcInbound(input.sellAsset) || mayaBtcAffiliateFits(affiliate.affiliate, affiliate.affiliateFee, input.destinationAddress))
   if (affiliate && affiliateFits) {
     url.searchParams.set('affiliate', affiliate.affiliate)
     url.searchParams.set('affiliate_bps', String(affiliate.affiliateFee))
   }
 
-  const response = await upstreamFetch(url, { signal: AbortSignal.timeout(20_000) }).catch(() => null)
-  if (!response) throw new Error('The quote service did not respond. Try again in a moment.')
-  const data = await readJson(response)
-  const record = data && typeof data === 'object' ? (data as Record<string, unknown>) : undefined
-  const errorText =
-    (typeof record?.error === 'string' && record.error) || (typeof record?.message === 'string' && record.message) || ''
-  if (!response.ok || errorText) {
-    throw new Error(errorText || 'This route could not be quoted.')
+  const quoteOnce = async (quoteUrl: URL) => {
+    const response = await upstreamFetch(quoteUrl, { signal: AbortSignal.timeout(20_000) }).catch(() => null)
+    if (!response) throw new Error('The quote service did not respond. Try again in a moment.')
+    const data = await readJson(response)
+    const record = data && typeof data === 'object' ? (data as Record<string, unknown>) : undefined
+    const errorText =
+      (typeof record?.error === 'string' && record.error) || (typeof record?.message === 'string' && record.message) || ''
+    if (!response.ok || errorText) {
+      throw new Error(errorText || 'This route could not be quoted.')
+    }
+    return record
+  }
+
+  let record = await quoteOnce(url)
+  let memo = typeof record?.memo === 'string' ? record.memo : undefined
+  if (memo && isMayaBtcInbound(input.sellAsset) && memoByteLength(memo) > MAYA_BTC_MEMO_LIMIT && url.searchParams.has('affiliate')) {
+    url.searchParams.delete('affiliate')
+    url.searchParams.delete('affiliate_bps')
+    record = await quoteOnce(url)
+    memo = typeof record?.memo === 'string' ? record.memo : undefined
   }
 
   const expectedRaw = typeof record?.expected_amount_out === 'string' ? record.expected_amount_out : undefined
   const expected = expectedRaw ? humanFromBase(expectedRaw, protocolDecimals(input.buyAsset)) : undefined
   if (!expected) throw new Error('This route could not be quoted.')
 
-  const memo = typeof record?.memo === 'string' ? record.memo : undefined
   if (memo && isMayaBtcInbound(input.sellAsset) && memoByteLength(memo) > MAYA_BTC_MEMO_LIMIT) {
     throw new Error(`generated memo too long for source chain: ${memo} (${memoByteLength(memo)}/${MAYA_BTC_MEMO_LIMIT})`)
   }

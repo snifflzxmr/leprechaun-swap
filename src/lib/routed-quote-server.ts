@@ -8,7 +8,7 @@ import { affiliateForFamily, mergeQuoteResponses, splitQuoteBodies } from '@/lib
 import { buildChainStatus, type ChainLive, type InboundRow } from '@/lib/chain-status'
 import { isDeniedAssetId } from '@/lib/denied-assets'
 import { quoteFailureMessage } from '@/lib/halted-quote'
-import { isMayaBtcInbound, isMayaUtxoInbound, quoteMayaDirect } from '@/lib/maya-quote'
+import { isMayaBtcInbound, isMayaUtxoInbound, MAYA_BTC_MEMO_LIMIT, mayaBtcAffiliateFits, memoByteLength, quoteMayaDirect } from '@/lib/maya-quote'
 import { estimatePrivateSwap } from '@/lib/kyc-rip'
 import { PRIVATE_PROVIDER } from '@/lib/private-provider'
 import { upstreamFetch } from '@/lib/upstream'
@@ -182,7 +182,7 @@ async function protocolHop(request: HopQuoteRequest, family: 'thor' | 'maya'): P
     family === 'maya' &&
     isMayaBtcInbound(request.sellAsset) &&
     !!affiliate &&
-    (affiliate.affiliate.length > 12 || affiliate.affiliate.toLowerCase().startsWith('maya1'))
+    !mayaBtcAffiliateFits(affiliate.affiliate, affiliate.affiliateFee, request.destinationAddress)
   if (affiliate && !skipMayaBtcAffiliate) {
     url.searchParams.set('affiliate', affiliate.affiliate)
     url.searchParams.set('affiliate_bps', String(affiliate.affiliateFee))
@@ -203,6 +203,10 @@ async function protocolHop(request: HopQuoteRequest, family: 'thor' | 'maya'): P
   const expectedRaw = typeof record?.expected_amount_out === 'string' ? record.expected_amount_out : undefined
   const expected = expectedRaw ? humanFromBase(expectedRaw, buyDecimals) : undefined
   if (!expected) throw new Error('This route could not be quoted.')
+  const memo = typeof record?.memo === 'string' ? record.memo : undefined
+  if (family === 'maya' && isMayaBtcInbound(request.sellAsset) && memo && memoByteLength(memo) > MAYA_BTC_MEMO_LIMIT) {
+    throw new Error(`generated memo too long for source chain: ${memo} (${memoByteLength(memo)}/${MAYA_BTC_MEMO_LIMIT})`)
+  }
 
   const feesRecord = record?.fees && typeof record.fees === 'object' ? (record.fees as Record<string, unknown>) : undefined
   const feeAsset = typeof feesRecord?.asset === 'string' ? feesRecord.asset : request.buyAsset
@@ -227,7 +231,7 @@ async function protocolHop(request: HopQuoteRequest, family: 'thor' | 'maya'): P
     estimatedTime: seconds ? { total: seconds } : undefined,
     fees,
     inboundAddress: typeof record?.inbound_address === 'string' ? record.inbound_address : undefined,
-    memo: typeof record?.memo === 'string' ? record.memo : undefined,
+    memo,
     expiration: typeof record?.expiry === 'number' ? record.expiry : undefined,
     destinationAddress: request.destinationAddress,
     refundAddress: request.refundAddress,
