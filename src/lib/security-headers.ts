@@ -133,6 +133,8 @@ export function isShareCardPath(pathname: string): boolean {
 
 export function corpForPath(pathname: string, allowFraming: boolean): 'cross-origin' | 'same-origin' | null {
   if (isShareCardPath(pathname)) return 'cross-origin'
+  // NIP-05 clients are cross-origin web apps and must be able to read this JSON.
+  if (pathname === '/.well-known/nostr.json') return 'cross-origin'
   if (allowFraming || pathname === '/widget.js') return null
   return 'same-origin'
 }
