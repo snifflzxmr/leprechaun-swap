@@ -9,13 +9,22 @@ const words = read('src/lib/paper-wallet/wordlist.ts')
   .replace(/^[\s\S]*?=\s*/, '')
   .replace(/\s*as const[\s\S]*$/, '')
 
+const mint = read('src/lib/paper-wallet/mint-bill.js')
+  .replace(/^export /gm, '')
+  .replace(/if \(typeof globalThis !== 'undefined'\) \{[\s\S]*$/, '')
+
+const mark = readFileSync(join(root, 'public/logo-mark.png')).toString('base64')
+
 const runtime = [
   'window.MONERO_ENGLISH_WORDS = ' + words + ';',
+  'window.LEPRECHAUN_MARK_DATA_URI = "data:image/png;base64,' + mark + '";',
   read('scripts/paper-wallet-offline/offline-keccak.js').replace(/export function/g, 'function'),
   read('scripts/paper-wallet-offline/offline-ed25519.js')
     .replace(/export function/g, 'function')
     .replace(/export \{ L \}/g, ''),
   read('scripts/paper-wallet-offline/offline-qr-bundle.js'),
+  mint,
+  'window.LeprechaunMint = { BILL_WIDTH, BILL_HEIGHT, SHEET_GAP, drawBillSide, drawCombinedSheet };',
   read('scripts/paper-wallet-offline/offline-wallet.js'),
   read('scripts/paper-wallet-offline/offline-app.js')
 ].join('\n;\n')

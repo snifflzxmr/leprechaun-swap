@@ -2004,23 +2004,72 @@ html:not([data-onion]) .onion-here {
   .support-header,
   .site-header,
   .site-footer,
-  .paper-studio section:first-child,
   .paper-studio .print-hide {
     display: none !important;
   }
 
   .paper-studio,
-  .bill-stage {
+  .bill-hero,
+  .bill-flip,
+  .bill-flip-inner {
     display: block !important;
+    transform: none !important;
+    perspective: none !important;
+  }
+
+  .bill-face {
+    position: static !important;
+    transform: none !important;
+    backface-visibility: visible !important;
   }
 
   .bill-canvas {
-    width: 7.2in !important;
-    height: 3.1in !important;
+    width: 8in !important;
+    height: 3.4in !important;
     break-after: page;
     box-shadow: none !important;
     filter: none !important;
   }
+}
+
+.bill-flip {
+  perspective: 1800px;
+}
+
+@media (max-width: 800px) {
+  .bill-flip {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bill-flip-inner {
+    min-width: 720px;
+  }
+}
+
+.bill-flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s ease;
+  aspect-ratio: 2400 / 1020;
+}
+
+.bill-flip.is-flipped .bill-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.bill-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  box-shadow: 0 40px 90px -36px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(243, 234, 210, 0.18);
+}
+
+.bill-back {
+  transform: rotateY(180deg);
 }
 
 .onion-overlay {

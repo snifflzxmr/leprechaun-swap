@@ -17,14 +17,14 @@ export default function PaperWalletPage() {
   return (
     <main className="bg-body min-h-screen">
       <Header />
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-28">
-        <p className="eyebrow">Cold storage studio</p>
+      <div className="mx-auto w-full max-w-7xl px-4 py-6 pb-28">
+        <p className="eyebrow">Bureau of Engraving studio</p>
         <h1 className="text-txt-high-contrast mt-2 text-3xl font-bold">Monero paper wallet & bill designer</h1>
         <p className="text-txt-med-contrast mt-3 max-w-3xl text-sm leading-relaxed">
-          Create a standard mainnet Monero wallet in this browser, then design a double-sided bill with the public deposit side on the front and the
-          vault keys on the back. Generation, QR codes, and export stay on this device. Nothing is logged, stored, or sent.
+          Create a standard mainnet Monero wallet in this browser, then mint a double-sided Treasury-style bill with the public deposit side on the
+          front and the vault keys on the back. Generation, QR codes, and export stay on this device. Nothing is logged, stored, or sent.
         </p>
-        <div className="mt-8">
+        <div className="mt-6">
           <PaperWalletStudio />
         </div>
       </div>

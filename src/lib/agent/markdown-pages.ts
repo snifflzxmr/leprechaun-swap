@@ -191,7 +191,7 @@ This page never asks for a seed phrase, a private spend key, or a view key.
 
 const paperWalletMarkdown = `# Monero paper wallet — Leprechaun Swap
 
-Generate a real Monero mainnet paper wallet in the browser and design a printable double-sided bill. The front is the public deposit side. The back is the vault side with the 25-word seed and private keys.
+Generate a real Monero mainnet paper wallet in the browser and mint a printable double-sided Treasury-style bill. The front is the public deposit side. The back is the vault side with the 25-word seed and private keys.
 
 - Page: ${AppConfig.baseUrl}/paper-wallet
 
