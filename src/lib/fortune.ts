@@ -160,14 +160,14 @@ function drawLogo(ctx: CanvasRenderingContext2D, logo: CanvasImageSource, cx: nu
   ctx.restore()
 }
 
-function drawEmblem(ctx: CanvasRenderingContext2D, input: FortuneCardInput, cx: number, cy: number, size: number) {
+function drawEmblem(ctx: CanvasRenderingContext2D, input: FortuneCardInput, cx: number, cy: number, size: number, compact = false) {
   if (input.theme === 'cannabis') {
     if (input.emblem) ctx.drawImage(input.emblem, cx - size / 2, cy - size / 2, size, size)
     else drawGoldCannabisLeaf(ctx, cx, cy, size * 0.78)
     return
   }
   if (input.theme === 'tor') {
-    drawTorOnion(ctx, cx, cy, size * 0.86)
+    drawTorOnion(ctx, cx, cy, size * 0.86, compact)
     return
   }
   drawMoneroMark(ctx, cx, cy, size)
@@ -235,8 +235,8 @@ export function paintFortuneCard(canvas: HTMLCanvasElement, input: FortuneCardIn
     if (cannabis) {
       drawLogo(ctx, input.logo, width / 2, 198, 188)
     } else {
-      drawLogo(ctx, input.logo, width / 2 - 92, 214, 148)
-      drawEmblem(ctx, input, width / 2 + 108, 214, 118)
+      drawLogo(ctx, input.logo, width / 2 - 108, 214, 148)
+      drawEmblem(ctx, input, width / 2 + 118, 214, 118, true)
     }
   } else if (cannabis) {
     drawEmblem(ctx, input, width / 2, 220, 200)

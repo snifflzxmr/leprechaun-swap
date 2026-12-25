@@ -23,11 +23,11 @@ const GREEN_LEAF: LeafPalette = {
 }
 
 const GOLD_LEAF: LeafPalette = {
-  root: '#8a5a12',
-  mid: '#d4a63a',
-  tip: '#f6e3a0',
-  vein: 'rgba(255, 244, 206, 0.78)',
-  stem: '#c9a24a'
+  root: '#a56a10',
+  mid: '#e0b03c',
+  tip: '#ffe9a4',
+  vein: 'rgba(255, 246, 210, 0.86)',
+  stem: '#d4ae52'
 }
 
 type GoldLeafSpot = {
@@ -40,38 +40,37 @@ type GoldLeafSpot = {
 
 // Edge scatter keeps the swap amounts and fortune copy in a clear center column.
 const GOLD_LEAF_FIELD: GoldLeafSpot[] = [
-  { x: 118, y: 168, size: 138, rot: -0.58, alpha: 0.4 },
-  { x: 786, y: 186, size: 152, rot: 0.64, alpha: 0.38 },
-  { x: 92, y: 338, size: 78, rot: -1.18, alpha: 0.28 },
-  { x: 818, y: 372, size: 82, rot: 1.22, alpha: 0.28 },
-  { x: 104, y: 528, size: 116, rot: 0.92, alpha: 0.32 },
-  { x: 804, y: 568, size: 122, rot: -0.88, alpha: 0.32 },
-  { x: 148, y: 868, size: 128, rot: -0.34, alpha: 0.34 },
-  { x: 762, y: 908, size: 140, rot: 0.42, alpha: 0.36 },
-  { x: 248, y: 1088, size: 90, rot: 1.08, alpha: 0.28 },
-  { x: 662, y: 1104, size: 94, rot: -1.02, alpha: 0.28 },
-  { x: 452, y: 108, size: 68, rot: 0.18, alpha: 0.22 },
-  { x: 318, y: 980, size: 64, rot: -0.72, alpha: 0.2 },
-  { x: 590, y: 1018, size: 70, rot: 0.8, alpha: 0.2 }
+  { x: 124, y: 176, size: 142, rot: -0.58, alpha: 0.46 },
+  { x: 780, y: 192, size: 154, rot: 0.64, alpha: 0.44 },
+  { x: 96, y: 348, size: 80, rot: -1.18, alpha: 0.32 },
+  { x: 814, y: 382, size: 84, rot: 1.22, alpha: 0.32 },
+  { x: 108, y: 538, size: 118, rot: 0.92, alpha: 0.36 },
+  { x: 800, y: 578, size: 124, rot: -0.88, alpha: 0.36 },
+  { x: 142, y: 868, size: 130, rot: -0.34, alpha: 0.38 },
+  { x: 766, y: 908, size: 142, rot: 0.42, alpha: 0.4 },
+  { x: 118, y: 1138, size: 78, rot: 1.08, alpha: 0.28 },
+  { x: 786, y: 1144, size: 82, rot: -1.02, alpha: 0.28 },
+  { x: 312, y: 112, size: 62, rot: 0.22, alpha: 0.24 },
+  { x: 596, y: 118, size: 58, rot: -0.28, alpha: 0.22 }
 ]
 
 function serratedLeaflet(ctx: CanvasRenderingContext2D, length: number, width: number) {
-  const teeth = 8
+  const teeth = 11
   ctx.beginPath()
   ctx.moveTo(0, 0)
   for (let i = 1; i <= teeth; i++) {
     const t = i / (teeth + 1)
     const y = -length * t
-    const envelope = Math.sin(Math.PI * t)
-    const jag = i % 2 === 0 ? 0.58 : 1
+    const envelope = Math.sin(Math.PI * Math.pow(t, 0.82))
+    const jag = i % 2 === 0 ? 0.62 : 1
     ctx.lineTo(width * envelope * jag, y)
   }
   ctx.lineTo(0, -length)
   for (let i = teeth; i >= 1; i--) {
     const t = i / (teeth + 1)
     const y = -length * t
-    const envelope = Math.sin(Math.PI * t)
-    const jag = i % 2 === 0 ? 0.58 : 1
+    const envelope = Math.sin(Math.PI * Math.pow(t, 0.82))
+    const jag = i % 2 === 0 ? 0.62 : 1
     ctx.lineTo(-width * envelope * jag, y)
   }
   ctx.closePath()
@@ -81,13 +80,13 @@ function drawLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: n
   ctx.save()
   ctx.translate(cx, cy + size * 0.1)
   const blades = [
-    { angle: 0, length: size * 0.98, width: size * 0.2 },
-    { angle: -0.46, length: size * 0.84, width: size * 0.18 },
-    { angle: 0.46, length: size * 0.84, width: size * 0.18 },
-    { angle: -0.92, length: size * 0.64, width: size * 0.15 },
-    { angle: 0.92, length: size * 0.64, width: size * 0.15 },
-    { angle: -1.34, length: size * 0.42, width: size * 0.12 },
-    { angle: 1.34, length: size * 0.42, width: size * 0.12 }
+    { angle: 0, length: size * 1.02, width: size * 0.155 },
+    { angle: -0.42, length: size * 0.88, width: size * 0.14 },
+    { angle: 0.42, length: size * 0.88, width: size * 0.14 },
+    { angle: -0.86, length: size * 0.68, width: size * 0.12 },
+    { angle: 0.86, length: size * 0.68, width: size * 0.12 },
+    { angle: -1.28, length: size * 0.46, width: size * 0.1 },
+    { angle: 1.28, length: size * 0.46, width: size * 0.1 }
   ]
   for (const blade of blades) {
     ctx.save()
@@ -147,35 +146,37 @@ export function drawGoldLeafField(
   ctx.restore()
 }
 
-export function drawTorOnion(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+export function drawTorOnion(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, compact = false) {
   ctx.save()
   ctx.translate(cx, cy)
-  ctx.strokeStyle = 'rgba(168, 120, 210, 0.28)'
-  ctx.lineWidth = 2
-  for (let i = -3; i <= 3; i++) {
-    ctx.beginPath()
-    ctx.moveTo(-size * 1.15, i * size * 0.22)
-    ctx.lineTo(-size * 0.55, i * size * 0.22)
-    ctx.lineTo(-size * 0.55, i * size * 0.22 + size * 0.1)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(size * 1.15, i * size * 0.22)
-    ctx.lineTo(size * 0.55, i * size * 0.22)
-    ctx.lineTo(size * 0.55, i * size * 0.22 - size * 0.1)
-    ctx.stroke()
-  }
-  ctx.fillStyle = 'rgba(212, 194, 228, 0.7)'
-  for (const [x, y] of [
-    [-size * 1.15, -size * 0.44],
-    [-size * 1.15, 0],
-    [-size * 1.15, size * 0.44],
-    [size * 1.15, -size * 0.44],
-    [size * 1.15, 0],
-    [size * 1.15, size * 0.44]
-  ] as const) {
-    ctx.beginPath()
-    ctx.arc(x, y, 4, 0, Math.PI * 2)
-    ctx.fill()
+  if (!compact) {
+    ctx.strokeStyle = 'rgba(168, 120, 210, 0.28)'
+    ctx.lineWidth = 2
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath()
+      ctx.moveTo(-size * 1.15, i * size * 0.22)
+      ctx.lineTo(-size * 0.55, i * size * 0.22)
+      ctx.lineTo(-size * 0.55, i * size * 0.22 + size * 0.1)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(size * 1.15, i * size * 0.22)
+      ctx.lineTo(size * 0.55, i * size * 0.22)
+      ctx.lineTo(size * 0.55, i * size * 0.22 - size * 0.1)
+      ctx.stroke()
+    }
+    ctx.fillStyle = 'rgba(212, 194, 228, 0.7)'
+    for (const [x, y] of [
+      [-size * 1.15, -size * 0.44],
+      [-size * 1.15, 0],
+      [-size * 1.15, size * 0.44],
+      [size * 1.15, -size * 0.44],
+      [size * 1.15, 0],
+      [size * 1.15, size * 0.44]
+    ] as const) {
+      ctx.beginPath()
+      ctx.arc(x, y, 4, 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
 
   const bulb = ctx.createRadialGradient(-size * 0.12, -size * 0.08, size * 0.08, 0, size * 0.04, size * 0.62)
