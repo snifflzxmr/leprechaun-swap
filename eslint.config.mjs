@@ -21,7 +21,7 @@ const eslintConfig = [
     }
   },
   {
-    ignores: ['rujira.js/**', '.next/**', 'node_modules/**', 'sdk/**']
+    ignores: ['rujira.js/**', '.next/**', 'node_modules/**', 'sdk/**', 'scripts/paper-wallet-offline/**']
   }
 ]
 

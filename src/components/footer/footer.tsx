@@ -91,6 +91,7 @@ export async function Footer() {
         { href: '/track', label: 'Track' },
         { href: '/rescue', label: 'Rescue' },
         { href: '/pay', label: t('pay') },
+        { href: '/paper-wallet', label: t('paperWallet') },
         { href: '/signals', label: 'Signals' },
         { href: '/monero', label: 'Monero' },
         { href: '/bazaar', label: 'Bazaar' },
