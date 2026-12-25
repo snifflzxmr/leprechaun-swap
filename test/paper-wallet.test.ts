@@ -183,7 +183,35 @@ test('the offline runtime derives the published mainnet vector', async () => {
             height: 1020
           }
         }
-        return { textContent: '', className: '', value: 'leprechaun', onclick: null, onchange: null, oninput: null, onmousemove: null }
+        if (id === 'foil') {
+          return {
+            width: 2400,
+            height: 1020,
+            style: {},
+            getContext: () => ({
+              clearRect() {},
+              fillRect() {},
+              fillText() {},
+              save() {},
+              restore() {},
+              beginPath() {},
+              closePath() {},
+              moveTo() {},
+              lineTo() {},
+              arc() {},
+              arcTo() {},
+              clip() {},
+              stroke() {},
+              fill() {},
+              createLinearGradient: () => ({ addColorStop() {} }),
+              createRadialGradient: () => ({ addColorStop() {} }),
+              getImageData: () => ({ data: new Uint8ClampedArray(400) })
+            }),
+            getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }),
+            setPointerCapture() {}
+          }
+        }
+        return { textContent: '', className: '', value: 'leprechaun', onclick: null, onchange: null, oninput: null, onmousemove: null, style: {} }
       }
     },
     TextEncoder,
@@ -227,6 +255,11 @@ test('the offline bill renderer keeps keys on opaque panels and labels the vault
   assert.match(mint, /#4C4C4C/)
   assert.match(mint, /#7E4798/)
   assert.match(readFileSync(new URL('../src/lib/paper-wallet/offline-html.ts', import.meta.url), 'utf8'), /width="2400" height="1020"/)
+  assert.match(app, /SCRATCH TO REVEAL · TAMPER-EVIDENT FOIL/)
+  assert.match(app, /destination-out/)
+  assert.match(readFileSync(new URL('../src/lib/paper-wallet/scratch-foil.ts', import.meta.url), 'utf8'), /SCRATCH TO REVEAL/)
+  assert.match(readFileSync(new URL('../src/components/paper-wallet/studio.tsx', import.meta.url), 'utf8'), /Re-Seal Foil/)
+  assert.match(readFileSync(new URL('../src/lib/paper-wallet/offline-html.ts', import.meta.url), 'utf8'), /id="foil"/)
 })
 
 test('the offline QR bundle escapes backslashes before Unicode prefixes', () => {
@@ -248,7 +281,8 @@ test('paper wallet sources never persist secrets or call the network', () => {
     'src/lib/paper-wallet/crypto.ts',
     'src/lib/paper-wallet/entropy.ts',
     'src/components/paper-wallet/studio.tsx',
-    'src/app/paper-wallet/page.tsx'
+    'src/app/paper-wallet/page.tsx',
+    'src/lib/paper-wallet/scratch-foil.ts'
   ]
   for (const file of files) {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')

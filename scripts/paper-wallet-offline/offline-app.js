@@ -110,13 +110,14 @@
         address: wallet ? wallet.address : '',
         restoreDate: new Date().toISOString().slice(0, 10),
         restoreHeight: '',
-        masked,
+        masked: false,
         serial
       },
       images,
       drawQr
     )
 
+    syncFoilVisibility()
     if (!wallet) return
     $('address').textContent = wallet.address
     $('spend').textContent = masked ? '••••' : wallet.privateSpendKey
@@ -124,12 +125,188 @@
     $('seed').textContent = masked ? '••••' : wallet.mnemonic
   }
 
+  const foil = $('foil')
+  const foilCtx = foil ? foil.getContext('2d') : null
+  const FOIL_PANELS = [
+    { left: 210, top: 200, right: 2190, bottom: 456 },
+    { left: 210, top: 492, right: 910, bottom: 852 },
+    { left: 930, top: 492, right: 1630, bottom: 852 }
+  ]
+  let foilScratching = false
+  let foilLast = null
+
+  function roundFoilRect(c, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2)
+    c.beginPath()
+    c.moveTo(x + radius, y)
+    c.arcTo(x + w, y, x + w, y + h, radius)
+    c.arcTo(x + w, y + h, x, y + h, radius)
+    c.arcTo(x, y + h, x, y, radius)
+    c.arcTo(x, y, x + w, y, radius)
+    c.closePath()
+  }
+
+  function paintFoilPanel(panel) {
+    if (!foilCtx) return
+    const w = panel.right - panel.left
+    const h = panel.bottom - panel.top
+    foilCtx.save()
+    roundFoilRect(foilCtx, panel.left, panel.top, w, h, 14)
+    foilCtx.clip()
+    const metal = foilCtx.createLinearGradient(panel.left, panel.top, panel.right, panel.bottom)
+    metal.addColorStop(0, '#d9dde3')
+    metal.addColorStop(0.18, '#f4f1e4')
+    metal.addColorStop(0.36, '#b7c0c8')
+    metal.addColorStop(0.52, '#efe6c4')
+    metal.addColorStop(0.7, '#c5ccd3')
+    metal.addColorStop(0.86, '#f7f3e6')
+    metal.addColorStop(1, '#aeb6be')
+    foilCtx.fillStyle = metal
+    foilCtx.fillRect(panel.left, panel.top, w, h)
+    const holo = foilCtx.createLinearGradient(panel.left, panel.bottom, panel.right, panel.top)
+    holo.addColorStop(0, 'rgba(255, 120, 180, 0.16)')
+    holo.addColorStop(0.25, 'rgba(120, 220, 255, 0.18)')
+    holo.addColorStop(0.5, 'rgba(255, 220, 90, 0.16)')
+    holo.addColorStop(0.75, 'rgba(160, 120, 255, 0.16)')
+    holo.addColorStop(1, 'rgba(120, 255, 190, 0.14)')
+    foilCtx.fillStyle = holo
+    foilCtx.fillRect(panel.left, panel.top, w, h)
+    foilCtx.strokeStyle = 'rgba(70, 78, 88, 0.22)'
+    foilCtx.lineWidth = 0.7
+    for (let x = panel.left - h; x < panel.right + h; x += 5) {
+      foilCtx.beginPath()
+      foilCtx.moveTo(x, panel.top)
+      foilCtx.lineTo(x + h, panel.bottom)
+      foilCtx.stroke()
+    }
+    foilCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)'
+    for (let y = panel.top; y < panel.bottom; y += 3) {
+      foilCtx.beginPath()
+      foilCtx.moveTo(panel.left, y)
+      foilCtx.lineTo(panel.right, y + 0.4)
+      foilCtx.stroke()
+    }
+    foilCtx.fillStyle = 'rgba(55, 48, 28, 0.55)'
+    foilCtx.font = '700 16px "Times New Roman", Georgia, serif'
+    foilCtx.textAlign = 'center'
+    foilCtx.textBaseline = 'middle'
+    const label = 'SCRATCH TO REVEAL · TAMPER-EVIDENT FOIL'
+    foilCtx.fillText(label, (panel.left + panel.right) / 2 + 0.7, (panel.top + panel.bottom) / 2 + 0.8)
+    foilCtx.fillStyle = 'rgba(255, 252, 240, 0.86)'
+    foilCtx.fillText(label, (panel.left + panel.right) / 2, (panel.top + panel.bottom) / 2)
+    foilCtx.restore()
+    foilCtx.save()
+    foilCtx.strokeStyle = 'rgba(90, 78, 42, 0.7)'
+    foilCtx.lineWidth = 2
+    roundFoilRect(foilCtx, panel.left, panel.top, w, h, 14)
+    foilCtx.stroke()
+    foilCtx.restore()
+  }
+
+  function resealFoil() {
+    if (!foil || !foilCtx) return
+    foil.width = 2400
+    foil.height = 1020
+    foilCtx.clearRect(0, 0, 2400, 1020)
+    FOIL_PANELS.forEach(paintFoilPanel)
+    updateFoilStatus(0)
+    syncFoilVisibility()
+  }
+
+  function foilRatio() {
+    if (!foilCtx) return 0
+    let total = 0
+    let cleared = 0
+    FOIL_PANELS.forEach(panel => {
+      const w = panel.right - panel.left
+      const h = panel.bottom - panel.top
+      const data = foilCtx.getImageData(panel.left, panel.top, w, h).data
+      for (let i = 3; i < data.length; i += 16) {
+        total += 1
+        if (data[i] < 40) cleared += 1
+      }
+    })
+    return total ? cleared / total : 0
+  }
+
+  function updateFoilStatus(ratio) {
+    if (!$('foilStatus')) return
+    if (ratio <= 0.01) $('foilStatus').textContent = 'Scratch Foil: sealed'
+    else if (ratio >= 0.98) $('foilStatus').textContent = 'Scratch Foil: revealed'
+    else $('foilStatus').textContent = 'Scratch Foil: ' + Math.round(ratio * 100) + '% scratched'
+  }
+
+  function syncFoilVisibility() {
+    if (!foil) return
+    foil.style.display = side === 'back' ? 'block' : 'none'
+  }
+
+  function foilPoint(event) {
+    const rect = foil.getBoundingClientRect()
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * foil.width,
+      y: ((event.clientY - rect.top) / rect.height) * foil.height
+    }
+  }
+
+  function scratchAt(x, y) {
+    if (!foilCtx) return
+    foilCtx.save()
+    foilCtx.globalCompositeOperation = 'destination-out'
+    const brush = foilCtx.createRadialGradient(x, y, 5, x, y, 32)
+    brush.addColorStop(0, 'rgba(0,0,0,1)')
+    brush.addColorStop(0.72, 'rgba(0,0,0,0.88)')
+    brush.addColorStop(1, 'rgba(0,0,0,0)')
+    foilCtx.fillStyle = brush
+    foilCtx.beginPath()
+    foilCtx.arc(x, y, 32, 0, Math.PI * 2)
+    foilCtx.fill()
+    foilCtx.restore()
+  }
+
+  function scratchStroke(to) {
+    if (!foilLast) scratchAt(to.x, to.y)
+    else {
+      const dx = to.x - foilLast.x
+      const dy = to.y - foilLast.y
+      const dist = Math.hypot(dx, dy)
+      const steps = Math.max(1, Math.ceil(dist / 11))
+      for (let i = 1; i <= steps; i++) scratchAt(foilLast.x + dx * i / steps, foilLast.y + dy * i / steps)
+    }
+    foilLast = to
+    updateFoilStatus(foilRatio())
+  }
+
+  if (foil) {
+    foil.style.touchAction = 'none'
+    foil.onpointerdown = event => {
+      foil.setPointerCapture(event.pointerId)
+      foilScratching = true
+      foilLast = null
+      scratchStroke(foilPoint(event))
+    }
+    foil.onpointermove = event => {
+      if (!foilScratching) return
+      scratchStroke(foilPoint(event))
+    }
+    foil.onpointerup = foil.onpointercancel = () => {
+      foilScratching = false
+      foilLast = null
+    }
+  }
+  if ($('revealFoil')) $('revealFoil').onclick = () => {
+    if (foilCtx) foilCtx.clearRect(0, 0, foil.width, foil.height)
+    updateFoilStatus(1)
+  }
+  if ($('resealFoil')) $('resealFoil').onclick = resealFoil
+
   $('generate').onclick = () => {
     wallet = window.LeprechaunWallet.generateWallet(extra.length ? new Uint8Array(extra) : null)
     extra = []
     masked = true
     side = 'front'
     $('side').value = 'front'
+    resealFoil()
     draw()
   }
   $('inspect').onclick = () => {
@@ -137,6 +314,7 @@
       const seed = $('inspectIn').value.trim()
       wallet = seed.length === 64 ? window.LeprechaunWallet.walletFromSpendKey(seed) : window.LeprechaunWallet.walletFromMnemonic(seed)
       $('inspectOut').textContent = wallet.address
+      resealFoil()
       draw()
     } catch (error) {
       $('inspectOut').textContent = error.message
@@ -149,11 +327,13 @@
   $('flip').onclick = () => {
     side = side === 'front' ? 'back' : 'front'
     $('side').value = side
+    syncFoilVisibility()
     draw()
   }
   $('theme').onchange = draw
   $('side').onchange = () => {
     side = $('side').value
+    syncFoilVisibility()
     draw()
   }
   $('denom').oninput = draw
@@ -170,5 +350,6 @@
     link.href = canvas.toDataURL('image/png')
     link.click()
   }
+  resealFoil()
   draw()
 })()

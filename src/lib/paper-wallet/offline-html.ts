@@ -21,7 +21,10 @@ export function buildOfflineHtml(): string {
   canvas { width: 100%; max-width: 1120px; height: auto; background: #efe6c9; border-radius: 12px; box-shadow: 0 30px 70px -40px #000; }
   #entropy { height: 90px; border: 1px dashed #d4af37; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
   code, .mono { font-family: ui-monospace, monospace; word-break: break-all; }
-  @media print { header, .controls, .warn { display: none; } canvas { width: 8in; height: 3.4in; box-shadow: none; } }
+  .bill-wrap { position: relative; max-width: 1120px; }
+  .bill-wrap canvas { width: 100%; max-width: 1120px; height: auto; }
+  #foil { position: absolute; inset: 0; touch-action: none; cursor: crosshair; background: transparent; box-shadow: none; }
+  @media print { header, .controls, .warn, #foil { display: none !important; } canvas { width: 8in; height: 3.4in; box-shadow: none; } }
 </style>
 </head>
 <body>
@@ -36,6 +39,9 @@ export function buildOfflineHtml(): string {
     <div class="row">
       <button id="generate">Generate New Note</button>
       <button id="flip">Flip Front / Back</button>
+      <span id="foilStatus">Scratch Foil: sealed</span>
+      <button id="revealFoil">Reveal All</button>
+      <button id="resealFoil">Re-Seal Foil</button>
       <button id="mask">Reveal / mask secrets</button>
       <button id="print">Print 300 DPI</button>
       <button id="png">Download PNG</button>
@@ -61,7 +67,10 @@ export function buildOfflineHtml(): string {
     <p>View: <span id="view" class="mono"></span></p>
     <p>Seed: <span id="seed" class="mono"></span></p>
   </div>
-  <canvas id="bill" width="2400" height="1020"></canvas>
+  <div class="bill-wrap">
+    <canvas id="bill" width="2400" height="1020"></canvas>
+    <canvas id="foil" width="2400" height="1020"></canvas>
+  </div>
 </main>
 <script>
 ${OFFLINE_RUNTIME_SOURCE}

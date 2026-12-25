@@ -14,6 +14,7 @@ import {
   type EntropyPool
 } from '@/lib/paper-wallet/entropy'
 import { BILL_HEIGHT, BILL_WIDTH, drawBillSide, loadBillImages, type BillImages, type BillSide } from '@/lib/paper-wallet/bill-draw'
+import { foilPoint, foilScratchedRatio, foilStatusLabel, paintScratchFoil, scratchFoilStroke } from '@/lib/paper-wallet/scratch-foil'
 import { downloadBillPng, downloadTextFile } from '@/lib/paper-wallet/export'
 import { buildOfflineHtml } from '@/lib/paper-wallet/offline-html'
 import {
@@ -68,8 +69,13 @@ export function PaperWalletStudio() {
   const [inspectOut, setInspectOut] = useState('')
   const [status, setStatus] = useState('Mint a wallet to engrave a bill.')
   const [images, setImages] = useState<BillImages>({})
+  const [foilRatio, setFoilRatio] = useState(0)
+  const [foilEpoch, setFoilEpoch] = useState(0)
   const frontRef = useRef<HTMLCanvasElement>(null)
   const backRef = useRef<HTMLCanvasElement>(null)
+  const foilRef = useRef<HTMLCanvasElement>(null)
+  const foilScratching = useRef(false)
+  const foilLast = useRef<{ x: number; y: number } | null>(null)
   const scribbleRef = useRef<HTMLCanvasElement>(null)
 
   const address = wallet?.address ?? addressOnly ?? ''
@@ -78,6 +84,8 @@ export function PaperWalletStudio() {
     () => ({ wallet, address, restoreDate, restoreHeight, masked, serial }),
     [wallet, address, restoreDate, restoreHeight, masked, serial]
   )
+  const vaultPayload = useMemo(() => ({ ...payload, masked: false }), [payload])
+  const exportPayload = vaultPayload
 
   useEffect(() => {
     const sync = () => setOnline(navigator.onLine)
@@ -98,11 +106,18 @@ export function PaperWalletStudio() {
       canvas.height = BILL_HEIGHT
       const ctx = canvas.getContext('2d')
       if (!ctx) return
-      drawBillSide(ctx, which, design, payload, images)
+      drawBillSide(ctx, which, design, which === 'back' ? vaultPayload : payload, images)
     }
     paint(frontRef.current, 'front')
     paint(backRef.current, 'back')
-  }, [design, payload, images, flipped])
+  }, [design, payload, vaultPayload, images, flipped])
+
+  useEffect(() => {
+    const foil = foilRef.current
+    if (!foil) return
+    paintScratchFoil(foil)
+    setFoilRatio(0)
+  }, [foilEpoch, wallet])
 
   function mixPointer(event: PointerEvent<HTMLCanvasElement>) {
     const canvas = scribbleRef.current
@@ -127,6 +142,7 @@ export function PaperWalletStudio() {
     setAddressOnly(null)
     setMasked(true)
     setFlipped(false)
+    setFoilEpoch(value => value + 1)
     setStatus('Wallet generated in this browser. Nothing was sent or stored.')
   }
 
@@ -142,8 +158,33 @@ export function PaperWalletStudio() {
     }
     setWallet(result.wallet)
     setAddressOnly(result.addressOnly)
+    setFoilEpoch(value => value + 1)
     setInspectOut(result.wallet ? `Verified ${result.wallet.address}` : `Address only ${result.addressOnly}`)
     setStatus('Loaded locally. Private fields stay on this device.')
+  }
+
+  function resealFoil() {
+    setFoilEpoch(value => value + 1)
+  }
+
+  function revealFoil() {
+    const foil = foilRef.current
+    if (!foil) return
+    foil.getContext('2d')?.clearRect(0, 0, foil.width, foil.height)
+    setFoilRatio(1)
+  }
+
+  function scratchAt(event: PointerEvent<HTMLCanvasElement>) {
+    const foil = foilRef.current
+    if (!foil || !foilScratching.current) return
+    const point = foilPoint(foil, event.clientX, event.clientY)
+    scratchFoilStroke(foil, foilLast.current, point)
+    foilLast.current = point
+    setFoilRatio(foilScratchedRatio(foil))
+  }
+
+  function printBill() {
+    window.print()
   }
 
   async function downloadOffline() {
@@ -167,7 +208,30 @@ export function PaperWalletStudio() {
         <div className={`bill-flip mx-auto max-w-6xl ${flipped ? 'is-flipped' : ''}`}>
           <div className="bill-flip-inner">
             <canvas ref={frontRef} className="bill-canvas bill-face bill-front w-full" />
-            <canvas ref={backRef} className={`bill-canvas bill-face bill-back w-full ${masked ? 'blur-[1.5px]' : ''}`} />
+            <div className="bill-face bill-back">
+              <canvas ref={backRef} className="bill-canvas h-full w-full" />
+              <canvas
+                ref={foilRef}
+                className={`scratch-foil absolute inset-0 h-full w-full ${flipped ? '' : 'pointer-events-none'}`}
+                style={{ touchAction: 'none' }}
+                onPointerDown={event => {
+                  if (!flipped) return
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                  foilScratching.current = true
+                  foilLast.current = null
+                  scratchAt(event)
+                }}
+                onPointerMove={scratchAt}
+                onPointerUp={() => {
+                  foilScratching.current = false
+                  foilLast.current = null
+                }}
+                onPointerCancel={() => {
+                  foilScratching.current = false
+                  foilLast.current = null
+                }}
+              />
+            </div>
           </div>
         </div>
 
@@ -191,10 +255,17 @@ export function PaperWalletStudio() {
           <button type="button" className="rounded-xl border border-[var(--gold-edge)] px-4 py-2" onClick={() => setFlipped(value => !value)}>
             Flip Front / Back
           </button>
-          <button type="button" className="rounded-xl border border-[var(--gold-edge)] px-4 py-2" onClick={() => window.print()}>
+          <span className="rounded-full border border-[var(--gold-edge)] px-3 py-2 text-sm">{foilStatusLabel(foilRatio)}</span>
+          <button type="button" className="rounded-xl border border-[var(--gold-edge)] px-4 py-2" onClick={revealFoil}>
+            Reveal All
+          </button>
+          <button type="button" className="rounded-xl border border-[var(--gold-edge)] px-4 py-2" onClick={resealFoil}>
+            Re-Seal Foil
+          </button>
+          <button type="button" className="rounded-xl border border-[var(--gold-edge)] px-4 py-2" onClick={printBill}>
             Print 300 DPI
           </button>
-          <button type="button" className="rounded-xl border border-[var(--gold-edge)] px-4 py-2" onClick={() => void downloadBillPng(flipped ? 'back' : 'front', design, { ...payload, masked: flipped ? false : payload.masked }, images)}>
+          <button type="button" className="rounded-xl border border-[var(--gold-edge)] px-4 py-2" onClick={() => void downloadBillPng(flipped ? 'back' : 'front', design, exportPayload, images)}>
             Download PNG
           </button>
           <button type="button" className="rounded-xl border border-[var(--gold-edge)] px-4 py-2" onClick={() => void downloadOffline()}>
@@ -435,13 +506,13 @@ export function PaperWalletStudio() {
                   <button type="button" className="rounded-lg border border-[var(--gold-edge)] px-3 py-1" onClick={() => void copyText(viewOnlyPayload(wallet, restoreDate))}>
                     Copy view-only wallet
                   </button>
-                  <button type="button" className="rounded-lg border border-[var(--gold-edge)] px-3 py-1" onClick={() => void downloadBillPng('front', design, payload, images)}>
+                  <button type="button" className="rounded-lg border border-[var(--gold-edge)] px-3 py-1" onClick={() => void downloadBillPng('front', design, exportPayload, images)}>
                     PNG front
                   </button>
-                  <button type="button" className="rounded-lg border border-[var(--gold-edge)] px-3 py-1" onClick={() => void downloadBillPng('back', design, { ...payload, masked: false }, images)}>
+                  <button type="button" className="rounded-lg border border-[var(--gold-edge)] px-3 py-1" onClick={() => void downloadBillPng('back', design, exportPayload, images)}>
                     PNG back
                   </button>
-                  <button type="button" className="rounded-lg border border-[var(--gold-edge)] px-3 py-1" onClick={() => void downloadBillPng('sheet', design, { ...payload, masked: false }, images)}>
+                  <button type="button" className="rounded-lg border border-[var(--gold-edge)] px-3 py-1" onClick={() => void downloadBillPng('sheet', design, exportPayload, images)}>
                     PNG print sheet
                   </button>
                 </div>

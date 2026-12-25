@@ -2030,6 +2030,10 @@ html:not([data-onion]) .onion-here {
     box-shadow: none !important;
     filter: none !important;
   }
+
+  .scratch-foil {
+    display: none !important;
+  }
 }
 
 .bill-flip {
@@ -2070,6 +2074,13 @@ html:not([data-onion]) .onion-here {
 
 .bill-back {
   transform: rotateY(180deg);
+}
+
+.scratch-foil {
+  touch-action: none;
+  cursor: crosshair;
+  background: transparent;
+  border-radius: 10px;
 }
 
 .onion-overlay {
