@@ -6,6 +6,7 @@ import { bazaarDelete, bazaarGet, bazaarPost, type ListingCard, type Me } from '
 import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 import { ListingThumb } from './listing-thumb'
+import { ShareListingButton } from './share-listing'
 import { StarRating } from './stars'
 import { UsdEstimate } from './usd-estimate'
 
@@ -176,16 +177,21 @@ export function BazaarSeller({ username }: { username: string }) {
       {profile.listings.length === 0 ? <p className="text-txt-med-contrast mt-3 text-sm">This seller has no active listings.</p> : null}
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         {profile.listings.map(listing => (
-          <Link key={listing.id} href={`/bazaar/listing/${listing.id}`} className="overflow-hidden rounded-2xl border border-[var(--hairline)]">
-            <ListingThumb image={listing.image} title={listing.title} photoCount={listing.photoCount} />
-            <div className="p-3">
-              <div className="font-semibold">{listing.title}</div>
-              <div className="text-txt-med-contrast mt-1 text-sm">
-                {listing.priceXmr} XMR
-                <UsdEstimate amount={listing.priceXmr} suffix=" est." className="ml-1" />
+          <article key={listing.id} className="overflow-hidden rounded-2xl border border-[var(--hairline)]">
+            <Link href={`/bazaar/listing/${listing.id}`} className="block">
+              <ListingThumb image={listing.image} title={listing.title} photoCount={listing.photoCount} />
+              <div className="p-3">
+                <div className="font-semibold">{listing.title}</div>
+                <div className="text-txt-med-contrast mt-1 text-sm">
+                  {listing.priceXmr} XMR
+                  <UsdEstimate amount={listing.priceXmr} suffix=" est." className="ml-1" />
+                </div>
               </div>
+            </Link>
+            <div className="flex justify-end px-3 pb-3 text-xs">
+              <ShareListingButton compact id={listing.id} title={listing.title} priceXmr={listing.priceXmr} />
             </div>
-          </Link>
+          </article>
         ))}
       </div>
       <h3 className="mt-5 font-semibold">Verified buyer reviews</h3>

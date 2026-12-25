@@ -7,6 +7,7 @@ import { bazaarDelete, bazaarGet, bazaarPost, type Me } from './api'
 import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 import { ListingGallery } from './listing-gallery'
+import { ShareListingButton } from './share-listing'
 import { StarRating } from './stars'
 import { multiplyXmr } from '@/lib/bazaar/money'
 import { UsdEstimate } from './usd-estimate'
@@ -239,9 +240,13 @@ export function BazaarListing({ id }: { id: string }) {
                 </button>
               </div>
             ) : null}
+            <ShareListingButton id={listing.id} title={listing.title} priceXmr={listing.priceXmr} />
           </div>
         ) : (
-          <p className="text-txt-med-contrast mt-4 text-sm">The winning bidder checks out after the auction ends.</p>
+          <div className="mt-4 space-y-2">
+            <p className="text-txt-med-contrast text-sm">The winning bidder checks out after the auction ends.</p>
+            <ShareListingButton id={listing.id} title={listing.title} priceXmr={listing.priceXmr} />
+          </div>
         )}
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
           <button
