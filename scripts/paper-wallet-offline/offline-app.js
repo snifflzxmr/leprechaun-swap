@@ -5,6 +5,8 @@
   let masked = true
   const canvas = $('bill')
   const ctx = canvas.getContext('2d')
+  const W = canvas.width
+  const H = canvas.height
 
   function status() {
     $('net').textContent = navigator.onLine ? 'Online — disconnect before funding a cold bill' : 'Offline'
@@ -13,6 +15,32 @@
   window.addEventListener('online', status)
   window.addEventListener('offline', status)
   status()
+
+  function rgba(hex, alpha) {
+    const value = hex.replace('#', '')
+    const n = parseInt(value.length === 3 ? value.split('').map(ch => ch + ch).join('') : value, 16)
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')'
+  }
+
+  function roundRect(x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2)
+    ctx.beginPath()
+    ctx.moveTo(x + radius, y)
+    ctx.arcTo(x + w, y, x + w, y + h, radius)
+    ctx.arcTo(x + w, y + h, x, y + h, radius)
+    ctx.arcTo(x, y + h, x, y, radius)
+    ctx.arcTo(x, y, x + w, y, radius)
+    ctx.closePath()
+  }
+
+  function panel(x, y, w, h, paper) {
+    ctx.fillStyle = rgba(paper, 0.88)
+    roundRect(x, y, w, h, 14)
+    ctx.fill()
+    ctx.strokeStyle = rgba('#ffffff', 0.08)
+    ctx.lineWidth = 1
+    ctx.stroke()
+  }
 
   function drawQr(text, x, y, size) {
     const symbol = window.LeprechaunQr.create(text)
@@ -31,6 +59,57 @@
     }
   }
 
+  function drawGuilloche(accent) {
+    ctx.save()
+    ctx.strokeStyle = rgba(accent, 0.11)
+    ctx.lineWidth = 0.8
+    const cx = W / 2
+    const cy = H / 2
+    for (let i = 0; i < 14; i++) {
+      ctx.beginPath()
+      for (let a = 0; a <= Math.PI * 2 + 0.02; a += 0.03) {
+        const r = 150 + 36 * Math.sin(a * 5 + i)
+        const x = cx + Math.cos(a + i * 0.18) * r * 1.7
+        const y = cy + Math.sin(a) * r * 0.72
+        if (a === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+
+  function drawFrame(accent, ink) {
+    ctx.save()
+    ctx.strokeStyle = accent
+    ctx.lineWidth = 8
+    roundRect(16, 16, W - 32, H - 32, 16)
+    ctx.stroke()
+    ctx.lineWidth = 2
+    ctx.strokeStyle = rgba(ink, 0.7)
+    roundRect(30, 30, W - 60, H - 60, 12)
+    ctx.stroke()
+    ctx.restore()
+  }
+
+  function drawSeal(x, y, label, accent, ink) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.strokeStyle = accent
+    ctx.fillStyle = rgba(accent, 0.12)
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.arc(0, 0, 42, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = ink
+    ctx.font = '700 13px Georgia, serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(String(label).slice(0, 10), 0, 0)
+    ctx.restore()
+  }
+
   function draw() {
     const theme = $('theme').value
     const palettes = {
@@ -40,57 +119,102 @@
       classic: ['#efe6c9', '#1f6b3a', '#1d3b28']
     }
     const [paper, accent, ink] = palettes[theme]
+    const denom = $('denom').value || 'XMR'
+    const side = $('side').value
+
     ctx.fillStyle = paper
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    ctx.strokeStyle = accent
-    ctx.lineWidth = 8
-    ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32)
-    ctx.strokeStyle = accent
-    ctx.globalAlpha = 0.25
-    for (let i = 0; i < 18; i++) {
-      ctx.beginPath()
-      for (let a = 0; a < Math.PI * 2; a += 0.03) {
-        const r = 160 + 40 * Math.sin(a * 5 + i)
-        const x = canvas.width / 2 + Math.cos(a + i * 0.2) * r * 1.6
-        const y = canvas.height / 2 + Math.sin(a) * r * 0.7
-        if (a === 0) ctx.moveTo(x, y)
-        else ctx.lineTo(x, y)
-      }
-      ctx.stroke()
-    }
-    ctx.globalAlpha = 1
+    ctx.fillRect(0, 0, W, H)
+    drawGuilloche(accent)
+    drawFrame(accent, ink)
+    drawSeal(78, 78, denom, accent, ink)
+    drawSeal(W - 78, 78, denom, accent, ink)
+    drawSeal(78, H - 78, denom, accent, ink)
+    drawSeal(W - 78, H - 78, denom, accent, ink)
+
     ctx.fillStyle = accent
     ctx.font = '700 28px Georgia, serif'
     ctx.textAlign = 'center'
-    ctx.fillText($('title').value || 'Leprechaun Swap', canvas.width / 2, 58)
+    ctx.textBaseline = 'alphabetic'
+    ctx.fillText($('title').value || 'Leprechaun Swap', W / 2, 62)
     ctx.fillStyle = ink
-    ctx.font = '700 42px Georgia, serif'
-    ctx.fillText($('denom').value || 'XMR', canvas.width / 2, 110)
+    ctx.font = '700 40px Georgia, serif'
+    ctx.fillText(denom, W / 2, 108)
     ctx.font = '600 14px sans-serif'
-    ctx.fillText($('side').value === 'front' ? 'PUBLIC DEPOSIT SIDE' : 'VAULT COLD STORAGE SIDE', canvas.width / 2, 138)
+    ctx.fillText(side === 'front' ? 'PUBLIC DEPOSIT SIDE' : 'VAULT COLD STORAGE SIDE', W / 2, 134)
+
     if (!wallet) return
-    if ($('side').value === 'front') {
-      ctx.textAlign = 'left'
-      ctx.font = '600 16px monospace'
-      ctx.fillText(wallet.address.slice(0, 48), 48, 200)
-      ctx.fillText(wallet.address.slice(48), 48, 224)
-      drawQr(wallet.address, canvas.width - 280, 170, 220)
-    } else {
-      ctx.textAlign = 'left'
+
+    if (side === 'front') {
+      panel(140, 390, 820, 220, paper)
+      ctx.fillStyle = rgba(ink, 0.75)
       ctx.font = '600 14px sans-serif'
+      ctx.textAlign = 'left'
+      ctx.fillText('PRIMARY RECEIVE ADDRESS', 164, 420)
+      ctx.fillStyle = ink
+      ctx.font = '600 20px ui-monospace, monospace'
+      const address = wallet.address
+      ctx.fillText(address.slice(0, 24), 164, 456)
+      ctx.fillText(address.slice(24, 48), 164, 486)
+      ctx.fillText(address.slice(48, 72), 164, 516)
+      ctx.fillText(address.slice(72), 164, 546)
+      panel(990, 370, 270, 250, paper)
+      drawQr(wallet.address, 1010, 386, 220)
+      ctx.fillStyle = rgba(ink, 0.75)
+      ctx.font = '600 13px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText('SCAN TO RECEIVE', 1120, 612)
+    } else {
+      panel(140, 150, 1120, 230, paper)
+      ctx.fillStyle = rgba(ink, 0.75)
+      ctx.font = '600 14px sans-serif'
+      ctx.textAlign = 'left'
+      ctx.fillText('25-WORD MONERO SEED', 164, 174)
       wallet.words.forEach((word, i) => {
         const col = i % 5
         const row = Math.floor(i / 5)
-        ctx.fillText((i + 1) + '. ' + (masked ? '••••' : word), 48 + col * 180, 180 + row * 28)
+        const x = 164 + col * 214
+        const y = 188 + row * 36
+        ctx.fillStyle = rgba(accent, 0.18)
+        roundRect(x, y, 200, 30, 6)
+        ctx.fill()
+        ctx.fillStyle = accent
+        ctx.font = '700 12px sans-serif'
+        ctx.fillText(String(i + 1).padStart(2, '0'), x + 10, y + 20)
+        ctx.fillStyle = ink
+        ctx.font = '600 15px sans-serif'
+        ctx.fillText(masked ? '••••••' : word, x + 40, y + 20)
       })
-      ctx.font = '600 13px monospace'
-      ctx.fillText('Spend: ' + (masked ? '••••' : wallet.privateSpendKey), 48, 360)
-      ctx.fillText('View:  ' + (masked ? '••••' : wallet.privateViewKey), 48, 384)
-      if (!masked) {
-        drawQr(wallet.privateSpendKey, 48, 410, 140)
-        drawQr(wallet.privateViewKey, 220, 410, 140)
-      }
+
+      panel(140, 400, 520, 220, paper)
+      ctx.fillStyle = rgba(ink, 0.75)
+      ctx.font = '600 13px sans-serif'
+      ctx.textAlign = 'left'
+      ctx.fillText('PRIVATE SPEND KEY', 160, 424)
+      ctx.fillStyle = ink
+      ctx.font = '600 13px ui-monospace, monospace'
+      const spend = masked ? '••••••••••••••••' : wallet.privateSpendKey
+      ctx.fillText(spend.slice(0, 32), 160, 448)
+      ctx.fillText(spend.slice(32), 160, 466)
+      if (!masked) drawQr(wallet.privateSpendKey, 160, 482, 118)
+      ctx.fillStyle = rgba(ink, 0.75)
+      ctx.font = '600 12px sans-serif'
+      ctx.fillText('Spend Key QR', 294, 548)
+
+      panel(690, 400, 520, 220, paper)
+      ctx.fillStyle = rgba(ink, 0.75)
+      ctx.font = '600 13px sans-serif'
+      ctx.fillText('PRIVATE VIEW KEY', 710, 424)
+      ctx.fillStyle = ink
+      ctx.font = '600 13px ui-monospace, monospace'
+      const view = masked ? '••••••••••••••••' : wallet.privateViewKey
+      ctx.fillText(view.slice(0, 32), 710, 448)
+      ctx.fillText(view.slice(32), 710, 466)
+      if (!masked) drawQr(wallet.privateViewKey, 710, 482, 118)
+      ctx.fillStyle = rgba(ink, 0.75)
+      ctx.font = '600 12px sans-serif'
+      ctx.fillText('View Key QR', 844, 548)
     }
+
     $('address').textContent = wallet.address
     $('spend').textContent = masked ? '••••' : wallet.privateSpendKey
     $('view').textContent = masked ? '••••' : wallet.privateViewKey

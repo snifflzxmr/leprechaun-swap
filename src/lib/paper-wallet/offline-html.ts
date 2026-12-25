@@ -60,7 +60,7 @@ export function buildOfflineHtml(): string {
     <p>View: <span id="view" class="mono"></span></p>
     <p>Seed: <span id="seed" class="mono"></span></p>
   </div>
-  <canvas id="bill" width="1050" height="560"></canvas>
+  <canvas id="bill" width="1400" height="760"></canvas>
 </main>
 <script>
 ${OFFLINE_RUNTIME_SOURCE}

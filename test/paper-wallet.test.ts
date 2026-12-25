@@ -146,23 +146,28 @@ test('the offline runtime derives the published mainnet vector', async () => {
       getElementById: (id: string) => {
         if (id === 'bill') {
           return {
-            getContext: () => ({
-              fillRect() {},
-              strokeRect() {},
-              beginPath() {},
-              moveTo() {},
-              lineTo() {},
-              stroke() {},
-              fillText() {},
-              fill() {},
-              arc() {},
-              fillStyle: '',
-              strokeStyle: '',
-              lineWidth: 1,
-              globalAlpha: 1,
-              font: '',
-              textAlign: ''
-            }),
+            getContext: () =>
+              new Proxy(
+                {
+                  fillStyle: '',
+                  strokeStyle: '',
+                  lineWidth: 1,
+                  globalAlpha: 1,
+                  font: '',
+                  textAlign: '',
+                  textBaseline: ''
+                },
+                {
+                  get(target, prop) {
+                    if (prop in target) return target[prop as keyof typeof target]
+                    return () => undefined
+                  },
+                  set(target, prop, value) {
+                    target[prop as keyof typeof target] = value
+                    return true
+                  }
+                }
+              ),
             width: 10,
             height: 10
           }
@@ -190,6 +195,15 @@ test('the offline runtime derives the published mainnet vector', async () => {
 
 test('crc32 matches the IEEE check value', () => {
   assert.equal(crc32Text('123456789'), 0xcbf43926)
+})
+
+test('the offline bill renderer keeps keys on opaque panels and labels the vault QR codes', () => {
+  const app = readFileSync(new URL('../scripts/paper-wallet-offline/offline-app.js', import.meta.url), 'utf8')
+  assert.match(app, /rgba\(accent, 0\.11\)/)
+  assert.match(app, /Spend Key QR/)
+  assert.match(app, /View Key QR/)
+  assert.match(app, /PRIMARY RECEIVE ADDRESS/)
+  assert.match(readFileSync(new URL('../src/lib/paper-wallet/offline-html.ts', import.meta.url), 'utf8'), /width="1400" height="760"/)
 })
 
 test('the offline QR bundle escapes backslashes before Unicode prefixes', () => {
