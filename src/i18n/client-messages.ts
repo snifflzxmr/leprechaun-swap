@@ -56,6 +56,7 @@ function extraNamespaces(pathname: string): readonly string[] | 'all' {
     pathname.startsWith('/guides/') ||
     pathname === '/verify' ||
     pathname === '/node' ||
+    pathname === '/paper-wallet' ||
     pathname === '/pools' ||
     pathname === '/pool' ||
     pathname === '/time-machine' ||

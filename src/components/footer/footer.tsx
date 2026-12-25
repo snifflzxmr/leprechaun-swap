@@ -17,7 +17,7 @@ function FooterCredit({ createdOn }: { createdOn: string }) {
         <span className="text-red-600">❤️</span>
         <span>and</span>
         <a href="https://getmonero.org" target="_blank" rel="noopener noreferrer" className="inline-flex items-center">
-          <Image src="/monero-symbol.png" alt="Monero" width={20} height={20} className="h-5 w-5" />
+          <Image src="/monero-symbol.png" alt="Monero" width={20} height={20} className="h-5 w-5" priority />
         </a>
       </span>
 
@@ -91,6 +91,7 @@ export async function Footer() {
         { href: '/track', label: 'Track' },
         { href: '/rescue', label: 'Rescue' },
         { href: '/pay', label: t('pay') },
+        { href: '/paper-wallet', label: t('paperWallet') },
         { href: '/signals', label: 'Signals' },
         { href: '/monero', label: 'Monero' },
         { href: '/bazaar', label: 'Bazaar' },
@@ -146,6 +147,7 @@ export async function Footer() {
           alt=""
           width={1152}
           height={1712}
+          priority
           className="size-14 shrink-0 rounded-2xl object-cover object-top shadow-[0_12px_28px_-16px_rgba(0,0,0,0.55)]"
         />
         <p className="footer-name text-txt-high-contrast text-2xl leading-none">Leprechaun Swap</p>

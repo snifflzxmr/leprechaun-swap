@@ -189,6 +189,17 @@ A matching proof shows paid or not paid, the amount received, and the confirmati
 This page never asks for a seed phrase, a private spend key, or a view key.
 `
 
+const paperWalletMarkdown = `# Monero paper wallet — Leprechaun Swap
+
+Generate a real Monero mainnet paper wallet in the browser and design a printable double-sided bill. The front is the public deposit side. The back is the vault side with the 25-word seed and private keys.
+
+- Page: ${AppConfig.baseUrl}/paper-wallet
+
+Keys are created with the browser CSPRNG and optional local entropy. The page does not send keys, write them to storage, or ask for an account. Disconnect from the internet, or download the offline HTML file, before generating a bill you will fund.
+
+Anyone who sees the vault side can spend the coins. A view-only export shares the address, view key, and restore date without the spend key.
+`
+
 const rescueMarkdown = `# Stuck swap rescue — Leprechaun Swap
 
 Paste an inbound transaction hash, or the deposit address, memo, and amount. The page reads the public THORChain record and explains the usual reasons a swap sits still.
@@ -362,6 +373,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/pools') return poolsMarkdown
   if (pathname === '/rescue') return rescueMarkdown
   if (pathname === '/pay') return payMarkdown
+  if (pathname === '/paper-wallet') return paperWalletMarkdown
   if (pathname === '/bazaar') {
     return `# Leprechaun Bazaar
 

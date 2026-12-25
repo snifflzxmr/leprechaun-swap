@@ -2001,8 +2001,25 @@ html:not([data-onion]) .onion-here {
 @media print {
   .support-dock,
   .support-inline,
-  .support-header {
-    display: none;
+  .support-header,
+  .site-header,
+  .site-footer,
+  .paper-studio section:first-child,
+  .paper-studio .print-hide {
+    display: none !important;
+  }
+
+  .paper-studio,
+  .bill-stage {
+    display: block !important;
+  }
+
+  .bill-canvas {
+    width: 7.2in !important;
+    height: 3.1in !important;
+    break-after: page;
+    box-shadow: none !important;
+    filter: none !important;
   }
 }
 
