@@ -192,6 +192,12 @@ test('crc32 matches the IEEE check value', () => {
   assert.equal(crc32Text('123456789'), 0xcbf43926)
 })
 
+test('the offline QR bundle escapes backslashes before Unicode prefixes', () => {
+  const bundle = readFileSync(new URL('../scripts/paper-wallet-offline/offline-qr-bundle.js', import.meta.url), 'utf8')
+  assert.match(bundle, /kanji = kanji\.replace\(\/\\\\\/g, '\\\\\\\\'\)\.replace\(\/u\/g, '\\\\u'\)/)
+  assert.equal(bundle.includes("kanji = kanji.replace(/u/g, '\\\\u')"), false)
+})
+
 test('the paper wallet page is linked from the site chrome and sitemap', () => {
   const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
   assert.match(read('src/app/sitemap.ts'), /\/paper-wallet/)

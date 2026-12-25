@@ -32,9 +32,20 @@ const files = [
   'qrcode.js'
 ]
 
+function hardenQrSource(name, source) {
+  if (name !== 'regex.js') return source
+  // qrcode builds Unicode escapes with replace(/u/g, '\\u'). CodeQL treats that
+  // as incomplete escaping because a backslash in the input would not be escaped
+  // first. Escape backslashes before inserting the Unicode prefix.
+  const unsafe = "kanji = kanji.replace(/u/g, '\\\\u')"
+  const safe = "kanji = kanji.replace(/\\\\/g, '\\\\\\\\').replace(/u/g, '\\\\u')"
+  if (!source.includes(unsafe)) throw new Error('qrcode regex.js escape line changed')
+  return source.replace(unsafe, safe)
+}
+
 const modules = files
   .map(name => {
-    const source = readFileSync(join(core, name), 'utf8')
+    const source = hardenQrSource(name, readFileSync(join(core, name), 'utf8'))
     return `  ${JSON.stringify('./' + name)}: function(module, exports, require) {\n${source}\n  }`
   })
   .concat([
