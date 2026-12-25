@@ -108,12 +108,283 @@
     ctx.restore()
   }
 
-  function inkFitsEllipse(data, width, height, a, b) {
+  function parseInk(color) {
+    const hex = String(color || '').trim()
+    if (hex.charAt(0) === '#' && (hex.length === 7 || hex.length === 4)) {
+      if (hex.length === 4) {
+        return [parseInt(hex.charAt(1) + hex.charAt(1), 16), parseInt(hex.charAt(2) + hex.charAt(2), 16), parseInt(hex.charAt(3) + hex.charAt(3), 16)]
+      }
+      return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]
+    }
+    return [29, 59, 40]
+  }
+
+  function clampByte(value) {
+    return Math.max(0, Math.min(255, value))
+  }
+
+  function scaleRgb(rgb, factor) {
+    return [clampByte(rgb[0] * factor), clampByte(rgb[1] * factor), clampByte(rgb[2] * factor)]
+  }
+
+  function mixRgb(a, b, t) {
+    return [clampByte(a[0] * (1 - t) + b[0] * t), clampByte(a[1] * (1 - t) + b[1] * t), clampByte(a[2] * (1 - t) + b[2] * t)]
+  }
+
+  function shiftMask(mask, width, height, dx, dy) {
+    const out = new Float32Array(width * height)
+    const xs0 = Math.max(0, dx)
+    const xs1 = Math.min(width, width + dx)
+    const ys0 = Math.max(0, dy)
+    const ys1 = Math.min(height, height + dy)
+    for (let y = ys0; y < ys1; y++) {
+      const srcY = y - dy
+      for (let x = xs0; x < xs1; x++) out[y * width + x] = mask[srcY * width + (x - dx)]
+    }
+    return out
+  }
+
+  function morphMask(mask, width, height, px, mode) {
+    const radius = Math.max(0, Math.round(px))
+    if (radius === 0) return mask
+    const tmp = new Float32Array(width * height)
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        let value = mode === 'min' ? 1 : 0
+        const x0 = Math.max(0, x - radius)
+        const x1 = Math.min(width - 1, x + radius)
+        for (let xx = x0; xx <= x1; xx++) {
+          const sample = mask[y * width + xx]
+          value = mode === 'min' ? Math.min(value, sample) : Math.max(value, sample)
+        }
+        tmp[y * width + x] = value
+      }
+    }
+    const out = new Float32Array(width * height)
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        let value = mode === 'min' ? 1 : 0
+        const y0 = Math.max(0, y - radius)
+        const y1 = Math.min(height - 1, y + radius)
+        for (let yy = y0; yy <= y1; yy++) {
+          const sample = tmp[yy * width + x]
+          value = mode === 'min' ? Math.min(value, sample) : Math.max(value, sample)
+        }
+        out[y * width + x] = value
+      }
+    }
+    return out
+  }
+
+  function blurMask(mask, width, height, radius) {
+    const r = Math.max(1, Math.round(radius * 2))
+    const sigma = Math.max(0.6, radius)
+    const kernel = []
+    let sum = 0
+    for (let i = -r; i <= r; i++) {
+      const w = Math.exp(-(i * i) / (2 * sigma * sigma))
+      kernel.push(w)
+      sum += w
+    }
+    for (let i = 0; i < kernel.length; i++) kernel[i] /= sum
+    const tmp = new Float32Array(width * height)
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        let acc = 0
+        for (let k = -r; k <= r; k++) {
+          const xx = Math.max(0, Math.min(width - 1, x + k))
+          acc += mask[y * width + xx] * kernel[k + r]
+        }
+        tmp[y * width + x] = acc
+      }
+    }
+    const out = new Float32Array(width * height)
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        let acc = 0
+        for (let k = -r; k <= r; k++) {
+          const yy = Math.max(0, Math.min(height - 1, y + k))
+          acc += tmp[yy * width + x] * kernel[k + r]
+        }
+        out[y * width + x] = acc
+      }
+    }
+    return out
+  }
+
+  function overPixel(dst, index, rgb, alpha) {
+    if (alpha <= 0) return
+    const srcA = Math.max(0, Math.min(1, alpha))
+    const dstA = dst[index + 3] / 255
+    const outA = srcA + dstA * (1 - srcA)
+    if (outA <= 0) return
+    dst[index] = clampByte((rgb[0] * srcA + dst[index] * dstA * (1 - srcA)) / outA)
+    dst[index + 1] = clampByte((rgb[1] * srcA + dst[index + 1] * dstA * (1 - srcA)) / outA)
+    dst[index + 2] = clampByte((rgb[2] * srcA + dst[index + 2] * dstA * (1 - srcA)) / outA)
+    dst[index + 3] = clampByte(outA * 255)
+  }
+
+  function mixInto(dst, index, rgb, alpha) {
+    if (alpha <= 0 || dst[index + 3] <= 0) return
+    const t = Math.max(0, Math.min(1, alpha))
+    dst[index] = clampByte(dst[index] * (1 - t) + rgb[0] * t)
+    dst[index + 1] = clampByte(dst[index + 1] * (1 - t) + rgb[1] * t)
+    dst[index + 2] = clampByte(dst[index + 2] * (1 - t) + rgb[2] * t)
+  }
+
+  function shadeMetrics(maskHeight) {
+    const h = Math.max(8, maskHeight)
+    return {
+      offset: Math.max(2, Math.round(h * 0.035)),
+      strokePx: Math.max(2, Math.round(h * 0.028)),
+      hatchPeriod: Math.max(4, Math.round(h * 0.055)),
+      inlineWidth: Math.max(1, Math.round(h * 0.018))
+    }
+  }
+
+  function maskFromImageData(data, width, height) {
+    const mask = new Float32Array(width * height)
+    for (let i = 0; i < width * height; i++) mask[i] = (data[i * 4 + 3] || 0) / 255
+    return mask
+  }
+
+  function shadedInkFitsEllipse(mask, width, height, a, b) {
+    let minY = height
+    let maxY = 0
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (mask[y * width + x] > 0.16) {
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+      }
+    }
+    const metrics = shadeMetrics(Math.max(8, maxY - minY + 1))
+    const dilated = morphMask(mask, width, height, metrics.strokePx, 'max')
+    const shadow = shiftMask(dilated, width, height, metrics.offset, metrics.offset)
     const cx = (width - 1) / 2
     const cy = (height - 1) / 2
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        if (data[(y * width + x) * 4 + 3] <= 40) continue
+        const ink = Math.max(dilated[y * width + x], shadow[y * width + x])
+        if (ink <= 0.16) continue
+        const dx = (x - cx) / a
+        const dy = (y - cy) / b
+        if (dx * dx + dy * dy > 1) return false
+      }
+    }
+    return true
+  }
+
+  function renderShadedNumeral(mask, width, height, ink, dark, gold) {
+    const out = new Uint8ClampedArray(width * height * 4)
+    let minY = height
+    let maxY = 0
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (mask[y * width + x] > 0.08) {
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+      }
+    }
+    const metrics = shadeMetrics(Math.max(8, maxY - minY + 1))
+    const dilated = morphMask(mask, width, height, metrics.strokePx, 'max')
+    const inner = morphMask(mask, width, height, metrics.strokePx + 1, 'min')
+    const inset = Math.max(2, metrics.strokePx)
+    const e1 = morphMask(mask, width, height, inset, 'min')
+    const e2 = morphMask(mask, width, height, inset + metrics.inlineWidth, 'min')
+    const inlineRing = new Float32Array(width * height)
+    for (let i = 0; i < inlineRing.length; i++) inlineRing[i] = Math.max(0, e1[i] - e2[i])
+    const inlineShifted = shiftMask(inlineRing, width, height, -1, -1)
+    let stroke
+    let shadow
+    let hatchCol
+    let inline
+    let shadowA
+    let body = ink
+    if (dark) {
+      stroke = scaleRgb(ink, 1.08)
+      shadow = [0, 0, 0]
+      hatchCol = scaleRgb(ink, 0.55)
+      inline = mixRgb(scaleRgb(ink, 0.45), [255, 250, 230], 0.55)
+      shadowA = 0.55
+    } else {
+      stroke = scaleRgb(ink, 0.45)
+      shadow = scaleRgb(ink, 0.25)
+      hatchCol = scaleRgb(ink, 0.45)
+      inline = [250, 246, 232]
+      shadowA = 0.45
+    }
+    if (gold) {
+      stroke = dark ? [70, 44, 6] : [92, 60, 8]
+      shadow = dark ? [0, 0, 0] : [60, 40, 6]
+      hatchCol = [150, 100, 18]
+      inline = [255, 248, 214]
+    }
+    const shiftedShadow = blurMask(shiftMask(mask, width, height, metrics.offset, metrics.offset), width, height, 1.2)
+    const hatchOn = gold ? 0.22 : 0.28
+    for (let y = 0; y < height; y++) {
+      const t = height <= 1 ? 0 : y / (height - 1)
+      let goldBody = body
+      if (gold) {
+        const top = [255, 226, 120]
+        const mid = [232, 176, 52]
+        const bot = [176, 118, 22]
+        goldBody = t < 0.45 ? mixRgb(top, mid, t / 0.45) : mixRgb(mid, bot, (t - 0.45) / 0.55)
+      }
+      for (let x = 0; x < width; x++) {
+        const i = y * width + x
+        const p = i * 4
+        const m = mask[i]
+        const sh = Math.max(0, shiftedShadow[i] - m) * shadowA
+        overPixel(out, p, shadow, sh)
+        const ring = Math.max(0, dilated[i] - m)
+        overPixel(out, p, stroke, ring)
+        if (m > 0) {
+          let fill = gold ? goldBody : body
+          if (gold) {
+            const band = Math.exp(-Math.pow(x * 0.6 + y - height * 0.55, 2) / (2 * 16 * 16))
+            fill = mixRgb(fill, [255, 246, 200], 0.35 * band)
+          }
+          overPixel(out, p, fill, m)
+        }
+        const hatch = y % metrics.hatchPeriod < Math.max(1, Math.floor(metrics.hatchPeriod / 4)) ? 1 : 0
+        mixInto(out, p, hatchCol, hatch * inner[i] * hatchOn)
+        mixInto(out, p, inline, inlineShifted[i] * m * 0.85)
+      }
+    }
+    return out
+  }
+
+  function rasterDenomMask(text, size) {
+    const off = document.createElement('canvas')
+    const octx = off.getContext('2d', { willReadFrequently: true })
+    if (!octx) return null
+    octx.font = font('PaperPlayfair', 800, size)
+    const metrics = octx.measureText(text)
+    const shadePad = Math.ceil(size * 0.18) + 20
+    const textWidth = Math.ceil(metrics.width || size * Math.max(1, text.length) * 0.7)
+    const ascent = metrics.actualBoundingBoxAscent || size
+    const descent = metrics.actualBoundingBoxDescent || size * 0.28
+    off.width = Math.max(32, textWidth + shadePad * 2)
+    off.height = Math.max(32, Math.ceil(ascent + descent) + shadePad * 2)
+    octx.clearRect(0, 0, off.width, off.height)
+    octx.font = font('PaperPlayfair', 800, size)
+    octx.fillStyle = '#000'
+    octx.textAlign = 'center'
+    octx.textBaseline = 'middle'
+    octx.fillText(text, off.width / 2, off.height / 2)
+    const pixels = octx.getImageData(0, 0, off.width, off.height)
+    return { mask: maskFromImageData(pixels.data, off.width, off.height), width: off.width, height: off.height }
+  }
+
+  function glyphFitsEllipse(mask, width, height, a, b) {
+    const cx = (width - 1) / 2
+    const cy = (height - 1) / 2
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (mask[y * width + x] <= 0.16) continue
         const dx = (x - cx) / a
         const dy = (y - cy) / b
         if (dx * dx + dy * dy > 1) return false
@@ -125,23 +396,21 @@
   function fitDenomSize(text, a, b) {
     const key = text + '|' + a + '|' + b
     if (denomFitCache.has(key)) return denomFitCache.get(key)
-    const off = document.createElement('canvas')
-    const octx = off.getContext('2d', { willReadFrequently: true })
-    if (!octx) return 48
     const safeA = Math.max(8, a - 2)
     const safeB = Math.max(8, b - 2)
-    for (let size = 280; size >= 8; size--) {
-      const pad = Math.ceil(size * 0.6) + 8
-      off.width = pad * 2
-      off.height = pad * 2
-      octx.clearRect(0, 0, off.width, off.height)
-      octx.font = font('PaperPlayfair', 800, size)
-      octx.fillStyle = '#000'
-      octx.textAlign = 'center'
-      octx.textBaseline = 'middle'
-      octx.fillText(text, pad, pad)
-      const pixels = octx.getImageData(0, 0, off.width, off.height)
-      if (inkFitsEllipse(pixels.data, off.width, off.height, safeA, safeB)) {
+    let size = 8
+    for (let candidate = 280; candidate >= 8; candidate--) {
+      const raster = rasterDenomMask(text, candidate)
+      if (!raster) return 48
+      if (glyphFitsEllipse(raster.mask, raster.width, raster.height, safeA, safeB)) {
+        size = candidate
+        break
+      }
+    }
+    for (; size >= 8; size--) {
+      const raster = rasterDenomMask(text, size)
+      if (!raster) return 48
+      if (shadedInkFitsEllipse(raster.mask, raster.width, raster.height, safeA, safeB)) {
         denomFitCache.set(key, size)
         return size
       }
@@ -150,35 +419,20 @@
     return 8
   }
 
-  function drawDenomination(text, corner, ink, gold) {
+  function drawDenomination(text, corner, ink, dark) {
     const size = fitDenomSize(text, corner.a, corner.b)
-    ctx.save()
-    ctx.font = font('PaperPlayfair', 800, size)
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.lineJoin = 'round'
-    ctx.miterLimit = 2
-    ctx.fillStyle = corner.gold ? 'rgba(90, 58, 8, 0.45)' : 'rgba(0, 0, 0, 0.28)'
-    ctx.fillText(text, corner.cx + 1.35, corner.cy + 1.55)
-    if (corner.gold) {
-      const gradient = ctx.createLinearGradient(corner.cx - corner.a, corner.cy - corner.b, corner.cx + corner.a, corner.cy + corner.b)
-      gradient.addColorStop(0, '#8a6410')
-      gradient.addColorStop(0.22, gold)
-      gradient.addColorStop(0.48, '#fff4c2')
-      gradient.addColorStop(0.72, gold)
-      gradient.addColorStop(1, '#7a560c')
-      ctx.fillStyle = gradient
-    } else {
-      ctx.fillStyle = ink
-    }
-    ctx.fillText(text, corner.cx, corner.cy)
-    ctx.strokeStyle = corner.gold ? '#6d4e0c' : ink
-    ctx.lineWidth = Math.max(1.05, size / 78)
-    ctx.strokeText(text, corner.cx, corner.cy)
-    ctx.strokeStyle = corner.gold ? '#fff6cc' : 'rgba(255,255,255,0.55)'
-    ctx.lineWidth = Math.max(0.55, size / 140)
-    ctx.strokeText(text, corner.cx - 0.35, corner.cy - 0.4)
-    ctx.restore()
+    const raster = rasterDenomMask(text, size)
+    if (!raster) return
+    const shaded = renderShadedNumeral(raster.mask, raster.width, raster.height, parseInk(ink), dark, corner.gold)
+    const overlay = document.createElement('canvas')
+    overlay.width = raster.width
+    overlay.height = raster.height
+    const overlayCtx = overlay.getContext('2d')
+    if (!overlayCtx || !overlayCtx.createImageData) return
+    const image = overlayCtx.createImageData(raster.width, raster.height)
+    image.data.set(shaded)
+    overlayCtx.putImageData(image, 0, 0)
+    ctx.drawImage(overlay, corner.cx - raster.width / 2, corner.cy - raster.height / 2)
   }
 
   function drawGuillocheRosette(cx, cy, radius, ink, alpha) {
@@ -286,28 +540,11 @@
     drawRibbonMotifs(denom, theme.ink)
     drawMicroprintTrack(43, 268, 1832, theme.ink)
     drawMicroprintTrack(851, 268, 1488, theme.ink)
-    ctx.save()
-    ctx.fillStyle = theme.ink
-    ctx.font = font('PaperCinzel', 700, 11)
-    fillInkCentered('SERIES 2026', 300, 628, 1.4)
-    ctx.font = font('PaperCinzel', 700, 9)
-    fillInkCentered('A1', 268, 652, 1)
-    fillInkCentered('FW B26', 1768, 560, 1)
-    ctx.font = font('PaperBaskerville', 700, 9)
-    fillInkCentered('THIS NOTE IS PRIVATE TENDER FOR ALL DEBTS, PUBLIC AND PRIVATE', 889.5, 668, 0.6)
-    ctx.restore()
   }
 
   function drawBackIntaglio(theme) {
     drawGuillocheRosette(250, 384, 70, theme.ink, 0.06)
     drawGuillocheRosette(1850, 384, 70, theme.ink, 0.06)
-    drawMicroprintTrack(43, 268, 1832, theme.ink)
-    drawMicroprintTrack(851, 268, 1832, theme.ink)
-    ctx.save()
-    ctx.fillStyle = theme.muted
-    ctx.font = font('PaperCinzel', 700, 11)
-    fillInkCentered('COLD STORAGE VAULT · FOLD & SEAL TO PROTECT RECOVERY SEED', 1050, 548, 1.2)
-    ctx.restore()
   }
 
   function roundRect(x, y, w, h, r) {
@@ -400,7 +637,7 @@
       drawImageBox(images.cannabis, 1763, 337, 137, 136)
     }
 
-    FRONT_CORNERS.forEach(corner => drawDenomination(denom, corner, theme.ink, theme.gold))
+    FRONT_CORNERS.forEach(corner => drawDenomination(denom, corner, theme.ink, theme.dark))
 
     if (wallet) {
       const address = wallet.address
@@ -460,7 +697,7 @@
     ctx.font = font('PaperCinzel', 800, headerSize)
     fillInkCentered(header, BACK_HEADER_PLAQUE.cx, BACK_HEADER_PLAQUE.cy, BACK_HEADER_PLAQUE.spacing)
 
-    BACK_CORNERS.forEach(corner => drawDenomination(denom, corner, theme.ink, theme.gold))
+    BACK_CORNERS.forEach(corner => drawDenomination(denom, corner, theme.ink, theme.dark))
 
     ctx.fillStyle = theme.ink
     ctx.font = font('PaperCinzel', 700, 18)
