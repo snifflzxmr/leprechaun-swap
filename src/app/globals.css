@@ -2025,7 +2025,7 @@ html:not([data-onion]) .onion-here {
 
   .bill-canvas {
     width: 8in !important;
-    height: 3.4in !important;
+    height: calc(8in * 894 / 2100) !important;
     break-after: page;
     box-shadow: none !important;
     filter: none !important;
@@ -2055,7 +2055,7 @@ html:not([data-onion]) .onion-here {
   position: relative;
   transform-style: preserve-3d;
   transition: transform 0.7s ease;
-  aspect-ratio: 2400 / 1020;
+  aspect-ratio: 2100 / 894;
 }
 
 .bill-flip.is-flipped .bill-flip-inner {

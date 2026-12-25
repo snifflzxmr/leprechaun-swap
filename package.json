@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build && node scripts/write-build-manifest.mjs",
+    "build": "node scripts/bundle-offline-runtime.mjs && node scripts/build-paper-wallet-offline.mjs && next build && node scripts/write-build-manifest.mjs",
     "start": "next start",
     "lint": "eslint .",
     "test:agent-contracts": "node test/agent-contracts.test.mjs",

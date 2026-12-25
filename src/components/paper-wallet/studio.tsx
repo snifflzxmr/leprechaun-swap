@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { generateWallet, inspectWallet, viewOnlyPayload, type MoneroWallet } from '@/lib/paper-wallet/crypto'
 import {
   appendPointer,
-  derivedSerial,
   emptyEntropyPool,
   entropyBits,
   extraEntropyBytes,
@@ -13,16 +12,24 @@ import {
   todayStamp,
   type EntropyPool
 } from '@/lib/paper-wallet/entropy'
-import { BILL_HEIGHT, BILL_WIDTH, drawBillSide, loadBillImages, type BillImages, type BillSide } from '@/lib/paper-wallet/bill-draw'
+import {
+  BILL_HEIGHT,
+  BILL_WIDTH,
+  drawBillSide,
+  imageToDataUrl,
+  loadBillImages,
+  type BillImages,
+  type BillSide
+} from '@/lib/paper-wallet/bill-draw'
+import { loadBillFonts } from '@/lib/paper-wallet/bill-fonts'
 import { foilPoint, foilScratchedRatio, foilStatusLabel, paintScratchFoil, scratchFoilStroke } from '@/lib/paper-wallet/scratch-foil'
 import { downloadBillPng, downloadTextFile } from '@/lib/paper-wallet/export'
 import { buildOfflineHtml } from '@/lib/paper-wallet/offline-html'
+import { OFFLINE_FONT_DATA } from '@/lib/paper-wallet/offline-fonts'
 import {
   BILL_THEMES,
   DENOMINATIONS,
-  GUILLOCHE_STYLES,
   THEME_PRESETS,
-  WATERMARKS,
   applyTheme,
   defaultDesign,
   type BillDesign,
@@ -68,7 +75,8 @@ export function PaperWalletStudio() {
   const [existing, setExisting] = useState('')
   const [inspectOut, setInspectOut] = useState('')
   const [status, setStatus] = useState('Mint a wallet to engrave a bill.')
-  const [images, setImages] = useState<BillImages>({})
+  const [images, setImages] = useState<BillImages>({ plates: {} })
+  const [fontsReady, setFontsReady] = useState(false)
   const [foilRatio, setFoilRatio] = useState(0)
   const [foilEpoch, setFoilEpoch] = useState(0)
   const frontRef = useRef<HTMLCanvasElement>(null)
@@ -79,10 +87,9 @@ export function PaperWalletStudio() {
   const scribbleRef = useRef<HTMLCanvasElement>(null)
 
   const address = wallet?.address ?? addressOnly ?? ''
-  const serial = design.serial.trim() || (address ? derivedSerial(address, restoreDate) : 'XM UNISSUED A')
   const payload = useMemo(
-    () => ({ wallet, address, restoreDate, restoreHeight, masked, serial }),
-    [wallet, address, restoreDate, restoreHeight, masked, serial]
+    () => ({ wallet, address, restoreDate, restoreHeight, masked }),
+    [wallet, address, restoreDate, restoreHeight, masked]
   )
   const vaultPayload = useMemo(() => ({ ...payload, masked: false }), [payload])
   const exportPayload = vaultPayload
@@ -92,7 +99,10 @@ export function PaperWalletStudio() {
     sync()
     window.addEventListener('online', sync)
     window.addEventListener('offline', sync)
-    void loadBillImages().then(setImages)
+    void Promise.all([loadBillFonts(), loadBillImages()]).then(([, next]) => {
+      setImages(next)
+      setFontsReady(true)
+    })
     return () => {
       window.removeEventListener('online', sync)
       window.removeEventListener('offline', sync)
@@ -110,7 +120,7 @@ export function PaperWalletStudio() {
     }
     paint(frontRef.current, 'front')
     paint(backRef.current, 'back')
-  }, [design, payload, vaultPayload, images, flipped])
+  }, [design, payload, vaultPayload, images, flipped, fontsReady])
 
   useEffect(() => {
     const foil = foilRef.current
@@ -188,7 +198,24 @@ export function PaperWalletStudio() {
   }
 
   async function downloadOffline() {
-    downloadTextFile(buildOfflineHtml(), 'leprechaun-monero-paper-wallet-offline.html', 'text/html')
+    const loaded = images.mascot ? images : await loadBillImages()
+    const plates: Record<string, string> = {}
+    for (const [key, image] of Object.entries(loaded.plates)) {
+      const url = imageToDataUrl(image)
+      if (url) plates[key] = url
+    }
+    downloadTextFile(
+      buildOfflineHtml({
+        plates,
+        mascot: imageToDataUrl(loaded.mascot),
+        monero: imageToDataUrl(loaded.monero),
+        tor: imageToDataUrl(loaded.tor),
+        cannabis: imageToDataUrl(loaded.cannabis),
+        fonts: { ...OFFLINE_FONT_DATA }
+      }),
+      'leprechaun-monero-paper-wallet-offline.html',
+      'text/html'
+    )
     setStatus('Offline HTML downloaded. Open it from file:// on an air-gapped computer.')
   }
 
@@ -382,60 +409,13 @@ export function PaperWalletStudio() {
             </div>
             <div className="space-y-3 text-sm text-[var(--ink-muted)]">
               <p>The front is the public deposit side. The back holds the 25-word seed and private keys. Anyone who sees the vault side can spend the coins.</p>
-              <p>US Mint Classic is the default Treasury treatment: cotton-ivory rag paper, forest-black intaglio, emerald seals, and official Monero and Tor marks.</p>
+              <p>US Mint Classic is the default steel-engraved plate: cotton-ivory rag paper, forest-black intaglio, official Monero and Tor seals, and no serial numbers.</p>
             </div>
           </div>
         )}
 
         {tab === 'customize' && (
           <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <label className="text-xs">
-              Paper
-              <input type="color" value={design.primary} onChange={event => setDesign(current => ({ ...current, primary: event.target.value }))} className="mt-1 h-9 w-full" />
-            </label>
-            <label className="text-xs">
-              Accent
-              <input type="color" value={design.accent} onChange={event => setDesign(current => ({ ...current, accent: event.target.value }))} className="mt-1 h-9 w-full" />
-            </label>
-            <label className="block text-xs">
-              Guilloché
-              <select
-                value={design.guilloche}
-                onChange={event => setDesign(current => ({ ...current, guilloche: event.target.value as BillDesign['guilloche'] }))}
-                className="mt-1 w-full rounded-lg border border-[var(--gold-edge)] bg-transparent p-2"
-              >
-                {GUILLOCHE_STYLES.map(style => (
-                  <option key={style} value={style}>
-                    {style}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-xs">
-              Density {design.density}
-              <input
-                type="range"
-                min={3}
-                max={12}
-                value={design.density}
-                onChange={event => setDesign(current => ({ ...current, density: Number(event.target.value) }))}
-                className="mt-1 w-full"
-              />
-            </label>
-            <label className="block text-xs">
-              Watermark
-              <select
-                value={design.watermark}
-                onChange={event => setDesign(current => ({ ...current, watermark: event.target.value as BillDesign['watermark'] }))}
-                className="mt-1 w-full rounded-lg border border-[var(--gold-edge)] bg-transparent p-2"
-              >
-                {WATERMARKS.map(mark => (
-                  <option key={mark} value={mark}>
-                    {mark}
-                  </option>
-                ))}
-              </select>
-            </label>
             <label className="block text-xs">
               Denomination
               <select
@@ -444,8 +424,8 @@ export function PaperWalletStudio() {
                 className="mt-1 w-full rounded-lg border border-[var(--gold-edge)] bg-transparent p-2"
               >
                 {DENOMINATIONS.map(value => (
-                  <option key={value || 'blank'} value={value}>
-                    {value || 'Blank'}
+                  <option key={value} value={value}>
+                    {value}
                   </option>
                 ))}
                 <option value="custom">Custom</option>
@@ -455,18 +435,6 @@ export function PaperWalletStudio() {
                 onChange={event => setDesign(current => ({ ...current, denomination: event.target.value }))}
                 className="mt-2 w-full rounded-lg border border-[var(--gold-edge)] bg-transparent p-2"
               />
-            </label>
-            <label className="block text-xs">
-              Title
-              <input value={design.title} onChange={event => setDesign(current => ({ ...current, title: event.target.value }))} className="mt-1 w-full rounded-lg border border-[var(--gold-edge)] bg-transparent p-2 text-sm" placeholder="Title" />
-            </label>
-            <label className="block text-xs">
-              Motto
-              <input value={design.motto} onChange={event => setDesign(current => ({ ...current, motto: event.target.value }))} className="mt-1 w-full rounded-lg border border-[var(--gold-edge)] bg-transparent p-2 text-sm" placeholder="Motto" />
-            </label>
-            <label className="block text-xs">
-              Serial
-              <input value={design.serial} onChange={event => setDesign(current => ({ ...current, serial: event.target.value }))} className="mt-1 w-full rounded-lg border border-[var(--gold-edge)] bg-transparent p-2 text-sm" placeholder="Serial, or leave blank to derive one" />
             </label>
             <label className="block text-xs">
               Restore date

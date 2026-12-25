@@ -1,12 +1,11 @@
-import { BILL_HEIGHT, BILL_WIDTH } from '@/lib/paper-wallet/bill-draw'
+import { BILL_HEIGHT, BILL_WIDTH, SPEND_PANEL, VIEW_PANEL } from '@/lib/paper-wallet/bill-layout'
 
 export type FoilPanel = { id: string; left: number; top: number; right: number; bottom: number }
 
-/** Cartouche bounds from mint-bill.js drawBack: seed, spend key, and view key. */
 export const FOIL_PANELS: FoilPanel[] = [
-  { id: 'seed', left: 210, top: 200, right: 2190, bottom: 456 },
-  { id: 'spend', left: 210, top: 492, right: 910, bottom: 852 },
-  { id: 'view', left: 930, top: 492, right: 1630, bottom: 852 }
+  { id: 'seed', left: 176, top: 216, right: 1924, bottom: 524 },
+  { id: 'spend', left: SPEND_PANEL.left, top: SPEND_PANEL.top, right: SPEND_PANEL.right, bottom: SPEND_PANEL.bottom },
+  { id: 'view', left: VIEW_PANEL.left, top: VIEW_PANEL.top, right: VIEW_PANEL.right, bottom: VIEW_PANEL.bottom }
 ]
 
 export const FOIL_LABEL = 'SCRATCH TO REVEAL · TAMPER-EVIDENT FOIL'
@@ -26,7 +25,7 @@ function paintPanelFoil(ctx: CanvasRenderingContext2D, panel: FoilPanel) {
   const w = panel.right - panel.left
   const h = panel.bottom - panel.top
   ctx.save()
-  roundRect(ctx, panel.left, panel.top, w, h, 14)
+  roundRect(ctx, panel.left, panel.top, w, h, 10)
   ctx.clip()
 
   const metal = ctx.createLinearGradient(panel.left, panel.top, panel.right, panel.bottom)
@@ -66,11 +65,11 @@ function paintPanelFoil(ctx: CanvasRenderingContext2D, panel: FoilPanel) {
   }
 
   ctx.fillStyle = 'rgba(55, 48, 28, 0.55)'
-  ctx.font = '700 16px "Times New Roman", Georgia, serif'
+  ctx.font = '700 13px "PaperCinzel", "Times New Roman", serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(FOIL_LABEL, (panel.left + panel.right) / 2 + 0.7, (panel.top + panel.bottom) / 2 + 0.8)
-  ctx.fillStyle = 'rgba(255, 252, 240, 0.86)'
+  ctx.fillText(FOIL_LABEL, (panel.left + panel.right) / 2 + 0.6, (panel.top + panel.bottom) / 2 + 0.7)
+  ctx.fillStyle = 'rgba(255, 252, 240, 0.82)'
   ctx.fillText(FOIL_LABEL, (panel.left + panel.right) / 2, (panel.top + panel.bottom) / 2)
 
   ctx.restore()
@@ -78,7 +77,7 @@ function paintPanelFoil(ctx: CanvasRenderingContext2D, panel: FoilPanel) {
   ctx.save()
   ctx.strokeStyle = 'rgba(90, 78, 42, 0.7)'
   ctx.lineWidth = 2
-  roundRect(ctx, panel.left, panel.top, w, h, 14)
+  roundRect(ctx, panel.left, panel.top, w, h, 10)
   ctx.stroke()
   ctx.restore()
 }
@@ -92,7 +91,7 @@ export function paintScratchFoil(canvas: HTMLCanvasElement) {
   for (const panel of FOIL_PANELS) paintPanelFoil(ctx, panel)
 }
 
-export function scratchFoilAt(canvas: HTMLCanvasElement, x: number, y: number, radius = 32) {
+export function scratchFoilAt(canvas: HTMLCanvasElement, x: number, y: number, radius = 28) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   ctx.save()
@@ -108,12 +107,7 @@ export function scratchFoilAt(canvas: HTMLCanvasElement, x: number, y: number, r
   ctx.restore()
 }
 
-export function scratchFoilStroke(
-  canvas: HTMLCanvasElement,
-  from: { x: number; y: number } | null,
-  to: { x: number; y: number },
-  radius = 32
-) {
+export function scratchFoilStroke(canvas: HTMLCanvasElement, from: { x: number; y: number } | null, to: { x: number; y: number }, radius = 28) {
   if (!from) {
     scratchFoilAt(canvas, to.x, to.y, radius)
     return
