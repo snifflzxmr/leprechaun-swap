@@ -1,12 +1,12 @@
 import { canvasToPngBlob, downloadPng } from '@/lib/fortune-export'
-import { BILL_HEIGHT, BILL_WIDTH, SHEET_GAP, drawBillSide, drawCombinedSheet, type BillPayload, type BillSide } from '@/lib/paper-wallet/bill-draw'
+import { BILL_HEIGHT, BILL_WIDTH, SHEET_GAP, drawBillSide, drawCombinedSheet, type BillImages, type BillPayload, type BillSide } from '@/lib/paper-wallet/bill-draw'
 import type { BillDesign } from '@/lib/paper-wallet/themes'
 
 export async function renderBillPng(
   side: BillSide | 'sheet',
   design: BillDesign,
   payload: BillPayload,
-  images: { logo?: CanvasImageSource | null; cannabis?: CanvasImageSource | null; monero?: CanvasImageSource | null }
+  images: BillImages
 ): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = BILL_WIDTH
@@ -18,12 +18,7 @@ export async function renderBillPng(
   return canvasToPngBlob(canvas)
 }
 
-export async function downloadBillPng(
-  side: BillSide | 'sheet',
-  design: BillDesign,
-  payload: BillPayload,
-  images: { logo?: CanvasImageSource | null; cannabis?: CanvasImageSource | null; monero?: CanvasImageSource | null }
-) {
+export async function downloadBillPng(side: BillSide | 'sheet', design: BillDesign, payload: BillPayload, images: BillImages) {
   const blob = await renderBillPng(side, design, payload, images)
   downloadPng(blob, `leprechaun-monero-${side}.png`)
 }

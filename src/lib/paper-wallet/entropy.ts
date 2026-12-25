@@ -67,7 +67,8 @@ export function todayStamp(date = new Date()): string {
 export function derivedSerial(address: string, stamp: string): string {
   const digest = keccakBytes(utf8Bytes(`${address}|${stamp}|serial`))
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  let out = 'LP-'
-  for (let i = 0; i < 10; i++) out += alphabet[digest[i]! % alphabet.length]
-  return out
+  let body = ''
+  for (let i = 0; i < 8; i++) body += alphabet[digest[i]! % alphabet.length]
+  const suffix = String.fromCharCode(65 + (digest[8]! % 26))
+  return `XM ${body} ${suffix}`
 }

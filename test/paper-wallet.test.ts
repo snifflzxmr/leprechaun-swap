@@ -143,6 +143,11 @@ test('the offline runtime derives the published mainnet vector', async () => {
   const ctx: Record<string, unknown> = {
     window: {},
     document: {
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => ({ drawImage() {} })
+      }),
       getElementById: (id: string) => {
         if (id === 'bill') {
           return {
@@ -155,11 +160,17 @@ test('the offline runtime derives the published mainnet vector', async () => {
                   globalAlpha: 1,
                   font: '',
                   textAlign: '',
-                  textBaseline: ''
+                  textBaseline: '',
+                  canvas: { width: 2400, height: 1020 }
                 },
                 {
                   get(target, prop) {
                     if (prop in target) return target[prop as keyof typeof target]
+                    if (prop === 'createLinearGradient' || prop === 'createRadialGradient') {
+                      return () => ({ addColorStop() {} })
+                    }
+                    if (prop === 'measureText') return () => ({ width: 10 })
+                    if (prop === 'getImageData') return () => ({ data: new Uint8ClampedArray(16) })
                     return () => undefined
                   },
                   set(target, prop, value) {
@@ -168,8 +179,8 @@ test('the offline runtime derives the published mainnet vector', async () => {
                   }
                 }
               ),
-            width: 10,
-            height: 10
+            width: 2400,
+            height: 1020
           }
         }
         return { textContent: '', className: '', value: 'leprechaun', onclick: null, onchange: null, oninput: null, onmousemove: null }
@@ -181,6 +192,13 @@ test('the offline runtime derives the published mainnet vector', async () => {
     encodeURIComponent,
     navigator: { onLine: false },
     addEventListener() {},
+    Image: class {
+      onload: (() => void) | null = null
+      set src(_value: string) {}
+    },
+    Path2D: class {
+      constructor() {}
+    },
     console
   }
   ctx.window = ctx
@@ -199,11 +217,16 @@ test('crc32 matches the IEEE check value', () => {
 
 test('the offline bill renderer keeps keys on opaque panels and labels the vault QR codes', () => {
   const app = readFileSync(new URL('../scripts/paper-wallet-offline/offline-app.js', import.meta.url), 'utf8')
-  assert.match(app, /rgba\(accent, 0\.11\)/)
-  assert.match(app, /Spend Key QR/)
-  assert.match(app, /View Key QR/)
-  assert.match(app, /PRIMARY RECEIVE ADDRESS/)
-  assert.match(readFileSync(new URL('../src/lib/paper-wallet/offline-html.ts', import.meta.url), 'utf8'), /width="1400" height="760"/)
+  const mint = readFileSync(new URL('../src/lib/paper-wallet/mint-bill.js', import.meta.url), 'utf8')
+  assert.match(app, /LeprechaunMint/)
+  assert.match(mint, /Spend Key QR/)
+  assert.match(mint, /View Key QR/)
+  assert.match(mint, /PUBLIC DEPOSIT ADDRESS/)
+  assert.match(mint, /DEPOSIT TO THIS ADDRESS/)
+  assert.match(mint, /#FF6600/)
+  assert.match(mint, /#4C4C4C/)
+  assert.match(mint, /#7E4798/)
+  assert.match(readFileSync(new URL('../src/lib/paper-wallet/offline-html.ts', import.meta.url), 'utf8'), /width="2400" height="1020"/)
 })
 
 test('the offline QR bundle escapes backslashes before Unicode prefixes', () => {
