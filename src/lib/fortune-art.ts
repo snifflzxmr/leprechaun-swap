@@ -38,80 +38,111 @@ type GoldLeafSpot = {
   alpha: number
 }
 
-// Edge scatter keeps the swap amounts and fortune copy in a clear center column.
+// Corner and side scatter keeps the mascot, swap amounts, and fortune copy clear.
 const GOLD_LEAF_FIELD: GoldLeafSpot[] = [
-  { x: 124, y: 176, size: 142, rot: -0.58, alpha: 0.46 },
-  { x: 780, y: 192, size: 154, rot: 0.64, alpha: 0.44 },
-  { x: 96, y: 348, size: 80, rot: -1.18, alpha: 0.32 },
-  { x: 814, y: 382, size: 84, rot: 1.22, alpha: 0.32 },
-  { x: 108, y: 538, size: 118, rot: 0.92, alpha: 0.36 },
-  { x: 800, y: 578, size: 124, rot: -0.88, alpha: 0.36 },
-  { x: 142, y: 868, size: 130, rot: -0.34, alpha: 0.38 },
-  { x: 766, y: 908, size: 142, rot: 0.42, alpha: 0.4 },
-  { x: 118, y: 1138, size: 78, rot: 1.08, alpha: 0.28 },
-  { x: 786, y: 1144, size: 82, rot: -1.02, alpha: 0.28 },
-  { x: 312, y: 112, size: 62, rot: 0.22, alpha: 0.24 },
-  { x: 596, y: 118, size: 58, rot: -0.28, alpha: 0.22 }
+  { x: 138, y: 168, size: 108, rot: -0.46, alpha: 0.44 },
+  { x: 762, y: 174, size: 112, rot: 0.5, alpha: 0.42 },
+  { x: 108, y: 328, size: 70, rot: -1.02, alpha: 0.3 },
+  { x: 792, y: 338, size: 72, rot: 1.08, alpha: 0.3 },
+  { x: 116, y: 528, size: 92, rot: 0.78, alpha: 0.34 },
+  { x: 784, y: 552, size: 96, rot: -0.74, alpha: 0.34 },
+  { x: 128, y: 948, size: 90, rot: -0.32, alpha: 0.34 },
+  { x: 772, y: 962, size: 94, rot: 0.36, alpha: 0.36 },
+  { x: 126, y: 1104, size: 62, rot: 0.92, alpha: 0.26 },
+  { x: 774, y: 1108, size: 64, rot: -0.86, alpha: 0.26 },
+  { x: 286, y: 126, size: 46, rot: 0.2, alpha: 0.2 },
+  { x: 614, y: 130, size: 44, rot: -0.24, alpha: 0.18 }
 ]
 
-function serratedLeaflet(ctx: CanvasRenderingContext2D, length: number, width: number) {
-  const teeth = 11
+function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
+
+// Cannabis leaflets are lanceolate: a narrow petiolule, widest near the lower third, pointed tip.
+function lanceolateHalfWidth(t: number) {
+  if (t <= 0 || t >= 1) return 0
+  return Math.pow(t, 0.4) * Math.pow(1 - t, 0.7) * 2.25
+}
+
+function serratedLanceLeaflet(ctx: CanvasRenderingContext2D, length: number, halfWidth: number) {
+  const teeth = Math.max(9, Math.round(length / 8.5))
+  const petiole = length * 0.055
   ctx.beginPath()
   ctx.moveTo(0, 0)
+  ctx.lineTo(halfWidth * 0.07, -petiole)
   for (let i = 1; i <= teeth; i++) {
     const t = i / (teeth + 1)
-    const y = -length * t
-    const envelope = Math.sin(Math.PI * Math.pow(t, 0.82))
-    const jag = i % 2 === 0 ? 0.62 : 1
-    ctx.lineTo(width * envelope * jag, y)
+    const y = -petiole - (length - petiole) * t
+    const envelope = lanceolateHalfWidth(t)
+    const valley = i % 2 === 0
+    const w = halfWidth * envelope * (valley ? 0.87 : 1)
+    ctx.lineTo(w, valley ? y + length * 0.01 : y)
   }
   ctx.lineTo(0, -length)
   for (let i = teeth; i >= 1; i--) {
     const t = i / (teeth + 1)
-    const y = -length * t
-    const envelope = Math.sin(Math.PI * Math.pow(t, 0.82))
-    const jag = i % 2 === 0 ? 0.62 : 1
-    ctx.lineTo(-width * envelope * jag, y)
+    const y = -petiole - (length - petiole) * t
+    const envelope = lanceolateHalfWidth(t)
+    const valley = i % 2 === 0
+    const w = halfWidth * envelope * (valley ? 0.87 : 1)
+    ctx.lineTo(-w, valley ? y + length * 0.01 : y)
   }
+  ctx.lineTo(-halfWidth * 0.07, -petiole)
   ctx.closePath()
 }
 
 function drawLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, palette: LeafPalette) {
   ctx.save()
-  ctx.translate(cx, cy + size * 0.1)
+  ctx.translate(cx, cy + size * 0.08)
+  // Seven palmate leaflets: center, ±39°, ±76°, ±115°, each with a slender lance blade.
   const blades = [
-    { angle: 0, length: size * 1.02, width: size * 0.155 },
-    { angle: -0.42, length: size * 0.88, width: size * 0.14 },
-    { angle: 0.42, length: size * 0.88, width: size * 0.14 },
-    { angle: -0.86, length: size * 0.68, width: size * 0.12 },
-    { angle: 0.86, length: size * 0.68, width: size * 0.12 },
-    { angle: -1.28, length: size * 0.46, width: size * 0.1 },
-    { angle: 1.28, length: size * 0.46, width: size * 0.1 }
+    { angle: 0, length: size * 1.0, width: size * 0.118 },
+    { angle: -0.68, length: size * 0.86, width: size * 0.108 },
+    { angle: 0.68, length: size * 0.86, width: size * 0.108 },
+    { angle: -1.33, length: size * 0.66, width: size * 0.096 },
+    { angle: 1.33, length: size * 0.66, width: size * 0.096 },
+    { angle: -2.01, length: size * 0.44, width: size * 0.082 },
+    { angle: 2.01, length: size * 0.44, width: size * 0.082 }
   ]
-  for (const blade of blades) {
+  const order = [5, 6, 3, 4, 1, 2, 0]
+  for (const index of order) {
+    const blade = blades[index]
+    if (!blade) continue
     ctx.save()
     ctx.rotate(blade.angle)
     const fill = ctx.createLinearGradient(0, 0, 0, -blade.length)
     fill.addColorStop(0, palette.root)
-    fill.addColorStop(0.5, palette.mid)
+    fill.addColorStop(0.42, palette.mid)
     fill.addColorStop(1, palette.tip)
     ctx.fillStyle = fill
-    serratedLeaflet(ctx, blade.length, blade.width)
+    serratedLanceLeaflet(ctx, blade.length, blade.width)
     ctx.fill()
+    const leafletAlpha = ctx.globalAlpha
+    ctx.strokeStyle = palette.root
+    ctx.globalAlpha = leafletAlpha * 0.55
+    ctx.lineWidth = Math.max(0.8, size * 0.007)
+    ctx.stroke()
+    ctx.globalAlpha = leafletAlpha
     ctx.strokeStyle = palette.vein
-    ctx.lineWidth = Math.max(1.4, size * 0.01)
+    ctx.lineWidth = Math.max(1.1, size * 0.011)
     ctx.beginPath()
-    ctx.moveTo(0, -blade.length * 0.08)
-    ctx.lineTo(0, -blade.length * 0.88)
+    ctx.moveTo(0, -blade.length * 0.1)
+    ctx.lineTo(0, -blade.length * 0.9)
     ctx.stroke()
     ctx.restore()
   }
   ctx.strokeStyle = palette.stem
-  ctx.lineWidth = Math.max(3, size * 0.035)
+  ctx.lineWidth = Math.max(2.4, size * 0.03)
   ctx.lineCap = 'round'
   ctx.beginPath()
-  ctx.moveTo(0, size * 0.02)
-  ctx.quadraticCurveTo(size * 0.02, size * 0.16, 0, size * 0.28)
+  ctx.moveTo(0, size * 0.01)
+  ctx.quadraticCurveTo(size * 0.016, size * 0.14, 0, size * 0.26)
   ctx.stroke()
   ctx.restore()
 }
@@ -132,8 +163,8 @@ export function drawGoldLeafField(
 ) {
   const strength = theme === 'cannabis' ? 1 : 0.62
   ctx.save()
-  ctx.beginPath()
-  ctx.rect(36, 36, width - 72, height - 72)
+  // Keep every leaflet inside the inner rounded gold frame.
+  roundRectPath(ctx, 50, 50, width - 100, height - 100, 20)
   ctx.clip()
   for (const leaf of GOLD_LEAF_FIELD) {
     ctx.save()
