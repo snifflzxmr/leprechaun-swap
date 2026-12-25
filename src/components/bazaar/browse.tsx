@@ -7,6 +7,7 @@ import { bazaarDelete, bazaarGet, bazaarPost, type BazaarCategory, type ListingC
 import { AdminBadge } from './admin-badge'
 import { BazaarAvatar } from './avatar'
 import { ListingThumb } from './listing-thumb'
+import { ShareListingButton } from './share-listing'
 import { StarRating } from './stars'
 import { UsdEstimate } from './usd-estimate'
 
@@ -255,9 +256,12 @@ export function BazaarBrowse() {
               {listing.escrowEnabled ? <span className="rounded-full border border-[var(--hairline)] px-2 py-0.5">Escrow</span> : null}
               {listing.bonded ? <span className="rounded-full border border-[var(--hairline)] px-2 py-0.5">Bonded</span> : null}
               {listing.pgpVerified ? <span className="rounded-full border border-[var(--hairline)] px-2 py-0.5">PGP</span> : null}
-              <button className="ml-auto underline" onClick={() => void toggleSave(listing.id)}>
-                {saved.has(listing.id) ? 'Saved' : 'Save'}
-              </button>
+              <span className="ml-auto flex items-center gap-2">
+                <ShareListingButton compact id={listing.id} title={listing.title} priceXmr={listing.priceXmr} />
+                <button className="underline" onClick={() => void toggleSave(listing.id)}>
+                  {saved.has(listing.id) ? 'Saved' : 'Save'}
+                </button>
+              </span>
               {me?.user?.isAdmin ? (
                 <button
                   className="underline"
