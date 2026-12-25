@@ -18,7 +18,12 @@ export async function renderBillPng(
   return canvasToPngBlob(canvas)
 }
 
-export async function downloadBillPng(side: BillSide | 'sheet', design: BillDesign, payload: BillPayload, images: BillImages) {
+export async function downloadBillPng(
+  side: BillSide | 'sheet',
+  design: BillDesign,
+  payload: BillPayload,
+  images: BillImages
+) {
   const blob = await renderBillPng(side, design, payload, images)
   downloadPng(blob, `leprechaun-monero-${side}.png`)
 }

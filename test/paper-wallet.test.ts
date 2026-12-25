@@ -146,7 +146,17 @@ test('the offline runtime derives the published mainnet vector', async () => {
       createElement: () => ({
         width: 0,
         height: 0,
-        getContext: () => ({ drawImage() {} })
+        getContext: () => ({
+          drawImage() {},
+          clearRect() {},
+          fillText() {},
+          measureText: () => ({ width: 10 }),
+          getImageData: () => ({ data: new Uint8ClampedArray(16) }),
+          fillStyle: '',
+          font: '',
+          textAlign: '',
+          textBaseline: ''
+        })
       }),
       getElementById: (id: string) => {
         if (id === 'bill') {
@@ -161,7 +171,7 @@ test('the offline runtime derives the published mainnet vector', async () => {
                   font: '',
                   textAlign: '',
                   textBaseline: '',
-                  canvas: { width: 2400, height: 1020 }
+                  canvas: { width: 2100, height: 894 }
                 },
                 {
                   get(target, prop) {
@@ -179,11 +189,39 @@ test('the offline runtime derives the published mainnet vector', async () => {
                   }
                 }
               ),
-            width: 2400,
-            height: 1020
+            width: 2100,
+            height: 894
           }
         }
-        return { textContent: '', className: '', value: 'leprechaun', onclick: null, onchange: null, oninput: null, onmousemove: null }
+        if (id === 'foil') {
+          return {
+            width: 2100,
+            height: 894,
+            style: {},
+            getContext: () => ({
+              clearRect() {},
+              fillRect() {},
+              fillText() {},
+              save() {},
+              restore() {},
+              beginPath() {},
+              closePath() {},
+              moveTo() {},
+              lineTo() {},
+              arc() {},
+              arcTo() {},
+              clip() {},
+              stroke() {},
+              fill() {},
+              createLinearGradient: () => ({ addColorStop() {} }),
+              createRadialGradient: () => ({ addColorStop() {} }),
+              getImageData: () => ({ data: new Uint8ClampedArray(400) })
+            }),
+            getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }),
+            setPointerCapture() {}
+          }
+        }
+        return { textContent: '', className: '', value: 'leprechaun', onclick: null, onchange: null, oninput: null, onmousemove: null, style: {} }
       }
     },
     TextEncoder,
@@ -215,18 +253,55 @@ test('crc32 matches the IEEE check value', () => {
   assert.equal(crc32Text('123456789'), 0xcbf43926)
 })
 
-test('the offline bill renderer keeps keys on opaque panels and labels the vault QR codes', () => {
+test('the offline bill renderer uses the steel-engraved plates and drops serial numbers', () => {
   const app = readFileSync(new URL('../scripts/paper-wallet-offline/offline-app.js', import.meta.url), 'utf8')
-  const mint = readFileSync(new URL('../src/lib/paper-wallet/mint-bill.js', import.meta.url), 'utf8')
-  assert.match(app, /LeprechaunMint/)
-  assert.match(mint, /Spend Key QR/)
-  assert.match(mint, /View Key QR/)
-  assert.match(mint, /PUBLIC DEPOSIT ADDRESS/)
-  assert.match(mint, /DEPOSIT TO THIS ADDRESS/)
-  assert.match(mint, /#FF6600/)
-  assert.match(mint, /#4C4C4C/)
-  assert.match(mint, /#7E4798/)
-  assert.match(readFileSync(new URL('../src/lib/paper-wallet/offline-html.ts', import.meta.url), 'utf8'), /width="2400" height="1020"/)
+  const layout = readFileSync(new URL('../src/lib/paper-wallet/bill-layout.ts', import.meta.url), 'utf8')
+  const draw = readFileSync(new URL('../src/lib/paper-wallet/bill-draw.ts', import.meta.url), 'utf8')
+  assert.match(app, /PUBLIC DEPOSIT ADDRESS/)
+  assert.match(app, /IN CRYPTOGRAPHY WE TRUST/)
+  assert.match(app, /cy: 113\.5/)
+  assert.match(app, /PAPER_WALLET_ASSETS/)
+  assert.match(app, /THIS NOTE IS PRIVATE TENDER FOR ALL DEBTS, PUBLIC AND PRIVATE/)
+  assert.match(app, /COLD STORAGE VAULT · FOLD & SEAL TO PROTECT RECOVERY SEED/)
+  assert.match(app, /LEPRECHAUNSWAP\.IO/)
+  assert.match(app, /SCRATCH TO REVEAL · TAMPER-EVIDENT FOIL/)
+  assert.match(app, /destination-out/)
+  assert.equal(app.includes('serial'), false)
+  assert.match(readFileSync(new URL('../src/lib/paper-wallet/scratch-foil.ts', import.meta.url), 'utf8'), /SCRATCH TO REVEAL/)
+  assert.match(readFileSync(new URL('../src/components/paper-wallet/studio.tsx', import.meta.url), 'utf8'), /Re-Seal Foil/)
+  assert.match(readFileSync(new URL('../src/lib/paper-wallet/offline-html.ts', import.meta.url), 'utf8'), /id="foil"/)
+  assert.match(layout, /cy: 113\.5/)
+  assert.match(layout, /top: 80/)
+  assert.match(layout, /bottom: 147/)
+  assert.match(draw, /BACK_HEADER_PLAQUE/)
+  assert.equal(draw.includes('payload.serial'), false)
+  assert.match(readFileSync(new URL('../src/lib/paper-wallet/offline-html.ts', import.meta.url), 'utf8'), /width="2100" height="894"/)
+})
+
+test('paper wallet plate and logo assets are present for every theme', () => {
+  const files = [
+    'us-mint-classic-front.webp',
+    'us-mint-classic-back.webp',
+    'leprechaun-reserve-front.webp',
+    'leprechaun-reserve-back.webp',
+    'monero-obsidian-front.webp',
+    'monero-obsidian-back.webp',
+    'tor-sovereign-front.webp',
+    'tor-sovereign-back.webp',
+    'monero-official.png',
+    'tor-official.png',
+    'leprechaun-swap.png',
+    'cannabis-7blade.png',
+    'fonts/Cinzel-ExtraBold.woff2',
+    'fonts/PlayfairDisplay-ExtraBold.woff2',
+    'fonts/PinyonScript-Regular.woff2',
+    'fonts/LibreBaskerville-Bold.woff2',
+    'fonts/CourierPrime-Bold.woff2'
+  ]
+  for (const file of files) {
+    const bytes = readFileSync(new URL(`../public/paper-wallet/${file}`, import.meta.url))
+    assert.ok(bytes.length > 1000, file)
+  }
 })
 
 test('the offline QR bundle escapes backslashes before Unicode prefixes', () => {
@@ -248,7 +323,12 @@ test('paper wallet sources never persist secrets or call the network', () => {
     'src/lib/paper-wallet/crypto.ts',
     'src/lib/paper-wallet/entropy.ts',
     'src/components/paper-wallet/studio.tsx',
-    'src/app/paper-wallet/page.tsx'
+    'src/app/paper-wallet/page.tsx',
+    'src/lib/paper-wallet/scratch-foil.ts',
+    'src/lib/paper-wallet/bill-draw.ts',
+    'src/lib/paper-wallet/bill-fonts.ts',
+    'src/lib/paper-wallet/offline-html.ts',
+    'scripts/paper-wallet-offline/offline-app.js'
   ]
   for (const file of files) {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
