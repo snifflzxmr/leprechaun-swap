@@ -6,51 +6,99 @@ const MONERO_TOP =
 const MONERO_BOTTOM =
   'M32.484,48.109L22.016,37.641v19.537h-4.002h-4.001H6.466c6.478,10.629,18.178,17.725,31.533,17.725s25.056-7.098,31.533-17.726h-7.547h-7.158h-0.845V37.641L43.514,48.109l-5.515,5.515L32.484,48.109z'
 
+type LeafPalette = {
+  root: string
+  mid: string
+  tip: string
+  vein: string
+  stem: string
+}
+
+const GREEN_LEAF: LeafPalette = {
+  root: '#176b2c',
+  mid: '#34c24d',
+  tip: '#c8f58a',
+  vein: 'rgba(232, 255, 196, 0.7)',
+  stem: '#c4a24a'
+}
+
+const GOLD_LEAF: LeafPalette = {
+  root: '#a56a10',
+  mid: '#e0b03c',
+  tip: '#ffe9a4',
+  vein: 'rgba(255, 246, 210, 0.86)',
+  stem: '#d4ae52'
+}
+
+type GoldLeafSpot = {
+  x: number
+  y: number
+  size: number
+  rot: number
+  alpha: number
+}
+
+// Edge scatter keeps the swap amounts and fortune copy in a clear center column.
+const GOLD_LEAF_FIELD: GoldLeafSpot[] = [
+  { x: 124, y: 176, size: 142, rot: -0.58, alpha: 0.46 },
+  { x: 780, y: 192, size: 154, rot: 0.64, alpha: 0.44 },
+  { x: 96, y: 348, size: 80, rot: -1.18, alpha: 0.32 },
+  { x: 814, y: 382, size: 84, rot: 1.22, alpha: 0.32 },
+  { x: 108, y: 538, size: 118, rot: 0.92, alpha: 0.36 },
+  { x: 800, y: 578, size: 124, rot: -0.88, alpha: 0.36 },
+  { x: 142, y: 868, size: 130, rot: -0.34, alpha: 0.38 },
+  { x: 766, y: 908, size: 142, rot: 0.42, alpha: 0.4 },
+  { x: 118, y: 1138, size: 78, rot: 1.08, alpha: 0.28 },
+  { x: 786, y: 1144, size: 82, rot: -1.02, alpha: 0.28 },
+  { x: 312, y: 112, size: 62, rot: 0.22, alpha: 0.24 },
+  { x: 596, y: 118, size: 58, rot: -0.28, alpha: 0.22 }
+]
+
 function serratedLeaflet(ctx: CanvasRenderingContext2D, length: number, width: number) {
-  const teeth = 8
+  const teeth = 11
   ctx.beginPath()
   ctx.moveTo(0, 0)
   for (let i = 1; i <= teeth; i++) {
     const t = i / (teeth + 1)
     const y = -length * t
-    const envelope = Math.sin(Math.PI * t)
-    const jag = i % 2 === 0 ? 0.58 : 1
+    const envelope = Math.sin(Math.PI * Math.pow(t, 0.82))
+    const jag = i % 2 === 0 ? 0.62 : 1
     ctx.lineTo(width * envelope * jag, y)
   }
   ctx.lineTo(0, -length)
   for (let i = teeth; i >= 1; i--) {
     const t = i / (teeth + 1)
     const y = -length * t
-    const envelope = Math.sin(Math.PI * t)
-    const jag = i % 2 === 0 ? 0.58 : 1
+    const envelope = Math.sin(Math.PI * Math.pow(t, 0.82))
+    const jag = i % 2 === 0 ? 0.62 : 1
     ctx.lineTo(-width * envelope * jag, y)
   }
   ctx.closePath()
 }
 
-export function drawCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+function drawLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, palette: LeafPalette) {
   ctx.save()
   ctx.translate(cx, cy + size * 0.1)
   const blades = [
-    { angle: 0, length: size * 0.98, width: size * 0.2 },
-    { angle: -0.46, length: size * 0.84, width: size * 0.18 },
-    { angle: 0.46, length: size * 0.84, width: size * 0.18 },
-    { angle: -0.92, length: size * 0.64, width: size * 0.15 },
-    { angle: 0.92, length: size * 0.64, width: size * 0.15 },
-    { angle: -1.34, length: size * 0.42, width: size * 0.12 },
-    { angle: 1.34, length: size * 0.42, width: size * 0.12 }
+    { angle: 0, length: size * 1.02, width: size * 0.155 },
+    { angle: -0.42, length: size * 0.88, width: size * 0.14 },
+    { angle: 0.42, length: size * 0.88, width: size * 0.14 },
+    { angle: -0.86, length: size * 0.68, width: size * 0.12 },
+    { angle: 0.86, length: size * 0.68, width: size * 0.12 },
+    { angle: -1.28, length: size * 0.46, width: size * 0.1 },
+    { angle: 1.28, length: size * 0.46, width: size * 0.1 }
   ]
   for (const blade of blades) {
     ctx.save()
     ctx.rotate(blade.angle)
     const fill = ctx.createLinearGradient(0, 0, 0, -blade.length)
-    fill.addColorStop(0, '#176b2c')
-    fill.addColorStop(0.5, '#34c24d')
-    fill.addColorStop(1, '#c8f58a')
+    fill.addColorStop(0, palette.root)
+    fill.addColorStop(0.5, palette.mid)
+    fill.addColorStop(1, palette.tip)
     ctx.fillStyle = fill
     serratedLeaflet(ctx, blade.length, blade.width)
     ctx.fill()
-    ctx.strokeStyle = 'rgba(232, 255, 196, 0.7)'
+    ctx.strokeStyle = palette.vein
     ctx.lineWidth = Math.max(1.4, size * 0.01)
     ctx.beginPath()
     ctx.moveTo(0, -blade.length * 0.08)
@@ -58,7 +106,7 @@ export function drawCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: 
     ctx.stroke()
     ctx.restore()
   }
-  ctx.strokeStyle = '#c4a24a'
+  ctx.strokeStyle = palette.stem
   ctx.lineWidth = Math.max(3, size * 0.035)
   ctx.lineCap = 'round'
   ctx.beginPath()
@@ -68,35 +116,67 @@ export function drawCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: 
   ctx.restore()
 }
 
-export function drawTorOnion(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+export function drawCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+  drawLeaf(ctx, cx, cy, size, GREEN_LEAF)
+}
+
+export function drawGoldCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+  drawLeaf(ctx, cx, cy, size, GOLD_LEAF)
+}
+
+export function drawGoldLeafField(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  theme: 'cannabis' | 'tor' | 'monero'
+) {
+  const strength = theme === 'cannabis' ? 1 : 0.62
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(36, 36, width - 72, height - 72)
+  ctx.clip()
+  for (const leaf of GOLD_LEAF_FIELD) {
+    ctx.save()
+    ctx.globalAlpha = leaf.alpha * strength
+    ctx.translate(leaf.x, leaf.y)
+    ctx.rotate(leaf.rot)
+    drawGoldCannabisLeaf(ctx, 0, 0, leaf.size)
+    ctx.restore()
+  }
+  ctx.restore()
+}
+
+export function drawTorOnion(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, compact = false) {
   ctx.save()
   ctx.translate(cx, cy)
-  ctx.strokeStyle = 'rgba(168, 120, 210, 0.28)'
-  ctx.lineWidth = 2
-  for (let i = -3; i <= 3; i++) {
-    ctx.beginPath()
-    ctx.moveTo(-size * 1.15, i * size * 0.22)
-    ctx.lineTo(-size * 0.55, i * size * 0.22)
-    ctx.lineTo(-size * 0.55, i * size * 0.22 + size * 0.1)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(size * 1.15, i * size * 0.22)
-    ctx.lineTo(size * 0.55, i * size * 0.22)
-    ctx.lineTo(size * 0.55, i * size * 0.22 - size * 0.1)
-    ctx.stroke()
-  }
-  ctx.fillStyle = 'rgba(212, 194, 228, 0.7)'
-  for (const [x, y] of [
-    [-size * 1.15, -size * 0.44],
-    [-size * 1.15, 0],
-    [-size * 1.15, size * 0.44],
-    [size * 1.15, -size * 0.44],
-    [size * 1.15, 0],
-    [size * 1.15, size * 0.44]
-  ] as const) {
-    ctx.beginPath()
-    ctx.arc(x, y, 4, 0, Math.PI * 2)
-    ctx.fill()
+  if (!compact) {
+    ctx.strokeStyle = 'rgba(168, 120, 210, 0.28)'
+    ctx.lineWidth = 2
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath()
+      ctx.moveTo(-size * 1.15, i * size * 0.22)
+      ctx.lineTo(-size * 0.55, i * size * 0.22)
+      ctx.lineTo(-size * 0.55, i * size * 0.22 + size * 0.1)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(size * 1.15, i * size * 0.22)
+      ctx.lineTo(size * 0.55, i * size * 0.22)
+      ctx.lineTo(size * 0.55, i * size * 0.22 - size * 0.1)
+      ctx.stroke()
+    }
+    ctx.fillStyle = 'rgba(212, 194, 228, 0.7)'
+    for (const [x, y] of [
+      [-size * 1.15, -size * 0.44],
+      [-size * 1.15, 0],
+      [-size * 1.15, size * 0.44],
+      [size * 1.15, -size * 0.44],
+      [size * 1.15, 0],
+      [size * 1.15, size * 0.44]
+    ] as const) {
+      ctx.beginPath()
+      ctx.arc(x, y, 4, 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
 
   const bulb = ctx.createRadialGradient(-size * 0.12, -size * 0.08, size * 0.08, 0, size * 0.04, size * 0.62)
@@ -154,26 +234,5 @@ export function drawMoneroMark(ctx: CanvasRenderingContext2D, cx: number, cy: nu
   ctx.fill(new Path2D(MONERO_TOP))
   ctx.fillStyle = '#4d4d4d'
   ctx.fill(new Path2D(MONERO_BOTTOM))
-  ctx.restore()
-}
-
-export function drawCircuitField(ctx: CanvasRenderingContext2D, width: number, height: number, color: string) {
-  ctx.save()
-  ctx.strokeStyle = color
-  ctx.lineWidth = 1.5
-  ctx.globalAlpha = 0.35
-  const step = 46
-  for (let x = 70; x < width - 70; x += step) {
-    ctx.beginPath()
-    ctx.moveTo(x, 78)
-    ctx.lineTo(x, 118)
-    ctx.lineTo(x + 18, 118)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(x, height - 78)
-    ctx.lineTo(x, height - 118)
-    ctx.lineTo(x - 18, height - 118)
-    ctx.stroke()
-  }
   ctx.restore()
 }
