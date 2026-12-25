@@ -1,7 +1,7 @@
 // Fortune cards are drawn in the browser. The input is amounts and chain names
 // only — there is no field for an address or a transaction id.
 
-import { drawCannabisLeaf, drawCircuitField, drawMoneroMark, drawTorOnion } from './fortune-art.ts'
+import { drawGoldCannabisLeaf, drawGoldLeafField, drawMoneroMark, drawTorOnion } from './fortune-art.ts'
 
 export const FORTUNE_CARD_THEMES = ['cannabis', 'tor', 'monero'] as const
 export type FortuneThemeName = (typeof FORTUNE_CARD_THEMES)[number]
@@ -31,6 +31,7 @@ export type FortuneCardInput = {
   kicker: string
   theme: FortuneThemeName
   emblem?: CanvasImageSource | null
+  logo?: CanvasImageSource | null
   font?: string
   displayFont?: string
 }
@@ -46,7 +47,6 @@ type Palette = {
   text: string
   muted: string
   arrow: string
-  circuit: string
 }
 
 const PALETTES: Record<FortuneThemeName, Palette> = {
@@ -60,8 +60,7 @@ const PALETTES: Record<FortuneThemeName, Palette> = {
     brand: '#e8c860',
     text: '#f4ffe8',
     muted: '#c5e0b8',
-    arrow: '#7dff6a',
-    circuit: 'rgba(125, 255, 106, 0.18)'
+    arrow: '#7dff6a'
   },
   tor: {
     top: '#241430',
@@ -73,8 +72,7 @@ const PALETTES: Record<FortuneThemeName, Palette> = {
     brand: '#e4d4f0',
     text: '#f7f2fb',
     muted: '#d4c2e4',
-    arrow: '#c9a6e0',
-    circuit: 'rgba(168, 120, 210, 0.28)'
+    arrow: '#c9a6e0'
   },
   monero: {
     top: '#2a2a2a',
@@ -86,8 +84,7 @@ const PALETTES: Record<FortuneThemeName, Palette> = {
     brand: '#ff8533',
     text: '#f4f4f4',
     muted: '#d0d0d0',
-    arrow: '#ff6600',
-    circuit: 'rgba(255, 102, 0, 0.2)'
+    arrow: '#ff6600'
   }
 }
 
@@ -148,17 +145,32 @@ function fitFont(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, 
   }
 }
 
-function drawEmblem(ctx: CanvasRenderingContext2D, input: FortuneCardInput, cx: number, cy: number) {
+function drawLogo(ctx: CanvasRenderingContext2D, logo: CanvasImageSource, cx: number, cy: number, size: number) {
+  ctx.save()
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  const halo = ctx.createRadialGradient(cx, cy, size * 0.18, cx, cy, size * 0.62)
+  halo.addColorStop(0, 'rgba(232, 196, 96, 0.28)')
+  halo.addColorStop(1, 'rgba(232, 196, 96, 0)')
+  ctx.fillStyle = halo
+  ctx.beginPath()
+  ctx.arc(cx, cy, size * 0.62, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.drawImage(logo, cx - size / 2, cy - size / 2, size, size)
+  ctx.restore()
+}
+
+function drawEmblem(ctx: CanvasRenderingContext2D, input: FortuneCardInput, cx: number, cy: number, size: number) {
   if (input.theme === 'cannabis') {
-    if (input.emblem) ctx.drawImage(input.emblem, cx - 110, cy - 110, 220, 220)
-    else drawCannabisLeaf(ctx, cx, cy, 168)
+    if (input.emblem) ctx.drawImage(input.emblem, cx - size / 2, cy - size / 2, size, size)
+    else drawGoldCannabisLeaf(ctx, cx, cy, size * 0.78)
     return
   }
   if (input.theme === 'tor') {
-    drawTorOnion(ctx, cx, cy, 150)
+    drawTorOnion(ctx, cx, cy, size * 0.86)
     return
   }
-  drawMoneroMark(ctx, cx, cy, 168)
+  drawMoneroMark(ctx, cx, cy, size)
 }
 
 export function paintFortuneCard(canvas: HTMLCanvasElement, input: FortuneCardInput) {
@@ -192,7 +204,15 @@ export function paintFortuneCard(canvas: HTMLCanvasElement, input: FortuneCardIn
   ctx.fillStyle = glow2
   ctx.fillRect(0, 0, width, height)
 
-  drawCircuitField(ctx, width, height, palette.circuit)
+  drawGoldLeafField(ctx, width, height, input.theme)
+
+  const veilRgb = input.theme === 'tor' ? '16, 8, 22' : input.theme === 'monero' ? '18, 18, 18' : '4, 12, 8'
+  const veil = ctx.createRadialGradient(width / 2, 560, 70, width / 2, 620, 430)
+  veil.addColorStop(0, `rgba(${veilRgb}, 0.58)`)
+  veil.addColorStop(0.55, `rgba(${veilRgb}, 0.28)`)
+  veil.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  ctx.fillStyle = veil
+  ctx.fillRect(0, 0, width, height)
 
   ctx.strokeStyle = palette.border
   ctx.lineWidth = 3
@@ -210,7 +230,19 @@ export function paintFortuneCard(canvas: HTMLCanvasElement, input: FortuneCardIn
   ctx.font = `700 18px ${body}`
   ctx.fillText(input.kicker.toUpperCase(), width / 2, 86)
 
-  drawEmblem(ctx, input, width / 2, 230)
+  const cannabis = input.theme === 'cannabis'
+  if (input.logo) {
+    if (cannabis) {
+      drawLogo(ctx, input.logo, width / 2, 198, 188)
+    } else {
+      drawLogo(ctx, input.logo, width / 2 - 92, 214, 148)
+      drawEmblem(ctx, input, width / 2 + 108, 214, 118)
+    }
+  } else if (cannabis) {
+    drawEmblem(ctx, input, width / 2, 220, 200)
+  } else {
+    drawEmblem(ctx, input, width / 2, 230, 150)
+  }
 
   ctx.fillStyle = palette.brand
   ctx.font = `600 30px ${display}`

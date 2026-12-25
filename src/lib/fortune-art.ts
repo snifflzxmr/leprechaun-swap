@@ -6,6 +6,55 @@ const MONERO_TOP =
 const MONERO_BOTTOM =
   'M32.484,48.109L22.016,37.641v19.537h-4.002h-4.001H6.466c6.478,10.629,18.178,17.725,31.533,17.725s25.056-7.098,31.533-17.726h-7.547h-7.158h-0.845V37.641L43.514,48.109l-5.515,5.515L32.484,48.109z'
 
+type LeafPalette = {
+  root: string
+  mid: string
+  tip: string
+  vein: string
+  stem: string
+}
+
+const GREEN_LEAF: LeafPalette = {
+  root: '#176b2c',
+  mid: '#34c24d',
+  tip: '#c8f58a',
+  vein: 'rgba(232, 255, 196, 0.7)',
+  stem: '#c4a24a'
+}
+
+const GOLD_LEAF: LeafPalette = {
+  root: '#8a5a12',
+  mid: '#d4a63a',
+  tip: '#f6e3a0',
+  vein: 'rgba(255, 244, 206, 0.78)',
+  stem: '#c9a24a'
+}
+
+type GoldLeafSpot = {
+  x: number
+  y: number
+  size: number
+  rot: number
+  alpha: number
+}
+
+// Edge scatter keeps the swap amounts and fortune copy in a clear center column.
+const GOLD_LEAF_FIELD: GoldLeafSpot[] = [
+  { x: 118, y: 168, size: 138, rot: -0.58, alpha: 0.4 },
+  { x: 786, y: 186, size: 152, rot: 0.64, alpha: 0.38 },
+  { x: 92, y: 338, size: 78, rot: -1.18, alpha: 0.28 },
+  { x: 818, y: 372, size: 82, rot: 1.22, alpha: 0.28 },
+  { x: 104, y: 528, size: 116, rot: 0.92, alpha: 0.32 },
+  { x: 804, y: 568, size: 122, rot: -0.88, alpha: 0.32 },
+  { x: 148, y: 868, size: 128, rot: -0.34, alpha: 0.34 },
+  { x: 762, y: 908, size: 140, rot: 0.42, alpha: 0.36 },
+  { x: 248, y: 1088, size: 90, rot: 1.08, alpha: 0.28 },
+  { x: 662, y: 1104, size: 94, rot: -1.02, alpha: 0.28 },
+  { x: 452, y: 108, size: 68, rot: 0.18, alpha: 0.22 },
+  { x: 318, y: 980, size: 64, rot: -0.72, alpha: 0.2 },
+  { x: 590, y: 1018, size: 70, rot: 0.8, alpha: 0.2 }
+]
+
 function serratedLeaflet(ctx: CanvasRenderingContext2D, length: number, width: number) {
   const teeth = 8
   ctx.beginPath()
@@ -28,7 +77,7 @@ function serratedLeaflet(ctx: CanvasRenderingContext2D, length: number, width: n
   ctx.closePath()
 }
 
-export function drawCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+function drawLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, palette: LeafPalette) {
   ctx.save()
   ctx.translate(cx, cy + size * 0.1)
   const blades = [
@@ -44,13 +93,13 @@ export function drawCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: 
     ctx.save()
     ctx.rotate(blade.angle)
     const fill = ctx.createLinearGradient(0, 0, 0, -blade.length)
-    fill.addColorStop(0, '#176b2c')
-    fill.addColorStop(0.5, '#34c24d')
-    fill.addColorStop(1, '#c8f58a')
+    fill.addColorStop(0, palette.root)
+    fill.addColorStop(0.5, palette.mid)
+    fill.addColorStop(1, palette.tip)
     ctx.fillStyle = fill
     serratedLeaflet(ctx, blade.length, blade.width)
     ctx.fill()
-    ctx.strokeStyle = 'rgba(232, 255, 196, 0.7)'
+    ctx.strokeStyle = palette.vein
     ctx.lineWidth = Math.max(1.4, size * 0.01)
     ctx.beginPath()
     ctx.moveTo(0, -blade.length * 0.08)
@@ -58,13 +107,43 @@ export function drawCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: 
     ctx.stroke()
     ctx.restore()
   }
-  ctx.strokeStyle = '#c4a24a'
+  ctx.strokeStyle = palette.stem
   ctx.lineWidth = Math.max(3, size * 0.035)
   ctx.lineCap = 'round'
   ctx.beginPath()
   ctx.moveTo(0, size * 0.02)
   ctx.quadraticCurveTo(size * 0.02, size * 0.16, 0, size * 0.28)
   ctx.stroke()
+  ctx.restore()
+}
+
+export function drawCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+  drawLeaf(ctx, cx, cy, size, GREEN_LEAF)
+}
+
+export function drawGoldCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+  drawLeaf(ctx, cx, cy, size, GOLD_LEAF)
+}
+
+export function drawGoldLeafField(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  theme: 'cannabis' | 'tor' | 'monero'
+) {
+  const strength = theme === 'cannabis' ? 1 : 0.62
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(36, 36, width - 72, height - 72)
+  ctx.clip()
+  for (const leaf of GOLD_LEAF_FIELD) {
+    ctx.save()
+    ctx.globalAlpha = leaf.alpha * strength
+    ctx.translate(leaf.x, leaf.y)
+    ctx.rotate(leaf.rot)
+    drawGoldCannabisLeaf(ctx, 0, 0, leaf.size)
+    ctx.restore()
+  }
   ctx.restore()
 }
 
@@ -154,26 +233,5 @@ export function drawMoneroMark(ctx: CanvasRenderingContext2D, cx: number, cy: nu
   ctx.fill(new Path2D(MONERO_TOP))
   ctx.fillStyle = '#4d4d4d'
   ctx.fill(new Path2D(MONERO_BOTTOM))
-  ctx.restore()
-}
-
-export function drawCircuitField(ctx: CanvasRenderingContext2D, width: number, height: number, color: string) {
-  ctx.save()
-  ctx.strokeStyle = color
-  ctx.lineWidth = 1.5
-  ctx.globalAlpha = 0.35
-  const step = 46
-  for (let x = 70; x < width - 70; x += step) {
-    ctx.beginPath()
-    ctx.moveTo(x, 78)
-    ctx.lineTo(x, 118)
-    ctx.lineTo(x + 18, 118)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(x, height - 78)
-    ctx.lineTo(x, height - 118)
-    ctx.lineTo(x - 18, height - 118)
-    ctx.stroke()
-  }
   ctx.restore()
 }
