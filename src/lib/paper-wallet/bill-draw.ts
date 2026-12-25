@@ -31,12 +31,15 @@ import {
   SIGNATURES,
   SPEND_PANEL,
   TOR_SEAL,
-  BACK_FOLD_LINE,
-  BACK_FOLD_Y,
   MICROPRINT,
-  TREASURY_MOTTO,
   VIEW_PANEL
 } from '@/lib/paper-wallet/bill-layout'
+import {
+  maskFromImageData,
+  parseInk,
+  renderShadedNumeral,
+  shadedInkFitsEllipse
+} from '@/lib/paper-wallet/denom-shade'
 import { drawQr } from '@/lib/paper-wallet/qr'
 import { THEME_PRESETS, normalizeDenomination, type BillDesign, type BillThemeId } from '@/lib/paper-wallet/themes'
 
@@ -169,12 +172,34 @@ function drawArcText(
   ctx.restore()
 }
 
-function inkFitsEllipse(data: Uint8ClampedArray, width: number, height: number, a: number, b: number): boolean {
+function rasterDenomMask(text: string, size: number): { mask: Float32Array; width: number; height: number } | null {
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.font = billFont(FONT_FAMILY.playfair, 800, size)
+  const metrics = ctx.measureText(text)
+  const shadePad = Math.ceil(size * 0.18) + 20
+  const textWidth = Math.ceil(metrics.width || size * Math.max(1, text.length) * 0.7)
+  const ascent = metrics.actualBoundingBoxAscent || size
+  const descent = metrics.actualBoundingBoxDescent || size * 0.28
+  canvas.width = Math.max(32, textWidth + shadePad * 2)
+  canvas.height = Math.max(32, Math.ceil(ascent + descent) + shadePad * 2)
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.font = billFont(FONT_FAMILY.playfair, 800, size)
+  ctx.fillStyle = '#000'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2)
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  return { mask: maskFromImageData(pixels.data, canvas.width, canvas.height), width: canvas.width, height: canvas.height }
+}
+
+function glyphFitsEllipse(mask: Float32Array, width: number, height: number, a: number, b: number): boolean {
   const cx = (width - 1) / 2
   const cy = (height - 1) / 2
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (data[(y * width + x) * 4 + 3]! <= 40) continue
+      if (mask[y * width + x]! <= 0.16) continue
       const dx = (x - cx) / a
       const dy = (y - cy) / b
       if (dx * dx + dy * dy > 1) return false
@@ -187,23 +212,21 @@ function fitDenomSize(text: string, a: number, b: number): number {
   const key = `${text}|${a}|${b}`
   const cached = denomFitCache.get(key)
   if (cached) return cached
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) return 48
   const safeA = Math.max(8, a - 2)
   const safeB = Math.max(8, b - 2)
-  for (let size = 280; size >= 8; size--) {
-    const pad = Math.ceil(size * 0.6) + 8
-    canvas.width = pad * 2
-    canvas.height = pad * 2
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    ctx.font = billFont(FONT_FAMILY.playfair, 800, size)
-    ctx.fillStyle = '#000'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(text, pad, pad)
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
-    if (inkFitsEllipse(pixels.data, canvas.width, canvas.height, safeA, safeB)) {
+  let size = 8
+  for (let candidate = 280; candidate >= 8; candidate--) {
+    const raster = rasterDenomMask(text, candidate)
+    if (!raster) return 48
+    if (glyphFitsEllipse(raster.mask, raster.width, raster.height, safeA, safeB)) {
+      size = candidate
+      break
+    }
+  }
+  for (; size >= 8; size--) {
+    const raster = rasterDenomMask(text, size)
+    if (!raster) return 48
+    if (shadedInkFitsEllipse(raster.mask, raster.width, raster.height, safeA, safeB)) {
       denomFitCache.set(key, size)
       return size
     }
@@ -217,37 +240,21 @@ function drawDenomination(
   text: string,
   corner: Corner,
   ink: string,
-  gold: string
+  dark: boolean
 ) {
   const size = fitDenomSize(text, corner.a, corner.b)
-  ctx.save()
-  ctx.font = billFont(FONT_FAMILY.playfair, 800, size)
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.lineJoin = 'round'
-  ctx.miterLimit = 2
-  const shadow = corner.gold ? 'rgba(90, 58, 8, 0.45)' : 'rgba(0, 0, 0, 0.28)'
-  ctx.fillStyle = shadow
-  ctx.fillText(text, corner.cx + 1.35, corner.cy + 1.55)
-  if (corner.gold) {
-    const gradient = ctx.createLinearGradient(corner.cx - corner.a, corner.cy - corner.b, corner.cx + corner.a, corner.cy + corner.b)
-    gradient.addColorStop(0, '#8a6410')
-    gradient.addColorStop(0.22, gold)
-    gradient.addColorStop(0.48, '#fff4c2')
-    gradient.addColorStop(0.72, gold)
-    gradient.addColorStop(1, '#7a560c')
-    ctx.fillStyle = gradient
-  } else {
-    ctx.fillStyle = ink
-  }
-  ctx.fillText(text, corner.cx, corner.cy)
-  ctx.strokeStyle = corner.gold ? '#6d4e0c' : ink
-  ctx.lineWidth = Math.max(1.05, size / 78)
-  ctx.strokeText(text, corner.cx, corner.cy)
-  ctx.strokeStyle = corner.gold ? '#fff6cc' : 'rgba(255,255,255,0.55)'
-  ctx.lineWidth = Math.max(0.55, size / 140)
-  ctx.strokeText(text, corner.cx - 0.35, corner.cy - 0.4)
-  ctx.restore()
+  const raster = rasterDenomMask(text, size)
+  if (!raster) return
+  const shaded = renderShadedNumeral(raster.mask, raster.width, raster.height, parseInk(ink), dark, corner.gold)
+  const overlay = document.createElement('canvas')
+  overlay.width = raster.width
+  overlay.height = raster.height
+  const overlayCtx = overlay.getContext('2d')
+  if (!overlayCtx) return
+  const image = overlayCtx.createImageData(raster.width, raster.height)
+  image.data.set(shaded)
+  overlayCtx.putImageData(image, 0, 0)
+  ctx.drawImage(overlay, corner.cx - raster.width / 2, corner.cy - raster.height / 2)
 }
 
 function drawGuillocheRosette(
@@ -368,29 +375,11 @@ function drawFrontIntaglio(ctx: CanvasRenderingContext2D, theme: (typeof THEME_P
   drawRibbonMotifs(ctx, denom, theme.ink)
   drawMicroprintTrack(ctx, 43, 268, 1832, theme.ink)
   drawMicroprintTrack(ctx, 851, 268, 1488, theme.ink)
-
-  ctx.save()
-  ctx.fillStyle = theme.ink
-  ctx.font = billFont(FONT_FAMILY.cinzel, 700, 11)
-  fillInkCentered(ctx, 'SERIES 2026', 300, 628, 1.4)
-  ctx.font = billFont(FONT_FAMILY.cinzel, 700, 9)
-  fillInkCentered(ctx, 'A1', 268, 652, 1)
-  fillInkCentered(ctx, 'FW B26', 1768, 560, 1)
-  ctx.font = billFont(FONT_FAMILY.baskerville, 700, 9)
-  fillInkCentered(ctx, TREASURY_MOTTO, 889.5, 668, 0.6)
-  ctx.restore()
 }
 
 function drawBackIntaglio(ctx: CanvasRenderingContext2D, theme: (typeof THEME_PRESETS)[BillThemeId]) {
   drawGuillocheRosette(ctx, 250, 384, 70, theme.ink, 0.06)
   drawGuillocheRosette(ctx, 1850, 384, 70, theme.ink, 0.06)
-  drawMicroprintTrack(ctx, 43, 268, 1832, theme.ink)
-  drawMicroprintTrack(ctx, 851, 268, 1832, theme.ink)
-  ctx.save()
-  ctx.fillStyle = theme.muted
-  ctx.font = billFont(FONT_FAMILY.cinzel, 700, 11)
-  fillInkCentered(ctx, BACK_FOLD_LINE, 1050, BACK_FOLD_Y, 1.2)
-  ctx.restore()
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -496,7 +485,7 @@ function drawFront(
     drawImageBox(ctx, images.cannabis, CANNABIS_RIGHT.x, CANNABIS_RIGHT.y, CANNABIS_RIGHT.w, CANNABIS_RIGHT.h)
   }
 
-  for (const corner of FRONT_CORNERS) drawDenomination(ctx, denom, corner, theme.ink, theme.gold)
+  for (const corner of FRONT_CORNERS) drawDenomination(ctx, denom, corner, theme.ink, theme.dark)
 
   if (design.fields.address && payload.address) {
     const [line1, line2] = splitAddress(payload.address)
@@ -557,7 +546,7 @@ function drawBack(
   ctx.font = billFont(FONT_FAMILY.cinzel, 800, headerSize)
   fillInkCentered(ctx, BACK_HEADER, BACK_HEADER_PLAQUE.cx, BACK_HEADER_PLAQUE.cy, BACK_HEADER_PLAQUE.spacing)
 
-  for (const corner of BACK_CORNERS) drawDenomination(ctx, denom, corner, theme.ink, theme.gold)
+  for (const corner of BACK_CORNERS) drawDenomination(ctx, denom, corner, theme.ink, theme.dark)
 
   ctx.fillStyle = theme.ink
   ctx.font = billFont(FONT_FAMILY.cinzel, 700, SEED_TITLE_POS.size)

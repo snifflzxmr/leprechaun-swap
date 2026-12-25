@@ -152,6 +152,8 @@ test('the offline runtime derives the published mainnet vector', async () => {
           fillText() {},
           measureText: () => ({ width: 10 }),
           getImageData: () => ({ data: new Uint8ClampedArray(16) }),
+          createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(Math.max(4, w * h * 4)) }),
+          putImageData() {},
           fillStyle: '',
           font: '',
           textAlign: '',
@@ -261,12 +263,14 @@ test('the offline bill renderer uses the steel-engraved plates and drops serial 
   assert.match(app, /IN CRYPTOGRAPHY WE TRUST/)
   assert.match(app, /cy: 113\.5/)
   assert.match(app, /PAPER_WALLET_ASSETS/)
-  assert.match(app, /THIS NOTE IS PRIVATE TENDER FOR ALL DEBTS, PUBLIC AND PRIVATE/)
-  assert.match(app, /COLD STORAGE VAULT · FOLD & SEAL TO PROTECT RECOVERY SEED/)
+  assert.match(app, /renderShadedNumeral/)
+  assert.match(app, /255, 226, 120/)
   assert.match(app, /LEPRECHAUNSWAP\.IO/)
   assert.match(app, /SCRATCH TO REVEAL · TAMPER-EVIDENT FOIL/)
   assert.match(app, /destination-out/)
   assert.equal(app.includes('serial'), false)
+  assert.equal(app.includes('THIS NOTE IS PRIVATE TENDER FOR ALL DEBTS, PUBLIC AND PRIVATE'), false)
+  assert.equal(app.includes('COLD STORAGE VAULT · FOLD & SEAL TO PROTECT RECOVERY SEED'), false)
   assert.match(readFileSync(new URL('../src/lib/paper-wallet/scratch-foil.ts', import.meta.url), 'utf8'), /SCRATCH TO REVEAL/)
   assert.match(readFileSync(new URL('../src/components/paper-wallet/studio.tsx', import.meta.url), 'utf8'), /Re-Seal Foil/)
   assert.match(readFileSync(new URL('../src/lib/paper-wallet/offline-html.ts', import.meta.url), 'utf8'), /id="foil"/)
@@ -274,7 +278,13 @@ test('the offline bill renderer uses the steel-engraved plates and drops serial 
   assert.match(layout, /top: 80/)
   assert.match(layout, /bottom: 147/)
   assert.match(draw, /BACK_HEADER_PLAQUE/)
+  assert.match(draw, /renderShadedNumeral/)
+  assert.match(draw, /measureText\(text\)/)
+  assert.match(app, /measureText\(text\)/)
+  assert.match(readFileSync(new URL('../src/lib/paper-wallet/denom-shade.ts', import.meta.url), 'utf8'), /24k|255, 226, 120/)
   assert.equal(draw.includes('payload.serial'), false)
+  assert.equal(draw.includes('TREASURY_MOTTO'), false)
+  assert.equal(draw.includes('BACK_FOLD_LINE'), false)
   assert.match(readFileSync(new URL('../src/lib/paper-wallet/offline-html.ts', import.meta.url), 'utf8'), /width="2100" height="894"/)
 })
 
@@ -326,6 +336,7 @@ test('paper wallet sources never persist secrets or call the network', () => {
     'src/app/paper-wallet/page.tsx',
     'src/lib/paper-wallet/scratch-foil.ts',
     'src/lib/paper-wallet/bill-draw.ts',
+    'src/lib/paper-wallet/denom-shade.ts',
     'src/lib/paper-wallet/bill-fonts.ts',
     'src/lib/paper-wallet/offline-html.ts',
     'scripts/paper-wallet-offline/offline-app.js'
